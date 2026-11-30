@@ -142,7 +142,7 @@
       box.addEventListener('pointerdown', e => { const b = e.target.closest('[data-i]'); if (!b) return; const i = +b.dataset.i;
         if (e.button === 2) { toggle(i); lpDone = true; return; } lpDone = false; clearTimeout(lp); lp = setTimeout(() => { lpDone = true; toggle(i); }, 450); });
       box.addEventListener('pointerup', e => { clearTimeout(lp); const b = e.target.closest('[data-i]'); if (!b || lpDone || e.button === 2) return; const i = +b.dataset.i; if (flagMode) toggle(i); else open(i); });
-      box.addEventListener('pointerleave', () => clearTimeout(lp));
+      box.addEventListener('pointerleave', () => clearTimeout(lp)); box.addEventListener('pointercancel', () => { clearTimeout(lp); lpDone = true; });
       $('#mMode').onclick = () => { click(); flagMode = !flagMode; render(); };
       k.every(() => { if (!first && !over) k.side(`⏱ ${fmtT(Math.round((Date.now() - t0) / 1000))}`); }, 1000);
       render();
@@ -153,7 +153,7 @@
     help: T('Dirige le serpent avec les flèches, en glissant le doigt ou avec les boutons. Mange les fruits pour grandir, sans toucher les murs ni ta queue.', 'Steer the snake with the arrow keys, by swiping or with the buttons. Eat fruit to grow, without hitting the walls or your tail.', 'Điều khiển rắn bằng phím mũi tên, vuốt màn hình hoặc các nút. Ăn quả để dài ra, đừng đâm vào tường hay đuôi mình.'),
     icon: '<rect x="8" y="8" width="84" height="84" rx="10" fill="#bfe8a0"/><path d="M22 74h20V50h28V28" stroke="#2a8a3a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="70" cy="26" r="3" fill="#fff"/><circle cx="74" cy="72" r="8" fill="#e83a2a"/><path d="M74 64q2-6 7-6" stroke="#2a6a1a" stroke-width="3" fill="none"/>',
     init(k) {
-      const N = 18, cv = k.add('canvas', 'snake'), W = Math.min(420, k.width() - 8); cv.width = cv.height = W * 2; cv.style.width = cv.style.height = W + 'px';
+      const N = 18, cv = k.add('canvas', 'snake'), W = Math.min(420, k.width() - 32); cv.width = cv.height = W * 2; cv.style.width = cv.style.height = W + 'px';
       const x = cv.getContext('2d'), s = W * 2 / N;
       let sn = [[8, 9], [7, 9], [6, 9]], dir = [1, 0], q = [], food, score = 0, alive = true, started = false, acc = 0, last = 0;
       const pads = k.add('div', 'dpad'); pads.innerHTML = '<button data-d="0,-1">▲</button><button data-d="-1,0">◀</button><button data-d="1,0">▶</button><button data-d="0,1">▼</button>';
@@ -397,7 +397,7 @@
       const render = () => { box.innerHTML = cards.map((e, i) => `<button data-i="${i}" class="${st[i] ? 'up' : ''}${st[i] === 2 ? ' got' : ''}"><span>${e}</span></button>`).join(''); k.stat(`${u('moves')} <b>${moves}</b>`); };
       box.onclick = ev => { const b = ev.target.closest('[data-i]'); if (!b || lock) return; const i = +b.dataset.i; if (st[i]) return;
         st[i] = 1; open.push(i); beep(500, .03, 'sine', .03); render();
-        if (open.length === 2) { moves++; const [a, c] = open; open = [];
+        if (open.length === 2) { moves++; const [a, c] = open; open = []; k.stat(`${u('moves')} <b>${moves}</b>`);
           if (cards[a] === cards[c]) { st[a] = st[c] = 2; beep(780, .08, 'triangle', .04); render(); if (st.every(v => v === 2)) k.end(true, `${u('moves')} : ${moves}`, false, moves); }
           else { lock = true; k.later(() => { st[a] = st[c] = 0; lock = false; render(); }, 750); } } };
       render();
@@ -443,38 +443,77 @@
     [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2]], [[0, 2], [1, 2], [2, 0], [2, 1], [2, 2]], [[0, 0], [0, 1], [0, 2], [1, 0], [2, 0]], [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2]], [[0, 0], [0, 1], [0, 2], [1, 1]], [[0, 1], [1, 0], [1, 1], [1, 2]]];
   const BCOL = ['#f6c82a', '#3ac8e8', '#e8603a', '#7ae84a', '#c86ae8', '#f68ab0', '#4a7ae8'];
   add({ id: 'blocks', c: ['#ffb02a', '#e8503a'], name: T('Blocs', 'Blocks', 'Xếp khối'), best: 'high',
-    help: T('Choisis une pièce en bas, puis touche une case de la grille : le premier carré de la pièce (en haut à gauche) s’y pose. Complète des lignes ou des colonnes pour les effacer.', 'Choose a piece below, then tap a square on the grid: the piece’s first square (top left) goes there. Complete rows or columns to clear them.', 'Chọn một khối bên dưới, rồi chạm vào một ô trên bảng: ô đầu tiên của khối (góc trên bên trái) sẽ đặt vào đó. Lấp đầy hàng hoặc cột để xóa chúng.'),
+    help: T('Fais glisser une pièce du bas jusqu’à la grille (l’aperçu montre où elle se pose). Tu peux aussi toucher une pièce, puis la case où la poser. Complète des lignes ou des colonnes pour les effacer ; la partie s’arrête quand plus aucune pièce ne rentre.', 'Drag a piece from below onto the grid (the preview shows where it lands). You can also tap a piece, then the square where it should go. Complete rows or columns to clear them; the game ends when no piece fits any more.', 'Kéo một khối từ bên dưới lên bảng (hình mờ cho biết chỗ khối sẽ nằm). Bạn cũng có thể chạm vào khối, rồi chạm ô muốn đặt. Lấp đầy hàng hoặc cột để xóa; ván kết thúc khi không còn khối nào vừa.'),
     icon: '<rect x="8" y="8" width="84" height="84" rx="8" fill="#3a2a6a"/><g stroke="#2a1a4a" stroke-width="2"><rect x="14" y="14" width="22" height="22" fill="#f6c82a"/><rect x="36" y="14" width="22" height="22" fill="#f6c82a"/><rect x="14" y="36" width="22" height="22" fill="#f6c82a"/><rect x="58" y="58" width="22" height="22" fill="#e8603a"/><rect x="36" y="58" width="22" height="22" fill="#e8603a"/><rect x="58" y="36" width="22" height="22" fill="#3ac8e8"/></g>',
     init(k) {
-      const N = 8, g = Array(N * N).fill(0); let tray = [], sel = -1, score = 0, hover = -1, over = false;
+      const N = 8, GAP = 3, PAD = 6, g = Array(N * N).fill(0); let tray = [], sel = -1, score = 0, over = false, ghost = null, drag = null;
       const box = k.add('div', 'blocks'), tr = k.add('div', 'btray');
+      box.innerHTML = g.map((_, i) => `<button data-i="${i}"></button>`).join(''); const cellEls = [...box.children];
       const deal = () => { tray = [0, 1, 2].map(() => ({ s: SH[rnd(SH.length)], c: 1 + rnd(BCOL.length) })); sel = 0; };
-      const anchor = s => s.reduce((a, p) => (p[0] < a[0] || (p[0] === a[0] && p[1] < a[1]) ? p : a), s[0]);
-      const cellsAt = (s, i) => { const a = anchor(s), r = i / N | 0, c = i % N; return s.map(([pr, pc]) => [r + pr - a[0], c + pc - a[1]]); };
-      const fits = (s, i) => cellsAt(s, i).every(([r, c]) => r >= 0 && r < N && c >= 0 && c < N && !g[r * N + c]);
-      const anyFit = () => tray.some(t => t && g.some((_, i) => fits(t.s, i)));
-      const render = () => {
-        const ghost = sel >= 0 && tray[sel] && hover >= 0 ? cellsAt(tray[sel].s, hover) : null, gok = ghost && fits(tray[sel].s, hover);
-        box.innerHTML = g.map((v, i) => { const gh = ghost && ghost.some(([r, c]) => r * N + c === i); return `<button data-i="${i}" class="${v ? 'f' : ''}${gh ? (gok ? ' gh' : ' gx') : ''}" style="${v ? `--b:${BCOL[v - 1]}` : gh && gok ? `--b:${BCOL[tray[sel].c - 1]}` : ''}"></button>`; }).join('');
-        tr.innerHTML = tray.map((t, n) => { if (!t) return '<div class="bp empty"></div>'; const R = Math.max(...t.s.map(p => p[0])) + 1, C = Math.max(...t.s.map(p => p[1])) + 1;
-          return `<button class="bp${n === sel ? ' on' : ''}${g.some((_, i) => fits(t.s, i)) ? '' : ' no'}" data-n="${n}" style="grid-template-columns:repeat(${C},1fr);grid-template-rows:repeat(${R},1fr);aspect-ratio:${C}/${R};width:${C * 18}px">${t.s.map(([r, c]) => `<i style="grid-row:${r + 1};grid-column:${c + 1};background:${BCOL[t.c - 1]}"></i>`).join('')}</button>`; }).join('');
+      const dims = s => [Math.max(...s.map(p => p[0])) + 1, Math.max(...s.map(p => p[1])) + 1];
+      const at = (s, r0, c0) => s.map(([pr, pc]) => [r0 + pr, c0 + pc]);
+      const ok = cs => cs.every(([r, c]) => r >= 0 && r < N && c >= 0 && c < N && !g[r * N + c]);
+      const canFit = s => { for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (ok(at(s, r, c))) return true; return false; };
+      const anyFit = () => tray.some(t => t && canFit(t.s));
+      const fullLines = cells => { const tmp = g.slice(), out = new Set(); out.n = 0; cells.forEach(([r, c]) => { tmp[r * N + c] = 1; });
+        for (let r = 0; r < N; r++) if ([...Array(N).keys()].every(c => tmp[r * N + c])) { out.n++; for (let c = 0; c < N; c++) out.add(r * N + c); }
+        for (let c = 0; c < N; c++) if ([...Array(N).keys()].every(r => tmp[r * N + c])) { out.n++; for (let r = 0; r < N; r++) out.add(r * N + c); }
+        return out; };
+      // Dessine la grille, l'aperçu de la pièce (vert si elle rentre, rouge sinon) et les lignes qui vont disparaître.
+      const paint = () => { const gs = ghost ? new Set(ghost.cells.map(([r, c]) => r * N + c)) : null;
+        cellEls.forEach((el, i) => { const v = g[i], gh = gs && gs.has(i);
+          el.className = (v ? 'f' : '') + (gh ? (ghost.ok ? ' gh' : ' gx') : '') + (ghost && ghost.ok && ghost.lines.has(i) ? ' ln' : '');
+          el.style.setProperty('--b', v ? BCOL[v - 1] : gh && ghost.ok ? BCOL[ghost.c - 1] : 'transparent'); }); };
+      const setGhost = (t, r0, c0) => { if (!t) ghost = null; else { const cells = at(t.s, r0, c0).filter(([r, c]) => r >= 0 && r < N && c >= 0 && c < N), good = ok(at(t.s, r0, c0)); ghost = { cells, ok: good, c: t.c, lines: good ? fullLines(cells) : new Set() }; } paint(); };
+      const renderTray = () => {
+        tr.innerHTML = tray.map((t, n) => { if (!t) return '<div class="bp empty"></div>'; const [R, C] = dims(t.s);
+          return `<div class="bp${n === sel ? ' on' : ''}${canFit(t.s) ? '' : ' no'}" data-n="${n}" style="grid-template-columns:repeat(${C},var(--pc));grid-template-rows:repeat(${R},var(--pc))">${t.s.map(([r, c]) => `<i style="grid-row:${r + 1};grid-column:${c + 1};background:${BCOL[t.c - 1]}"></i>`).join('')}</div>`; }).join('');
         k.stat(`${u('score')} <b>${score}</b>`); k.high(score);
       };
-      const placeAt = i => {
-        if (over || sel < 0 || !tray[sel]) return; const t = tray[sel]; if (!fits(t.s, i)) { beep(140, .08, 'square', .03); return; }
-        cellsAt(t.s, i).forEach(([r, c]) => { g[r * N + c] = t.c; }); score += t.s.length; tray[sel] = null;
-        const rows = [...Array(N).keys()].filter(r => [...Array(N).keys()].every(c => g[r * N + c])), cols = [...Array(N).keys()].filter(c => [...Array(N).keys()].every(r => g[r * N + c]));
-        rows.forEach(r => { for (let c = 0; c < N; c++) g[r * N + c] = 0; }); cols.forEach(c => { for (let r = 0; r < N; r++) g[r * N + c] = 0; });
-        const n = rows.length + cols.length; if (n) { score += n * 10 * n; beep(880, .12, 'triangle', .05); } else beep(440, .04, 'triangle', .03);
+      const place = (n, r0, c0) => {
+        const t = tray[n]; if (over || !t) return false; const cells = at(t.s, r0, c0);
+        if (!ok(cells)) { beep(140, .08, 'square', .03); ghost = null; paint(); return false; }
+        const lines = fullLines(cells); cells.forEach(([r, c]) => { g[r * N + c] = t.c; }); score += t.s.length; tray[n] = null;
+        lines.forEach(i => { g[i] = 0; });
+        const nl = lines.n; if (nl) { score += nl * 10 * nl; beep(880, .12, 'triangle', .05); } else beep(440, .04, 'triangle', .03);
         if (tray.every(x => !x)) deal(); else sel = tray.findIndex(Boolean);
-        hover = -1; render();
-        if (!anyFit()) { over = true; k.end(false, `${u('score')} : ${score}`); }
+        ghost = null; paint(); if (nl) lines.forEach(i => cellEls[i].classList.add('clr')); renderTray();
+        if (!anyFit()) { over = true; k.later(() => k.end(false, `${u('score')} : ${score}`), 400); }
+        return true;
       };
-      box.onclick = e => { const b = e.target.closest('[data-i]'); if (b) placeAt(+b.dataset.i); };
-      box.onmousemove = e => { const b = e.target.closest('[data-i]'); const h = b ? +b.dataset.i : -1; if (h !== hover) { hover = h; render(); } };
-      box.onmouseleave = () => { hover = -1; render(); };
-      tr.onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; sel = +b.dataset.n; click(); render(); };
-      deal(); render();
+      // Toucher une case : la pièce choisie se pose de façon à couvrir cette case (centrée si possible).
+      const originFor = (t, r, c) => { const [R, C] = dims(t.s), cy = (R - 1) / 2, cx = (C - 1) / 2;
+        const cand = t.s.slice().sort((a, b) => Math.hypot(a[0] - cy, a[1] - cx) - Math.hypot(b[0] - cy, b[1] - cx)).map(([pr, pc]) => [r - pr, c - pc]);
+        return cand.find(([r0, c0]) => ok(at(t.s, r0, c0))) || cand[0]; };
+      box.addEventListener('click', e => { if (drag) return; const b = e.target.closest('[data-i]'); if (!b || sel < 0 || !tray[sel]) return; const i = +b.dataset.i; place(sel, ...originFor(tray[sel], i / N | 0, i % N)); });
+      box.addEventListener('pointermove', e => { if (drag || e.pointerType !== 'mouse' || sel < 0 || !tray[sel]) return; const b = e.target.closest('[data-i]'); if (!b) return; const i = +b.dataset.i; setGhost(tray[sel], ...originFor(tray[sel], i / N | 0, i % N)); });
+      box.addEventListener('pointerleave', () => { if (!drag) { ghost = null; paint(); } });
+      // Glisser-déposer depuis le plateau du bas.
+      const pitch = () => (box.getBoundingClientRect().width - 2 * PAD + GAP) / N;
+      const moveDrag = e => {
+        if (!drag) return; const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0; if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+        if (!drag.moved) { drag.moved = true; const p = pitch(), [R, C] = dims(drag.t.s); drag.w = C * p - GAP; drag.h = R * p - GAP;
+          drag.el = document.createElement('div'); drag.el.className = 'bfloat'; drag.el.style.cssText = `grid-template-columns:repeat(${C},${p - GAP}px);grid-template-rows:repeat(${R},${p - GAP}px);gap:${GAP}px`;
+          drag.el.innerHTML = drag.t.s.map(([r, c]) => `<i style="grid-row:${r + 1};grid-column:${c + 1};background:${BCOL[drag.t.c - 1]}"></i>`).join(''); k.el.appendChild(drag.el);
+          const src = tr.querySelector(`[data-n="${drag.n}"]`); if (src) src.classList.add('lift'); }
+        const left = e.clientX - drag.w / 2, top = e.clientY - drag.h / 2 - (drag.touch ? drag.h / 2 + 46 : 0);
+        drag.el.style.transform = `translate(${left}px,${top}px)`;
+        const rb = box.getBoundingClientRect(), p = pitch(), c0 = Math.round((left - rb.left - PAD) / p), r0 = Math.round((top - rb.top - PAD) / p);
+        drag.r0 = r0; drag.c0 = c0; const [R, C] = dims(drag.t.s);
+        if (r0 + R <= 0 || c0 + C <= 0 || r0 >= N || c0 >= N) { ghost = null; paint(); } else setGhost(drag.t, r0, c0);
+      };
+      const endDrag = e => {
+        window.removeEventListener('pointermove', moveDrag); window.removeEventListener('pointerup', endDrag); window.removeEventListener('pointercancel', endDrag);
+        const d = drag; if (!d) return; if (d.el) d.el.remove();
+        if (!d.moved) { sel = d.n; click(); drag = null; renderTray(); return; }
+        const placed = e.type === 'pointerup' && ghost && ghost.ok && place(d.n, d.r0, d.c0);
+        if (!placed) { ghost = null; paint(); renderTray(); }
+        setTimeout(() => { drag = null; }, 0);
+      };
+      tr.addEventListener('pointerdown', e => { const b = e.target.closest('[data-n]'); if (!b || over || drag) return; const n = +b.dataset.n; if (!tray[n]) return; e.preventDefault();
+        drag = { n, t: tray[n], x0: e.clientX, y0: e.clientY, moved: false, touch: e.pointerType !== 'mouse' };
+        window.addEventListener('pointermove', moveDrag); window.addEventListener('pointerup', endDrag); window.addEventListener('pointercancel', endDrag); });
+      deal(); paint(); renderTray();
     } });
 
   // ================= Mots mêlés =================
@@ -484,7 +523,7 @@
     vi: ['PHỞ', 'ÁO DÀI', 'NÓN LÁ', 'HOA SEN', 'TRE', 'RỒNG', 'RÙA', 'PHƯỢNG', 'ĐÈN LỒNG', 'MƯA', 'BIỂN', 'SÔNG', 'NÚI', 'LÚA', 'TRĂNG', 'CÁ VOI', 'CON ĐÒ', 'BÁNH CHƯNG']
   };
   add({ id: 'words', c: ['#4ad0c0', '#1a7a9a'], name: T('Mots mêlés', 'Word Search', 'Tìm chữ'), best: 'low', fmt: fmtT,
-    help: T('Retrouve les mots de la liste dans la grille, dans tous les sens. Touche la première lettre, puis la dernière.', 'Find the words from the list in the grid, in any direction. Tap the first letter, then the last.', 'Tìm các từ trong danh sách trên bảng chữ, theo mọi hướng (không dấu, không cách). Chạm chữ đầu, rồi chữ cuối.'),
+    help: T('Retrouve les mots de la liste dans la grille, dans tous les sens. Glisse le doigt de la première lettre à la dernière, ou touche la première lettre puis la dernière.', 'Find the words from the list in the grid, in any direction. Slide your finger from the first letter to the last, or tap the first letter, then the last.', 'Tìm các từ trong danh sách trên bảng chữ, theo mọi hướng (không dấu, không cách). Vuốt từ chữ đầu đến chữ cuối, hoặc chạm chữ đầu rồi chữ cuối.'),
     icon: '<rect x="8" y="8" width="84" height="84" rx="8" fill="#fff"/><g font-size="16" font-weight="800" text-anchor="middle" fill="#1a5a7a">' + ['MAPL', 'ORXE', 'TWIN', 'SOLD'].map((w, r) => [...w].map((ch, c) => `<text x="${22 + c * 19}" y="${28 + r * 19}">${ch}</text>`).join('')).join('') + '</g><rect x="11" y="13" width="78" height="20" rx="10" fill="#4ad0c0" opacity=".45"/><rect x="12" y="13" width="20" height="76" rx="10" fill="#f6c82a" opacity=".45"/>',
     init(k) {
       const N = 10, src = shuffle((WS[lang()] || WS.fr).slice()), words = [], grid = Array(N * N).fill('');
@@ -494,18 +533,32 @@
           if (cells.every(([rr, cc], n) => rr >= 0 && rr < N && cc >= 0 && cc < N && (!grid[rr * N + cc] || grid[rr * N + cc] === s[n]))) { cells.forEach(([rr, cc], n) => { grid[rr * N + cc] = s[n]; }); words.push({ w, s, cells: cells.map(([rr, cc]) => rr * N + cc), found: 0 }); ok = true; } } }
       const AL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'; for (let i = 0; i < N * N; i++) if (!grid[i]) grid[i] = AL[rnd(26)];
       let start = -1, found = new Map(), done = false; const t0 = Date.now(), HUE = ['#4ad0c0', '#f6c82a', '#ff8ab0', '#8ad860', '#c8a0ff', '#ffb070', '#7ab8ff', '#ff7a7a'];
-      const box = k.add('div', 'words'), lst = k.add('div', 'wlist');
-      const render = () => { box.innerHTML = grid.map((ch, i) => `<button data-i="${i}" class="${i === start ? 'st' : ''}" style="${found.has(i) ? `background:${found.get(i)}` : ''}">${ch}</button>`).join('');
+      const box = k.add('div', 'words'), lst = k.add('div', 'wlist'); let path = [];
+      box.innerHTML = grid.map((ch, i) => `<button data-i="${i}">${ch}</button>`).join(''); const cellEls = [...box.children]; box.style.touchAction = 'none';
+      const render = () => { const ps = new Set(path); cellEls.forEach((el, i) => { el.className = ps.has(i) || i === start ? 'st' : ''; el.style.background = ps.has(i) || i === start ? '' : found.get(i) || ''; });
         lst.innerHTML = words.map(w => `<span class="${w.found ? 'ok' : ''}">${esc(w.w)}</span>`).join(''); k.stat(`<b>${words.filter(w => w.found).length}/${words.length}</b>`); };
-      box.onclick = e => { const b = e.target.closest('[data-i]'); if (!b || done) return; const i = +b.dataset.i;
-        if (start < 0 || start === i) { start = start === i ? -1 : i; beep(500, .03, 'sine', .02); return render(); }
-        const r0 = start / N | 0, c0 = start % N, r1 = i / N | 0, c1 = i % N, dr = Math.sign(r1 - r0), dc = Math.sign(c1 - c0), len = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0)) + 1;
-        if ((r1 - r0) && (c1 - c0) && Math.abs(r1 - r0) !== Math.abs(c1 - c0)) { start = i; return render(); }
-        const cells = [...Array(len).keys()].map(n => (r0 + dr * n) * N + c0 + dc * n), str = cells.map(x => grid[x]).join('');
-        const w = words.find(x => !x.found && (x.s === str || x.s === [...str].reverse().join('')));
-        if (w) { w.found = 1; const col = HUE[words.indexOf(w) % HUE.length]; cells.forEach(x => found.set(x, col)); beep(760, .1, 'triangle', .04); start = -1; render();
+      // Cases alignées entre a et b (ligne, colonne ou diagonale), sinon null.
+      const lineOf = (a, b) => { const r0 = a / N | 0, c0 = a % N, r1 = b / N | 0, c1 = b % N;
+        if ((r1 - r0) && (c1 - c0) && Math.abs(r1 - r0) !== Math.abs(c1 - c0)) return null;
+        const dr = Math.sign(r1 - r0), dc = Math.sign(c1 - c0), len = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0)) + 1;
+        return [...Array(len).keys()].map(n => (r0 + dr * n) * N + c0 + dc * n); };
+      const tryWord = (a, b) => {
+        const cells = lineOf(a, b); start = -1; path = [];
+        const str = cells ? cells.map(x => grid[x]).join('') : '', w = cells && words.find(x => !x.found && (x.s === str || x.s === [...str].reverse().join('')));
+        if (w) { w.found = 1; const col = HUE[words.indexOf(w) % HUE.length]; cells.forEach(x => found.set(x, col)); beep(760, .1, 'triangle', .04); render();
           if (words.every(x => x.found)) { done = true; const s = Math.round((Date.now() - t0) / 1000); k.end(true, `${u('time')} : ${fmtT(s)}`, false, s); } }
-        else { start = -1; beep(160, .08, 'square', .02); render(); } };
+        else { beep(160, .08, 'square', .02); render(); } };
+      // Glisser le doigt de la première à la dernière lettre, ou toucher la première puis la dernière.
+      const cellAt = e => { const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest && el.closest('.words [data-i]'); return b ? +b.dataset.i : -1; };
+      let from = -1, again = false;
+      box.addEventListener('pointerdown', e => { const i = cellAt(e); if (i < 0 || done) return; e.preventDefault();
+        if (start >= 0 && start !== i) { tryWord(start, i); return; }
+        again = start === i; start = i; from = i; path = [i]; beep(500, .03, 'sine', .02); render(); });
+      box.addEventListener('pointermove', e => { if (from < 0) return; const i = cellAt(e); if (i < 0) return; path = lineOf(from, i) || [from]; render(); });
+      const up = e => { if (from < 0) return; const a = from, i = cellAt(e); from = -1;
+        if (i < 0 || i === a) { path = []; if (again) start = -1; render(); return; }
+        tryWord(a, i); };
+      box.addEventListener('pointerup', up); box.addEventListener('pointercancel', () => { from = -1; path = []; render(); });
       k.every(() => { if (!done) k.side(`⏱ ${fmtT(Math.round((Date.now() - t0) / 1000))}`); }, 1000);
       render();
     } });
