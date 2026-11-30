@@ -245,7 +245,7 @@
     init(k) {
       const NS = 10; let tossNeed = 1, stage = 1, lives = 3, sticks = [], held = 0, picked = [], state = 'idle', t0 = 0;
       const sc = k.add('div', 'chuyen'), bar = k.add('div', 'arcrow');
-      sc.innerHTML = '<div class="mat"></div><div class="pile" id="cvPile"></div><div class="shadow" id="cvSh"></div><button class="ball" id="cvBall" aria-label="ball"><i></i></button><p class="cvmsg" id="cvMsg"></p>';
+      sc.innerHTML = '<div class="mat"></div><div class="pile" id="cvPile"></div><div class="shadow" id="cvSh"></div><button class="cball" id="cvBall" aria-label="ball"><i></i></button><p class="cvmsg" id="cvMsg"></p>';
       bar.innerHTML = `<button class="abtn gold" id="cvToss">🎾 ${esc(L('toss'))}</button>`;
       const ball = $('#cvBall'), sh = $('#cvSh'), msg = t => { $('#cvMsg').textContent = t; };
       const need = () => state === 'idle' ? Math.min(stage, sticks.filter(s => !s.taken).length) : tossNeed;
@@ -375,8 +375,8 @@
       const kids = shuffle(KIDS.slice()).slice(0, NK); shuffle([...spots.keys()]).slice(0, NK).forEach((si, j) => { spots[si].kid = kids[j]; });
       let state = 'count', left = TT, found = 0, t0 = 0, hint = 4;
       const sc = k.add('div', 'tron'); const cols = 4, rows = Math.ceil(NSp / cols);
-      sc.innerHTML = spots.map((s, i) => { const c = i % cols, r = i / cols | 0; return `<button class="spot" data-i="${i}" data-k="${s.kid ? s.kid[0] : ''}" style="left:${(c + .5) / cols * 100 + (r % 2 ? 4 : -4)}%;top:${30 + (r + .5) / rows * 64}%"><span class="em">${s.e}</span><span class="kid"></span><small>${esc(X(s.n))}</small></button>`; }).join('') + '<div class="cover" id="tCover"><span>🙈</span><b id="tCount"></b></div>';
-      const els = [...sc.querySelectorAll('.spot')];
+      sc.innerHTML = spots.map((s, i) => { const c = i % cols, r = i / cols | 0; return `<button class="tspot" data-i="${i}" data-k="${s.kid ? s.kid[0] : ''}" style="left:${(c + .5) / cols * 100 + (r % 2 ? 4 : -4)}%;top:${30 + (r + .5) / rows * 64}%"><span class="em">${s.e}</span><span class="kid"></span><small>${esc(X(s.n))}</small></button>`; }).join('') + '<div class="cover" id="tCover"><span>🙈</span><b id="tCount"></b></div>';
+      const els = [...sc.querySelectorAll('.tspot')];
       const stat = () => { k.stat(`🔎 <b>${found}/${NK}</b>`); k.side(state === 'count' ? '' : `⏱ <b>${Math.max(0, Math.ceil(left))}</b>`); };
       // Le décompte : năm, mười, mười lăm… một trăm
       COUNT.forEach((w, n) => k.later(() => { $('#tCount').innerHTML = `${(n + 1) * 5} · <i>${w}</i>`; beep(400 + n * 15, .04, 'sine', .03); }, 300 + n * 170));
@@ -590,7 +590,7 @@
         const t = tgt();
         els.forEach((el, i) => {
           const id = cell[i], b = id && byId(id), c = i % W; let cls = '';
-          if (b) { cls = 'f'; if (c === b.c) cls += ' l'; if (c === b.c + b.L - 1) cls += ' r'; if (i < W || !cell[i - W]) cls += ' top'; if (t && t[i] !== b.col) cls += ' bad'; if (b.fresh) cls += ' drop'; el.style.setProperty('--b', BRC[b.col]); }
+          if (b) { cls = 'f'; if (c === b.c) cls += ' l'; if (c === b.c + b.L - 1) cls += ' r'; if (i < W || !cell[i - W]) cls += ' top'; if (t && t[i] !== b.col) cls += ' bad'; if (b.fresh) cls += ' bdrop'; el.style.setProperty('--b', BRC[b.col]); }
           else if (t && t[i] !== '.') { cls = 't'; el.style.setProperty('--b', BRC[t[i]]); }
           else el.style.removeProperty('--b');
           el.className = cls;

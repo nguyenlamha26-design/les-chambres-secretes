@@ -79,7 +79,7 @@
       const puz = sol.slice(), target = [36, 46, 53][lvl];
       let removed = 0; for (const i of shuffle([...Array(81).keys()])) { if (removed >= target) break; const b = puz[i]; puz[i] = 0; if (sdkCount(puz.slice(), 2) !== 1) puz[i] = b; else removed++; }
       const cur = puz.slice(); let sel = -1, err = 0, done = false; const t0 = Date.now();
-      const grid = k.add('div', 'sdk'), pad = k.add('div', 'sdkpad');
+      const grid = k.add('div', 'asdk'), pad = k.add('div', 'sdkpad');
       pad.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}">${d}</button>`).join('') + '<button data-d="0">⌫</button>';
       const render = () => {
         const sv = sel >= 0 ? cur[sel] : 0, sr = sel / 9 | 0, sc = sel % 9;
@@ -208,7 +208,7 @@
       const depth = [2, 4, 6][k.level()];
       const box = k.add('div', 'c4'); const rec = store.get('mt-arc-c4', { w: 0, l: 0, d: 0 });
       const render = win => {
-        box.innerHTML = [...Array(7).keys()].map(c => `<button class="col" data-c="${c}">${[...Array(6).keys()].map(r => `<i class="p${b[r][c]}${win && win.some(([rr, cc]) => rr === r && cc === c) ? ' w' : ''}${lastCell && lastCell[0] === r && lastCell[1] === c ? ' drop' : ''}"></i>`).join('')}</button>`).join('');
+        box.innerHTML = [...Array(7).keys()].map(c => `<button class="col" data-c="${c}">${[...Array(6).keys()].map(r => `<i class="p${b[r][c]}${win && win.some(([rr, cc]) => rr === r && cc === c) ? ' c4w' : ''}${lastCell && lastCell[0] === r && lastCell[1] === c ? ' c4drop' : ''}"></i>`).join('')}</button>`).join('');
         k.stat(over ? '' : turn === 1 ? `🔴 ${u('yourTurn')}` : `🟡 ${u('thinking')}`);
         k.side(`${u('wins')} <b>${rec.w}</b> · ${u('losses')} <b>${rec.l}</b>`);
       };
@@ -258,9 +258,9 @@
         const w = cw(), h = Math.round(w * 1.42); box.style.setProperty('--cw', w + 'px'); box.style.setProperty('--ch', h + 'px');
         const isSel = (p, i, j) => sel && sel.p === p && sel.i === i && (p !== 't' || j >= sel.j);
         const top = `<div class="srow"><div class="slot" data-a="stock">${S.stock.length ? '<div class="cd dn"></div>' : '<i>↻</i>'}</div>
-          <div class="slot">${S.waste.length ? cardHTML(S.waste[S.waste.length - 1], 'data-a="w"', isSel('w') ? ' sel' : '') : ''}</div><div class="slot gap"></div>
+          <div class="slot">${S.waste.length ? cardHTML(S.waste[S.waste.length - 1], 'data-a="w"', isSel('w') ? ' sel' : '') : ''}</div><div class="slot sgap"></div>
           ${S.found.map((f, i) => `<div class="slot fd" data-a="f" data-i="${i}">${f.length ? cardHTML(f[f.length - 1], `data-a="f" data-i="${i}"`, isSel('f', i) ? ' sel' : '') : `<i>${SU[i]}</i>`}</div>`).join('')}</div>`;
-        const tab = `<div class="srow tab">${S.tab.map((col, i) => { let y = 0; return `<div class="slot col" data-a="t" data-i="${i}" style="height:${h + col.reduce((a, cd, j) => a + (j < col.length - 1 ? (cd.up ? h * .28 : h * .14) : 0), 0)}px">${col.map((cd, j) => { const s = `<div class="pos" style="top:${y}px">${cardHTML(cd, `data-a="t" data-i="${i}" data-j="${j}"`, isSel('t', i, j) ? ' sel' : '')}</div>`; y += cd.up ? h * .28 : h * .14; return s; }).join('')}</div>`; }).join('')}</div>`;
+        const tab = `<div class="srow stab">${S.tab.map((col, i) => { let y = 0; return `<div class="slot col" data-a="t" data-i="${i}" style="height:${h + col.reduce((a, cd, j) => a + (j < col.length - 1 ? (cd.up ? h * .28 : h * .14) : 0), 0)}px">${col.map((cd, j) => { const s = `<div class="pos" style="top:${y}px">${cardHTML(cd, `data-a="t" data-i="${i}" data-j="${j}"`, isSel('t', i, j) ? ' sel' : '')}</div>`; y += cd.up ? h * .28 : h * .14; return s; }).join('')}</div>`; }).join('')}</div>`;
         box.innerHTML = top + tab; k.stat(`${u('moves')} <b>${moves}</b>`); $('#sUndo').disabled = !hist.length;
       };
       box.onclick = e => {
@@ -294,12 +294,19 @@
     icon: '<g stroke="#fff" stroke-width="3" fill="none"><path d="M20 14v62a10 10 0 0 0 20 0V14"/><path d="M60 14v62a10 10 0 0 0 20 0V14"/></g><path d="M22 52h16v24a8 8 0 0 1-16 0z" fill="#f6c82a"/><path d="M22 34h16v18H22z" fill="#e8403a"/><path d="M62 58h16v18a8 8 0 0 1-16 0z" fill="#3a8ae8"/><path d="M62 40h16v18H62z" fill="#f6c82a"/><circle cx="74" cy="10" r="4" fill="#3a8ae8"/>',
     init(k) {
       const lvl = store.get('mt-arc-water-lv', 1), nC = Math.min(3 + Math.floor((lvl - 1) / 2), 11), CAP = 4;
-      let tubes; do { const balls = shuffle([].concat(...[...Array(nC).keys()].map(c => Array(CAP).fill(c)))); tubes = [...Array(nC)].map((_, i) => balls.slice(i * CAP, i * CAP + CAP)); } while (tubes.some(t => t.every(v => v === t[0])));
-      tubes.push([], []);
+      // Vérifie (recherche en profondeur bornée) qu'une solution existe, pour ne jamais donner un niveau impossible.
+      const solvable = start => { const key = s => s.map(t => t.join('')).sort().join('/'), seen = new Set(), stack = [start]; let n = 0;
+        while (stack.length) { const s = stack.pop(); if (s.every(t => !t.length || (t.length === CAP && t.every(v => v === t[0])))) return true; if (++n > 40000) return true;
+          for (let a = 0; a < s.length; a++) for (let b = 0; b < s.length; b++) { const A = s[a], B = s[b]; if (a === b || !A.length || B.length >= CAP) continue; const c = A[A.length - 1];
+            if (B.length ? B[B.length - 1] !== c : A.every(v => v === c)) continue;
+            const x = s.map(t => t.slice()); while (x[a].length && x[a][x[a].length - 1] === c && x[b].length < CAP) x[b].push(x[a].pop()); const kx = key(x); if (!seen.has(kx)) { seen.add(kx); stack.push(x); } } }
+        return false; };
+      let tubes; for (let tries = 0; tries < 30; tries++) { do { const balls = shuffle([].concat(...[...Array(nC).keys()].map(c => Array(CAP).fill(c)))); tubes = [...Array(nC)].map((_, i) => balls.slice(i * CAP, i * CAP + CAP)); } while (tubes.some(t => t.every(v => v === t[0])));
+        tubes.push([], []); if (solvable(tubes)) break; }
       let sel = -1, moves = 0; const hist = [];
-      const box = k.add('div', 'water'), tools = k.add('div', 'arcrow'); tools.innerHTML = `<button class="abtn" id="wUndo">↶ ${u('undo')}</button>`;
+      const box = k.add('div', 'csort'), tools = k.add('div', 'arcrow'); tools.innerHTML = `<button class="abtn" id="wUndo">↶ ${u('undo')}</button>`;
       const solved = () => tubes.every(t => !t.length || (t.length === CAP && t.every(v => v === t[0])));
-      const render = () => { box.innerHTML = tubes.map((t, i) => `<button class="tube${i === sel ? ' up' : ''}" data-i="${i}">${t.map(c => `<i style="background:${WCOL[c]}"></i>`).join('')}</button>`).join('');
+      const render = () => { box.innerHTML = tubes.map((t, i) => `<button class="ctube${i === sel ? ' up' : ''}" data-i="${i}">${t.map(c => `<i style="background:${WCOL[c]}"></i>`).join('')}</button>`).join('');
         k.stat(`${u('level')} <b>${lvl}</b> · ${u('moves')} <b>${moves}</b>`); $('#wUndo').disabled = !hist.length; };
       box.onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const i = +b.dataset.i;
         if (sel < 0) { if (tubes[i].length) { sel = i; beep(500, .03, 'sine', .03); } return render(); }
@@ -352,7 +359,7 @@
     icon: '<circle cx="50" cy="50" r="42" fill="#1a1a2a"/><path d="M50 12a38 38 0 0 1 38 38H58a8 8 0 0 0-8-8z" fill="#e8403a"/><path d="M88 50a38 38 0 0 1-38 38V58a8 8 0 0 0 8-8z" fill="#3a8ae8"/><path d="M50 88a38 38 0 0 1-38-38h30a8 8 0 0 0 8 8z" fill="#f6d02a"/><path d="M12 50a38 38 0 0 1 38-38v30a8 8 0 0 0-8 8z" fill="#3ac860"/>',
     init(k) {
       const F = [392, 330, 262, 196]; let seq = [], pos = 0, busy = true, over = false;
-      const box = k.add('div', 'simon'); box.innerHTML = [0, 1, 2, 3].map(i => `<button data-i="${i}" class="s${i}"></button>`).join('') + `<button class="mid" id="smid">${u('start')}</button>`;
+      const box = k.add('div', 'asimon'); box.innerHTML = [0, 1, 2, 3].map(i => `<button data-i="${i}" class="s${i}"></button>`).join('') + `<button class="mid" id="smid">${u('start')}</button>`;
       const pads = [...box.querySelectorAll('[data-i]')];
       const flash = (i, d = 380) => { pads[i].classList.add('on'); beep(F[i], d / 1000, 'triangle', .07); k.later(() => pads[i].classList.remove('on'), d - 60); };
       const show = () => { busy = true; pos = 0; seq.push(rnd(4)); $('#smid').textContent = seq.length; k.stat(`${u('score')} <b>${seq.length - 1}</b>`);
@@ -373,7 +380,7 @@
       const N = [3, 4, 5][k.level()]; let g = [...Array(N * N).keys()].map(i => (i + 1) % (N * N)), moves = 0, done = false; const t0 = Date.now();
       let e = N * N - 1, prev = -1; for (let n = 0; n < N * N * 40; n++) { const opts = [e - N, e + N, e % N ? e - 1 : -1, e % N < N - 1 ? e + 1 : -1].filter(i => i >= 0 && i < N * N && i !== prev); const i = opts[rnd(opts.length)]; [g[e], g[i]] = [g[i], g[e]]; prev = e; e = i; }
       const box = k.add('div', 'taquin'); box.style.setProperty('--n', N);
-      const render = () => { box.innerHTML = g.map((v, i) => `<button data-i="${i}" class="${v ? (v === i + 1 ? 'ok' : '') : 'gap'}">${v || ''}</button>`).join(''); k.stat(`${u('moves')} <b>${moves}</b>`); };
+      const render = () => { box.innerHTML = g.map((v, i) => `<button data-i="${i}" class="${v ? (v === i + 1 ? 'ok' : '') : 'tgap'}">${v || ''}</button>`).join(''); k.stat(`${u('moves')} <b>${moves}</b>`); };
       const tap = i => {
         if (done) return; const z = g.indexOf(0), zr = z / N | 0, zc = z % N, r = i / N | 0, c = i % N; if (i === z || (r !== zr && c !== zc)) return;
         const st = r === zr ? (c > zc ? 1 : -1) : (r > zr ? N : -N); for (let p = z; p !== i; p += st) { [g[p], g[p + st]] = [g[p + st], g[p]]; moves++; }
@@ -462,7 +469,7 @@
       // Dessine la grille, l'aperçu de la pièce (vert si elle rentre, rouge sinon) et les lignes qui vont disparaître.
       const paint = () => { const gs = ghost ? new Set(ghost.cells.map(([r, c]) => r * N + c)) : null;
         cellEls.forEach((el, i) => { const v = g[i], gh = gs && gs.has(i);
-          el.className = (v ? 'f' : '') + (gh ? (ghost.ok ? ' gh' : ' gx') : '') + (ghost && ghost.ok && ghost.lines.has(i) ? ' ln' : '');
+          el.className = (v ? 'f' : '') + (gh ? (ghost.ok ? ' bgh' : ' bgx') : '') + (ghost && ghost.ok && ghost.lines.has(i) ? ' bln' : '');
           el.style.setProperty('--b', v ? BCOL[v - 1] : gh && ghost.ok ? BCOL[ghost.c - 1] : 'transparent'); }); };
       const setGhost = (t, r0, c0) => { if (!t) ghost = null; else { const cells = at(t.s, r0, c0).filter(([r, c]) => r >= 0 && r < N && c >= 0 && c < N), good = ok(at(t.s, r0, c0)); ghost = { cells, ok: good, c: t.c, lines: good ? fullLines(cells) : new Set() }; } paint(); };
       const renderTray = () => {
@@ -502,6 +509,8 @@
         const rb = box.getBoundingClientRect(), p = pitch(), c0 = Math.round((left - rb.left - PAD) / p), r0 = Math.round((top - rb.top - PAD) / p);
         drag.r0 = r0; drag.c0 = c0; const [R, C] = dims(drag.t.s);
         if (r0 + R <= 0 || c0 + C <= 0 || r0 >= N || c0 >= N) { ghost = null; paint(); } else setGhost(drag.t, r0, c0);
+        // Aimant : quand la pièce rentre, elle se cale exactement sur les cases où elle sera posée.
+        if (ghost && ghost.ok) drag.el.style.transform = `translate(${rb.left + PAD + c0 * p}px,${rb.top + PAD + r0 * p}px)`;
       };
       const unbind = () => { window.removeEventListener('pointermove', moveDrag); window.removeEventListener('pointerup', endDrag); window.removeEventListener('pointercancel', endDrag); window.removeEventListener('blur', endDrag); };
       const endDrag = e => {
