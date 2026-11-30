@@ -56,6 +56,21 @@ Troisième mode : une grille de 14 petits jeux classiques, réécrits de zéro (
 
 Après une première visite avec internet, un service worker (`sw.js`) garde une copie du site : tout le jeu, y compris ces 14 jeux, s’ouvre ensuite sans connexion. Avec internet, c’est toujours la dernière version qui est servie. Le classement et les commentaires, eux, demandent une connexion.
 
+## Jeux d’enfance du Vietnam (dans les jeux hors ligne)
+
+Sous la grille des classiques, une seconde section reprend les jeux de cour d’école et de village, à jouer seul contre l’ordinateur, avec leurs comptines :
+
+- **Ô ăn quan** — les vraies règles du jeu des mandarins (semer, reprendre, manger en chaîne, « hết quan, tàn dân »), trois niveaux d’ordinateur
+- **Trốn tìm** — on compte « năm, mười, mười lăm… một trăm », puis on cherche les enfants cachés dans le village
+- **Oẳn tù tì** — búa, bao, kéo ; l’ordinateur apprend tes habitudes en moyen et difficile
+- **Chi chi chành chành** — garder le doigt dans la paume pendant la comptine et le retirer pile au « ập ! »
+- **Chơi chuyền** — lancer la balle, ramasser les baguettes, rattraper après le rebond, de chuyền 1 à chuyền 5
+- **Thả diều** — tirer sur la ficelle selon le vent sans la casser, attraper les étoiles, éviter les oiseaux
+- **Rồng rắn lên mây** — le dialogue traditionnel, puis protéger la queue du dragon contre le médecin
+- **Kéo co** — tirer au rythme du « Dô ta ! »
+
+Les comptines sont de tradition orale ; le code et les dessins sont originaux.
+
 ## Jouer
 
 Ouvre `index.html` dans un navigateur, ou joue en ligne via GitHub Pages. Aucune installation, aucune dépendance : tout est en HTML, CSS et JavaScript.
@@ -71,6 +86,7 @@ Ouvre `index.html` dans un navigateur, ou joue en ligne via GitHub Pages. Aucune
 | `dossiers1.js` … `dossiers3.js` | Affaires du mode enquête |
 | `legende1.js`, `legende2.js` | Légendes du mode enquête |
 | `arcade.js` | Jeux hors ligne : grille, écran de jeu, records et les 14 jeux |
+| `enfance.js` | Les 8 jeux d’enfance du Vietnam |
 | `sw.js` | Copie du site pour jouer sans connexion |
 | `leaderboard.js` | Classement en ligne |
 | `widgets2.js` … `widgets11.js` | Types d'énigmes ajoutés |

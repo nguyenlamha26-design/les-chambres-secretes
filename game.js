@@ -23,7 +23,7 @@
   const fmt = s => { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
   const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
-  let G = null, menuSc = 0, menuLv = 1, menuCat = 'all', menuMode = /enquete|culture|legende/.test(location.hash) ? 'enq' : /horsligne|offline|jeux/.test(location.hash) ? 'arc' : ({ esc: 'esc', arc: 'arc' })[store.get('mt-mode', 'esc')] || 'enq';
+  let G = null, menuSc = 0, menuLv = 1, menuCat = 'all', menuMode = /enquete|culture|legende/.test(location.hash) ? 'enq' : /horsligne|offline|jeux|enfance|tuoitho/.test(location.hash) ? 'arc' : ({ esc: 'esc', arc: 'arc' })[store.get('mt-mode', 'esc')] || 'enq';
   // Catégories des scénarios (un scénario peut en avoir plusieurs) ; « corsé » se déduit de S.hard
   const CATS = [
     ['all', '✨', { fr: 'Tous', en: 'All', vi: 'Tất cả' }],

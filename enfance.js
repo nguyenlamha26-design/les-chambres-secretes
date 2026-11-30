@@ -1,0 +1,548 @@
+// Jeux d'enfance du Vietnam : versions jouables (seul contre l'ordinateur) des jeux de cour et de village.
+// Les comptines citées (Chi chi chành chành, Rồng rắn lên mây…) sont des comptines populaires de tradition orale.
+(() => {
+  'use strict';
+  const A = window.Arcade; if (!A || !A.kit) return;
+  const { add, T, X, u, esc, store, click, beep, rnd, shuffle, lang } = A.kit;
+  const $ = s => document.querySelector(s);
+  const S = {
+    you: T('Toi', 'You', 'Bạn'), cpu: T('Ordi', 'CPU', 'Máy'),
+    reseed: T('{x} n’a plus de pions : 5 pions reposés depuis sa réserve', '{x} has no stones left: 5 stones put back from the reserve', '{x} hết quân: rải lại 5 quân từ phần đã ăn'),
+    endQuan: T('Hết quan, tàn dân : on ramasse les pions', 'Both mandarins taken: the rest is collected', 'Hết quan, tàn dân, thu quân, kéo về'),
+    endSeed: T('Plus de pions à reposer', 'No stones left to sow', 'Không còn quân để rải'),
+    pickDir: T('Semer', 'Sow', 'Rải'),
+    ottReady: T('Choisis ta main', 'Choose your hand', 'Chọn tay của bạn'),
+    tie: T('Égalité, on rejoue !', 'Tie, again!', 'Hòa, chơi lại!'), youRound: T('Point pour toi !', 'Your point!', 'Bạn thắng ván này!'), cpuRound: T('Point pour l’ordi', 'Point to the computer', 'Máy thắng ván này'),
+    firstTo: T('Le premier à 3 points gagne', 'First to 3 points wins', 'Ai được 3 điểm trước sẽ thắng'),
+    hold: T('Pose ton doigt sur la paume et garde-le appuyé', 'Put your finger on the palm and keep it pressed', 'Đặt ngón tay vào lòng bàn tay và giữ nguyên'),
+    early: T('Trop tôt ! Tu as retiré ton doigt avant « ập »', 'Too early! You pulled out before “ập”', 'Rút tay sớm quá!'),
+    caught: T('Attrapé !', 'Caught!', 'Bị bắt rồi!'), escaped: T('Ouf, échappé !', 'Phew, escaped!', 'Thoát rồi!'),
+    rounds: T('Manches', 'Rounds', 'Vòng'), lives: T('Vies', 'Lives', 'Mạng'),
+    toss: T('Lancer la balle', 'Toss the ball', 'Tung bóng'), notEnough: T('Pas assez de baguettes ramassées !', 'Not enough sticks picked up!', 'Chưa nhặt đủ que!'),
+    dropped: T('La balle est tombée !', 'The ball dropped!', 'Rơi bóng rồi!'), notYet: T('Attends le rebond !', 'Wait for the bounce!', 'Chờ bóng nảy đã!'),
+    stage: T('Chuyền {n}', 'Chuyền {n}', 'Chuyền {n}'), pick: T('Ramasse {n} baguette(s), puis rattrape la balle après le rebond', 'Pick up {n} stick(s), then catch the ball after the bounce', 'Nhặt {n} que, rồi bắt bóng sau khi nảy'),
+    kiteStart: T('Appuie et garde appuyé pour tirer sur la ficelle', 'Press and hold to pull the string', 'Nhấn giữ để kéo dây'),
+    snap: T('La ficelle a cassé !', 'The string snapped!', 'Đứt dây rồi!'), fell: T('Le cerf-volant est tombé !', 'The kite fell!', 'Diều rơi rồi!'),
+    wind: T('Vent', 'Wind', 'Gió'), tension: T('Tension', 'Tension', 'Độ căng'),
+    counting: T('Je compte…', 'Counting…', 'Đếm nào…'), seek: T('Prêt ou pas, j’arrive !', 'Ready or not, here I come!', 'Đi tìm đây!'),
+    found: T('Trouvé : {x} !', 'Found {x}!', 'Tìm thấy {x} rồi!'), nobody: T('Personne ici', 'Nobody here', 'Không có ai'),
+    home: T('Le temps est fini : les autres sont rentrés au but', 'Time’s up: the others got home', 'Hết giờ: các bạn đã về đích'),
+    skip: T('Passer ▶', 'Skip ▶', 'Bỏ qua ▶'), chase: T('Protège la queue du dragon !', 'Protect the dragon’s tail!', 'Che cho khúc đuôi!'),
+    tailCaught: T('Le médecin a attrapé la queue !', 'The doctor caught the tail!', 'Thầy thuốc bắt được khúc đuôi!'), roundWon: T('Manche tenue !', 'Round survived!', 'Giữ được đuôi!'),
+    pull: T('TIRE !', 'PULL!', 'KÉO!'), perfect: T('Parfait !', 'Perfect!', 'Chuẩn!'), good: T('Bien', 'Good', 'Tốt'), miss: T('Raté', 'Off beat', 'Lệch nhịp'), spam: T('Trop vite !', 'Too fast!', 'Nhanh quá!'),
+    ready: T('Un, deux, trois…', 'One, two, three…', 'Một, hai, ba…')
+  };
+  const L = (key, p) => { let s = X(S[key]); if (p) for (const n in p) s = s.split('{' + n + '}').join(p[n]); return s; };
+  const who = p => X(p === 1 ? S.you : S.cpu);
+  const canvas = (k, ratio, max = 560) => {
+    const cv = k.add('canvas', 'kcv'), W = Math.max(260, Math.min(max, k.width() - 32)), H = Math.round(W * ratio);
+    cv.width = W * 2; cv.height = H * 2; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    const x = cv.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0);
+    const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+    return { cv, x, W, H, pt };
+  };
+  const tally = id => store.get('mt-arc-' + id, { w: 0, l: 0, d: 0 });
+
+  // ================= Ô ăn quan =================
+  add({ id: 'oan', grp: 'kid', c: ['#f2c46a', '#a8642a'], wide: true, levels: true,
+    name: T('Ô ăn quan', 'Ô ăn quan', 'Ô ăn quan'), sub: T('le jeu des mandarins', 'mandarin squares', ''),
+    help: T('Chacun a 5 cases de 5 petits pions (toi : la rangée du bas). Aux deux bouts, les cases des mandarins (« quan ») contiennent un gros pion qui vaut 10 points. Touche une de tes cases puis un sens (◀ ou ▶ sous le plateau) : tu sèmes ses pions un par un dans ce sens. Après le dernier pion, regarde la case suivante : pleine, tu reprends ses pions et tu continues ; vide, tu manges la case d’après (et tu enchaînes si une case vide suit encore une case pleine) ; une case de mandarin ou deux cases vides : ton tour s’arrête. Si tes 5 cases sont vides, tu dois y reposer 5 pions de ce que tu as mangé. Quand les deux mandarins sont mangés, chacun ramasse les pions de sa rangée : le plus gros total gagne.',
+      'Each player has 5 squares with 5 small stones (yours: the bottom row). At both ends, the mandarin squares (“quan”) hold a big stone worth 10 points. Tap one of your squares, then a direction (◀ or ▶ below the board): you sow its stones one by one in that direction. After the last stone, look at the next square: if it is full, pick up its stones and keep sowing; if it is empty, you capture the square after it (and chain again if another empty square is followed by a full one); a mandarin square or two empty squares end your turn. If your 5 squares are empty, you must put back 5 of the stones you captured. When both mandarins have been captured, each player collects the stones in their row: the highest total wins.',
+      'Mỗi bên có 5 ô dân, mỗi ô 5 quân (bạn ở hàng dưới). Hai đầu là hai ô quan, mỗi ô có một quân quan tính 10 điểm. Chạm một ô của bạn rồi chọn hướng rải (◀ hoặc ▶ dưới bàn). Rải hết quân thì nhìn ô kế tiếp: có quân thì bốc lên rải tiếp; trống thì ăn ô sau nó (và ăn tiếp nếu lại gặp một ô trống rồi một ô có quân); gặp ô quan hoặc hai ô trống liền thì mất lượt. Nếu 5 ô dân của bạn đều trống, phải lấy 5 quân đã ăn để rải lại. Khi hai quan đều bị ăn hết thì hết quan, tàn dân, thu quân, kéo về: ai nhiều điểm hơn thì thắng.'),
+    icon: '<rect x="4" y="30" width="92" height="44" rx="22" fill="#f6e2b0" stroke="#7a4a1a" stroke-width="3"/><path d="M26 30v44M74 30v44M26 52h48M42 30v44M58 30v44" stroke="#7a4a1a" stroke-width="2.5"/><ellipse cx="15" cy="52" rx="7" ry="9" fill="#5a3a2a"/><ellipse cx="85" cy="52" rx="7" ry="9" fill="#5a3a2a"/>' + [[32, 40], [36, 45], [50, 38], [48, 45], [66, 41], [32, 62], [52, 62], [64, 60], [68, 66], [36, 67]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#3a2a1a"/>`).join(''),
+    init(k) {
+      const lvl = k.level(), rec = tally('oan');
+      let St = { b: [0, 5, 5, 5, 5, 5, 0, 5, 5, 5, 5, 5], q: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0], bank: [0, 0, 0], qn: [0, 0, 0] };
+      let turn = 1, busy = false, pick = -1, over = false, hl = -1, hand = 0, cap = -1;
+      const own = p => p === 1 ? [1, 2, 3, 4, 5] : [7, 8, 9, 10, 11];
+      const nxt = (i, d) => (i + d + 12) % 12;
+      const has = (s, i) => s.b[i] > 0 || s.q[i] > 0;
+      const pts = (s, p) => s.bank[p] + 10 * s.qn[p];
+      const clone = s => ({ b: s.b.slice(), q: s.q.slice(), bank: s.bank.slice(), qn: s.qn.slice() });
+      // Joue un coup complet ; avec rec, garde chaque étape pour l'animation.
+      const sim = (s0, p, i, d, recd) => {
+        const s = clone(s0), ev = [], snap = (h, hd, c) => { if (recd) ev.push({ s: clone(s), h, hand: hd, cap: c }); };
+        let hd = s.b[i], pos = i; s.b[i] = 0; snap(i, hd);
+        for (let guard = 0; guard < 400; guard++) {
+          while (hd > 0) { pos = nxt(pos, d); s.b[pos]++; hd--; snap(pos, hd); }
+          const n1 = nxt(pos, d);
+          if (n1 === 0 || n1 === 6) break;
+          if (s.b[n1] > 0) { hd = s.b[n1]; s.b[n1] = 0; pos = n1; snap(n1, hd); continue; }
+          let gap = n1;
+          for (let g2 = 0; g2 < 12; g2++) {
+            const tgt = nxt(gap, d); if (!has(s, tgt)) break;
+            s.bank[p] += s.b[tgt]; s.b[tgt] = 0; if (s.q[tgt]) { s.qn[p] += s.q[tgt]; s.q[tgt] = 0; }
+            snap(tgt, 0, true);
+            gap = nxt(tgt, d); if (has(s, gap)) break;
+          }
+          break;
+        }
+        return { s, ev };
+      };
+      const moves = (s, p) => own(p).filter(i => s.b[i] > 0).flatMap(i => [[i, 1], [i, -1]]);
+      const gain = (s, p, m) => { const r = sim(s, p, m[0], m[1]); return [r.s, pts(r.s, p) - pts(s, p)]; };
+      const cpuPick = () => {
+        const ms = moves(St, 2); if (lvl === 0 && Math.random() < .55) return ms[rnd(ms.length)];
+        let best = ms[0], bv = -1e9;
+        for (const m of ms) { const [s1, g] = gain(St, 2, m); let v = g;
+          if (lvl === 2) { let worst = 0; for (const o of moves(s1, 1)) worst = Math.max(worst, gain(s1, 1, o)[1]); v = g - worst * .9; }
+          v += Math.random() * .6; if (v > bv) { bv = v; best = m; } }
+        return best;
+      };
+      const box = k.add('div', 'oan'), dirs = k.add('div', 'arcrow oandir');
+      dirs.innerHTML = `<button class="abtn gold" data-d="-1">◀ ${esc(L('pickDir'))}</button><button class="abtn gold" data-d="1">${esc(L('pickDir'))} ▶</button>`;
+      dirs.onclick = e => { const b = e.target.closest('[data-d]'); if (!b || busy || over || turn !== 1 || pick < 0) return; const i = pick; pick = -1; click(); play(1, i, +b.dataset.d); };
+      const dots = (n, i) => { let h = ''; const m = Math.min(n, 24); for (let j = 0; j < m; j++) { const a = i * 1.7 + j * 2.39996, r = 6 + 30 * Math.sqrt((j + .5) / Math.max(m, 7)); h += `<i style="left:${50 + r * Math.cos(a)}%;top:${50 + r * .8 * Math.sin(a)}%"></i>`; } return h; };
+      const render = () => {
+        box.innerHTML = [...Array(12).keys()].map(i => {
+          const quan = i === 0 || i === 6, mine = i >= 1 && i <= 5, area = quan ? `grid-row:1/3;grid-column:${i === 0 ? 1 : 7}` : mine ? `grid-row:2;grid-column:${i + 1}` : `grid-row:1;grid-column:${13 - i}`;
+          const can = mine && turn === 1 && !busy && !over && St.b[i] > 0;
+          return `<button data-i="${i}" style="${area}" class="o${quan ? ' quan ' + (i === 0 ? 'ql' : 'qr') : mine ? ' me' : ' op'}${can ? ' can' : ''}${i === pick ? ' pk' : ''}${i === hl ? ' hl' : ''}${i === cap ? ' cap' : ''}">
+            ${St.q[i] ? '<b class="big"></b>' : ''}<span class="st">${dots(St.b[i], i)}</span><em>${St.b[i]}</em></button>`; }).join('');
+        dirs.hidden = pick < 0;
+        k.stat(`🧑 <b>${pts(St, 1)}</b> · 🤖 <b>${pts(St, 2)}</b>`);
+        k.side(over ? '' : busy ? (hand ? `✋ ${hand}` : '…') : turn === 1 ? u('yourTurn') : u('thinking'));
+      };
+      const finish = why => {
+        over = true; [1, 2].forEach(p => own(p).forEach(i => { St.bank[p] += St.b[i]; St.b[i] = 0; })); render();
+        const a = pts(St, 1), z = pts(St, 2); if (a > z) rec.w++; else if (a < z) rec.l++; else rec.d++; store.set('mt-arc-oan', rec);
+        k.end(a > z ? true : a < z ? false : null, `${why} · ${a} – ${z} · ${u('wins')} ${rec.w}/${rec.w + rec.l + rec.d}`);
+      };
+      const after = p => {
+        if (!has(St, 0) && !has(St, 6)) return finish(L('endQuan'));
+        const o = 3 - p; turn = o;
+        if (own(o).every(i => !St.b[i])) {
+          if (St.bank[o] >= 5) { St.bank[o] -= 5; own(o).forEach(i => { St.b[i] = 1; }); k.toast(L('reseed', { x: who(o) })); }
+          else return finish(L('endSeed'));
+        }
+        render();
+        if (o === 2) k.later(() => { const m = cpuPick(); play(2, m[0], m[1]); }, 700);
+      };
+      const play = (p, i, d) => {
+        busy = true; const r = sim(St, p, i, d, true); let n = 0;
+        const step = () => {
+          if (n >= r.ev.length) { St = r.s; hl = -1; cap = -1; hand = 0; busy = false; return after(p); }
+          const e = r.ev[n++]; St = e.s; hl = e.h; hand = e.hand; cap = e.cap ? e.h : -1;
+          beep(e.cap ? 880 : 260 + (n % 6) * 35, e.cap ? .14 : .03, e.cap ? 'triangle' : 'sine', .035); render();
+          k.later(step, e.cap ? 560 : 210);
+        };
+        step();
+      };
+      box.onclick = e => {
+        if (busy || over || turn !== 1) return;
+                const c = e.target.closest('[data-i]'); if (!c) return; const i = +c.dataset.i;
+        if (i < 1 || i > 5 || !St.b[i]) { pick = -1; return render(); }
+        pick = pick === i ? -1 : i; click(); render();
+      };
+      k.key(e => { if (busy || over || turn !== 1) return; if (/^[1-5]$/.test(e.key) && St.b[+e.key]) { pick = +e.key; render(); }
+        else if (pick >= 0 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); const i = pick; pick = -1; play(1, i, e.key === 'ArrowLeft' ? -1 : 1); } });
+      render();
+    } });
+
+  // ================= Oẳn tù tì =================
+  const HANDS = [{ e: '✊', n: T('Pierre', 'Rock', 'Búa'), v: 'búa' }, { e: '✋', n: T('Feuille', 'Paper', 'Bao'), v: 'bao' }, { e: '✌️', n: T('Ciseaux', 'Scissors', 'Kéo'), v: 'kéo' }];
+  const beats = (a, b) => (a === 0 && b === 2) || (a === 1 && b === 0) || (a === 2 && b === 1);
+  add({ id: 'ott', grp: 'kid', c: ['#ff9a6a', '#d0402a'], levels: true, best: 'high', fmt: v => `${v} 🔥`,
+    name: T('Oẳn tù tì', 'Oẳn tù tì', 'Oẳn tù tì'), sub: T('pierre-feuille-ciseaux', 'rock-paper-scissors', 'búa – bao – kéo'),
+    help: T('Choisis ta main, puis tout le monde chante « Oẳn tù tì, ra cái gì, ra cái này ! » et montre sa main. La pierre (búa) casse les ciseaux, la feuille (bao) enveloppe la pierre, les ciseaux (kéo) coupent la feuille. Le premier à 3 points gagne. Attention : en moyen et difficile, l’ordinateur repère tes habitudes.', 'Choose your hand, then everyone sings “Oẳn tù tì, ra cái gì, ra cái này!” and shows their hand. Rock (búa) breaks scissors, paper (bao) wraps rock, scissors (kéo) cut paper. First to 3 points wins. Careful: on medium and hard, the computer learns your habits.', 'Chọn tay, rồi cùng hô “Oẳn tù tì, ra cái gì, ra cái này!” và ra tay. Búa đập kéo, bao bọc búa, kéo cắt bao. Ai được 3 điểm trước thì thắng. Cẩn thận: ở mức vừa và khó, máy sẽ đoán thói quen của bạn.'),
+    icon: '<circle cx="50" cy="50" r="40" fill="#fff3e0"/><text x="30" y="46" font-size="30" text-anchor="middle">✊</text><text x="70" y="46" font-size="30" text-anchor="middle">✋</text><text x="50" y="84" font-size="30" text-anchor="middle">✌️</text>',
+    init(k) {
+      const lvl = k.level(); let me = 0, cp = 0, busy = false; const hist = [];
+      const stage = k.add('div', 'ott');
+      stage.innerHTML = `<div class="ottside cpu"><small>🤖 ${esc(X(S.cpu))}</small><span class="hw"><span class="hand" id="oCpu">✊</span></span></div>
+        <div class="ottmid"><p class="chant" id="oChant">${esc(L('ottReady'))}</p><p class="res" id="oRes">${esc(L('firstTo'))}</p></div>
+        <div class="ottside you"><span class="hw"><span class="hand" id="oMe">✊</span></span><small>🧑 ${esc(X(S.you))}</small></div>`;
+      const pad = k.add('div', 'ottpad');
+      pad.innerHTML = HANDS.map((h, i) => `<button data-h="${i}"><span>${h.e}</span><b>${esc(X(h.n))}</b>${lang() !== 'vi' ? `<small>${h.v}</small>` : ''}</button>`).join('');
+      const stat = () => k.stat(`🧑 <b>${me}</b> – <b>${cp}</b> 🤖`);
+      const cpuChoice = () => {
+        if (lvl === 0 || hist.length < 2) return rnd(3);
+        const last = hist[hist.length - 1], cnt = [0, 0, 0];
+        for (let i = 1; i < hist.length; i++) if (hist[i - 1] === last) cnt[hist[i]] += 1;
+        hist.forEach(h => { cnt[h] += .3; });
+        const pred = cnt.indexOf(Math.max(...cnt));
+        return Math.random() < (lvl === 1 ? .5 : .72) ? (pred + 1) % 3 : rnd(3);
+      };
+      pad.onclick = e => {
+        const b = e.target.closest('[data-h]'); if (!b || busy) return; busy = true; pad.classList.add('off');
+        const h = +b.dataset.h, c = cpuChoice(); hist.push(h);
+        $('#oMe').textContent = $('#oCpu').textContent = '✊'; $('#oRes').textContent = ''; stage.classList.add('shake');
+        ['Oẳn tù tì!', 'Ra cái gì?', 'Ra cái này!'].forEach((w, n) => k.later(() => { $('#oChant').textContent = w; beep(420 + n * 130, .09, 'square', .04); }, n * 430));
+        k.later(() => {
+          stage.classList.remove('shake'); $('#oMe').textContent = HANDS[h].e; $('#oCpu').textContent = HANDS[c].e;
+          let msg; if (h === c) msg = L('tie'); else if (beats(h, c)) { me++; msg = L('youRound'); beep(760, .12, 'triangle', .05); } else { cp++; msg = L('cpuRound'); beep(200, .15, 'sawtooth', .04); }
+          $('#oRes').innerHTML = `${HANDS[h].e} ${esc(X(HANDS[h].n))} <b>${h === c ? '=' : beats(h, c) ? '›' : '‹'}</b> ${esc(X(HANDS[c].n))} ${HANDS[c].e}<br><strong>${esc(msg)}</strong>`;
+          stat(); busy = false; pad.classList.remove('off');
+          if (me === 3 || cp === 3) {
+            busy = true; const st = me === 3 ? store.get('mt-arc-ott-s', 0) + 1 : 0; store.set('mt-arc-ott-s', st); if (st) k.high(st);
+            k.end(me === 3, `${me} – ${cp} · ${u('streak')} ${st}`);
+          }
+        }, 3 * 430 + 120);
+      };
+      k.key(e => { const i = { 1: 0, 2: 1, 3: 2 }[e.key]; if (i != null) pad.querySelectorAll('button')[i].click(); });
+      stat(); k.side(u('streak') + ' <b>' + store.get('mt-arc-ott-s', 0) + '</b>');
+    } });
+
+  // ================= Chi chi chành chành =================
+  const CHI = [['Chi', 'chi', 'chành', 'chành'], ['Cái', 'đanh', 'thổi', 'lửa'], ['Con', 'ngựa', 'chết', 'trương'], ['Ba', 'vương', 'ngũ', 'đế'], ['Chấp', 'chế', 'đi', 'tìm']];
+  add({ id: 'chichi', grp: 'kid', c: ['#ffd07a', '#e0782a'], best: 'high',
+    name: T('Chi chi chành chành', 'Chi chi chành chành', 'Chi chi chành chành'), sub: T('attrape-doigt', 'finger catch', ''),
+    help: T('Garde ton doigt posé sur la paume (doigt sur l’écran, ou barre d’espace enfoncée) pendant que la comptine se chante. Au mot « ập ! », la main se referme : retire ton doigt juste à temps ! Le retirer avant « ập » compte comme une faute, et le meneur fait parfois durer « ù à ù… » pour te piéger. Chaque manche va un peu plus vite. Trois vies.', 'Keep your finger on the palm (finger on the screen, or hold the space bar) while the rhyme is sung. On the word “ập!”, the hand snaps shut: pull your finger out just in time! Pulling out before “ập” is a fault, and the leader sometimes stretches “ù à ù…” to trick you. Each round is a little faster. Three lives.', 'Giữ ngón tay trong lòng bàn tay (chạm giữ màn hình, hoặc giữ phím cách) trong lúc hát đồng dao. Đến tiếng “ập!” bàn tay sẽ nắm lại: rút tay thật nhanh! Rút trước tiếng “ập” là phạm luật, và người cầm cái đôi khi kéo dài “ù à ù…” để lừa bạn. Mỗi vòng nhanh hơn một chút. Có ba mạng.'),
+    icon: '<circle cx="50" cy="50" r="42" fill="#fff0d0"/><g fill="#f0b888" stroke="#b07040" stroke-width="2"><ellipse cx="50" cy="62" rx="22" ry="18"/><rect x="28" y="26" width="9" height="30" rx="4.5"/><rect x="39" y="18" width="9" height="34" rx="4.5"/><rect x="50" y="18" width="9" height="34" rx="4.5"/><rect x="61" y="24" width="9" height="30" rx="4.5"/><rect x="70" y="48" width="9" height="22" rx="4.5" transform="rotate(-40 74 60)"/></g><text x="52" y="72" font-size="22" text-anchor="middle">👇</text>',
+    init(k) {
+      let lives = 3, round = 0, state = 'wait', held = false, tok = 0, tAp = 0;
+      const stage = k.add('div', 'chi');
+      stage.innerHTML = `<div class="rhyme" id="cRh"></div>
+        <div class="palm" id="cPalm"><svg viewBox="0 0 200 200"><g class="fing">${[[44, 40, -16], [72, 22, -6], [102, 18, 4], [130, 28, 13]].map(([x, y, r]) => `<rect x="${x}" y="${y}" width="24" height="82" rx="12" transform="rotate(${r} ${x + 12} 120)"/>`).join('')}</g><rect class="thumb" x="150" y="96" width="24" height="64" rx="12" transform="rotate(-52 160 150)"/><ellipse cx="102" cy="138" rx="60" ry="48"/><path d="M70 130q30 16 64 0M74 150q28 10 54 0" fill="none" stroke="#c07a4a" stroke-width="3" stroke-linecap="round"/></svg><span class="finger">👇</span></div>
+        <p class="chimsg" id="cMsg"></p>`;
+      const palm = $('#cPalm'), msg = t => { $('#cMsg').textContent = t; };
+      let words = [];
+      const drawRhyme = cur => { let n = 0; $('#cRh').innerHTML = words.map(line => `<span class="cline">${line.map(w => { const j = n++; return `<i class="${j === cur ? 'on' : j < cur ? 'past' : ''}">${esc(w)}</i>`; }).join(' ')}</span>`).join(''); };
+      const stat = () => { k.stat(`${X(S.rounds)} <b>${round}</b>`); k.side('❤️'.repeat(lives) + '🖤'.repeat(3 - lives)); };
+      const setHeld = v => { held = v; palm.classList.toggle('held', v); };
+      const close = () => palm.classList.add('closed');
+      const result = (ok, text) => {
+        state = 'res'; tok++; close();
+        if (ok) { round++; k.high(round); beep(880, .12, 'triangle', .05); } else { lives--; beep(150, .3, 'sawtooth', .06); }
+        msg(text); stat();
+        if (!lives) return k.later(() => k.end(false, `${X(S.rounds)} : ${round}`), 700);
+        k.later(() => { palm.classList.remove('closed'); state = 'wait'; msg(L('hold')); words = CHI; drawRhyme(-1); if (held) start(); }, 1500);
+      };
+      const start = () => {
+        if (state !== 'wait' || !held) return; state = 'chant'; const my = ++tok; msg('');
+        const fakes = round < 2 ? 0 : rnd(Math.min(3, 1 + (round >> 1)));
+        let last = ['Ù', 'à', 'ù']; for (let i = 0; i < fakes; i++) last = last.concat(['…', 'ù', 'à', 'ù']);
+        words = CHI.concat([last.concat(['ập!'])]);
+        const flat = words.flat(), base = Math.max(200, 330 - round * 12);
+        let t = 500;
+        flat.forEach((w, n) => {
+          const isAp = n === flat.length - 1;
+          k.later(() => {
+            if (tok !== my) return; drawRhyme(n);
+            if (isAp) { tAp = performance.now(); state = 'snap'; beep(990, .08, 'square', .06); const win = Math.max(240, 620 - round * 30);
+              k.later(() => { if (tok === my && state === 'snap') result(false, L('caught')); }, win); }
+            else if (w !== '…') beep(w === 'ù' || w === 'Ù' || w === 'à' ? 330 : 520, .05, 'triangle', .03);
+          }, t);
+          t += (w === '…' ? base * (1.4 + Math.random()) : base * (.85 + Math.random() * .3)) + (n >= flat.length - 5 && Math.random() < .3 ? base * .8 : 0);
+        });
+      };
+      const press = () => { if (held) return; setHeld(true); if (state === 'wait') k.later(start, 450); };
+      const release = () => { if (!held) return; setHeld(false);
+        if (state === 'chant') result(false, L('early'));
+        else if (state === 'snap') result(true, `${L('escaped')} (${Math.round(performance.now() - tAp)} ms)`); };
+      k.on(palm, 'pointerdown', e => { e.preventDefault(); press(); });
+      k.on(window, 'pointerup', release); k.on(window, 'pointercancel', release);
+      k.key(e => { if (e.key === ' ') { e.preventDefault(); if (!e.repeat) press(); } });
+      k.keyup(e => { if (e.key === ' ') release(); });
+      words = CHI; drawRhyme(-1); msg(L('hold')); stat();
+    } });
+
+  // ================= Chơi chuyền =================
+  add({ id: 'chuyen', grp: 'kid', c: ['#9ad870', '#3a8a4a'], best: 'high', fmt: v => `Chuyền ${v}`,
+    name: T('Chơi chuyền', 'Chơi chuyền', 'Chơi chuyền'), sub: T('les baguettes et la balle', 'sticks and ball', ''),
+    help: T('Lance la balle, ramasse vite le bon nombre de baguettes sur la natte, puis rattrape la balle après son rebond (avant qu’elle ne retombe une seconde fois). « Chuyền 1 » : une baguette par lancer, « Chuyền 2 » : deux… Quand la natte est vide, on passe au chuyền suivant, jusqu’à 5. Trois vies.', 'Toss the ball, quickly pick up the right number of sticks from the mat, then catch the ball after its bounce (before it lands a second time). “Chuyền 1”: one stick per toss, “Chuyền 2”: two… When the mat is empty you move to the next chuyền, up to 5. Three lives.', 'Tung bóng, nhặt nhanh đúng số que trên chiếu, rồi bắt bóng sau khi bóng nảy (trước khi bóng rơi xuống lần nữa). Chuyền một: mỗi lần nhặt một que, chuyền hai: hai que… Nhặt hết que thì sang chuyền tiếp theo, đến chuyền năm. Có ba mạng.'),
+    icon: '<rect x="8" y="40" width="84" height="52" rx="6" fill="#f0d898"/><path d="M8 52h84M8 64h84M8 76h84" stroke="#d8b868" stroke-width="2"/><g stroke="#8a5a2a" stroke-width="4" stroke-linecap="round"><path d="M20 82l26-18M30 86l30-8M52 70l30 12M58 84l26-22"/></g><circle cx="62" cy="22" r="12" fill="#e84a3a"/><circle cx="58" cy="18" r="4" fill="#fff8"/>',
+    init(k) {
+      const NS = 10; let tossNeed = 1, stage = 1, lives = 3, sticks = [], held = 0, picked = [], state = 'idle', t0 = 0;
+      const sc = k.add('div', 'chuyen'), bar = k.add('div', 'arcrow');
+      sc.innerHTML = '<div class="mat"></div><div class="pile" id="cvPile"></div><div class="shadow" id="cvSh"></div><button class="ball" id="cvBall" aria-label="ball"><i></i></button><p class="cvmsg" id="cvMsg"></p>';
+      bar.innerHTML = `<button class="abtn gold" id="cvToss">🎾 ${esc(L('toss'))}</button>`;
+      const ball = $('#cvBall'), sh = $('#cvSh'), msg = t => { $('#cvMsg').textContent = t; };
+      const need = () => state === 'idle' ? Math.min(stage, sticks.filter(s => !s.taken).length) : tossNeed;
+      const scatter = () => {
+        sc.querySelectorAll('.que').forEach(e => e.remove()); sticks = [];
+        for (let i = 0; i < NS; i++) { const s = { x: 12 + Math.random() * 64, y: 48 + Math.random() * 34, r: rnd(180), taken: false, el: document.createElement('button') };
+          s.el.className = 'que'; s.el.innerHTML = '<i></i>'; s.el.style.cssText = `left:${s.x}%;top:${s.y}%;transform:translate(-50%,-50%) rotate(${s.r}deg)`; s.el.onpointerdown = e => { e.preventDefault(); take(s); }; sc.appendChild(s.el); sticks.push(s); }
+      };
+      const stat = () => { k.stat(`<b>${L('stage', { n: stage })}</b> · ${picked.length}/${need() || stage}`); k.side('❤️'.repeat(lives) + '🖤'.repeat(3 - lives)); $('#cvPile').textContent = held ? '🥢 × ' + held : ''; };
+      const take = s => {
+        sync(); if (s.taken || (state !== 'up' && state !== 'bounce')) return;
+        if (picked.length >= need()) { beep(160, .05, 'square', .02); return; }
+        s.taken = true; picked.push(s); s.el.classList.add('gone'); beep(640 + picked.length * 60, .04, 'triangle', .03); stat();
+      };
+      // Trajectoire : montée puis descente jusqu'à la natte (A), puis rebond (B).
+      const geo = () => { const H = sc.clientHeight; return { hand: H * .82, mat: H * .74, topA: H * .74 - Math.min(250, H * .78), topB: H * .74 - H * .34 }; };
+      const TA = () => Math.max(.78, 1.2 - stage * .07), TB = () => Math.max(.62, .95 - stage * .05);
+      const ballY = t => { const g = geo(), a = TA(), b = TB();
+        if (t < a) { const s = t / a, mid = g.topA; return (1 - s) * (1 - s) * g.hand + 2 * (1 - s) * s * (2 * mid - (g.hand + g.mat) / 2) + s * s * g.mat; }
+        const s = Math.min(1, (t - a) / b); return g.mat - (g.mat - g.topB) * 4 * s * (1 - s); };
+      const place = y => { ball.style.transform = `translate(-50%,${y - 28}px)`; const g = geo(), d = Math.max(0, Math.min(1, (g.mat - y) / (g.mat - g.topA))); sh.style.transform = `translate(-50%,0) scale(${1 - d * .6})`; sh.style.opacity = 1 - d * .7; };
+      const fail = why => {
+        state = 'idle'; lives--; beep(140, .3, 'sawtooth', .06); msg(why);
+        picked.forEach(s => { s.taken = false; s.el.classList.remove('gone'); }); picked = []; place(geo().hand); stat();
+        if (!lives) k.later(() => k.end(false, `${L('stage', { n: stage })}`), 500);
+      };
+      const toss = () => { if (state !== 'idle' || !lives) return; tossNeed = need(); state = 'up'; t0 = performance.now(); picked = []; msg(L('pick', { n: need() })); beep(500, .05, 'sine', .04); stat(); };
+      const sync = () => { if (state === 'idle') return; const t = (performance.now() - t0) / 1000; if (state === 'up' && t >= TA()) { state = 'bounce'; beep(180, .06, 'triangle', .06); } if (state === 'bounce' && t >= TA() + TB()) { place(geo().mat); fail(L('dropped')); } };
+      const catchBall = () => {
+        const was = state; sync(); if (was !== 'idle' && state === 'idle') return;
+        if (state === 'idle') return toss();
+        if (state === 'up') { msg(L('notYet')); beep(200, .05, 'square', .02); return; }
+        if (state !== 'bounce') return;
+        if (picked.length < need()) return fail(L('notEnough'));
+        state = 'idle'; held += picked.length; picked = []; beep(780, .08, 'triangle', .05); place(geo().hand);
+        if (sticks.every(s => s.taken)) {
+          if (stage >= 5) { stat(); k.high(5); return k.end(true, L('stage', { n: 5 }) + ' ✔'); }
+          k.high(stage); stage++; held = 0; k.toast(L('stage', { n: stage })); scatter();
+        }
+        msg(''); stat();
+      };
+      k.frame(now => {
+        if (state === 'idle') return; sync(); if (state !== 'idle') place(ballY((now - t0) / 1000));
+      });
+      ball.onpointerdown = e => { e.preventDefault(); catchBall(); };
+      $('#cvToss').onclick = () => { click(); if (state === 'idle') toss(); else catchBall(); };
+      k.key(e => { if (e.key === ' ') { e.preventDefault(); catchBall(); } });
+      scatter(); place(geo().hand); stat(); msg(L('pick', { n: need() }));
+    } });
+
+  // ================= Thả diều =================
+  add({ id: 'dieu', grp: 'kid', c: ['#7ac8ff', '#2a6ad0'], best: 'high', fmt: v => `${v} ⭐`,
+    name: T('Thả diều', 'Thả diều', 'Thả diều'), sub: T('le cerf-volant', 'kite flying', ''),
+    help: T('Garde appuyé (doigt, souris ou barre d’espace) pour tirer sur la ficelle : le cerf-volant monte, surtout quand le vent souffle fort. Relâche pour donner du mou : il redescend doucement. Mais tirer trop longtemps dans un vent fort fait monter la tension : si elle atteint le rouge, la ficelle casse ! Attrape les étoiles et évite les oiseaux (trois vies).', 'Hold (finger, mouse or space bar) to pull the string: the kite climbs, especially when the wind is strong. Let go to give slack: it drifts down gently. But pulling too long in a strong wind raises the tension: if it reaches red, the string snaps! Catch the stars and avoid the birds (three lives).', 'Nhấn giữ (ngón tay, chuột hoặc phím cách) để kéo dây: diều bay lên, nhất là khi gió mạnh. Thả ra để nới dây: diều từ từ hạ xuống. Nhưng kéo lâu trong gió mạnh thì dây càng căng: căng đến vạch đỏ là đứt dây! Hãy hứng các ngôi sao và tránh đàn chim (ba mạng).'),
+    icon: '<rect x="4" y="4" width="92" height="92" rx="14" fill="#bfe6ff"/><path d="M60 10L80 34 60 58 40 34z" fill="#e8403a" stroke="#7a1a1a" stroke-width="2"/><path d="M60 10v48M40 34h40" stroke="#7a1a1a" stroke-width="2"/><path d="M60 58q-6 10 2 18t-4 18" stroke="#f6c82a" stroke-width="3" fill="none"/><path d="M58 58Q30 70 12 92" stroke="#fff" stroke-width="1.5" fill="none"/>',
+    init(k) {
+      const { cv, x, W, H } = canvas(k, .66);
+      const G = H * .84, kx = W * .62; let h = .4, vh = 0, Tn = 0, pull = false, started = false, alive = true, lives = 3, stars = 0, items = [], t = 0, last = 0, spawn = 0, inv = 0, snapT = 0, gust = 0;
+      const clouds = [...Array(5)].map(() => ({ x: Math.random() * W, y: H * (.08 + Math.random() * .4), s: .6 + Math.random() * .8 }));
+      const ky = () => H * .07 + (1 - h) * (G - H * .14);
+      const wind = () => Math.max(.2, .78 + .32 * Math.sin(t * .63) + .18 * Math.sin(t * 1.9 + 1) + gust);
+      const draw = w => {
+        const sky = x.createLinearGradient(0, 0, 0, G); sky.addColorStop(0, '#5ab4f0'); sky.addColorStop(1, '#ffeec8'); x.fillStyle = sky; x.fillRect(0, 0, W, H);
+        x.fillStyle = '#fff6c0'; x.beginPath(); x.arc(W * .85, H * .14, H * .07, 0, 7); x.fill();
+        x.fillStyle = '#ffffffd8'; clouds.forEach(c => { x.beginPath(); x.ellipse(c.x, c.y, 34 * c.s, 12 * c.s, 0, 0, 7); x.ellipse(c.x + 18 * c.s, c.y - 8 * c.s, 20 * c.s, 12 * c.s, 0, 0, 7); x.fill(); });
+        x.fillStyle = '#7ac050'; x.fillRect(0, G, W, H - G); x.strokeStyle = '#5aa038'; x.lineWidth = 2; for (let i = 0; i < W; i += 14) { x.beginPath(); x.moveTo(i + (t * 8 % 14), G + 4); x.lineTo(i + (t * 8 % 14) - 3, H); x.stroke(); }
+        // l'enfant
+        const bx = W * .1, by = G; x.fillStyle = '#2a4aa0'; x.fillRect(bx - 6, by - 26, 12, 18); x.fillStyle = '#f0c090'; x.beginPath(); x.arc(bx, by - 33, 7, 0, 7); x.fill(); x.fillStyle = '#222'; x.beginPath(); x.arc(bx, by - 35, 7, Math.PI, 0); x.fill();
+        x.strokeStyle = '#3a2a1a'; x.lineWidth = 3; x.beginPath(); x.moveTo(bx - 4, by - 8); x.lineTo(bx - 6, by); x.moveTo(bx + 4, by - 8); x.lineTo(bx + 6, by); x.moveTo(bx + 5, by - 22); x.lineTo(bx + 14, by - 28); x.stroke();
+        // la ficelle
+        const yk = ky(); if (!snapT) { x.strokeStyle = '#fffd'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(bx + 14, by - 28); x.quadraticCurveTo((bx + kx) / 2, (by + yk) / 2 + (1 - Tn) * H * .22, kx, yk + 18); x.stroke(); }
+        // les objets
+        items.forEach(it => { if (it.k === 's') { x.fillStyle = '#ffd23a'; x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 6 : 14, a = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(it.x + r * Math.cos(a), it.y + r * Math.sin(a)); } x.fill(); }
+          else { x.strokeStyle = '#333'; x.lineWidth = 2.5; const f = Math.sin(t * 12 + it.x) * 5; x.beginPath(); x.moveTo(it.x - 12, it.y - f); x.quadraticCurveTo(it.x - 5, it.y - 6, it.x, it.y); x.quadraticCurveTo(it.x + 5, it.y - 6, it.x + 12, it.y - f); x.stroke(); } });
+        // le cerf-volant
+        if (!(inv > 0 && Math.floor(t * 10) % 2)) {
+          x.save(); x.translate(kx, yk); x.rotate(Math.max(-.4, Math.min(.4, vh * .8)) + Math.sin(t * 3) * .05);
+          x.fillStyle = '#e8403a'; x.beginPath(); x.moveTo(0, -20); x.lineTo(16, 0); x.lineTo(0, 22); x.lineTo(-16, 0); x.closePath(); x.fill();
+          x.fillStyle = '#f6c82a'; x.beginPath(); x.moveTo(0, -20); x.lineTo(16, 0); x.lineTo(0, 0); x.closePath(); x.fill(); x.beginPath(); x.moveTo(0, 22); x.lineTo(-16, 0); x.lineTo(0, 0); x.closePath(); x.fill();
+          x.strokeStyle = '#7a1a1a'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(0, -20); x.lineTo(0, 22); x.moveTo(-16, 0); x.lineTo(16, 0); x.stroke();
+          x.strokeStyle = '#f6c82a'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(0, 22); for (let i = 1; i < 8; i++) x.lineTo(-i * 4 - 2, 22 + i * 6 + Math.sin(t * 8 + i) * 4); x.stroke(); x.restore();
+        }
+        // vent et tension
+        const bar = (lbl, v, y, col) => { x.fillStyle = '#0007'; x.fillRect(6, y - 1, 205, 18); x.fillStyle = col; x.fillRect(10, y + 2, 116 * Math.min(1, v), 12); x.fillStyle = '#fff'; x.font = '600 11px sans-serif'; x.fillText(lbl, 134, y + 12); };
+        bar('💨 ' + X(S.wind), w / 1.4, 8, '#9ad8ff'); bar('🧵 ' + X(S.tension), Tn, 28, Tn > .75 ? '#ff4a3a' : Tn > .5 ? '#ffb02a' : '#7ad860');
+        if (!started) { x.fillStyle = '#0008'; x.fillRect(0, H / 2 - 22, W, 44); x.fillStyle = '#fff'; x.font = '700 15px sans-serif'; x.textAlign = 'center'; x.fillText(L('kiteStart'), W / 2, H / 2 + 5); x.textAlign = 'left'; }
+      };
+      const stat = () => { k.stat(`⭐ <b>${stars}</b>`); k.side('❤️'.repeat(lives) + '🖤'.repeat(Math.max(0, 3 - lives))); };
+      const die = why => { alive = false; beep(120, .5, 'sawtooth', .07); k.later(() => k.end(false, `${why} · ⭐ ${stars}`), 700); };
+      k.frame(now => {
+        const dt = Math.min(.05, last ? (now - last) / 1000 : 0); last = now; if (!started || !alive) { if (!last || !alive) draw(wind()); else draw(wind()); if (!alive && snapT) { h += .4 * dt; } return; }
+        t += dt; if (Math.random() < dt * .25) gust = (Math.random() - .3) * .5; gust *= Math.pow(.6, dt);
+        const w = wind();
+        vh += (pull ? (w * 1.05 - .3) : (-.42 + w * .22)) * dt * 1.3; vh *= Math.pow(.35, dt); h += vh * dt;
+        Tn += pull ? (w - .55) * .85 * dt : -.75 * dt; if (h >= 1) { h = 1; vh = Math.min(0, vh); if (pull) Tn += .25 * dt; } Tn = Math.max(0, Tn);
+        if (Tn >= 1) { snapT = 1; return die(L('snap')); }
+        if (h <= 0) { h = 0; return die(L('fell')); }
+        const sp = W * (.24 + t * .003); spawn -= dt;
+        if (spawn <= 0) { spawn = .9 + Math.random() * .7; items.push({ k: Math.random() < .68 ? 's' : 'b', x: W + 20, y: H * (.08 + Math.random() * .7) }); }
+        const yk = ky(); inv = Math.max(0, inv - dt);
+        items = items.filter(it => { it.x -= sp * dt * (it.k === 'b' ? 1.3 : 1); if (it.k === 'b') it.y += Math.sin(t * 2 + it.x * .02) * 18 * dt;
+          if (Math.hypot(it.x - kx, it.y - yk) < 22) { if (it.k === 's') { stars++; k.high(stars); beep(1050, .08, 'triangle', .04); stat(); return false; }
+            if (!inv) { lives--; inv = 1.6; vh = -.4; beep(200, .2, 'square', .05); stat(); if (!lives) die('🐦'); return false; } }
+          return it.x > -30; });
+        clouds.forEach(c => { c.x -= sp * .2 * c.s * dt; if (c.x < -60) c.x = W + 60; });
+        draw(w);
+      });
+      const on = v => { if (!alive) return; pull = v; if (v && !started) started = true; };
+      k.on(cv, 'pointerdown', e => { e.preventDefault(); on(true); }); k.on(window, 'pointerup', () => on(false)); k.on(window, 'pointercancel', () => on(false));
+      cv.style.touchAction = 'none';
+      k.key(e => { if (e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); on(true); } });
+      k.keyup(e => { if (e.key === ' ' || e.key === 'ArrowUp') on(false); });
+      stat();
+    } });
+
+  // ================= Trốn tìm =================
+  const SPOTS = [['🌳', T('le banian', 'the banyan tree', 'cây đa')], ['🎋', T('les bambous', 'the bamboo', 'bụi tre')], ['🌾', T('la meule de paille', 'the haystack', 'đống rơm')], ['🏺', T('la jarre', 'the water jar', 'chum nước')], ['🐃', T('le buffle', 'the buffalo', 'con trâu')], ['🛖', T('la cuisine', 'the kitchen hut', 'chái bếp')], ['🧺', T('le grand panier', 'the big basket', 'cái nong')], ['🪵', T('le tas de bois', 'the woodpile', 'đống củi')], ['🛶', T('la barque', 'the boat', 'con thuyền')], ['🌺', T('le massif de fleurs', 'the flower bush', 'bụi hoa')], ['🪨', T('le gros rocher', 'the big rock', 'hòn đá')], ['🏠', T('le coin de la maison', 'the house corner', 'góc nhà')], ['🐓', T('le poulailler', 'the henhouse', 'chuồng gà')], ['🌴', T('le cocotier', 'the coconut tree', 'cây dừa')]];
+  const KIDS = [['👦', 'Tí'], ['👧', 'Na'], ['🧒', 'Tèo'], ['👦', 'Bin'], ['👧', 'Bống'], ['🧒', 'Mít']];
+  const COUNT = ['năm', 'mười', 'mười lăm', 'hai mươi', 'hai lăm', 'ba mươi', 'ba lăm', 'bốn mươi', 'bốn lăm', 'năm mươi', 'năm lăm', 'sáu mươi', 'sáu lăm', 'bảy mươi', 'bảy lăm', 'tám mươi', 'tám lăm', 'chín mươi', 'chín lăm', 'một trăm'];
+  add({ id: 'tron', grp: 'kid', c: ['#8ad06a', '#2a7a5a'], levels: true, best: 'low', fmt: v => `${v} s`,
+    name: T('Trốn tìm', 'Trốn tìm', 'Trốn tìm'), sub: T('cache-cache', 'hide and seek', ''),
+    help: T('C’est toi qui cherches ! Ferme les yeux pendant que tu comptes « năm, mười, mười lăm… một trăm », puis trouve tous les enfants cachés dans le village avant la fin du temps. Regarde bien : une cachette qui bouge ou un petit rire trahissent quelqu’un. Chercher au mauvais endroit coûte 2 secondes.', 'You are the seeker! Close your eyes while you count “năm, mười, mười lăm… một trăm”, then find every child hidden in the village before time runs out. Look carefully: a hiding place that wiggles or a little giggle gives someone away. Searching the wrong place costs 2 seconds.', 'Bạn là người đi tìm! Bịt mắt đếm “năm, mười, mười lăm… một trăm”, rồi tìm hết các bạn trốn trong xóm trước khi hết giờ. Để ý nhé: chỗ nào rung rinh hay có tiếng cười khúc khích là có người trốn. Tìm sai chỗ bị trừ 2 giây.'),
+    icon: '<rect x="4" y="4" width="92" height="92" rx="14" fill="#cdeeb0"/><circle cx="50" cy="40" r="28" fill="#3a9a4a"/><circle cx="36" cy="30" r="14" fill="#4ab05a"/><circle cx="64" cy="32" r="14" fill="#4ab05a"/><rect x="44" y="56" width="12" height="32" fill="#7a4a2a"/><circle cx="64" cy="70" r="9" fill="#f0c090"/><path d="M55 68a9 9 0 0 1 18 0" fill="#222"/><circle cx="61" cy="70" r="1.6" fill="#222"/><circle cx="67" cy="70" r="1.6" fill="#222"/>',
+    init(k) {
+      const lvl = k.level(), [NSp, NK, TT] = [[8, 3, 45], [10, 4, 40], [12, 5, 35]][lvl];
+      const spots = shuffle(SPOTS.slice()).slice(0, NSp).map(([e, n]) => ({ e, n, kid: null, done: false }));
+      const kids = shuffle(KIDS.slice()).slice(0, NK); shuffle([...spots.keys()]).slice(0, NK).forEach((si, j) => { spots[si].kid = kids[j]; });
+      let state = 'count', left = TT, found = 0, t0 = 0, hint = 4;
+      const sc = k.add('div', 'tron'); const cols = 4, rows = Math.ceil(NSp / cols);
+      sc.innerHTML = spots.map((s, i) => { const c = i % cols, r = i / cols | 0; return `<button class="spot" data-i="${i}" data-k="${s.kid ? s.kid[0] : ''}" style="left:${(c + .5) / cols * 100 + (r % 2 ? 4 : -4)}%;top:${30 + (r + .5) / rows * 64}%"><span class="em">${s.e}</span><span class="kid"></span><small>${esc(X(s.n))}</small></button>`; }).join('') + '<div class="cover" id="tCover"><span>🙈</span><b id="tCount"></b></div>';
+      const els = [...sc.querySelectorAll('.spot')];
+      const stat = () => { k.stat(`🔎 <b>${found}/${NK}</b>`); k.side(state === 'count' ? '' : `⏱ <b>${Math.max(0, Math.ceil(left))}</b>`); };
+      // Le décompte : năm, mười, mười lăm… một trăm
+      COUNT.forEach((w, n) => k.later(() => { $('#tCount').innerHTML = `${(n + 1) * 5} · <i>${w}</i>`; beep(400 + n * 15, .04, 'sine', .03); }, 300 + n * 170));
+      k.later(() => { $('#tCount').textContent = L('seek'); beep(780, .15, 'triangle', .05); }, 300 + COUNT.length * 170 + 100);
+      k.later(() => { $('#tCover').classList.add('off'); state = 'seek'; t0 = performance.now(); stat(); }, 300 + COUNT.length * 170 + 900);
+      const finish = win => { state = 'end';
+        spots.forEach((s, i) => { if (s.kid && !s.done) { els[i].classList.add('ran'); els[i].querySelector('.kid').textContent = s.kid[0]; } });
+        if (win) { const s = Math.max(1, Math.round(TT - left)); k.end(true, `${u('time')} : ${s} s`, false, s); } else k.end(false, `${L('home')} · ${found}/${NK}`); };
+      k.every(() => {
+        if (state !== 'seek') return; left -= .25; stat(); if (left <= 0) return finish(false);
+        hint -= .25; if (hint <= 0) { hint = (lvl === 2 ? 5.5 : 4) + Math.random() * 2.5; const hid = spots.map((s, i) => s.kid && !s.done ? i : -1).filter(i => i >= 0);
+          if (hid.length) { const i = hid[rnd(hid.length)]; els[i].classList.add('rustle'); if (lvl === 0) els[i].classList.add('peek'); beep(1200, .04, 'sine', .02); k.later(() => beep(1350, .04, 'sine', .02), 90);
+            k.later(() => els[i].classList.remove('rustle', 'peek'), 900); } }
+      }, 250);
+      sc.onclick = e => { const b = e.target.closest('[data-i]'); if (!b || state !== 'seek') return; const i = +b.dataset.i, s = spots[i]; if (s.done) return; s.done = true;
+        if (s.kid) { found++; b.classList.add('got'); b.querySelector('.kid').textContent = s.kid[0]; k.toast(L('found', { x: s.kid[1] })); beep(880, .1, 'triangle', .05); k.later(() => beep(1100, .12, 'triangle', .05), 110); stat(); if (found === NK) finish(true); }
+        else { b.classList.add('empty'); left -= 2; k.toast(L('nobody')); beep(180, .1, 'square', .03); stat(); } };
+      stat();
+    } });
+
+  // ================= Rồng rắn lên mây =================
+  const RR = [
+    [1, 'Rồng rắn lên mây, có cây lúc lắc, có nhà điểm binh. Thầy thuốc có nhà không?', T('Le dragon-serpent monte aux nuages… Le médecin est-il là ?', 'The dragon-snake climbs to the clouds… Is the doctor home?')],
+    [2, 'Thầy thuốc có nhà!', T('Le médecin est là !', 'The doctor is home!')],
+    [1, 'Xin khúc đầu!', T('Je veux la tête !', 'I want the head!')], [2, 'Những xương cùng xẩu!', T('Rien que des os !', 'Nothing but bones!')],
+    [1, 'Xin khúc giữa!', T('Je veux le milieu !', 'I want the middle!')], [2, 'Những máu cùng me!', T('Rien que du sang !', 'Nothing but blood!')],
+    [1, 'Xin khúc đuôi!', T('Je veux la queue !', 'I want the tail!')], [2, 'Tha hồ mà đuổi!', T('Attrape-la si tu peux !', 'Catch it if you can!')]];
+  add({ id: 'rongran', grp: 'kid', c: ['#ff8a5a', '#a02a4a'], levels: true, best: 'high', fmt: v => `${v} 🐉`,
+    name: T('Rồng rắn lên mây', 'Rồng rắn lên mây', 'Rồng rắn lên mây'), sub: T('le dragon-serpent', 'the dragon-snake', ''),
+    help: T('Tu es la tête du dragon (le premier enfant, au foulard rouge) ; les autres te tiennent par les épaules. Le médecin (au chapeau conique) veut attraper le dernier de la file. Déplace la tête (fais glisser le doigt ou la souris, ou les flèches) pour lui barrer le chemin : il ne peut pas passer à travers la file. Tiens 20 secondes pour gagner la manche. S’il attrape la queue, cet enfant quitte la file ; quand il n’y a plus personne derrière toi, c’est fini.', 'You are the dragon’s head (the first child, with the red scarf); the others hold your shoulders. The doctor (with the conical hat) wants to catch the last one in line. Move the head (drag with your finger or mouse, or use the arrows) to block his way: he cannot go through the line. Hold out 20 seconds to win the round. If he catches the tail, that child leaves the line; when nobody is left behind you, the game ends.', 'Bạn là đầu rồng (bạn đầu tiên, quàng khăn đỏ), các bạn khác bám vai nhau phía sau. Thầy thuốc (đội nón lá) muốn bắt khúc đuôi. Di chuyển đầu rồng (kéo ngón tay hoặc chuột, hay dùng phím mũi tên) để chặn thầy thuốc: thầy không được chui qua hàng. Giữ được 20 giây là thắng vòng. Nếu bị bắt, bạn cuối hàng phải ra ngoài; khi sau lưng không còn ai thì thua.'),
+    icon: '<rect x="4" y="4" width="92" height="92" rx="14" fill="#f2dca8"/>' + [[22, 28, '#e8403a'], [34, 38, '#3a8ae8'], [44, 50, '#3ac860'], [52, 62, '#f6c82a'], [62, 72, '#a85ae8']].map(([cx, cy, f], i) => `<circle cx="${cx}" cy="${cy}" r="${i ? 8 : 9}" fill="${f}"/><circle cx="${cx}" cy="${cy}" r="${i ? 4.5 : 5}" fill="#2a1a1a"/>`).join('') + '<circle cx="78" cy="40" r="11" fill="#e8d8a8" stroke="#a08040" stroke-width="2"/><circle cx="78" cy="40" r="4" fill="#c8a868"/>',
+    init(k) {
+      const lvl = k.level(), { cv, x, W, H, pt } = canvas(k, .78, 520), U0 = W / 480, R = 13 * U0, GAPd = 25 * U0;
+      const COL = ['#e8403a', '#3a8ae8', '#3ac860', '#f6c82a', '#a85ae8', '#ff8ab0'];
+      let chain, doc, round = 0, state = 'talk', tLeft = 20, target = null, keys = {}, pause = 0, flash = '';
+      let size = 6;
+      const reset = () => { chain = [...Array(size).keys()].map(i => ({ x: W * .5, y: H * .5 - i * GAPd, c: COL[i % COL.length] })); doc = { x: W * .5, y: H * .9 }; target = null; tLeft = 20; };
+      const vmax = 175 * U0, dsp = () => vmax * [.5, .6, .7][lvl] * (1 + Math.min(.3, round * .05));
+      const stat = () => { k.stat(`🐉 <b>${round}</b>`); k.side(state === 'run' ? `⏱ <b>${Math.ceil(tLeft)}</b> · 👧 ${size - 1}` : `👧 ${size - 1}`); };
+      // Le dialogue de la comptine, avant la poursuite
+      const talk = k.add('div', 'rrtalk');
+      let talkTok = 0;
+      const say = (lines, done) => { let n = 0; const my = ++talkTok; state = 'talk'; talk.hidden = false;
+        const next = () => { if (n >= lines.length) { talk.hidden = true; done(); return; } const [s, vi, tr] = lines[n++];
+          talk.innerHTML = `<p class="${s === 1 ? 'r' : 'd'}"><b>${s === 1 ? '🐉' : '🧑‍⚕️'}</b> ${esc(vi)}${lang() !== 'vi' ? `<i>${esc(X(tr))}</i>` : ''}</p><button class="abtn" id="rrSkip">${esc(L('skip'))}</button>`;
+          beep(s === 1 ? 520 : 360, .06, 'triangle', .03); $('#rrSkip').onclick = () => { click(); n = lines.length; next(); };
+          k.later(() => { if (my === talkTok && state === 'talk') next(); }, Math.max(1300, vi.length * 55)); };
+        next(); };
+      const go = () => { state = 'run'; flash = L('chase'); pause = 1.2; stat(); };
+      const drawKid = (p, c, head) => { x.fillStyle = '#0002'; x.beginPath(); x.ellipse(p.x + 2, p.y + 3, R, R * .8, 0, 0, 7); x.fill();
+        x.fillStyle = c; x.beginPath(); x.arc(p.x, p.y, R, 0, 7); x.fill(); x.fillStyle = '#2a1a1a'; x.beginPath(); x.arc(p.x, p.y, R * .55, 0, 7); x.fill();
+        if (head) { x.strokeStyle = '#ff2a2a'; x.lineWidth = 4 * U0; x.beginPath(); x.arc(p.x, p.y, R * .62, 0, 7); x.stroke(); } };
+      const draw = () => {
+        x.fillStyle = '#e8d3a0'; x.fillRect(0, 0, W, H); x.strokeStyle = '#d8bf88'; x.lineWidth = 1;
+        for (let yy = 0; yy < H; yy += 22 * U0) { x.beginPath(); x.moveTo(0, yy); x.lineTo(W, yy); x.stroke(); for (let xx = ((yy / (22 * U0)) % 2) * 22 * U0; xx < W; xx += 44 * U0) { x.beginPath(); x.moveTo(xx, yy); x.lineTo(xx, yy + 22 * U0); x.stroke(); } }
+        for (let i = chain.length - 1; i > 0; i--) { x.strokeStyle = '#0003'; x.lineWidth = 5 * U0; x.beginPath(); x.moveTo(chain[i].x, chain[i].y); x.lineTo(chain[i - 1].x, chain[i - 1].y); x.stroke(); }
+        chain.forEach((p, i) => drawKid(p, p.c, i === 0));
+        const tl = chain[chain.length - 1]; if (chain.length > 1) { x.strokeStyle = '#fff'; x.setLineDash([4, 4]); x.lineWidth = 2; x.beginPath(); x.arc(tl.x, tl.y, R + 5, 0, 7); x.stroke(); x.setLineDash([]); }
+        // le médecin au chapeau conique
+        x.fillStyle = '#0002'; x.beginPath(); x.ellipse(doc.x + 3, doc.y + 4, R * 1.5, R * 1.2, 0, 0, 7); x.fill();
+        x.fillStyle = '#f0e0b0'; x.beginPath(); x.arc(doc.x, doc.y, R * 1.45, 0, 7); x.fill(); x.strokeStyle = '#b09050'; x.lineWidth = 1.5;
+        for (let r = .4; r < 1.45; r += .35) { x.beginPath(); x.arc(doc.x, doc.y, R * r, 0, 7); x.stroke(); }
+        if (flash) { x.fillStyle = '#000a'; x.fillRect(0, H / 2 - 20, W, 40); x.fillStyle = '#fff'; x.font = `700 ${15 * Math.max(.9, U0)}px sans-serif`; x.textAlign = 'center'; x.fillText(flash, W / 2, H / 2 + 6); x.textAlign = 'left'; }
+      };
+      const clamp = p => { p.x = Math.max(R, Math.min(W - R, p.x)); p.y = Math.max(R, Math.min(H - R, p.y)); };
+      let last = 0;
+      k.frame(now => {
+        const dt = Math.min(.05, last ? (now - last) / 1000 : 0); last = now;
+        if (state === 'run') {
+          if (pause > 0) { pause -= dt; if (pause <= 0) flash = ''; }
+          else {
+            tLeft -= dt;
+            // la tête
+            const hd = chain[0]; let vx = 0, vy = 0;
+            if (target) { const dx = target[0] - hd.x, dy = target[1] - hd.y, d = Math.hypot(dx, dy); if (d > 2) { const s = Math.min(vmax, d * 8); vx = dx / d * s; vy = dy / d * s; } }
+            const kx2 = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), ky2 = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
+            if (kx2 || ky2) { const d = Math.hypot(kx2, ky2); vx = kx2 / d * vmax; vy = ky2 / d * vmax; }
+            hd.x += vx * dt; hd.y += vy * dt; clamp(hd);
+            for (let i = 1; i < chain.length; i++) { const a = chain[i - 1], b = chain[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1; if (d > GAPd) { b.x = a.x + dx / d * GAPd; b.y = a.y + dy / d * GAPd; } clamp(b); }
+            // le médecin vise la queue en contournant la file
+            const tl = chain[chain.length - 1]; let dx = tl.x - doc.x, dy = tl.y - doc.y; const dd = Math.hypot(dx, dy) || 1; dx /= dd; dy /= dd;
+            let sx = dx, sy = dy;
+            chain.slice(0, -1).forEach(b => { const ox = doc.x - b.x, oy = doc.y - b.y, od = Math.hypot(ox, oy) || 1, rr = R * 5.5;
+              if (od < rr) { const w = (rr - od) / rr; sx += ox / od * w * 1.4; sy += oy / od * w * 1.4;
+                const side = Math.sign(ox * (tl.y - b.y) - oy * (tl.x - b.x)) || 1; sx += -oy / od * side * w * 1.6; sy += ox / od * side * w * 1.6; } });
+            const sd = Math.hypot(sx, sy) || 1; doc.x += sx / sd * dsp() * dt; doc.y += sy / sd * dsp() * dt; clamp(doc);
+            chain.slice(0, -1).forEach(b => { const ox = doc.x - b.x, oy = doc.y - b.y, od = Math.hypot(ox, oy) || 1, m = R * 2.4; if (od < m) { doc.x = b.x + ox / od * m; doc.y = b.y + oy / od * m; } });
+            if (chain.length > 1 && Math.hypot(tl.x - doc.x, tl.y - doc.y) < R * 2.5) {
+              size--; beep(150, .35, 'sawtooth', .06); state = 'caught'; flash = L('tailCaught'); stat();
+              k.later(() => { if (size <= 1) return k.end(false, `🐉 ${round}`); reset(); say(RR.slice(6), go); flash = ''; }, 1400);
+            } else if (tLeft <= 0) {
+              round++; k.high(round); beep(880, .15, 'triangle', .05); state = 'won'; flash = L('roundWon'); stat();
+              k.later(() => { reset(); say(RR.slice(6), go); flash = ''; }, 1300);
+            }
+            if (Math.floor(tLeft * 4) !== Math.floor((tLeft + dt) * 4)) stat();
+          }
+        }
+        draw();
+      });
+      cv.style.touchAction = 'none';
+      k.on(cv, 'pointerdown', e => { e.preventDefault(); target = pt(e); cv.setPointerCapture && cv.setPointerCapture(e.pointerId); });
+      k.on(cv, 'pointermove', e => { if (e.pointerType === 'mouse' || e.buttons || target) target = pt(e); });
+      k.on(cv, 'pointerup', e => { if (e.pointerType !== 'mouse') target = null; });
+      k.key(e => { if (e.key.startsWith('Arrow')) { e.preventDefault(); keys[e.key] = true; target = null; } });
+      k.keyup(e => { keys[e.key] = false; });
+      reset(); stat(); say(RR, go);
+    } });
+
+  // ================= Kéo co =================
+  add({ id: 'keoco', grp: 'kid', c: ['#ffb04a', '#c0502a'], levels: true,
+    name: T('Kéo co', 'Kéo co', 'Kéo co'), sub: T('le tir à la corde', 'tug of war', ''),
+    help: T('Ton équipe (en bleu, à gauche) tire au rythme du « Dô ta ! ». Appuie sur TIRE ! (ou la barre d’espace) pile sur le battement, quand le cercle se referme : un tir parfait vaut bien plus qu’un tir à contretemps, et taper plusieurs fois par battement fait perdre l’élan. Amène le foulard rouge au-delà de ta ligne pour gagner la manche ; deux manches gagnées pour remporter la partie.', 'Your team (blue, on the left) pulls to the rhythm of “Dô ta!”. Press PULL! (or the space bar) right on the beat, when the circle closes: a perfect pull is worth far more than an off-beat one, and tapping several times per beat breaks your momentum. Bring the red scarf past your line to win the round; win two rounds to win the match.', 'Đội của bạn (áo xanh, bên trái) kéo theo nhịp hô “Dô ta!”. Bấm KÉO! (hoặc phím cách) đúng nhịp, lúc vòng tròn khép lại: kéo đúng nhịp mạnh hơn nhiều so với kéo lệch nhịp, còn bấm nhiều lần trong một nhịp sẽ mất đà. Kéo khăn đỏ qua vạch bên bạn để thắng một ván; thắng hai ván là thắng trận.'),
+    icon: '<rect x="4" y="4" width="92" height="92" rx="14" fill="#ffe8c0"/><path d="M8 54h84" stroke="#a0703a" stroke-width="5"/><path d="M50 54l-6 16h12z" fill="#e8403a"/><path d="M50 30v48" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>' + [14, 26, 74, 86].map((cx, i) => `<circle cx="${cx}" cy="${40 + (i % 2) * 2}" r="6" fill="#f0c090"/><rect x="${cx - 5}" y="${46 + (i % 2) * 2}" width="10" height="14" rx="3" fill="${i < 2 ? '#3a6ae8' : '#e8403a'}"/>`).join(''),
+    init(k) {
+      const lvl = k.level(), rec = tally('keoco'), P = 640;
+      const { x, W, H } = canvas(k, .46, 560);
+      const ui = k.add('div', 'kcui'); ui.innerHTML = `<div class="beat" id="kBeat"><i></i></div><button class="pullbtn" id="kPull">${esc(L('pull'))}</button><p class="kfb" id="kFb"></p>`;
+      let pos = 0, mom = 0, t0 = 0, started = false, resolved = -1, taps = {}, combo = 0, me = 0, cp = 0, state = 'count', cpuLast = 0, call = '', lastNow = 0;
+      const stat = () => { k.stat(`🔵 <b>${me}</b> – <b>${cp}</b> 🔴`); k.side(`${u('wins')} <b>${rec.w}</b> · ${u('losses')} <b>${rec.l}</b>`); };
+      const fb = (t, c) => { const e = $('#kFb'); e.textContent = t; e.className = 'kfb ' + (c || ''); };
+      const newRound = () => { pos = 0; mom = 0; taps = {}; combo = 0; resolved = -1; state = 'count'; fb(L('ready')); t0 = performance.now() + P * 3; started = true; };
+      const kid = (px, py, lean, col, flip) => { x.save(); x.translate(px, py); x.rotate(lean * flip); x.fillStyle = col; x.fillRect(-6, -30, 12, 20); x.fillStyle = '#f0c090'; x.beginPath(); x.arc(0, -37, 7, 0, 7); x.fill(); x.fillStyle = '#222'; x.beginPath(); x.arc(0, -39, 7, Math.PI, 0); x.fill();
+        x.strokeStyle = '#3a2a1a'; x.lineWidth = 3; x.beginPath(); x.moveTo(-3, -10); x.lineTo(-8 * flip, 0); x.moveTo(3, -10); x.lineTo(-2 * flip, 0); x.stroke(); x.restore(); };
+      const draw = () => {
+        x.fillStyle = '#9ad0ff'; x.fillRect(0, 0, W, H * .55); x.fillStyle = '#d8b878'; x.fillRect(0, H * .55, W, H * .45);
+        const gy = H * .78, cx = W / 2, sh = pos * W * .22;
+        x.strokeStyle = '#fff'; x.lineWidth = 3; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(cx, H * .58); x.lineTo(cx, H); x.stroke(); x.setLineDash([]);
+        x.strokeStyle = '#3a6ae8'; x.lineWidth = 4; x.beginPath(); x.moveTo(cx - W * .22, H * .6); x.lineTo(cx - W * .22, H); x.stroke();
+        x.strokeStyle = '#e8403a'; x.beginPath(); x.moveTo(cx + W * .22, H * .6); x.lineTo(cx + W * .22, H); x.stroke();
+        x.strokeStyle = '#a0703a'; x.lineWidth = 5; x.beginPath(); x.moveTo(W * .04 + sh, gy - 20); x.lineTo(W * .96 + sh, gy - 20); x.stroke();
+        x.fillStyle = '#e8403a'; x.beginPath(); x.moveTo(cx + sh, gy - 20); x.lineTo(cx + sh - 7, gy); x.lineTo(cx + sh + 7, gy); x.fill();
+        const lean = .25 + Math.min(.25, Math.abs(mom) * .4);
+        for (let i = 0; i < 4; i++) { kid(W * (.07 + i * .085) + sh, gy, lean, '#3a6ae8', -1); kid(W * (.93 - i * .085) + sh, gy, lean, '#e8403a', 1); }
+        if (call) { x.fillStyle = '#fff'; x.font = `800 ${Math.round(H * .13)}px sans-serif`; x.textAlign = 'center'; x.strokeStyle = '#0006'; x.lineWidth = 4; x.strokeText(call, cx, H * .3); x.fillText(call, cx, H * .3); x.textAlign = 'left'; }
+      };
+      const resolve = n => {
+        const pw = taps[n] || 0, cpw = [0.42, .56, .7][lvl] + (Math.random() - .5) * .3 + (Math.random() < .12 ? .35 : 0);
+        mom = mom * .45 + (cpw - pw) * .085; pos += mom; delete taps[n];
+        if (pos <= -1 || pos >= 1) { const won = pos <= -1; if (won) me++; else cp++; stat(); state = 'pause'; fb(won ? u('win') : u('lose'), won ? 'ok' : 'no'); beep(won ? 880 : 160, .3, won ? 'triangle' : 'sawtooth', .06);
+          if (me === 2 || cp === 2) { if (me === 2) rec.w++; else rec.l++; store.set('mt-arc-keoco', rec); stat(); return k.later(() => k.end(me === 2, `${me} – ${cp}`), 800); }
+          k.later(newRound, 1600); }
+      };
+      const tap = () => {
+        if (!started) return; const now = performance.now(), ph = (now - t0) / P, n = Math.round(ph), d = Math.abs(ph - n) * P;
+        if (state !== 'run' || n <= resolved) { if (state === 'count') fb('…'); return; }
+        if (taps[n] != null) { taps[n] = Math.max(0, taps[n] - .35); combo = 0; fb(L('spam'), 'no'); beep(140, .04, 'square', .02); return; }
+        let v; if (d < P * .12) { combo = Math.min(6, combo + 1); v = 1 + combo * .1; fb(L('perfect') + (combo > 1 ? ' ×' + combo : ''), 'ok'); beep(660, .05, 'triangle', .05); }
+        else if (d < P * .25) { combo = 0; v = .6; fb(L('good'), 'mid'); beep(500, .05, 'triangle', .04); }
+        else { combo = 0; v = .15; fb(L('miss'), 'no'); beep(220, .05, 'square', .03); }
+        taps[n] = v; $('#kPull').classList.add('hit'); k.later(() => $('#kPull').classList.remove('hit'), 90);
+      };
+      k.frame(now => {
+        lastNow = now;
+        if (started) {
+          const ph = (now - t0) / P;
+          if (state === 'count' && ph >= 0) { state = 'run'; fb(''); }
+          if (state === 'count') { const c = Math.ceil(-ph); call = ['', 'ba!', 'hai…', 'một…'][c] || ''; }
+          else if (state === 'run') { const n = Math.floor(ph); if (n !== cpuLast) { cpuLast = n; beep(n % 2 ? 260 : 200, .09, 'sine', .07); } call = Math.floor(ph + .5) % 2 ? 'ta!' : 'Dô…';
+            const due = Math.floor(ph - .5); while (resolved < due && state === 'run') { resolved++; resolve(resolved); } }
+          else call = '';
+          const f = ((ph % 1) + 1) % 1, ring = $('#kBeat i'); if (ring) ring.style.transform = `scale(${state === 'run' ? 1 + .9 * (1 - f) : 1})`;
+        }
+        draw();
+      });
+      k.on($('#kPull'), 'pointerdown', e => { e.preventDefault(); tap(); });
+      k.key(e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) tap(); } });
+      stat(); newRound();
+    } });
+})();

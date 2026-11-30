@@ -19,13 +19,13 @@
   const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toUpperCase();
 
   const U = {
-    fr: { mode: 'Jeux hors ligne', modeD: 'Des classiques qui marchent même sans internet', title: 'Jeux hors ligne', sub: 'Ouvre le site une fois avec internet : ensuite, tous ces jeux fonctionnent sans connexion.',
+    fr: { mode: 'Jeux hors ligne', modeD: 'Des classiques et les jeux d’enfance du Vietnam, même sans internet', kidTitle: 'Jeux d’enfance du Vietnam', kidSub: 'Les jeux de cour d’école et de village, avec leurs comptines : à jouer contre l’ordinateur, même sans connexion.', title: 'Jeux hors ligne', sub: 'Ouvre le site une fois avec internet : ensuite, tous ces jeux fonctionnent sans connexion.',
       back: 'Jeux', newG: 'Nouvelle partie', again: 'Rejouer', best: 'Record', win: 'Bravo !', lose: 'Perdu !', draw: 'Match nul !', newRec: 'Nouveau record !', undo: 'Annuler', moves: 'Coups', time: 'Temps', level: 'Niveau', score: 'Score', errors: 'Erreurs',
       next: 'Niveau suivant', start: 'Commencer', you: 'Toi', cpu: 'Ordinateur', yourTurn: 'À toi de jouer', thinking: 'L’ordinateur réfléchit…', lv: ['Facile', 'Moyen', 'Difficile'], flag: 'Drapeau', dig: 'Creuser', pass: '{x} passe son tour', wins: 'Victoires', losses: 'Défaites', streak: 'Série', how: 'Comment jouer' },
-    en: { mode: 'Offline games', modeD: 'Classics that work even without internet', title: 'Offline games', sub: 'Open the site once with internet: after that, all these games work without a connection.',
+    en: { mode: 'Offline games', modeD: 'Classics and Vietnamese childhood games, even without internet', kidTitle: 'Vietnamese childhood games', kidSub: 'Schoolyard and village games, with their rhymes: play against the computer, even offline.', title: 'Offline games', sub: 'Open the site once with internet: after that, all these games work without a connection.',
       back: 'Games', newG: 'New game', again: 'Play again', best: 'Best', win: 'Well done!', lose: 'Game over!', draw: 'Draw!', newRec: 'New record!', undo: 'Undo', moves: 'Moves', time: 'Time', level: 'Level', score: 'Score', errors: 'Mistakes',
       next: 'Next level', start: 'Start', you: 'You', cpu: 'Computer', yourTurn: 'Your turn', thinking: 'The computer is thinking…', lv: ['Easy', 'Medium', 'Hard'], flag: 'Flag', dig: 'Dig', pass: '{x} passes', wins: 'Wins', losses: 'Losses', streak: 'Streak', how: 'How to play' },
-    vi: { mode: 'Trò chơi ngoại tuyến', modeD: 'Những trò kinh điển chơi được cả khi không có mạng', title: 'Trò chơi ngoại tuyến', sub: 'Mở trang một lần khi có mạng: sau đó, mọi trò chơi ở đây đều chơi được khi không có kết nối.',
+    vi: { mode: 'Trò chơi ngoại tuyến', modeD: 'Trò chơi kinh điển và trò chơi tuổi thơ, chơi được cả khi không có mạng', kidTitle: 'Trò chơi tuổi thơ', kidSub: 'Những trò chơi ở sân trường, đầu làng, cùng các bài đồng dao: chơi với máy, cả khi không có mạng.', title: 'Trò chơi ngoại tuyến', sub: 'Mở trang một lần khi có mạng: sau đó, mọi trò chơi ở đây đều chơi được khi không có kết nối.',
       back: 'Trò chơi', newG: 'Ván mới', again: 'Chơi lại', best: 'Kỷ lục', win: 'Giỏi quá!', lose: 'Thua rồi!', draw: 'Hòa!', newRec: 'Kỷ lục mới!', undo: 'Hoàn tác', moves: 'Nước đi', time: 'Thời gian', level: 'Màn', score: 'Điểm', errors: 'Lỗi',
       next: 'Màn tiếp', start: 'Bắt đầu', you: 'Bạn', cpu: 'Máy', yourTurn: 'Đến lượt bạn', thinking: 'Máy đang nghĩ…', lv: ['Dễ', 'Vừa', 'Khó'], flag: 'Cắm cờ', dig: 'Mở ô', pass: '{x} mất lượt', wins: 'Thắng', losses: 'Thua', streak: 'Chuỗi thắng', how: 'Cách chơi' }
   };
@@ -571,14 +571,18 @@
 
   function list(el) {
     const r = recs();
-    el.innerHTML = `<div class="arcl"><h3>🎮 ${u('title')}</h3><p class="dsubt">${u('sub')}</p><div class="arcgrid">${GAMES.map(g => {
-      const keys = Object.keys(r).filter(x => x === g.id || x.startsWith(g.id + '-')), b = keys.length ? r[keys.sort((a, z) => (g.best === 'low' ? r[a] - r[z] : r[z] - r[a]))[0]] : null;
-      return `<button class="arct" data-g="${g.id}" style="--a:${g.c[0]};--b:${g.c[1]}"><span class="ai">${icon(g)}</span><b>${esc(X(g.name))}</b>${b != null ? `<small>🏆 ${esc(g.fmt ? g.fmt(b) : b)}</small>` : ''}</button>`; }).join('')}</div></div>`;
+    const tile = g => {
+      const keys = Object.keys(r).filter(x => x === g.id || x.startsWith(g.id + '-')), b = keys.length ? r[keys.sort((a, z) => (g.best === 'low' ? r[a] - r[z] : r[z] - r[a]))[0]] : null, sb = X(g.sub);
+      return `<button class="arct" data-g="${g.id}" style="--a:${g.c[0]};--b:${g.c[1]}"><span class="ai">${icon(g)}</span><b>${esc(X(g.name))}</b>${sb ? `<i class="asub">${esc(sb)}</i>` : ''}${b != null ? `<small>🏆 ${esc(g.fmt ? g.fmt(b) : b)}</small>` : ''}</button>`; };
+    const kids = GAMES.filter(g => g.grp === 'kid');
+    el.innerHTML = `<div class="arcl"><h3>🎮 ${u('title')}</h3><p class="dsubt">${u('sub')}</p><div class="arcgrid">${GAMES.filter(g => !g.grp).map(tile).join('')}</div></div>`
+      + (kids.length ? `<div class="arcl kid" id="arcKid"><h3>🪁 ${u('kidTitle')}</h3><p class="dsubt">${u('kidSub')}</p><div class="arcgrid">${kids.map(tile).join('')}</div></div>` : '');
     el.querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { click(); open(b.dataset.g); }; });
+    if (/enfance|tuoitho|childhood/.test(location.hash) && $('#arcKid')) setTimeout(() => { const k = $('#arcKid'); if (k) k.scrollIntoView({ block: 'start' }); }, 60);
   }
 
   function makeKit(g, body) {
-    const L = { keys: [], timers: [], raf: 0, res: null };
+    const L = { keys: [], ups: [], timers: [], raf: 0, res: null, offs: [] };
     const sub = () => g.levels ? '-' + k.level() : '';
     const k = {
       el: body,
@@ -588,6 +592,9 @@
       stat(h) { const s = $('#arcStat'); if (s) s.innerHTML = h; },
       side(h) { const s = $('#arcSide'); if (s) s.innerHTML = h; },
       key(fn) { L.keys.push(fn); },
+      keyup(fn) { L.ups.push(fn); },
+      on(t, type, fn, o) { t.addEventListener(type, fn, o); L.offs.push(() => t.removeEventListener(type, fn, o)); },
+      busy: () => overlayOn,
       swipe(el, fn) { let x0, y0; el.style.touchAction = 'none';
         el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
         el.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return; fn(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 0 : 2) : (dy < 0 ? 1 : 3)); }); },
@@ -606,7 +613,7 @@
         o.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; click(); o.remove(); overlayOn = false; if (b.dataset.x === 'again') restart(); };
         body.appendChild(o);
       },
-      dispose() { L.timers.forEach(t => { clearTimeout(t); clearInterval(t); }); cancelAnimationFrame(L.raf); L.keys = []; L.res = null; },
+      dispose() { L.timers.forEach(t => { clearTimeout(t); clearInterval(t); }); cancelAnimationFrame(L.raf); L.offs.forEach(f => f()); L.offs = []; L.keys = []; L.ups = []; L.res = null; },
       _L: L
     };
     const showBest = () => { const r = recs(), v = r[g.id + sub()], s = $('#arcBest'); if (s) s.innerHTML = v != null ? `🏆 ${esc(g.fmt ? g.fmt(v) : v)}` : ''; };
@@ -648,9 +655,10 @@
     if (overlayOn || /INPUT|TEXTAREA/.test((e.target.tagName || ''))) return;
     kit._L.keys.forEach(fn => fn(e));
   });
+  document.addEventListener('keyup', e => { if (cur && kit && !overlayOn) kit._L.ups.forEach(fn => fn(e)); });
   // Changement de langue : on relance la partie (les mots du pendu et des mots mêlés dépendent de la langue).
   document.addEventListener('click', e => { if (cur && e.target.closest('#arcade .lg[data-l]')) setTimeout(restart, 0); });
   let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (kit && kit._L.res) kit._L.res(); }, 120); });
 
-  window.Arcade = { list, open, u, games: GAMES };
+  window.Arcade = { list, open, u, games: GAMES, kit: { add, T, X, u, esc, store, click, beep, rnd, shuffle, fmtT, norm, lang } };
 })();
