@@ -68,6 +68,7 @@ Sous la grille des classiques, une seconde section reprend les jeux de cour d’
 - **Thả diều** — tirer sur la ficelle selon le vent sans la casser, attraper les étoiles, éviter les oiseaux
 - **Rồng rắn lên mây** — le dialogue traditionnel, puis protéger la queue du dragon contre le médecin
 - **Kéo co** — tirer au rythme du « Dô ta ! »
+- **Briques (Lắp ghép)** — le jeu de construction : reconstruire six modèles (arbre, maison, fleur, bateau, canard, fusée) avec des briques à tenons de 1 à 4, ou construire librement
 
 Les comptines sont de tradition orale ; le code et les dessins sont originaux.
 
@@ -86,7 +87,7 @@ Ouvre `index.html` dans un navigateur, ou joue en ligne via GitHub Pages. Aucune
 | `dossiers1.js` … `dossiers3.js` | Affaires du mode enquête |
 | `legende1.js`, `legende2.js` | Légendes du mode enquête |
 | `arcade.js` | Jeux hors ligne : grille, écran de jeu, records et les 14 jeux |
-| `enfance.js` | Les 8 jeux d’enfance du Vietnam |
+| `enfance.js` | Les 9 jeux d’enfance (dont les briques) |
 | `sw.js` | Copie du site pour jouer sans connexion |
 | `leaderboard.js` | Classement en ligne |
 | `widgets2.js` … `widgets11.js` | Types d'énigmes ajoutés |

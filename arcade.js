@@ -449,7 +449,7 @@
       const N = 8, GAP = 3, PAD = 6, g = Array(N * N).fill(0); let tray = [], sel = -1, score = 0, over = false, ghost = null, drag = null;
       const box = k.add('div', 'blocks'), tr = k.add('div', 'btray');
       box.innerHTML = g.map((_, i) => `<button data-i="${i}"></button>`).join(''); const cellEls = [...box.children];
-      const deal = () => { tray = [0, 1, 2].map(() => ({ s: SH[rnd(SH.length)], c: 1 + rnd(BCOL.length) })); sel = 0; };
+      const deal = () => { for (let t = 0; t < 40; t++) { tray = [0, 1, 2].map(() => ({ s: SH[rnd(SH.length)], c: 1 + rnd(BCOL.length) })); if (anyFit()) break; } sel = 0; };
       const dims = s => [Math.max(...s.map(p => p[0])) + 1, Math.max(...s.map(p => p[1])) + 1];
       const at = (s, r0, c0) => s.map(([pr, pc]) => [r0 + pr, c0 + pc]);
       const ok = cs => cs.every(([r, c]) => r >= 0 && r < N && c >= 0 && c < N && !g[r * N + c]);
@@ -485,13 +485,14 @@
       const originFor = (t, r, c) => { const [R, C] = dims(t.s), cy = (R - 1) / 2, cx = (C - 1) / 2;
         const cand = t.s.slice().sort((a, b) => Math.hypot(a[0] - cy, a[1] - cx) - Math.hypot(b[0] - cy, b[1] - cx)).map(([pr, pc]) => [r - pr, c - pc]);
         return cand.find(([r0, c0]) => ok(at(t.s, r0, c0))) || cand[0]; };
-      box.addEventListener('click', e => { if (drag) return; const b = e.target.closest('[data-i]'); if (!b || sel < 0 || !tray[sel]) return; const i = +b.dataset.i; place(sel, ...originFor(tray[sel], i / N | 0, i % N)); });
+      let quietUntil = 0;
+      box.addEventListener('click', e => { if (drag || Date.now() < quietUntil) return; const b = e.target.closest('[data-i]'); if (!b || sel < 0 || !tray[sel]) return; const i = +b.dataset.i; place(sel, ...originFor(tray[sel], i / N | 0, i % N)); });
       box.addEventListener('pointermove', e => { if (drag || e.pointerType !== 'mouse' || sel < 0 || !tray[sel]) return; const b = e.target.closest('[data-i]'); if (!b) return; const i = +b.dataset.i; setGhost(tray[sel], ...originFor(tray[sel], i / N | 0, i % N)); });
       box.addEventListener('pointerleave', () => { if (!drag) { ghost = null; paint(); } });
       // Glisser-déposer depuis le plateau du bas.
       const pitch = () => (box.getBoundingClientRect().width - 2 * PAD + GAP) / N;
       const moveDrag = e => {
-        if (!drag) return; const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0; if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+        if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0; if (!drag.moved && Math.hypot(dx, dy) < 6) return;
         if (!drag.moved) { drag.moved = true; const p = pitch(), [R, C] = dims(drag.t.s); drag.w = C * p - GAP; drag.h = R * p - GAP;
           drag.el = document.createElement('div'); drag.el.className = 'bfloat'; drag.el.style.cssText = `grid-template-columns:repeat(${C},${p - GAP}px);grid-template-rows:repeat(${R},${p - GAP}px);gap:${GAP}px`;
           drag.el.innerHTML = drag.t.s.map(([r, c]) => `<i style="grid-row:${r + 1};grid-column:${c + 1};background:${BCOL[drag.t.c - 1]}"></i>`).join(''); k.el.appendChild(drag.el);
@@ -502,17 +503,21 @@
         drag.r0 = r0; drag.c0 = c0; const [R, C] = dims(drag.t.s);
         if (r0 + R <= 0 || c0 + C <= 0 || r0 >= N || c0 >= N) { ghost = null; paint(); } else setGhost(drag.t, r0, c0);
       };
+      const unbind = () => { window.removeEventListener('pointermove', moveDrag); window.removeEventListener('pointerup', endDrag); window.removeEventListener('pointercancel', endDrag); window.removeEventListener('blur', endDrag); };
       const endDrag = e => {
-        window.removeEventListener('pointermove', moveDrag); window.removeEventListener('pointerup', endDrag); window.removeEventListener('pointercancel', endDrag);
+        if (drag && e.pointerId !== undefined && e.pointerId !== drag.id) return;
+        window.removeEventListener('pointermove', moveDrag); window.removeEventListener('pointerup', endDrag); window.removeEventListener('pointercancel', endDrag); window.removeEventListener('blur', endDrag);
         const d = drag; if (!d) return; if (d.el) d.el.remove();
         if (!d.moved) { sel = d.n; click(); drag = null; renderTray(); return; }
-        const placed = e.type === 'pointerup' && ghost && ghost.ok && place(d.n, d.r0, d.c0);
+        quietUntil = Date.now() + 350; const placed = e.type === 'pointerup' && ghost && ghost.ok && place(d.n, d.r0, d.c0);
         if (!placed) { ghost = null; paint(); renderTray(); }
-        setTimeout(() => { drag = null; }, 0);
+        drag = null;
       };
-      tr.addEventListener('pointerdown', e => { const b = e.target.closest('[data-n]'); if (!b || over || drag) return; const n = +b.dataset.n; if (!tray[n]) return; e.preventDefault();
-        drag = { n, t: tray[n], x0: e.clientX, y0: e.clientY, moved: false, touch: e.pointerType !== 'mouse' };
-        window.addEventListener('pointermove', moveDrag); window.addEventListener('pointerup', endDrag); window.addEventListener('pointercancel', endDrag); });
+      tr.addEventListener('pointerdown', e => { const b = e.target.closest('[data-n]'); if (!b || over) return; if (drag) { if (drag.el) drag.el.remove(); unbind(); drag = null; ghost = null; paint(); renderTray(); } const n = +b.dataset.n; if (!tray[n]) return; e.preventDefault();
+        drag = { n, id: e.pointerId, t: tray[n], x0: e.clientX, y0: e.clientY, moved: false, touch: e.pointerType !== 'mouse' };
+        window.addEventListener('pointermove', moveDrag); window.addEventListener('pointerup', endDrag); window.addEventListener('pointercancel', endDrag); window.addEventListener('blur', endDrag); });
+      k.on(tr, 'contextmenu', e => e.preventDefault()); k.on(box, 'contextmenu', e => e.preventDefault());
+      k.on(window, 'pagehide', () => { if (drag) { if (drag.el) drag.el.remove(); unbind(); drag = null; } });
       deal(); paint(); renderTray();
     } });
 
@@ -596,8 +601,10 @@
       on(t, type, fn, o) { t.addEventListener(type, fn, o); L.offs.push(() => t.removeEventListener(type, fn, o)); },
       busy: () => overlayOn,
       swipe(el, fn) { let x0, y0; el.style.touchAction = 'none';
-        el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-        el.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return; fn(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 0 : 2) : (dy < 0 ? 1 : 3)); }); },
+        // Doigt ou souris : on retient le point de départ, la direction se décide au lâcher.
+        el.addEventListener('pointerdown', e => { if (!e.isPrimary) return; x0 = e.clientX; y0 = e.clientY; });
+        const up = e => { if (x0 == null || !e.isPrimary) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return; fn(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 0 : 2) : (dy < 0 ? 1 : 3)); };
+        k.on(window, 'pointerup', up); k.on(window, 'pointercancel', () => { x0 = null; }); },
       later(fn, ms) { const t = setTimeout(fn, ms); L.timers.push(t); return t; },
       every(fn, ms) { const t = setInterval(fn, ms); L.timers.push(t); return t; },
       frame(fn) { const loop = t => { fn(t); L.raf = requestAnimationFrame(loop); }; L.raf = requestAnimationFrame(loop); },

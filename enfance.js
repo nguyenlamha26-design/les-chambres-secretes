@@ -545,4 +545,100 @@
       k.key(e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) tap(); } });
       stat(); newRound();
     } });
+  // ================= Briques (jeu de construction) =================
+  // Briques génériques à tenons : on reconstruit un modèle ou on construit librement. Dessins et modèles originaux.
+  const BRC = { R: '#e8403a', O: '#ff8a2a', Y: '#f6c82a', G: '#3ab85a', B: '#3a7ae8', W: '#f4f0e8', K: '#7a4a2a' };
+  const BRM = [
+    { e: '🌳', n: T('L’arbre', 'The tree', 'Cái cây'), g: ['..........', '....GG....', '...GGGG...', '..GGGGGG..', '..GGGGGG..', '...GGGG...', '....KK....', '....KK....', '....KK....', '...KKKK...'] },
+    { e: '🏠', n: T('La maison', 'The house', 'Ngôi nhà'), g: ['..........', '..........', '....RR....', '...RRRR...', '..RRRRRR..', '.RRRRRRRR.', '..WWWWWW..', '..WBWWBW..', '..WWWKKW..', '..WWWKKW..'] },
+    { e: '🌸', n: T('La fleur', 'The flower', 'Bông hoa'), g: ['..........', '...RRRR...', '..RRYYRR..', '..RRYYRR..', '...RRRR...', '....GG....', '..GGGG....', '....GGGG..', '...OOOO...', '...OOOO...'] },
+    { e: '⛵', n: T('Le bateau', 'The boat', 'Con thuyền'), g: ['.....R....', '.....RR...', '.....RRR..', '.....RRRR.', '.....K....', '.....K....', '.OOOOOOOO.', '..OOOOOO..', 'BBBBBBBBBB', 'BBBBBBBBBB'] },
+    { e: '🦆', n: T('Le canard', 'The duck', 'Con vịt'), g: ['..........', '......YY..', '.....YYKY.', '.....YYYYO', '......YY..', '.YYYYYYYY.', 'YYYYYYYYY.', '.YYYYYYY..', 'BBBBBBBBBB', 'BBBBBBBBBB'] },
+    { e: '🚀', n: T('La fusée', 'The rocket', 'Tên lửa'), g: ['....RR....', '...WWWW...', '...WBBW...', '...WBBW...', '...WWWW...', '..RWWWWR..', '.RRWWWWRR.', '.R.WWWW.R.', '...OYYO...', '....YY....'] }
+  ];
+  const BS = {
+    free: T('Libre', 'Free build', 'Tự do'), next: T('Modèle suivant ▶', 'Next model ▶', 'Mẫu tiếp theo ▶'), toFree: T('Construire librement ▶', 'Free build ▶', 'Xếp tự do ▶'),
+    built: T('Tu as construit {x} avec {n} briques (le moins possible : {m}).', 'You built {x} with {n} bricks (fewest possible: {m}).', 'Bạn đã xếp xong {x} với {n} viên gạch (ít nhất có thể: {m}).'),
+    noRoom: T('Pas de place ici pour cette brique', 'No room here for this brick', 'Chỗ này không đủ chỗ cho viên gạch'),
+    clear: T('Tout enlever', 'Clear all', 'Dỡ hết'), done: T('Modèles réussis', 'Models built', 'Mẫu đã xếp')
+  };
+  const BL = (key, p) => { let s = X(BS[key]); if (p) for (const n in p) s = s.split('{' + n + '}').join(p[n]); return s; };
+  add({ id: 'brick', grp: 'kid', c: ['#ff7a4a', '#c8302a'],
+    name: T('Briques', 'Bricks', 'Lắp ghép'), sub: T('jeu de construction', 'building game', ''),
+    help: T('Choisis une longueur de brique (1 à 4 tenons) et une couleur, puis touche la grille pour poser la brique. Toucher une brique déjà posée l’enlève. En haut, choisis un modèle à reconstruire : ses cases sont dessinées en transparence, et une brique de la mauvaise couleur est entourée de rouge. Le modèle est réussi quand il est parfaitement reproduit ; essaie d’utiliser le moins de briques possible. En mode Libre, construis ce que tu veux : ta construction est gardée sur l’appareil.',
+      'Pick a brick length (1 to 4 studs) and a colour, then tap the grid to place the brick. Tapping a brick that is already there removes it. At the top, choose a model to rebuild: its squares are drawn faintly, and a brick of the wrong colour gets a red outline. The model is done when it is copied exactly; try to use as few bricks as possible. In Free build mode, build whatever you like: your creation is kept on this device.',
+      'Chọn độ dài viên gạch (1 đến 4 núm) và màu, rồi chạm vào lưới để đặt gạch. Chạm vào viên gạch đã đặt để gỡ nó ra. Ở trên cùng, chọn một mẫu để xếp lại: các ô của mẫu hiện mờ, viên gạch sai màu sẽ có viền đỏ. Xếp đúng hệt mẫu là thắng; hãy cố dùng ít gạch nhất. Ở chế độ Tự do, bạn xếp gì cũng được: công trình được lưu trên máy.'),
+    icon: '<rect x="4" y="4" width="92" height="92" rx="14" fill="#bfe6ff"/><rect x="4" y="84" width="92" height="12" fill="#3ab85a"/>' +
+      [[14, 66, 48, '#e8403a'], [62, 66, 24, '#3a7ae8'], [26, 48, 48, '#f6c82a'], [38, 30, 24, '#3ab85a']].map(([x0, y0, w, c]) => `<rect x="${x0}" y="${y0}" width="${w}" height="18" rx="2" fill="${c}" stroke="#0003" stroke-width="2"/>` + [...Array(w / 12).keys()].map(n => `<rect x="${x0 + 3 + n * 12}" y="${y0 - 5}" width="7" height="5" rx="1.5" fill="${c}" stroke="#0003" stroke-width="1.5"/>`).join('')).join(''),
+    init(k) {
+      const W = 10, H = 10, st = store.get('mt-arc-brick', { m: 0, best: {} }); if (!st.best) st.best = {};
+      let mode = st.m >= -1 && st.m < BRM.length ? st.m : 0, len = 2, col = 'R', bricks = [], hist = [], won = false, nid = 1;
+      const cell = Array(W * H).fill(0);
+      const bar = k.add('div', 'brkbar'), board = k.add('div', 'brk'), tools = k.add('div', 'brktools');
+      board.innerHTML = cell.map((_, i) => `<button data-i="${i}" aria-label="${(i / W | 0) + 1}-${i % W + 1}"></button>`).join(''); const els = [...board.children];
+      const tgt = () => mode >= 0 ? BRM[mode].g.join('') : null;
+      const minBricks = m => BRM[m].g.reduce((s, row) => s + (row.match(/([A-Z])\1*/g) || []).reduce((a, run) => a + Math.ceil(run.length / 4), 0), 0);
+      const byId = id => bricks.find(b => b.id === id);
+      const save = () => { st.m = mode; if (mode < 0) st.free = bricks.map(b => [b.r, b.c, b.L, b.col]); store.set('mt-arc-brick', st); };
+      const drawBar = () => { bar.innerHTML = BRM.map((m, n) => `<button data-m="${n}" class="${n === mode ? 'on' : ''}" title="${esc(X(m.n))}">${m.e}${st.best[n] ? '<i>✓</i>' : ''}</button>`).join('') + `<button data-m="-1" class="free${mode < 0 ? ' on' : ''}">🎨 ${esc(BL('free'))}</button>`; };
+      const drawTools = () => {
+        tools.innerHTML = `<div class="brklen">${[1, 2, 3, 4].map(n => `<button data-l="${n}" class="${n === len ? 'on' : ''}" aria-label="${n}"><span style="--b:${BRC[col]}">${'<i></i>'.repeat(n)}</span></button>`).join('')}</div>` +
+          `<div class="brkcol">${Object.keys(BRC).map(c => `<button data-c="${c}" class="${c === col ? 'on' : ''}" style="--b:${BRC[c]}" aria-label="${c}"></button>`).join('')}</div>` +
+          `<div class="brkact"><button data-a="undo" ${hist.length ? '' : 'disabled'}>↶ ${esc(u('undo'))}</button>${mode < 0 ? `<button data-a="clear" ${bricks.length ? '' : 'disabled'}>🗑 ${esc(BL('clear'))}</button>` : ''}</div>`;
+      };
+      const render = () => {
+        const t = tgt();
+        els.forEach((el, i) => {
+          const id = cell[i], b = id && byId(id), c = i % W; let cls = '';
+          if (b) { cls = 'f'; if (c === b.c) cls += ' l'; if (c === b.c + b.L - 1) cls += ' r'; if (i < W || !cell[i - W]) cls += ' top'; if (t && t[i] !== b.col) cls += ' bad'; if (b.fresh) cls += ' drop'; el.style.setProperty('--b', BRC[b.col]); }
+          else if (t && t[i] !== '.') { cls = 't'; el.style.setProperty('--b', BRC[t[i]]); }
+          else el.style.removeProperty('--b');
+          el.className = cls;
+        });
+        bricks.forEach(b => { b.fresh = false; });
+        const done = Object.keys(st.best).length;
+        k.stat(mode >= 0 ? `${BRM[mode].e} ${esc(X(BRM[mode].n))} · 🧱 <b>${bricks.length}</b>` : `🎨 ${esc(BL('free'))} · 🧱 <b>${bricks.length}</b>`);
+        k.side(`${esc(BL('done'))} <b>${done}/${BRM.length}</b>`);
+        drawTools();
+      };
+      const put = (b, fresh) => { bricks.push(b); b.fresh = fresh; for (let n = 0; n < b.L; n++) cell[b.r * W + b.c + n] = b.id; };
+      const take = b => { bricks = bricks.filter(x => x !== b); for (let n = 0; n < b.L; n++) cell[b.r * W + b.c + n] = 0; };
+      const check = () => {
+        const t = tgt(); if (!t || won) return;
+        for (let i = 0; i < W * H; i++) { const b = cell[i] && byId(cell[i]); if (t[i] === '.' ? b : !b || b.col !== t[i]) return; }
+        won = true; const n = bricks.length, m = minBricks(mode), name = X(BRM[mode].n);
+        if (!st.best[mode] || n < st.best[mode]) st.best[mode] = n;
+        const was = mode; mode = mode + 1 < BRM.length ? mode + 1 : -1; save(); drawBar(); render();
+        [523, 659, 784, 1046].forEach((f, j) => k.later(() => beep(f, .14, 'triangle', .05), j * 120));
+        k.later(() => k.end(true, BL('built', { x: name.toLowerCase(), n, m }), false, null, BL(was + 1 < BRM.length ? 'next' : 'toFree')), 600);
+      };
+      const flash = (r, c0, L) => { for (let n = 0; n < L; n++) { const c = c0 + n; if (c >= 0 && c < W) { const el = els[r * W + c]; el.classList.add('no'); k.later(() => el.classList.remove('no'), 300); } } };
+      const tap = i => {
+        if (won) return; const r = i / W | 0, c0 = i % W;
+        if (cell[i]) { const b = byId(cell[i]); take(b); hist.push({ t: 'del', b }); beep(300, .05, 'triangle', .03); save(); render(); return; }
+        // Positions possibles qui couvrent la case touchée ; en mode modèle, on préfère celle qui suit le modèle.
+        const t = tgt(), cand = [];
+        for (let s = c0; s > c0 - len; s--) { if (s < 0 || s + len > W) continue; let free = true, match = 0;
+          for (let n = 0; n < len; n++) { const j = r * W + s + n; if (cell[j]) { free = false; break; } if (t && t[j] === col) match++; }
+          if (free) cand.push({ s, match }); }
+        if (!cand.length) { beep(140, .08, 'square', .03); flash(r, c0, len); k.toast(BL('noRoom')); return; }
+        cand.sort((a, b) => b.match - a.match || (c0 - a.s) - (c0 - b.s));
+        const b = { id: nid++, r, c: cand[0].s, L: len, col }; put(b, true); hist.push({ t: 'add', b });
+        beep(420 + len * 60, .05, 'triangle', .04); save(); render(); check();
+      };
+      const undo = () => { const h = hist.pop(); if (!h || won) return; if (h.t === 'add') take(h.b); else put(h.b, true); click(); save(); render(); };
+      const setMode = m => { mode = m; bricks = []; hist = []; cell.fill(0); won = false;
+        if (mode < 0 && Array.isArray(st.free)) st.free.forEach(([r, c, L, cl]) => { if (r >= 0 && r < H && c >= 0 && c + L <= W && BRC[cl] && [...Array(L).keys()].every(n => !cell[r * W + c + n])) put({ id: nid++, r, c, L, col: cl }, false); });
+        save(); drawBar(); render(); };
+      k.on(board, 'click', e => { const b = e.target.closest('[data-i]'); if (b) tap(+b.dataset.i); });
+      k.on(bar, 'click', e => { const b = e.target.closest('[data-m]'); if (!b) return; click(); setMode(+b.dataset.m); });
+      k.on(tools, 'click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return;
+        if (b.dataset.l) { len = +b.dataset.l; click(); render(); }
+        else if (b.dataset.c) { col = b.dataset.c; click(); render(); }
+        else if (b.dataset.a === 'undo') undo();
+        else if (b.dataset.a === 'clear') { bricks.slice().forEach(x => take(x)); hist = []; click(); save(); render(); } });
+      k.key(e => { if (/^[1-4]$/.test(e.key)) { len = +e.key; render(); } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } });
+      setMode(mode);
+    } });
+
 })();
