@@ -1,10 +1,10 @@
 # Les Chambres Secrètes · The Secret Chambers · Mật Thất
 
-Trois modes dans le navigateur : **jeu d'évasion** (explore, fouille, déduis), **jeu d'enquête** (dossiers d'affaires criminelles à résoudre pièce par pièce) et **jeux hors ligne** (14 classiques jouables sans connexion). Mode évasion : 20 scénarios (dont 2 corsés, 2 axés sur le récit, 2 très culturels et 2 enquêtes à preuves), classés par catégories, 3 niveaux de difficulté, 143 énigmes de 116 types différents, une section de commentaires. Mode enquête : 3 dossiers d’aujourd’hui et 2 légendes du Vietnam d’autrefois. En français, anglais et vietnamien.
+Trois modes dans le navigateur : **jeu d'évasion** (explore, fouille, déduis), **jeu d'enquête** (dossiers d'affaires criminelles à résoudre pièce par pièce) et **jeux hors ligne** (32 classiques jouables sans connexion). Mode évasion : 20 scénarios (dont 2 corsés, 2 axés sur le récit, 2 très culturels et 2 enquêtes à preuves), classés par catégories, 3 niveaux de difficulté, 143 énigmes de 116 types différents, une section de commentaires. Mode enquête : 3 dossiers d’aujourd’hui et 2 légendes du Vietnam d’autrefois. En français, anglais et vietnamien.
 
-Three modes in the browser: **escape game** (explore, search, deduce), **investigation game** (criminal case files solved document by document) and **offline games** (14 classics playable without a connection). Escape mode: 20 scenarios (2 of them tough, 2 story-driven, 2 deeply cultural, 2 evidence-based investigations), sorted into categories, 3 difficulty levels, 143 puzzles of 116 different kinds, a comments section. Investigation mode: 3 present-day case files and 2 legends of old Vietnam. In French, English and Vietnamese.
+Three modes in the browser: **escape game** (explore, search, deduce), **investigation game** (criminal case files solved document by document) and **offline games** (32 classics playable without a connection). Escape mode: 20 scenarios (2 of them tough, 2 story-driven, 2 deeply cultural, 2 evidence-based investigations), sorted into categories, 3 difficulty levels, 143 puzzles of 116 different kinds, a comments section. Investigation mode: 3 present-day case files and 2 legends of old Vietnam. In French, English and Vietnamese.
 
-Ba chế độ trên trình duyệt: **thoát phòng** (khám phá, lục tìm, suy luận), **phá án** (hồ sơ vụ án giải từng tài liệu một) và **trò chơi ngoại tuyến** (14 trò kinh điển chơi được khi không có mạng). Chế độ thoát phòng: 20 kịch bản (2 kịch bản khó, 2 kịch bản thiên về cốt truyện, 2 kịch bản đậm chất văn hóa, 2 vụ điều tra dựa trên bằng chứng), xếp theo thể loại, 3 cấp độ, 143 câu đố thuộc 116 loại khác nhau, có mục bình luận. Chế độ phá án: 3 hồ sơ thời nay và 2 truyền thuyết Việt Nam ngày xưa. Bằng tiếng Pháp, tiếng Anh và tiếng Việt.
+Ba chế độ trên trình duyệt: **thoát phòng** (khám phá, lục tìm, suy luận), **phá án** (hồ sơ vụ án giải từng tài liệu một) và **trò chơi ngoại tuyến** (32 trò kinh điển chơi được khi không có mạng). Chế độ thoát phòng: 20 kịch bản (2 kịch bản khó, 2 kịch bản thiên về cốt truyện, 2 kịch bản đậm chất văn hóa, 2 vụ điều tra dựa trên bằng chứng), xếp theo thể loại, 3 cấp độ, 143 câu đố thuộc 116 loại khác nhau, có mục bình luận. Chế độ phá án: 3 hồ sơ thời nay và 2 truyền thuyết Việt Nam ngày xưa. Bằng tiếng Pháp, tiếng Anh và tiếng Việt.
 
 ## Scénarios
 
@@ -52,9 +52,9 @@ Les enquêtes, personnages secondaires et documents sont inventés ; seuls les c
 
 ## Jeux hors ligne
 
-Troisième mode : une grille de 14 petits jeux classiques, réécrits de zéro (code, dessins et listes de mots originaux) : 2048, Sudoku (grilles générées à solution unique, 3 niveaux), Démineur, Serpent, Puissance 4 contre l’ordinateur, Solitaire, Tri des couleurs, Le Pendu (mots en français, anglais et vietnamien), Mémoire des couleurs, Taquin, Paires, Othello contre l’ordinateur, Blocs et Mots mêlés. Les records sont gardés sur l’appareil.
+Troisième mode : une grille de 32 petits jeux classiques, réécrits de zéro (code, dessins et listes de mots originaux) : 2048, Sudoku (grilles générées à solution unique, 3 niveaux), Démineur, Serpent, Puissance 4 contre l’ordinateur, Solitaire, Tri des couleurs, Le Pendu (mots en français, anglais et vietnamien), Mémoire des couleurs, Taquin, Paires, Othello contre l’ordinateur, Blocs et Mots mêlés, puis une deuxième série : Morpion, Cinq en ligne, Points et carrés et Dames contre l’ordinateur, Tuyaux, Lumières, Nonogramme, Labyrinthe, Tours de Hanoï, Code couleur, Bataille navale, Calcul éclair, Casse-briques, Bulles, Envol, Tennis de table, Tape-taupe et La tour. Les records sont gardés sur l’appareil.
 
-Après une première visite avec internet, un service worker (`sw.js`) garde une copie du site : tout le jeu, y compris ces 14 jeux, s’ouvre ensuite sans connexion. Avec internet, c’est toujours la dernière version qui est servie. Le classement et les commentaires, eux, demandent une connexion.
+Après une première visite avec internet, un service worker (`sw.js`) garde une copie du site : tout le jeu, y compris ces 32 jeux, s’ouvre ensuite sans connexion. Avec internet, c’est toujours la dernière version qui est servie. Le classement et les commentaires, eux, demandent une connexion.
 
 ## Jeux d’enfance du Vietnam (dans les jeux hors ligne)
 
@@ -86,7 +86,8 @@ Ouvre `index.html` dans un navigateur, ou joue en ligne via GitHub Pages. Aucune
 | `enquete.js` | Moteur du mode enquête : archives, scellés, documents, rapports, score |
 | `dossiers1.js` … `dossiers3.js` | Affaires du mode enquête |
 | `legende1.js`, `legende2.js` | Légendes du mode enquête |
-| `arcade.js` | Jeux hors ligne : grille, écran de jeu, records et les 14 jeux |
+| `arcade.js` | Jeux hors ligne : grille, écran de jeu, records et les 14 premiers jeux |
+| `arcade2.js` | Les 18 jeux hors ligne de la deuxième série |
 | `enfance.js` | Les 9 jeux d’enfance (dont les briques) |
 | `sw.js` | Copie du site pour jouer sans connexion |
 | `leaderboard.js` | Classement en ligne |
