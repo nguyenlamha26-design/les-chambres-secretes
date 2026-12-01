@@ -1072,6 +1072,36 @@ canvas.xcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 .xmole .mbody svg{width:100%;height:100%;display:block}
 .xmole button.mup .mbody{transform:translateY(8%)}.xmole button.mbonk .mbody{animation:mbonk .2s}@keyframes mbonk{50%{transform:translateY(20%) scaleY(.85)}}
 /* ---------- Jeux d'enfance du Vietnam ---------- */
+/* Tô tượng, Tranh cát, Làm gốm */
+.kkbar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:2px 0 8px}
+.kkbar button{font-size:24px;width:48px;height:44px;border-radius:12px;border:2px solid #fff3;background:#ffffff14;cursor:pointer}
+.kkbar button.on{border-color:#f6c82a;background:#f6c82a33}
+.kbk{width:min(100%,400px);margin:0 auto;border-radius:16px;overflow:hidden;user-select:none;-webkit-user-select:none}
+.kbk svg{display:block;width:100%;height:auto}
+.kbk [data-r]{cursor:pointer;transition:fill .25s}
+.kbk.kstat{background:radial-gradient(circle at 50% 35%,#fff8ea,#d8c8b0)}
+.kbk.kstat [data-r]{stroke:#7a6a5a;stroke-width:1.6;stroke-linejoin:round}
+.kbk.ksand{background:#5a3a1a;padding:10px;box-shadow:inset 0 0 0 3px #8a5a2a,0 6px 20px #0006}
+.kbk.ksand svg{border-radius:4px;background:#fdfaf2}
+.kbk.ksand [data-r]{stroke:#111;stroke-width:2.2;stroke-linejoin:round}
+.kbk .kshine{opacity:0;transition:opacity .6s}
+.kbk.kgloss .kshine{opacity:1}
+.kbk.kgloss svg{filter:saturate(1.25) contrast(1.05)}
+.kbk [data-r].kpop{animation:kpop .35s}
+@keyframes kpop{50%{opacity:.55}}
+.kpal{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px auto 4px;max-width:420px}
+.kpal button{width:34px;height:34px;border-radius:50%;border:3px solid #fff4;cursor:pointer;box-shadow:0 2px 5px #0005}
+.kpal button.on{border-color:#fff;transform:scale(1.18)}
+.kpal button.kglit{background:linear-gradient(135deg,#f6d860,#fff6c0,#e8b030)!important;font-size:16px}
+.kkact,.kgtools .kgrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.kkact button,.kgtools button{padding:8px 13px;border-radius:12px;border:none;background:#ffffff22;color:inherit;font:inherit;cursor:pointer}
+.kkact button.on,.kgtools button.on{background:#f6c82a;color:#222}
+.kkact button:disabled{opacity:.4;cursor:default}
+.kgtools{text-align:center;margin-top:8px}
+.kgpal{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.kgtools .kgpal button{width:32px;height:32px;padding:0;border-radius:50%;border:3px solid #fff4}
+.kgtools .kgpal button.on{border-color:#fff;transform:scale(1.15)}
+.kgtools button.kgmain{background:#d8603a;color:#fff;font-weight:700;padding:10px 20px;margin-top:4px}
 .arcl.kid{margin-top:40px;padding-top:26px;border-top:1px solid #ffd27a33}
 .arct .asub{font-style:normal;font-size:11.5px;opacity:.9;margin-top:-5px;text-shadow:0 1px 2px #0006}
 canvas.kcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user-select:none;-webkit-user-select:none}

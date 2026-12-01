@@ -641,4 +641,185 @@
       setMode(mode);
     } });
 
+
+  // ================= Tô tượng et Tranh cát : moteur commun de coloriage =================
+  const PAINT = ['#e8403a', '#ff8a2a', '#f6c82a', '#d8a830', '#9ad84a', '#3ab85a', '#3ac8c8', '#3a8ae8', '#1a3a8a', '#8a5ae8', '#e86ab8', '#ffb0c0', '#8a5a3a', '#f4f0e8', '#2a2a34'];
+  const KB = {
+    clear: T('Tout effacer', 'Clear all', 'Xóa hết'), gloss: T('Vernir', 'Varnish', 'Phủ bóng'),
+    statueDone: T('Ta statuette est vernie et brille : elle est prête pour l’étagère !', 'Your figure is varnished and shining: it’s ready for the shelf!', 'Tượng đã phủ bóng sáng loáng, đem lên kệ trưng thôi!'),
+    sandDone: T('Ton tableau de sable est terminé, on peut l’accrocher !', 'Your sand picture is finished, ready to hang!', 'Bức tranh cát đã xong, treo lên tường thôi!'),
+    taller: T('Monter', 'Taller', 'Cao lên'), shorter: T('Baisser', 'Shorter', 'Thấp xuống'), fire: T('Cuire au four', 'Fire in the kiln', 'Nung lò'),
+    shape: T('Pose le doigt sur l’argile qui tourne pour la modeler', 'Put your finger on the spinning clay to shape it', 'Đặt ngón tay lên đất đang quay để nặn'),
+    baking: T('Le four chauffe…', 'The kiln is heating…', 'Lò đang nung…'), glaze: T('Choisis un émail et touche le vase pour le décorer', 'Pick a glaze and touch the pot to decorate it', 'Chọn men rồi chạm vào bình để trang trí'),
+    solid: T('Uni', 'Plain', 'Trơn'), dots: T('Points', 'Dots', 'Chấm'), wave: T('Vagues', 'Waves', 'Sóng'), finish: T('Terminé', 'Done', 'Xong'),
+    potDone: T('Ton vase est sorti du four, émaillé et brillant !', 'Your pot is out of the kiln, glazed and shiny!', 'Chiếc bình đã ra lò, tráng men bóng đẹp!'), pots: T('Vases', 'Pots', 'Bình')
+  };
+  const colorBook = (k, o) => {
+    const st = store.get('mt-arc-' + o.id, { p: 0, f: {} }); if (!st.f || typeof st.f !== 'object') st.f = {};
+    let pi = st.p >= 0 && st.p < o.pics.length ? st.p : 0, col = 0, hist = [], glossOn = false, celebrated = false;
+    const uid = 'kb' + rnd(1e9);
+    const bar = k.add('div', 'kkbar'), wrap = k.add('div', 'kbk ' + (o.sand ? 'ksand' : 'kstat')), pal = k.add('div', 'kpal'), act = k.add('div', 'kkact');
+    // Sable : chaque couleur est un motif de grains (plus des paillettes).
+    const grains = (base, light, dark) => { let d = `<rect width="8" height="8" fill="${base}"/>`; for (let n = 0; n < 10; n++) d += `<circle cx="${(Math.random() * 8).toFixed(1)}" cy="${(Math.random() * 8).toFixed(1)}" r="${(.35 + Math.random() * .5).toFixed(2)}" fill="${n % 2 ? light : dark}"/>`; return d; };
+    const defs = o.sand ? `<defs>${PAINT.map((c, i) => `<pattern id="${uid}-${i}" width="8" height="8" patternUnits="userSpaceOnUse">${grains(c, '#ffffff66', '#00000040')}</pattern>`).join('')}<pattern id="${uid}-g" width="8" height="8" patternUnits="userSpaceOnUse">${grains('#e8c050', '#ffffff', '#fff6b0')}</pattern></defs>` : '';
+    const fillOf = c => c == null ? o.blank : o.sand ? `url(#${uid}-${c})` : PAINT[c];
+    const regions = () => [...wrap.querySelectorAll('[data-r]')];
+    const cur = () => st.f[pi] || (st.f[pi] = {});
+    const save = () => { st.p = pi; store.set('mt-arc-' + o.id, st); };
+    const stat = () => { const rs = regions(), f = cur(), n = rs.filter(r => f[r.dataset.r] != null).length; k.stat(`${o.pics[pi].e} ${esc(X(o.pics[pi].n))} · <b>${n}/${rs.length}</b>`); return [n, rs.length]; };
+    const drawBar = () => { bar.innerHTML = o.pics.map((p, i) => `<button data-p="${i}" class="${i === pi ? 'on' : ''}" title="${esc(X(p.n))}">${p.e}</button>`).join(''); };
+    const drawPal = () => { pal.innerHTML = PAINT.map((c, i) => `<button data-c="${i}" class="${i === col ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('') + (o.sand ? `<button data-c="g" class="kglit${col === 'g' ? ' on' : ''}" aria-label="✨">✨</button>` : ''); };
+    const drawAct = () => { act.innerHTML = `<button data-a="undo" ${hist.length ? '' : 'disabled'}>↶ ${esc(u('undo'))}</button><button data-a="clear">🧽 ${esc(X(KB.clear))}</button>` + (o.sand ? '' : `<button data-a="gloss" class="${glossOn ? 'on' : ''}">✨ ${esc(X(KB.gloss))}</button>`); };
+    const draw = () => { const p = o.pics[pi], f = cur();
+      wrap.innerHTML = `<svg viewBox="${p.vb}" xmlns="http://www.w3.org/2000/svg">${defs}${p.svg}${p.shine ? `<g class="kshine" pointer-events="none">${p.shine}</g>` : ''}</svg>`;
+      wrap.classList.toggle('kgloss', glossOn); regions().forEach(r => { r.style.fill = fillOf(f[r.dataset.r]); }); stat(); drawBar(); drawAct(); };
+    k.on(wrap, 'click', e => { const r = e.target.closest('[data-r]'); if (!r) return; const f = cur(), key = r.dataset.r, prev = f[key]; if (prev === col) return;
+      hist.push([pi, key, prev]); f[key] = col; r.style.fill = fillOf(col); r.classList.remove('kpop'); void r.getBoundingClientRect(); r.classList.add('kpop');
+      if (o.sand) [0, 45, 90, 135, 180].forEach(t => k.later(() => beep(1800 + rnd(1800), .02, 'triangle', .01), t)); else beep(480 + rnd(160), .05, 'sine', .03);
+      save(); drawAct(); const [n, t] = stat();
+      if (o.sand && n === t && !celebrated) { celebrated = true; [523, 659, 784].forEach((fq, j) => k.later(() => beep(fq, .15, 'triangle', .05), 300 + j * 120)); k.later(() => k.end(true, X(KB.sandDone), true), 800); } });
+    k.on(bar, 'click', e => { const b = e.target.closest('[data-p]'); if (!b) return; click(); pi = +b.dataset.p; hist = []; glossOn = false; celebrated = false; save(); draw(); });
+    k.on(pal, 'click', e => { const b = e.target.closest('[data-c]'); if (!b) return; click(); col = b.dataset.c === 'g' ? 'g' : +b.dataset.c; drawPal(); });
+    k.on(act, 'click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; click();
+      if (b.dataset.a === 'undo') { const h = hist.pop(); if (h) { const [p, key, prev] = h; const f = st.f[p] || {}; if (prev == null) delete f[key]; else f[key] = prev; if (p !== pi) pi = p; save(); draw(); } }
+      else if (b.dataset.a === 'clear') { st.f[pi] = {}; hist = []; glossOn = false; celebrated = false; save(); draw(); }
+      else { glossOn = !glossOn; wrap.classList.toggle('kgloss', glossOn); drawAct(); if (glossOn) { beep(1200, .3, 'sine', .04); k.later(() => k.end(true, X(KB.statueDone), true), 700); } } });
+    drawPal(); draw();
+  };
+  const petals = (cx, cy, r, d, n = 5) => [...Array(n).keys()].map(i => { const a = i * 2 * Math.PI / n - Math.PI / 2; return `<circle cx="${(cx + Math.cos(a) * d).toFixed(1)}" cy="${(cy + Math.sin(a) * d).toFixed(1)}" r="${r}"/>`; }).join('');
+  const EYE = (cx, cy, r = 5) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#2a1a10"/><circle cx="${cx + r * .35}" cy="${cy - r * .35}" r="${(r * .32).toFixed(1)}" fill="#fff"/>`;
+  const SHADOW = '<ellipse cx="100" cy="218" rx="78" ry="9" fill="#0000002a"/>';
+
+  // ================= Tô tượng =================
+  const STATUES = [
+    { e: '🐷', n: T('Le cochon tirelire', 'The piggy bank', 'Heo đất'), vb: '0 0 200 230',
+      svg: SHADOW + '<g data-r="legs"><ellipse cx="56" cy="190" rx="15" ry="22"/><ellipse cx="84" cy="194" rx="15" ry="22"/><ellipse cx="124" cy="194" rx="15" ry="22"/><ellipse cx="150" cy="190" rx="15" ry="22"/></g>' +
+        '<circle data-r="tail" cx="176" cy="114" r="9"/><ellipse data-r="body" cx="106" cy="132" rx="74" ry="58"/><ellipse data-r="belly" cx="108" cy="156" rx="46" ry="24"/>' +
+        `<g data-r="flower">${petals(130, 112, 8, 10)}</g><circle data-r="fheart" cx="130" cy="112" r="6"/><g data-r="flower2">${petals(160, 140, 5, 7)}</g>` +
+        '<g data-r="ears"><path d="M36 76 L40 38 L64 64z"/><path d="M66 64 L82 34 L92 66z"/></g><circle data-r="head" cx="58" cy="104" r="36"/><circle data-r="cheek" cx="68" cy="118" r="8"/>' +
+        '<ellipse data-r="snout" cx="26" cy="110" rx="15" ry="13"/><ellipse cx="21" cy="109" rx="2.5" ry="4" fill="#3a2a20"/><ellipse cx="31" cy="109" rx="2.5" ry="4" fill="#3a2a20"/>' + EYE(48, 92) + '<rect x="112" y="76" width="30" height="5" rx="2.5" fill="#3a2a20"/>',
+      shine: '<ellipse cx="86" cy="98" rx="30" ry="12" fill="#fff" opacity=".45" transform="rotate(-18 86 98)"/><ellipse cx="46" cy="84" rx="10" ry="5" fill="#fff" opacity=".5"/><circle cx="176" cy="110" r="3" fill="#fff" opacity=".6"/>' },
+    { e: '🐱', n: T('Le chat', 'The cat', 'Con mèo'), vb: '0 0 200 230',
+      svg: SHADOW + '<path data-r="tail" d="M146 200 C192 196 194 150 180 132 C174 124 164 130 168 138 C178 160 170 182 140 186z"/><ellipse data-r="body" cx="100" cy="168" rx="54" ry="48"/><ellipse data-r="belly" cx="100" cy="180" rx="30" ry="30"/>' +
+        '<g data-r="paws"><ellipse cx="78" cy="212" rx="17" ry="10"/><ellipse cx="122" cy="212" rx="17" ry="10"/></g><g data-r="ears"><path d="M54 74 L58 24 L94 52z"/><path d="M146 74 L142 24 L106 52z"/></g>' +
+        '<g data-r="inear"><path d="M62 60 L64 36 L82 52z"/><path d="M138 60 L136 36 L118 52z"/></g><ellipse data-r="head" cx="100" cy="88" rx="52" ry="44"/><ellipse data-r="patch" cx="128" cy="72" rx="16" ry="12"/>' +
+        '<ellipse data-r="muzzle" cx="100" cy="106" rx="22" ry="14"/><path data-r="nose" d="M93 98 h14 l-7 8z"/>' + EYE(78, 84, 6) + EYE(122, 84, 6) +
+        '<path d="M100 106 v6 M92 114 q8 6 16 0 M70 104 h-24 M70 110 l-22 6 M130 104 h24 M130 110 l22 6" stroke="#5a4a3a" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+        '<path data-r="collar" d="M60 126 q40 18 80 0 v11 q-40 18 -80 0z"/><circle data-r="bell" cx="100" cy="146" r="9"/>',
+      shine: '<ellipse cx="80" cy="62" rx="20" ry="8" fill="#fff" opacity=".45" transform="rotate(-15 80 62)"/><ellipse cx="78" cy="150" rx="16" ry="8" fill="#fff" opacity=".35"/><circle cx="96" cy="142" r="3" fill="#fff" opacity=".7"/>' },
+    { e: '🐰', n: T('Le lapin', 'The rabbit', 'Con thỏ'), vb: '0 0 200 230',
+      svg: SHADOW + '<g data-r="ears"><ellipse cx="80" cy="46" rx="14" ry="40" transform="rotate(-10 80 46)"/><ellipse cx="120" cy="46" rx="14" ry="40" transform="rotate(10 120 46)"/></g>' +
+        '<g data-r="inear"><ellipse cx="80" cy="48" rx="6" ry="28" transform="rotate(-10 80 48)"/><ellipse cx="120" cy="48" rx="6" ry="28" transform="rotate(10 120 48)"/></g>' +
+        '<ellipse data-r="body" cx="100" cy="168" rx="50" ry="50"/><ellipse data-r="belly" cx="96" cy="178" rx="28" ry="30"/><g data-r="feet"><ellipse cx="72" cy="212" rx="22" ry="10"/><ellipse cx="128" cy="212" rx="22" ry="10"/></g>' +
+        '<circle data-r="head" cx="100" cy="102" r="40"/><g data-r="cheeks"><circle cx="76" cy="114" r="8"/><circle cx="124" cy="114" r="8"/></g>' + EYE(86, 96) + EYE(114, 96) +
+        '<path d="M96 108 h8 l-4 5z" fill="#e8708a"/><path d="M100 113 v4 M94 119 q6 4 12 0" stroke="#5a4a3a" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+        '<g data-r="leaves"><path d="M128 150 q-8 -22 4 -26 q4 12 2 26z"/><path d="M140 146 q4 -24 18 -20 q-8 10 -12 20z"/></g><path data-r="carrot" d="M122 150 L160 142 L150 200z"/>' +
+        '<g data-r="arms"><ellipse cx="128" cy="156" rx="12" ry="9"/><ellipse cx="148" cy="170" rx="12" ry="9"/></g>',
+      shine: '<ellipse cx="84" cy="80" rx="16" ry="7" fill="#fff" opacity=".5" transform="rotate(-20 84 80)"/><ellipse cx="80" cy="150" rx="16" ry="8" fill="#fff" opacity=".35"/><ellipse cx="76" cy="22" rx="4" ry="10" fill="#fff" opacity=".5" transform="rotate(-10 76 22)"/>' },
+    { e: '🐟', n: T('La carpe', 'The carp', 'Cá chép'), vb: '0 0 200 230',
+      svg: SHADOW + '<path data-r="wave" d="M28 206 q18 -16 36 0 t36 0 t36 0 t36 0 v12 h-144z"/><path data-r="tail" d="M150 112 L194 66 Q182 112 194 158z"/><g data-r="fins"><path d="M74 76 Q104 32 140 80z"/><path d="M84 148 Q100 180 128 148z"/></g>' +
+        `<ellipse data-r="body" cx="100" cy="114" rx="68" ry="42"/><g data-r="scales">${[96, 112, 128].map(cy => [88, 104, 120, 136].map(cxx => `<circle cx="${cxx + (cy === 112 ? 8 : 0)}" cy="${cy}" r="8"/>`).join('')).join('')}</g>` +
+        '<path data-r="head" d="M32 114 Q34 76 66 72 Q54 114 66 156 Q34 152 32 114z"/><path data-r="lip" d="M30 108 q-9 6 0 12 q6 -6 0 -12z"/>' + EYE(52, 104, 6) +
+        '<path d="M34 120 q-12 8 -16 22 M38 122 q-6 10 -4 22" stroke="#5a4a3a" stroke-width="2" fill="none" stroke-linecap="round"/>',
+      shine: '<ellipse cx="96" cy="90" rx="34" ry="8" fill="#fff" opacity=".45" transform="rotate(-6 96 90)"/><ellipse cx="46" cy="96" rx="8" ry="4" fill="#fff" opacity=".5"/>' }
+  ];
+  add({ id: 'totuong', grp: 'kid', c: ['#ffc0a0', '#d0603a'],
+    name: T('Tô tượng', 'Tô tượng', 'Tô tượng'), sub: T('peindre une statuette', 'painting plaster figures', ''),
+    help: T('Comme à la fête du village, choisis une statuette en plâtre blanc et peins-la : prends une couleur, puis touche une partie de la statuette pour la colorier. Quand tu as fini, appuie sur Vernir pour la faire briller. Tes couleurs sont gardées sur l’appareil.',
+      'Like at the village fair, pick a white plaster figure and paint it: choose a colour, then tap a part of the figure to colour it. When you’re done, press Varnish to make it shine. Your colours are kept on this device.',
+      'Như ở hội chợ, chọn một bức tượng thạch cao trắng rồi tô màu: chọn màu, rồi chạm vào từng phần của tượng để tô. Tô xong, bấm Phủ bóng cho tượng sáng loáng. Màu đã tô được lưu trên máy.'),
+    icon: '<rect x="4" y="4" width="92" height="92" rx="14" fill="#fff4e8"/><ellipse cx="54" cy="56" rx="30" ry="24" fill="#ff9ab0" stroke="#7a5a4a" stroke-width="2"/><circle cx="30" cy="50" r="15" fill="#ffb0c0" stroke="#7a5a4a" stroke-width="2"/><ellipse cx="18" cy="54" rx="7" ry="6" fill="#ff8aa0" stroke="#7a5a4a" stroke-width="2"/><circle cx="58" cy="48" r="5" fill="#f6c82a"/><rect x="34" y="76" width="8" height="10" fill="#ff9ab0"/><rect x="64" y="76" width="8" height="10" fill="#ff9ab0"/><path d="M76 14l8 22" stroke="#8a5a3a" stroke-width="5" stroke-linecap="round"/><path d="M84 36l3 8" stroke="#3a8ae8" stroke-width="6" stroke-linecap="round"/>',
+    init(k) { colorBook(k, { id: 'totuong', pics: STATUES, blank: '#efe8da' }); } });
+
+  // ================= Tranh cát =================
+  const SANDPICS = [
+    { e: '🪷', n: T('La mare aux lotus', 'The lotus pond', 'Đầm sen'), vb: '0 0 200 200',
+      svg: '<rect data-r="sky" width="200" height="122"/><circle data-r="sun" cx="160" cy="36" r="20"/><path data-r="bird" d="M26 44 q10 -12 20 0 q10 -12 20 0 q-10 -4 -20 6 q-10 -10 -20 -6z"/><rect data-r="water" y="122" width="200" height="78"/>' +
+        '<path data-r="pad1" d="M8 172 q42 -30 84 0 q-42 20 -84 0z"/><path data-r="pad2" d="M118 182 q38 -26 76 0 q-38 18 -76 0z"/><path data-r="stem" d="M97 168 h7 v-44 h-7z"/>' +
+        '<path data-r="pb" d="M100 126 q-36 -10 -40 -46 q30 4 40 46z"/><path data-r="pc" d="M100 126 q36 -10 40 -46 q-30 4 -40 46z"/><path data-r="pm" d="M100 126 q-20 -32 0 -70 q20 38 0 70z"/>' +
+        '<path data-r="pl" d="M100 128 q-32 -4 -48 -24 q28 -8 48 24z"/><path data-r="pr" d="M100 128 q32 -4 48 -24 q-28 -8 -48 24z"/>' },
+    { e: '🦋', n: T('Le papillon', 'The butterfly', 'Con bướm'), vb: '0 0 200 200',
+      svg: '<rect data-r="bg" width="200" height="200"/><path data-r="grass" d="M0 172 q50 -22 100 0 t100 0 v28 h-200z"/>' +
+        `<g data-r="flower">${petals(36, 166, 7, 9)}</g><circle data-r="fcenter" cx="36" cy="166" r="6"/>` +
+        '<path data-r="w1" d="M98 96 C70 38 18 38 28 80 C34 106 70 108 98 100z"/><path data-r="w2" d="M102 96 C130 38 182 38 172 80 C166 106 130 108 102 100z"/>' +
+        '<path data-r="w3" d="M98 104 C70 110 38 130 54 152 C68 168 92 138 98 112z"/><path data-r="w4" d="M102 104 C130 110 162 130 146 152 C132 168 108 138 102 112z"/>' +
+        '<g data-r="spots"><circle cx="56" cy="72" r="10"/><circle cx="144" cy="72" r="10"/><circle cx="68" cy="138" r="7"/><circle cx="132" cy="138" r="7"/></g>' +
+        '<ellipse data-r="body" cx="100" cy="104" rx="7" ry="32"/><path d="M97 76 q-8 -22 -20 -26 M103 76 q8 -22 20 -26" stroke="#111" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="77" cy="50" r="4" fill="#111"/><circle cx="123" cy="50" r="4" fill="#111"/>' },
+    { e: '🏡', n: T('La maison au soleil', 'The house in the sun', 'Ngôi nhà và mặt trời'), vb: '0 0 200 200',
+      svg: '<rect data-r="sky" width="200" height="142"/><circle data-r="sun" cx="34" cy="34" r="18"/><path data-r="cloud" d="M116 44 q4 -16 20 -10 q10 -14 24 0 q16 0 12 14z"/>' +
+        '<rect data-r="ground" y="142" width="200" height="58"/><path data-r="path" d="M82 162 h16 l22 38 h-50z"/><rect data-r="wall" x="48" y="98" width="84" height="64"/><path data-r="roof" d="M38 102 L90 56 L142 102z"/>' +
+        '<rect data-r="door" x="80" y="126" width="22" height="36"/><g data-r="win"><rect x="56" y="110" width="16" height="16"/><rect x="110" y="110" width="16" height="16"/></g>' +
+        '<rect data-r="trunk" x="160" y="122" width="12" height="42"/><circle data-r="crown" cx="166" cy="106" r="24"/>' }
+  ];
+  add({ id: 'tranhcat', grp: 'kid', c: ['#f2c27a', '#3a8ac8'],
+    name: T('Tranh cát', 'Tranh cát', 'Tranh cát'), sub: T('la peinture au sable', 'sand painting', ''),
+    help: T('Comme les tableaux de sable vendus devant l’école : choisis une couleur de sable (ou les paillettes ✨), puis touche une zone du dessin pour la saupoudrer. Remplis toutes les zones pour finir le tableau.',
+      'Like the sand pictures sold outside school: pick a colour of sand (or the glitter ✨), then tap an area of the picture to sprinkle it. Fill every area to finish the picture.',
+      'Như tranh cát bán trước cổng trường: chọn một màu cát (hoặc kim tuyến ✨), rồi chạm vào một mảng của bức tranh để rắc cát. Rắc kín mọi mảng là xong bức tranh.'),
+    icon: '<rect x="4" y="4" width="92" height="92" rx="14" fill="#5a3a1a"/><rect x="12" y="12" width="60" height="76" rx="4" fill="#fdfaf2"/><rect x="12" y="12" width="60" height="44" fill="#7ac8f0"/><circle cx="56" cy="28" r="9" fill="#f6c82a" stroke="#111" stroke-width="2.5"/><path d="M42 56 q-14 -6 -14 -22 q14 4 14 22z M42 56 q14 -6 14 -22 q-14 4 -14 22z" fill="#ff8ab0" stroke="#111" stroke-width="2.5"/><rect x="12" y="56" width="60" height="32" fill="#3ab85a"/><rect x="78" y="40" width="12" height="40" rx="5" fill="#e8403a"/><path d="M84 80 v10" stroke="#e8403a" stroke-width="3" stroke-dasharray="2 3"/>',
+    init(k) { colorBook(k, { id: 'tranhcat', pics: SANDPICS, blank: '#fdfaf2', sand: true }); } });
+
+  // ================= Làm gốm =================
+  add({ id: 'gom', grp: 'kid', c: ['#d8905a', '#7a3a1a'],
+    name: T('Làm gốm', 'Làm gốm', 'Làm gốm'), sub: T('la poterie', 'pottery', ''),
+    help: T('Comme dans les villages de potiers : l’argile tourne sur le tour. Pose le doigt (ou la souris) sur l’argile et glisse vers le centre pour l’affiner, vers l’extérieur pour l’élargir ; Monter et Baisser changent sa hauteur. Quand la forme te plaît, cuis le vase au four, puis décore-le avec des émaux : uni, points ou vagues. Touche Terminé pour le sortir.',
+      'Like in the potters’ villages: the clay spins on the wheel. Put your finger (or the mouse) on the clay and slide towards the middle to make it thinner, outwards to make it wider; Taller and Shorter change its height. When you like the shape, fire the pot in the kiln, then decorate it with glazes: plain, dots or waves. Tap Done to take it out.',
+      'Như ở làng gốm: đất sét quay trên bàn xoay. Đặt ngón tay (hoặc chuột) lên đất rồi vuốt vào giữa để thon lại, vuốt ra ngoài để phình to; Cao lên và Thấp xuống đổi chiều cao. Ưng dáng rồi thì nung bình trong lò, sau đó tráng men trang trí: trơn, chấm hoặc sóng. Bấm Xong để lấy bình ra.'),
+    icon: '<rect x="4" y="4" width="92" height="92" rx="14" fill="#f8e8d4"/><ellipse cx="50" cy="84" rx="38" ry="7" fill="#6a6a74"/><path d="M36 80 C24 70 26 52 38 44 C42 40 40 32 36 28 H64 C60 32 58 40 62 44 C74 52 76 70 64 80z" fill="#c8693a"/><path d="M30 58 H70" stroke="#3a8ae8" stroke-width="6"/><ellipse cx="50" cy="28" rx="14" ry="3.5" fill="#6a3a1a"/>',
+    init(k) {
+      const { cv, x, W, H, pt } = canvas(k, 1.1, 440), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const N = 56, base = H * .82, top0 = H * .1, rowH = (base - top0) / N, cx = W / 2, minR = W * .05, maxR = W * .42;
+      const r = Array(N).fill(0).map((_, j) => W * .2 * (j > 30 ? Math.sqrt(Math.max(.2, (34 - j) / 4)) : 1)); let h = 34;
+      const gl = Array(N).fill(0).map(() => ({ c: null, d: null, w: null })), rec = store.get('mt-arc-gom', { n: 0 });
+      const GL = ['#2a5aa8', '#3a8ae8', '#5ab8a0', '#3a8a4a', '#e8c040', '#d8503a', '#8a3a2a', '#f4f0e8', '#2a2a30', '#a86ad0'];
+      let stage = 'shape', tool = 'c', col = 0, phase = 0, touch = null, bake = 0, last = 0, hum = 0;
+      const ui = k.add('div', 'kgtools');
+      const yOf = j => base - (j + .5) * rowH;
+      const tools = () => {
+        if (stage === 'shape') ui.innerHTML = `<div class="kgrow"><button data-a="up">⬆ ${esc(X(KB.taller))}</button><button data-a="down">⬇ ${esc(X(KB.shorter))}</button></div><button class="kgmain" data-a="fire">🔥 ${esc(X(KB.fire))}</button>`;
+        else if (stage === 'glaze') ui.innerHTML = `<div class="kgrow">${[['c', '▬', 'solid'], ['d', '●', 'dots'], ['w', '〰', 'wave']].map(([t, ic, n]) => `<button data-t="${t}" class="${tool === t ? 'on' : ''}">${ic} ${esc(X(KB[n]))}</button>`).join('')}</div>` +
+          `<div class="kgpal">${GL.map((c, i) => `<button data-c="${i}" class="${i === col ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div><button class="kgmain" data-a="done">✔ ${esc(X(KB.finish))}</button>`;
+        else ui.innerHTML = '';
+        k.stat(stage === 'shape' ? X(KB.shape) : stage === 'bake' ? X(KB.baking) : stage === 'glaze' ? X(KB.glaze) : '');
+        k.side(`🏺 ${esc(X(KB.pots))} <b>${rec.n}</b>`); };
+      const act = e => { const [px, py] = pt(e), j = Math.floor((base - py) / rowH); if (j < 0 || j >= h) return;
+        if (stage === 'shape') { const t = clamp(Math.abs(px - cx), minR, maxR);
+          for (let d = -4; d <= 4; d++) { const q = j + d; if (q < 0 || q >= h) continue; const w = (1 - Math.abs(d) / 5) * .32; r[q] += (t - r[q]) * w; }
+          for (let q = 1; q < h - 1; q++) r[q] = r[q] * .9 + (r[q - 1] + r[q + 1]) * .05;
+          if (Date.now() - hum > 140) { hum = Date.now(); beep(90 + rnd(30), .08, 'sine', .015); } }
+        else if (stage === 'glaze' && Math.abs(px - cx) <= r[j] + 12) { for (let d = -1; d <= 1; d++) { const q = j + d; if (q >= 0 && q < h) gl[q][tool] = col; } } };
+      k.on(cv, 'pointerdown', e => { e.preventDefault(); touch = true; act(e); });
+      k.on(window, 'pointermove', e => { if (touch) act(e); });
+      k.on(window, 'pointerup', () => { touch = null; }); k.on(window, 'pointercancel', () => { touch = null; });
+      k.on(ui, 'click', e => { const b = e.target.closest('button'); if (!b) return; click();
+        if (b.dataset.a === 'up') { for (let n = 0; n < 3 && h < N; n++) { r[h] = r[h - 1]; h++; } }
+        else if (b.dataset.a === 'down') h = Math.max(10, h - 3);
+        else if (b.dataset.a === 'fire') { stage = 'bake'; bake = 0; beep(120, .6, 'sawtooth', .03); }
+        else if (b.dataset.a === 'done') { stage = 'done'; rec.n++; store.set('mt-arc-gom', rec); [523, 659, 784, 1046].forEach((f, i) => k.later(() => beep(f, .15, 'triangle', .05), i * 110)); k.later(() => k.end(true, X(KB.potDone), true), 700); }
+        else if (b.dataset.t) tool = b.dataset.t; else if (b.dataset.c) col = +b.dataset.c;
+        tools(); });
+      const mix = (a, b2, t) => { const p = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), A = p(a), B = p(b2); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
+      const vasePath = () => { x.beginPath(); x.moveTo(cx - r[0], base); for (let j = 0; j < h; j++) x.lineTo(cx - r[j], yOf(j)); x.lineTo(cx - r[h - 1], yOf(h - 1) - rowH / 2); x.lineTo(cx + r[h - 1], yOf(h - 1) - rowH / 2); for (let j = h - 1; j >= 0; j--) x.lineTo(cx + r[j], yOf(j)); x.lineTo(cx + r[0], base); x.closePath(); };
+      const draw = () => {
+        const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#f6e6cc'); bg.addColorStop(1, '#d8b890'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+        x.fillStyle = '#7a7a84'; x.beginPath(); x.moveTo(cx - maxR * .7, base + 10); x.lineTo(cx - maxR * .9, H); x.lineTo(cx + maxR * .9, H); x.lineTo(cx + maxR * .7, base + 10); x.fill();
+        x.fillStyle = '#5a5a64'; x.beginPath(); x.ellipse(cx, base + 6, maxR * 1.12, 15, 0, 0, 7); x.fill(); x.fillStyle = '#8a8a94'; x.beginPath(); x.ellipse(cx, base + 2, maxR * 1.12, 13, 0, 0, 7); x.fill();
+        x.strokeStyle = '#ffffff55'; x.lineWidth = 2; for (let n = 0; n < 6; n++) { const a = phase * .6 + n * Math.PI / 3, c = Math.cos(a); if (c < 0) continue; x.beginPath(); x.moveTo(cx + Math.sin(a) * maxR, base + 2); x.lineTo(cx + Math.sin(a) * maxR * .6, base + 2); x.stroke(); }
+        const clay = stage === 'shape' ? '#a89078' : mix('#a89078', '#c8693a', stage === 'bake' ? Math.min(1, bake) : 1);
+        x.save(); vasePath(); x.clip(); x.fillStyle = clay; x.fillRect(0, 0, W, H);
+        for (let j = 0; j < h; j++) if (gl[j].c != null) { x.fillStyle = GL[gl[j].c]; x.fillRect(0, yOf(j) - rowH / 2 - .5, W, rowH + 1); }
+        for (let j = 0; j < h; j++) { if (gl[j].d != null && j % 4 === 2) { x.fillStyle = GL[gl[j].d]; for (let n = 0; n < 10; n++) { const a = phase + n * Math.PI / 5, c = Math.cos(a); if (c <= 0) continue; x.beginPath(); x.ellipse(cx + r[j] * Math.sin(a), yOf(j), rowH * 1.4 * c, rowH * 1.4, 0, 0, 7); x.fill(); } }
+          if (gl[j].w != null && j % 3 === 1) { x.strokeStyle = GL[gl[j].w]; x.lineWidth = 2.5; x.beginPath(); let first = true; for (let t = -Math.PI / 2; t <= Math.PI / 2; t += .08) { const xx = cx + r[j] * Math.sin(t), yy = yOf(j) + rowH * 1.3 * Math.sin(6 * (t + phase)); if (first) { x.moveTo(xx, yy); first = false; } else x.lineTo(xx, yy); } x.stroke(); } }
+        for (let j = 0; j < h; j++) { const g = x.createLinearGradient(cx - r[j], 0, cx + r[j], 0); g.addColorStop(0, '#00000070'); g.addColorStop(.32, stage === 'done' || stage === 'glaze' ? '#ffffff38' : '#ffffff22'); g.addColorStop(.45, '#ffffff10'); g.addColorStop(1, '#00000080'); x.fillStyle = g; x.fillRect(cx - r[j], yOf(j) - rowH / 2 - .5, 2 * r[j], rowH + 1); }
+        if (stage === 'shape') { x.strokeStyle = '#ffffff30'; x.lineWidth = 1.5; for (let n = 0; n < 5; n++) { const a = phase + n * 1.25; if (Math.cos(a) <= 0) continue; x.beginPath(); for (let j = 0; j < h; j++) { const xx = cx + r[j] * Math.sin(a + j * .02); j ? x.lineTo(xx, yOf(j)) : x.moveTo(xx, yOf(j)); } x.stroke(); } }
+        x.restore();
+        const yt = yOf(h - 1) - rowH / 2, rt = r[h - 1]; x.fillStyle = stage === 'shape' ? '#7a6250' : '#6a3420'; x.beginPath(); x.ellipse(cx, yt, rt, rt * .2, 0, 0, 7); x.fill();
+        x.strokeStyle = gl[h - 1].c != null ? GL[gl[h - 1].c] : clay; x.lineWidth = 3; x.stroke();
+        if (stage === 'bake') { x.fillStyle = `rgba(255,120,30,${.35 * Math.sin(Math.min(1, bake) * Math.PI)})`; x.fillRect(0, 0, W, H); }
+      };
+      k.frame(t => { const dt = Math.min(.05, last ? (t - last) / 1000 : 0); last = t; if (stage !== 'done') phase += dt * (stage === 'bake' ? 1.5 : 7);
+        if (stage === 'bake') { bake += dt / 2.2; if (bake >= 1) { stage = 'glaze'; beep(660, .2, 'triangle', .05); tools(); } } draw(); });
+      tools(); draw();
+    } });
+
 })();
