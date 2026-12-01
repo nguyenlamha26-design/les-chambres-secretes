@@ -652,39 +652,54 @@
     shape: T('Pose le doigt sur l’argile qui tourne pour la modeler', 'Put your finger on the spinning clay to shape it', 'Đặt ngón tay lên đất đang quay để nặn'),
     baking: T('Le four chauffe…', 'The kiln is heating…', 'Lò đang nung…'), glaze: T('Choisis un émail et touche le vase pour le décorer', 'Pick a glaze and touch the pot to decorate it', 'Chọn men rồi chạm vào bình để trang trí'),
     solid: T('Uni', 'Plain', 'Trơn'), dots: T('Points', 'Dots', 'Chấm'), wave: T('Vagues', 'Waves', 'Sóng'), finish: T('Terminé', 'Done', 'Xong'),
-    potDone: T('Ton vase est sorti du four, émaillé et brillant !', 'Your pot is out of the kiln, glazed and shiny!', 'Chiếc bình đã ra lò, tráng men bóng đẹp!'), pots: T('Vases', 'Pots', 'Bình')
+    potDone: T('Ton vase est sorti du four, émaillé et brillant !', 'Your pot is out of the kiln, glazed and shiny!', 'Chiếc bình đã ra lò, tráng men bóng đẹp!'), pots: T('Vases', 'Pots', 'Bình'),
+    numDone: T('Bravo, tous les numéros sont peints : ton tableau est terminé !', 'Well done, every number is painted: your picture is finished!', 'Giỏi quá, tô hết các số rồi: bức tranh đã hoàn thành!')
   };
   const colorBook = (k, o) => {
     const st = store.get('mt-arc-' + o.id, { p: 0, f: {} }); if (!st.f || typeof st.f !== 'object') st.f = {};
     let pi = st.p >= 0 && st.p < o.pics.length ? st.p : 0, col = 0, hist = [], glossOn = false, celebrated = false;
-    const uid = 'kb' + rnd(1e9);
-    const bar = k.add('div', 'kkbar'), wrap = k.add('div', 'kbk ' + (o.sand ? 'ksand' : 'kstat')), pal = k.add('div', 'kpal'), act = k.add('div', 'kkact');
+    const uid = 'kb' + rnd(1e9), SVGNS = 'http://www.w3.org/2000/svg';
+    const bar = k.add('div', 'kkbar'), wrap = k.add('div', 'kbk ' + (o.sand ? 'ksand' : o.num ? 'knumb' : 'kstat')), pal = k.add('div', 'kpal'), act = k.add('div', 'kkact');
     // Sable : chaque couleur est un motif de grains (plus des paillettes).
     const grains = (base, light, dark) => { let d = `<rect width="8" height="8" fill="${base}"/>`; for (let n = 0; n < 10; n++) d += `<circle cx="${(Math.random() * 8).toFixed(1)}" cy="${(Math.random() * 8).toFixed(1)}" r="${(.35 + Math.random() * .5).toFixed(2)}" fill="${n % 2 ? light : dark}"/>`; return d; };
     const defs = o.sand ? `<defs>${PAINT.map((c, i) => `<pattern id="${uid}-${i}" width="8" height="8" patternUnits="userSpaceOnUse">${grains(c, '#ffffff66', '#00000040')}</pattern>`).join('')}<pattern id="${uid}-g" width="8" height="8" patternUnits="userSpaceOnUse">${grains('#e8c050', '#ffffff', '#fff6b0')}</pattern></defs>` : '';
     const fillOf = c => c == null ? o.blank : o.sand ? `url(#${uid}-${c})` : PAINT[c];
     const regions = () => [...wrap.querySelectorAll('[data-r]')];
     const cur = () => st.f[pi] || (st.f[pi] = {});
+    // Peinture par numéros : chaque zone attend une couleur, numérotée dans l'ordre d'apparition.
+    const used = () => [...new Set(Object.values(o.pics[pi].ans || {}))];
     const save = () => { st.p = pi; store.set('mt-arc-' + o.id, st); };
     const stat = () => { const rs = regions(), f = cur(), n = rs.filter(r => f[r.dataset.r] != null).length; k.stat(`${o.pics[pi].e} ${esc(X(o.pics[pi].n))} · <b>${n}/${rs.length}</b>`); return [n, rs.length]; };
     const drawBar = () => { bar.innerHTML = o.pics.map((p, i) => `<button data-p="${i}" class="${i === pi ? 'on' : ''}" title="${esc(X(p.n))}">${p.e}</button>`).join(''); };
-    const drawPal = () => { pal.innerHTML = PAINT.map((c, i) => `<button data-c="${i}" class="${i === col ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('') + (o.sand ? `<button data-c="g" class="kglit${col === 'g' ? ' on' : ''}" aria-label="✨">✨</button>` : ''); };
-    const drawAct = () => { act.innerHTML = `<button data-a="undo" ${hist.length ? '' : 'disabled'}>↶ ${esc(u('undo'))}</button><button data-a="clear">🧽 ${esc(X(KB.clear))}</button>` + (o.sand ? '' : `<button data-a="gloss" class="${glossOn ? 'on' : ''}">✨ ${esc(X(KB.gloss))}</button>`); };
+    const drawPal = () => {
+      if (o.num) { const us = used(), f = cur(), ans = o.pics[pi].ans; if (!us.includes(col)) col = us[0];
+        pal.innerHTML = us.map((c, i) => { const done = Object.keys(ans).every(r => ans[r] !== c || f[r] === c); return `<button data-c="${c}" class="knb${c === col ? ' on' : ''}${done ? ' kdone' : ''}" style="background:${PAINT[c]}">${done ? '✓' : i + 1}</button>`; }).join(''); return; }
+      pal.innerHTML = PAINT.map((c, i) => `<button data-c="${i}" class="${i === col ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('') + (o.sand ? `<button data-c="g" class="kglit${col === 'g' ? ' on' : ''}" aria-label="✨">✨</button>` : ''); };
+    const drawAct = () => { act.innerHTML = `<button data-a="undo" ${hist.length ? '' : 'disabled'}>↶ ${esc(u('undo'))}</button><button data-a="clear">🧽 ${esc(X(KB.clear))}</button>` + (o.sand || o.num ? '' : `<button data-a="gloss" class="${glossOn ? 'on' : ''}">✨ ${esc(X(KB.gloss))}</button>`); };
+    const labels = () => { const f = cur(); wrap.querySelectorAll('.knl text').forEach(t => { t.style.display = f[t.dataset.for] != null ? 'none' : ''; }); };
+    const numbers = p => { const svg = wrap.querySelector('svg'), g = document.createElementNS(SVGNS, 'g'), us = used(); g.setAttribute('class', 'knl'); g.setAttribute('pointer-events', 'none');
+      regions().forEach(r => { const key = r.dataset.r, n = us.indexOf(p.ans[key]) + 1; if (!n) return; const at = p.at && p.at[key];
+        const pts = at ? (Array.isArray(at[0]) ? at : [at]) : (r.tagName.toLowerCase() === 'g' ? [...r.children] : [r]).map(e => { const b = e.getBBox(); return [b.x + b.width / 2, b.y + b.height / 2, Math.min(b.width, b.height)]; });
+        pts.forEach(([px, py, sz]) => { const t = document.createElementNS(SVGNS, 'text'); t.setAttribute('x', px.toFixed(1)); t.setAttribute('y', py.toFixed(1)); t.setAttribute('font-size', (sz ? Math.max(5, Math.min(12, sz * .45)) : 9).toFixed(1)); t.dataset.for = key; t.textContent = n; g.appendChild(t); }); });
+      svg.appendChild(g); labels(); };
     const draw = () => { const p = o.pics[pi], f = cur();
       wrap.innerHTML = `<svg viewBox="${p.vb}" xmlns="http://www.w3.org/2000/svg">${defs}${p.svg}${p.shine ? `<g class="kshine" pointer-events="none">${p.shine}</g>` : ''}</svg>`;
-      wrap.classList.toggle('kgloss', glossOn); regions().forEach(r => { r.style.fill = fillOf(f[r.dataset.r]); }); stat(); drawBar(); drawAct(); };
-    k.on(wrap, 'click', e => { const r = e.target.closest('[data-r]'); if (!r) return; const f = cur(), key = r.dataset.r, prev = f[key]; if (prev === col) return;
+      wrap.classList.toggle('kgloss', glossOn); regions().forEach(r => { r.style.fill = fillOf(f[r.dataset.r]); }); if (o.num) numbers(p); stat(); drawBar(); drawPal(); drawAct(); };
+    k.on(wrap, 'click', e => { const r = e.target.closest('[data-r]'); if (!r) return; const f = cur(), key = r.dataset.r, prev = f[key];
+      if (o.num) { const want = o.pics[pi].ans[key]; if (want == null || prev === want) return;
+        if (col !== want) { beep(170, .12, 'square', .025); r.classList.remove('kwrong'); void r.getBoundingClientRect(); r.classList.add('kwrong'); return; } }
+      if (prev === col) return;
       hist.push([pi, key, prev]); f[key] = col; r.style.fill = fillOf(col); r.classList.remove('kpop'); void r.getBoundingClientRect(); r.classList.add('kpop');
       if (o.sand) [0, 45, 90, 135, 180].forEach(t => k.later(() => beep(1800 + rnd(1800), .02, 'triangle', .01), t)); else beep(480 + rnd(160), .05, 'sine', .03);
-      save(); drawAct(); const [n, t] = stat();
-      if (o.sand && n === t && !celebrated) { celebrated = true; [523, 659, 784].forEach((fq, j) => k.later(() => beep(fq, .15, 'triangle', .05), 300 + j * 120)); k.later(() => k.end(true, X(KB.sandDone), true), 800); } });
+      save(); drawAct(); if (o.num) { labels(); drawPal(); } const [n, t] = stat();
+      if ((o.sand || o.num) && n === t && !celebrated) { celebrated = true; [523, 659, 784].forEach((fq, j) => k.later(() => beep(fq, .15, 'triangle', .05), 300 + j * 120)); k.later(() => k.end(true, X(o.num ? KB.numDone : KB.sandDone), true), 800); } });
     k.on(bar, 'click', e => { const b = e.target.closest('[data-p]'); if (!b) return; click(); pi = +b.dataset.p; hist = []; glossOn = false; celebrated = false; save(); draw(); });
     k.on(pal, 'click', e => { const b = e.target.closest('[data-c]'); if (!b) return; click(); col = b.dataset.c === 'g' ? 'g' : +b.dataset.c; drawPal(); });
     k.on(act, 'click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; click();
-      if (b.dataset.a === 'undo') { const h = hist.pop(); if (h) { const [p, key, prev] = h; const f = st.f[p] || {}; if (prev == null) delete f[key]; else f[key] = prev; if (p !== pi) pi = p; save(); draw(); } }
+      if (b.dataset.a === 'undo') { const h = hist.pop(); if (h) { const [p, key, prev] = h; const f = st.f[p] || {}; if (prev == null) delete f[key]; else f[key] = prev; if (p !== pi) pi = p; celebrated = false; save(); draw(); } }
       else if (b.dataset.a === 'clear') { st.f[pi] = {}; hist = []; glossOn = false; celebrated = false; save(); draw(); }
       else { glossOn = !glossOn; wrap.classList.toggle('kgloss', glossOn); drawAct(); if (glossOn) { beep(1200, .3, 'sine', .04); k.later(() => k.end(true, X(KB.statueDone), true), 700); } } });
-    drawPal(); draw();
+    draw();
   };
   const petals = (cx, cy, r, d, n = 5) => [...Array(n).keys()].map(i => { const a = i * 2 * Math.PI / n - Math.PI / 2; return `<circle cx="${(cx + Math.cos(a) * d).toFixed(1)}" cy="${(cy + Math.sin(a) * d).toFixed(1)}" r="${r}"/>`; }).join('');
   const EYE = (cx, cy, r = 5) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#2a1a10"/><circle cx="${cx + r * .35}" cy="${cy - r * .35}" r="${(r * .32).toFixed(1)}" fill="#fff"/>`;
@@ -721,7 +736,32 @@
         `<ellipse data-r="body" cx="100" cy="114" rx="68" ry="42"/><g data-r="scales">${[96, 112, 128].map(cy => [88, 104, 120, 136].map(cxx => `<circle cx="${cxx + (cy === 112 ? 8 : 0)}" cy="${cy}" r="8"/>`).join('')).join('')}</g>` +
         '<path data-r="head" d="M32 114 Q34 76 66 72 Q54 114 66 156 Q34 152 32 114z"/><path data-r="lip" d="M30 108 q-9 6 0 12 q6 -6 0 -12z"/>' + EYE(52, 104, 6) +
         '<path d="M34 120 q-12 8 -16 22 M38 122 q-6 10 -4 22" stroke="#5a4a3a" stroke-width="2" fill="none" stroke-linecap="round"/>',
-      shine: '<ellipse cx="96" cy="90" rx="34" ry="8" fill="#fff" opacity=".45" transform="rotate(-6 96 90)"/><ellipse cx="46" cy="96" rx="8" ry="4" fill="#fff" opacity=".5"/>' }
+      shine: '<ellipse cx="96" cy="90" rx="34" ry="8" fill="#fff" opacity=".45" transform="rotate(-6 96 90)"/><ellipse cx="46" cy="96" rx="8" ry="4" fill="#fff" opacity=".5"/>' },
+    { e: '🦉', n: T('La chouette', 'The owl', 'Cú mèo'), vb: '0 0 200 230',
+      svg: SHADOW + '<rect data-r="branch" x="26" y="204" width="148" height="12" rx="6"/><g data-r="wings"><path d="M42 118 Q18 170 62 198 Q54 150 42 118z"/><path d="M158 118 Q182 170 138 198 Q146 150 158 118z"/></g>' +
+        '<ellipse data-r="body" cx="100" cy="138" rx="62" ry="70"/><ellipse data-r="belly" cx="100" cy="160" rx="40" ry="44"/><g data-r="spots"><circle cx="86" cy="150" r="6"/><circle cx="114" cy="150" r="6"/><circle cx="100" cy="172" r="6"/></g>' +
+        '<g data-r="ears"><path d="M50 82 L42 40 L76 68z"/><path d="M150 82 L158 40 L124 68z"/></g><g data-r="face"><circle cx="78" cy="98" r="24"/><circle cx="122" cy="98" r="24"/></g>' +
+        '<g data-r="iris"><circle cx="78" cy="98" r="14"/><circle cx="122" cy="98" r="14"/></g>' + EYE(78, 98, 8) + EYE(122, 98, 8) + '<path data-r="beak" d="M92 116 L108 116 L100 132z"/>' +
+        '<g data-r="feet"><ellipse cx="84" cy="206" rx="12" ry="7"/><ellipse cx="116" cy="206" rx="12" ry="7"/></g>',
+      shine: '<ellipse cx="74" cy="76" rx="18" ry="6" fill="#fff" opacity=".45" transform="rotate(-20 74 76)"/><ellipse cx="82" cy="150" rx="14" ry="6" fill="#fff" opacity=".35"/>' },
+    { e: '🦆', n: T('Le canard', 'The duck', 'Con vịt'), vb: '0 0 200 230',
+      svg: SHADOW + '<ellipse data-r="base" cx="104" cy="206" rx="82" ry="12"/><path data-r="tail" d="M158 150 L192 124 L178 172z"/><ellipse data-r="body" cx="110" cy="164" rx="66" ry="38"/>' +
+        '<ellipse data-r="wing" cx="122" cy="160" rx="36" ry="20" transform="rotate(-12 122 160)"/><path data-r="neck" d="M50 112 Q46 146 72 156 L96 142 Q82 122 84 108z"/>' +
+        '<circle data-r="head" cx="66" cy="96" r="30"/><circle data-r="cheek" cx="78" cy="108" r="6"/><path data-r="beak" d="M40 94 Q12 98 16 110 Q30 116 44 108z"/>' +
+        '<g data-r="bow"><path d="M68 66 l-16 -10 v22z"/><path d="M68 66 l16 -10 v22z"/></g><circle data-r="knot" cx="68" cy="66" r="5"/>' + EYE(60, 90, 5),
+      shine: '<ellipse cx="58" cy="76" rx="12" ry="5" fill="#fff" opacity=".5" transform="rotate(-25 58 76)"/><ellipse cx="96" cy="140" rx="24" ry="7" fill="#fff" opacity=".35"/>' },
+    { e: '🐘', n: T('L’éléphant', 'The elephant', 'Con voi'), vb: '0 0 200 230',
+      svg: SHADOW + '<path data-r="tail" d="M174 130 q18 10 10 32 l-5 -2 q4 -16 -9 -25z"/><g data-r="legs"><rect x="58" y="160" width="24" height="52" rx="9"/><rect x="88" y="166" width="24" height="48" rx="9"/><rect x="124" y="166" width="24" height="48" rx="9"/><rect x="150" y="160" width="24" height="52" rx="9"/></g>' +
+        '<ellipse data-r="body" cx="114" cy="140" rx="66" ry="48"/><path data-r="cloth" d="M92 98 h56 l8 52 h-72z"/><rect data-r="trim" x="82" y="146" width="76" height="9" rx="3"/>' +
+        '<circle data-r="head" cx="54" cy="104" r="32"/><ellipse data-r="ear" cx="76" cy="108" rx="22" ry="30"/><path data-r="trunk" d="M32 118 Q14 150 24 182 Q31 190 37 181 Q29 152 46 128z"/>' +
+        '<path data-r="tusk" d="M44 130 q-8 14 6 22 q-2 -10 2 -19z"/><circle data-r="gem" cx="48" cy="78" r="7"/>' + EYE(42, 100, 5),
+      shine: '<ellipse cx="44" cy="86" rx="12" ry="5" fill="#fff" opacity=".5" transform="rotate(-25 44 86)"/><ellipse cx="128" cy="112" rx="26" ry="7" fill="#fff" opacity=".35"/>' },
+    { e: '🐢', n: T('La tortue', 'The turtle', 'Con rùa'), vb: '0 0 200 230',
+      svg: SHADOW + '<g data-r="legs"><ellipse cx="58" cy="190" rx="18" ry="13"/><ellipse cx="140" cy="190" rx="18" ry="13"/></g><path data-r="tail" d="M34 176 L12 188 L36 190z"/>' +
+        '<ellipse data-r="head" cx="172" cy="156" rx="24" ry="19"/><circle data-r="cheek" cx="182" cy="164" r="4"/><path data-r="shell" d="M34 182 Q38 94 100 90 Q162 94 166 182z"/>' +
+        '<polygon data-r="plate" points="100,112 122,124 122,150 100,162 78,150 78,124"/><g data-r="plates"><polygon points="72,120 72,154 52,166 44,148 52,126"/><polygon points="128,120 128,154 148,166 156,148 148,126"/></g>' +
+        '<rect data-r="rim" x="28" y="176" width="144" height="13" rx="6"/>' + EYE(178, 150, 4) + '<path d="M180 162 q6 4 10 -2" stroke="#5a4a3a" stroke-width="2" fill="none" stroke-linecap="round"/>',
+      shine: '<ellipse cx="80" cy="106" rx="22" ry="7" fill="#fff" opacity=".45" transform="rotate(-18 80 106)"/><ellipse cx="166" cy="146" rx="7" ry="3" fill="#fff" opacity=".5"/>' }
   ];
   add({ id: 'totuong', grp: 'kid', c: ['#ffc0a0', '#d0603a'],
     name: T('Tô tượng', 'Tô tượng', 'Tô tượng'), sub: T('peindre une statuette', 'painting plaster figures', ''),
@@ -749,7 +789,25 @@
       svg: '<rect data-r="sky" width="200" height="142"/><circle data-r="sun" cx="34" cy="34" r="18"/><path data-r="cloud" d="M116 44 q4 -16 20 -10 q10 -14 24 0 q16 0 12 14z"/>' +
         '<rect data-r="ground" y="142" width="200" height="58"/><path data-r="path" d="M82 162 h16 l22 38 h-50z"/><rect data-r="wall" x="48" y="98" width="84" height="64"/><path data-r="roof" d="M38 102 L90 56 L142 102z"/>' +
         '<rect data-r="door" x="80" y="126" width="22" height="36"/><g data-r="win"><rect x="56" y="110" width="16" height="16"/><rect x="110" y="110" width="16" height="16"/></g>' +
-        '<rect data-r="trunk" x="160" y="122" width="12" height="42"/><circle data-r="crown" cx="166" cy="106" r="24"/>' }
+        '<rect data-r="trunk" x="160" y="122" width="12" height="42"/><circle data-r="crown" cx="166" cy="106" r="24"/>' },
+    { e: '⛵', n: T('Le voilier', 'The sailing boat', 'Thuyền buồm'), vb: '0 0 200 200',
+      svg: '<rect data-r="sky" width="200" height="122"/><circle data-r="sun" cx="40" cy="38" r="16"/><path data-r="cloud" d="M120 40 q4 -14 18 -8 q8 -12 22 0 q14 0 10 12z"/><rect data-r="sea" y="122" width="200" height="78"/>' +
+        '<path data-r="foam" d="M0 160 q25 -10 50 0 t50 0 t50 0 t50 0 v12 q-25 10 -50 0 t-50 0 t-50 0 t-50 0z"/><rect data-r="mast" x="97" y="38" width="6" height="92"/>' +
+        '<path data-r="sail1" d="M95 122 V46 L56 122z"/><path data-r="sail2" d="M105 122 V58 L142 122z"/><path data-r="flag" d="M103 38 l16 6 l-16 6z"/><path data-r="hull" d="M46 126 H154 L138 150 H62z"/>' },
+    { e: '🏔️', n: T('Montagnes au couchant', 'Mountains at sunset', 'Núi lúc hoàng hôn'), vb: '0 0 200 200',
+      svg: '<rect data-r="sky" width="200" height="132"/><circle data-r="sun" cx="100" cy="104" r="30"/><path data-r="mt1" d="M-10 132 L52 62 L114 132z"/><path data-r="mt2" d="M86 132 L150 72 L214 132z"/>' +
+        '<path data-r="snow" d="M52 62 L40 76 L52 72 L64 76z M150 72 L138 84 L150 80 L162 84z"/><rect data-r="lake" y="132" width="200" height="68"/><path data-r="hill" d="M0 200 V156 Q60 136 120 160 T200 152 V200z"/>' +
+        '<rect data-r="trunk" x="156" y="166" width="7" height="16"/><path data-r="pine" d="M159 136 L174 168 L144 168z"/><path d="M24 40 q6 -6 12 0 q6 -6 12 0 M60 26 q5 -5 10 0 q5 -5 10 0" stroke="#111" stroke-width="2.4" fill="none"/>' },
+    { e: '🐠', n: T('L’aquarium', 'The aquarium', 'Bể cá'), vb: '0 0 200 200',
+      svg: '<rect data-r="water" width="200" height="200"/><path data-r="sand" d="M0 172 q50 -12 100 0 t100 0 v28 h-200z"/><path data-r="weed1" d="M30 176 q-12 -30 4 -64 q8 34 2 64z"/><path data-r="weed2" d="M172 176 q12 -42 -4 -74 q-8 34 0 74z"/>' +
+        '<path data-r="tail" d="M138 92 L176 64 L168 92 L176 120z"/><path data-r="fin" d="M88 68 q16 -24 34 0z"/><ellipse data-r="fish" cx="100" cy="94" rx="44" ry="28"/><path data-r="stripe" d="M86 68 q-10 26 0 52 h12 q-10 -26 0 -52z"/>' +
+        '<g data-r="bubbles"><circle cx="58" cy="46" r="6"/><circle cx="48" cy="26" r="4"/><circle cx="62" cy="14" r="3"/></g><polygon data-r="star" points="120,164 124,174 135,174 126,180 130,190 120,184 110,190 114,180 105,174 116,174"/>' + EYE(74, 88, 6) },
+    { e: '💐', n: T('Le vase de fleurs', 'The flower vase', 'Bình hoa'), vb: '0 0 200 200',
+      svg: '<rect data-r="wall" width="200" height="150"/><rect data-r="table" y="150" width="200" height="50"/><g data-r="leaves"><path d="M96 92 q-26 -6 -32 -24 q22 2 32 24z"/><path d="M104 92 q26 -6 32 -24 q-22 2 -32 24z"/></g>' +
+        '<g data-r="stems"><path d="M97 94 L76 54 L80 52 L101 92z"/><rect x="98" y="44" width="4" height="50"/><path d="M103 92 L124 56 L128 58 L107 94z"/></g>' +
+        `<g data-r="fl1">${petals(76, 48, 9, 11)}</g><g data-r="fl2">${petals(100, 36, 10, 12, 6)}</g><g data-r="fl3">${petals(128, 52, 9, 11)}</g>` +
+        '<g data-r="hearts"><circle cx="76" cy="48" r="7"/><circle cx="100" cy="36" r="8"/><circle cx="128" cy="52" r="7"/></g>' +
+        '<path data-r="vase" d="M80 150 Q62 124 84 100 L84 90 H116 V100 Q138 124 120 150z"/><path data-r="band" d="M70 120 Q100 128 130 120 L132 130 Q100 138 68 130z"/>' }
   ];
   add({ id: 'tranhcat', grp: 'kid', c: ['#f2c27a', '#3a8ac8'],
     name: T('Tranh cát', 'Tranh cát', 'Tranh cát'), sub: T('la peinture au sable', 'sand painting', ''),
@@ -758,6 +816,62 @@
       'Như tranh cát bán trước cổng trường: chọn một màu cát (hoặc kim tuyến ✨), rồi chạm vào một mảng của bức tranh để rắc cát. Rắc kín mọi mảng là xong bức tranh.'),
     icon: '<rect x="4" y="4" width="92" height="92" rx="14" fill="#5a3a1a"/><rect x="12" y="12" width="60" height="76" rx="4" fill="#fdfaf2"/><rect x="12" y="12" width="60" height="44" fill="#7ac8f0"/><circle cx="56" cy="28" r="9" fill="#f6c82a" stroke="#111" stroke-width="2.5"/><path d="M42 56 q-14 -6 -14 -22 q14 4 14 22z M42 56 q14 -6 14 -22 q-14 4 -14 22z" fill="#ff8ab0" stroke="#111" stroke-width="2.5"/><rect x="12" y="56" width="60" height="32" fill="#3ab85a"/><rect x="78" y="40" width="12" height="40" rx="5" fill="#e8403a"/><path d="M84 80 v10" stroke="#e8403a" stroke-width="3" stroke-dasharray="2 3"/>',
     init(k) { colorBook(k, { id: 'tranhcat', pics: SANDPICS, blank: '#fdfaf2', sand: true }); } });
+
+  // ================= Tranh số hóa (peinture par numéros) =================
+  const starPts = (cx, cy, R, r, n = 5) => [...Array(2 * n).keys()].map(i => { const a = i * Math.PI / n - Math.PI / 2, d = i % 2 ? r : R; return `${(cx + Math.cos(a) * d).toFixed(1)},${(cy + Math.sin(a) * d).toFixed(1)}`; }).join(' ');
+  const bow = (R, w = 8) => `M${100 - R} 150 A${R} ${R} 0 0 1 ${100 + R} 150 L${100 + R - w} 150 A${R - w} ${R - w} 0 0 0 ${100 - R + w} 150z`;
+  const NUMPICS = [
+    { e: '🎈', n: T('La montgolfière', 'The hot-air balloon', 'Khinh khí cầu'), vb: '0 0 200 200',
+      svg: '<rect data-r="sky" width="200" height="200"/><circle data-r="sun" cx="168" cy="30" r="14"/><path data-r="cloud1" d="M16 64 q4 -14 18 -8 q8 -12 22 0 q14 0 10 12z"/><path data-r="cloud2" d="M132 118 q4 -12 16 -7 q8 -10 20 0 q12 0 9 10z"/>' +
+        '<path data-r="bl" d="M100 30 C40 30 40 110 100 130 C70 110 70 40 100 30z"/><path data-r="br" d="M100 30 C160 30 160 110 100 130 C130 110 130 40 100 30z"/><path data-r="bm" d="M100 30 C70 40 70 110 100 130 C130 110 130 40 100 30z"/>' +
+        '<path d="M86 124 L91 146 M114 124 L109 146" stroke="#555" stroke-width="1.5"/><rect data-r="basket" x="88" y="146" width="24" height="17" rx="3"/>' +
+        '<path data-r="hill1" d="M0 200 V170 Q50 150 100 170 T200 165 V200z"/><path data-r="hill2" d="M0 200 V185 Q70 168 140 188 T200 180 V200z"/>',
+      ans: { sky: 6, sun: 2, cloud1: 13, cloud2: 13, bl: 0, bm: 2, br: 0, basket: 12, hill1: 5, hill2: 4 },
+      at: { sky: [24, 112], bl: [60, 80], br: [140, 80], bm: [100, 76], hill1: [30, 171], hill2: [150, 192] } },
+    { e: '🏮', n: T('La lanterne étoile', 'The star lantern', 'Đèn ông sao'), vb: '0 0 200 200',
+      svg: `<rect data-r="night" width="200" height="200"/><circle data-r="moon" cx="162" cy="38" r="20"/><g data-r="stars"><polygon points="${starPts(30, 30, 7, 3)}"/><polygon points="${starPts(72, 18, 6, 2.5)}"/><polygon points="${starPts(36, 84, 6, 2.5)}"/></g>` +
+        `<path data-r="stick" d="M146 100 L196 76 L199 82 L149 106z"/><polygon data-r="star" points="${starPts(100, 120, 56, 24)}"/><circle data-r="heart" cx="100" cy="120" r="15"/>` +
+        '<g data-r="tassels"><path d="M64 164 l-6 26 h12z"/><path d="M136 164 l-6 26 h12z"/></g><path data-r="grass" d="M0 200 V188 q50 -10 100 0 t100 0 V200z"/>',
+      ans: { night: 8, moon: 2, stars: 13, stick: 12, star: 0, heart: 2, tassels: 1, grass: 5 },
+      at: { night: [20, 140], star: [100, 84], grass: [30, 195] } },
+    { e: '🐱', n: T('Le chaton', 'The kitten', 'Mèo con'), vb: '0 0 200 200',
+      svg: '<rect data-r="bg" width="200" height="200"/><g data-r="ears"><path d="M48 80 L56 26 L92 60z"/><path d="M152 80 L144 26 L108 60z"/></g><g data-r="inner"><path d="M60 66 L63 42 L80 58z"/><path d="M140 66 L137 42 L120 58z"/></g>' +
+        '<ellipse data-r="face" cx="100" cy="110" rx="64" ry="54"/><g data-r="stripes"><rect x="86" y="58" width="5" height="14" rx="2"/><rect x="97" y="56" width="6" height="16" rx="2"/><rect x="109" y="58" width="5" height="14" rx="2"/></g>' +
+        '<g data-r="eyes"><ellipse cx="74" cy="100" rx="11" ry="13"/><ellipse cx="126" cy="100" rx="11" ry="13"/></g><ellipse cx="74" cy="101" rx="3.5" ry="9" fill="#222"/><ellipse cx="126" cy="101" rx="3.5" ry="9" fill="#222"/>' +
+        '<g data-r="muzzle"><circle cx="88" cy="130" r="14"/><circle cx="112" cy="130" r="14"/></g><path data-r="nose" d="M92 116 h16 l-8 9z"/>' +
+        '<path d="M70 128 h-30 M70 134 l-28 8 M130 128 h30 M130 134 l28 8" stroke="#444" stroke-width="1.6"/><g data-r="bow"><path d="M100 170 l-24 -13 v26z"/><path d="M100 170 l24 -13 v26z"/></g>',
+      ans: { bg: 11, ears: 1, inner: 10, face: 1, stripes: 12, eyes: 5, muzzle: 13, nose: 10, bow: 7 },
+      at: { bg: [16, 186], ears: [[57, 47, 14], [143, 47, 14]], face: [100, 94], eyes: [[66, 100, 14], [134, 100, 14]] } },
+    { e: '🍎', n: T('La corbeille de fruits', 'The fruit bowl', 'Đĩa trái cây'), vb: '0 0 200 200',
+      svg: '<rect data-r="bg" width="200" height="130"/><rect data-r="table" y="130" width="200" height="70"/>' +
+        '<g data-r="grapes"><circle cx="48" cy="98" r="8"/><circle cx="60" cy="92" r="8"/><circle cx="44" cy="84" r="8"/><circle cx="57" cy="78" r="8"/><circle cx="50" cy="66" r="8"/></g>' +
+        '<path data-r="banana" d="M60 70 Q110 40 160 64 L156 72 Q110 52 64 80z"/><path data-r="pear" d="M150 110 q-16 0 -13 -20 q2 -10 8 -18 q5 -10 10 0 q6 8 8 18 q3 20 -13 20z"/>' +
+        '<circle data-r="apple" cx="90" cy="94" r="20"/><path data-r="leaf" d="M92 74 q8 -12 18 -8 q-6 10 -18 8z"/><circle data-r="orange" cx="124" cy="98" r="18"/>' +
+        '<path data-r="bowl" d="M40 108 H160 Q156 152 100 154 Q44 152 40 108z"/><rect data-r="rim" x="36" y="104" width="128" height="8" rx="4"/>',
+      ans: { bg: 6, table: 12, grapes: 9, banana: 2, pear: 4, apple: 0, leaf: 5, orange: 1, bowl: 7, rim: 13 },
+      at: { bg: [20, 30], table: [100, 176], banana: [142, 60], bowl: [100, 132] } },
+    { e: '🌅', n: T('Coucher de soleil', 'Sunset at sea', 'Hoàng hôn trên biển'), vb: '0 0 200 200',
+      svg: '<rect data-r="sky1" width="200" height="70"/><rect data-r="sky2" y="70" width="200" height="50"/><circle data-r="sun" cx="100" cy="120" r="30"/><rect data-r="sea" y="120" width="200" height="80"/>' +
+        '<g data-r="glow"><rect x="78" y="128" width="44" height="5" rx="2"/><rect x="85" y="140" width="30" height="5" rx="2"/><rect x="92" y="152" width="16" height="5" rx="2"/></g>' +
+        '<path data-r="island" d="M118 200 Q150 158 200 164 V200z"/><path data-r="trunk" d="M168 168 Q164 122 176 96 L181 98 Q170 124 175 168z"/>' +
+        '<g data-r="palm"><path d="M178 96 q-26 -8 -40 8 q22 -16 40 -8z"/><path d="M178 96 q26 -8 40 8 q-22 -16 -40 -8z"/><path d="M178 96 q-20 -22 -38 -18 q24 -4 38 18z"/><path d="M178 96 q20 -22 38 -18 q-24 -4 -38 18z"/></g>' +
+        '<path data-r="sail" d="M50 148 V108 L28 148z"/><path data-r="hull" d="M24 150 h42 l-7 9 h-28z"/><path d="M56 40 q6 -6 12 0 q6 -6 12 0 M90 28 q5 -5 10 0 q5 -5 10 0" stroke="#333" stroke-width="2" fill="none"/>',
+      ans: { sky1: 1, sky2: 10, sun: 2, sea: 8, glow: 3, island: 3, trunk: 12, palm: 5, sail: 13, hull: 12 },
+      at: { sky1: [24, 30], sky2: [24, 95], sun: [100, 104], sea: [100, 182], palm: [152, 97], island: [176, 186] } },
+    { e: '🌈', n: T('L’arc-en-ciel', 'The rainbow', 'Cầu vồng'), vb: '0 0 200 200',
+      svg: `<rect data-r="sky" width="200" height="200"/>${[90, 82, 74, 66, 58, 50].map((R, i) => `<path data-r="a${i}" d="${bow(R)}"/>`).join('')}` +
+        '<g data-r="clouds"><path d="M2 152 q2 -16 18 -12 q8 -14 24 -4 q16 -2 14 16z"/><path d="M142 152 q2 -16 18 -12 q8 -14 24 -4 q16 -2 14 16z"/></g><path data-r="grass" d="M0 200 V156 Q100 136 200 156 V200z"/>' +
+        `<g data-r="flowers"><g>${petals(40, 178, 5, 6)}</g><g>${petals(100, 172, 5, 6)}</g><g>${petals(160, 180, 5, 6)}</g></g><g data-r="dots"><circle cx="40" cy="178" r="4"/><circle cx="100" cy="172" r="4"/><circle cx="160" cy="180" r="4"/></g>`,
+      ans: { sky: 6, a0: 0, a1: 1, a2: 2, a3: 5, a4: 7, a5: 9, clouds: 13, grass: 4, flowers: 10, dots: 2 },
+      at: { sky: [100, 30], a0: [100, 64], a1: [100, 72], a2: [100, 80], a3: [100, 88], a4: [100, 96], a5: [100, 104], grass: [70, 190], flowers: [[31, 178, 10], [91, 172, 10], [151, 180, 10]] } }
+  ];
+  add({ id: 'sohoa', grp: 'kid', c: ['#a8d8ff', '#6a4ac8'],
+    name: T('Tranh số hóa', 'Tranh số hóa', 'Tranh số hóa'), sub: T('la peinture par numéros', 'paint by numbers', ''),
+    help: T('Chaque zone du tableau porte un numéro : prends la couleur du même numéro dans la palette et touche la zone pour la peindre. Une couleur terminée est cochée ✓. Peins tout le tableau pour le finir.',
+      'Each area of the picture has a number: pick the colour with the same number in the palette and tap the area to paint it. A finished colour gets a ✓. Paint the whole picture to finish it.',
+      'Mỗi mảng của bức tranh có một con số: chọn màu cùng số trong bảng màu rồi chạm vào mảng đó để tô. Màu nào tô xong sẽ có dấu ✓. Tô kín cả bức tranh là hoàn thành.'),
+    icon: '<rect x="4" y="4" width="92" height="92" rx="14" fill="#fff"/><rect x="12" y="12" width="76" height="76" rx="4" fill="#fff" stroke="#8a96a8" stroke-width="2"/><path d="M12 56 Q50 30 88 56 V88 H12z" fill="#3ab85a" stroke="#8a96a8" stroke-width="2"/><circle cx="64" cy="32" r="12" fill="#f6c82a" stroke="#8a96a8" stroke-width="2"/><text x="30" y="34" font-size="14" font-weight="700" fill="#556" text-anchor="middle">1</text><text x="40" y="76" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">2</text><path d="M70 92 L92 70" stroke="#8a5a3a" stroke-width="6" stroke-linecap="round"/><path d="M92 70 l4 -4" stroke="#e8403a" stroke-width="7" stroke-linecap="round"/>',
+    init(k) { colorBook(k, { id: 'sohoa', pics: NUMPICS, blank: '#ffffff', num: true }); } });
 
   // ================= Làm gốm =================
   add({ id: 'gom', grp: 'kid', c: ['#d8905a', '#7a3a1a'],

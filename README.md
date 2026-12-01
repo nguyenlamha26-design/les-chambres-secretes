@@ -69,9 +69,10 @@ Sous la grille des classiques, une seconde section reprend les jeux de cour d’
 - **Rồng rắn lên mây** — le dialogue traditionnel, puis protéger la queue du dragon contre le médecin
 - **Kéo co** — tirer au rythme du « Dô ta ! »
 - **Briques (Lắp ghép)** — le jeu de construction : reconstruire six modèles (arbre, maison, fleur, bateau, canard, fusée) avec des briques à tenons de 1 à 4, ou construire librement
-- **Tô tượng** — peindre des statuettes en plâtre (cochon tirelire, chat, lapin, carpe) partie par partie, puis les vernir
+- **Tô tượng** — peindre des statuettes en plâtre (cochon tirelire, chat, lapin, carpe, chouette, canard, éléphant, tortue) partie par partie, puis les vernir
 - **Làm gốm** — modeler l’argile sur le tour, la cuire au four, puis l’émailler (uni, points, vagues)
-- **Tranh cát** — saupoudrer de sable coloré (et de paillettes) les zones d’un tableau : mare aux lotus, papillon, maison
+- **Tranh cát** — saupoudrer de sable coloré (et de paillettes) les zones d’un tableau : mare aux lotus, papillon, maison, voilier, montagnes, aquarium, vase de fleurs
+- **Tranh số hóa** — la peinture par numéros : chaque zone porte un numéro, on la peint avec la couleur du même numéro (montgolfière, lanterne étoile, chaton, fruits, coucher de soleil, arc-en-ciel)
 
 Les comptines sont de tradition orale ; le code et les dessins sont originaux.
 
@@ -91,7 +92,7 @@ Ouvre `index.html` dans un navigateur, ou joue en ligne via GitHub Pages. Aucune
 | `legende1.js`, `legende2.js` | Légendes du mode enquête |
 | `arcade.js` | Jeux hors ligne : grille, écran de jeu, records et les 14 premiers jeux |
 | `arcade2.js` | Les 18 jeux hors ligne de la deuxième série |
-| `enfance.js` | Les 12 jeux d’enfance (dont les briques, la poterie, les statuettes et le sable) |
+| `enfance.js` | Les 13 jeux d’enfance (dont les briques, la poterie, les statuettes, le sable et la peinture par numéros) |
 | `sw.js` | Copie du site pour jouer sans connexion |
 | `leaderboard.js` | Classement en ligne |
 | `widgets2.js` … `widgets11.js` | Types d'énigmes ajoutés |
