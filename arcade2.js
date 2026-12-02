@@ -14,6 +14,7 @@
     ships: T('Bateaux', 'Ships', 'Tàu'), tap: T('Touche pour commencer', 'Tap to start', 'Chạm để bắt đầu'), tapLaunch: T('Touche pour lancer la balle', 'Tap to launch the ball', 'Chạm để phóng bóng'),
     lives: T('Vies', 'Lives', 'Mạng'), timeUp: T('Temps écoulé', 'Time’s up', 'Hết giờ'), good: T('Juste !', 'Right!', 'Đúng!'), wrong: T('Faux : −3 s', 'Wrong: −3 s', 'Sai: −3 giây'),
     next: T('Suivante', 'Next', 'Tiếp'), level: T('Niveau', 'Level', 'Màn'), wallDown: T('Le plafond descend !', 'The ceiling drops!', 'Trần hạ xuống!'),
+    duoPaddle: T('Joueur 1 en bas, joueur 2 en haut : chacun déplace sa raquette de son côté', 'Player 1 at the bottom, player 2 at the top: each moves their paddle on their side', 'Người 1 ở dưới, người 2 ở trên: mỗi người điều khiển vợt bên mình'),
     perfect: T('Parfait !', 'Perfect!', 'Hoàn hảo!'), first7: T('Le premier à 7 points gagne', 'First to 7 points wins', 'Ai được 7 điểm trước sẽ thắng')
   };
   const L = (key, p) => { let s = X(S[key]); if (p) for (const n in p) s = s.split('{' + n + '}').join(p[n]); return s; };
@@ -38,13 +39,13 @@
   const ball3d = (x, cx, cy, r, col) => { const g = x.createRadialGradient(cx - r * .35, cy - r * .35, r * .1, cx, cy, r); g.addColorStop(0, '#fff'); g.addColorStop(.25, col); g.addColorStop(1, col); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.strokeStyle = '#0003'; x.lineWidth = 1.5; x.stroke(); };
 
   // ================= Morpion =================
-  add({ id: 'ttt', c: ['#6ad0ff', '#2a62d0'], name: T('Morpion', 'Tic-Tac-Toe', 'Cờ X-O'), levels: true,
+  add({ id: 'ttt', c: ['#6ad0ff', '#2a62d0'], name: T('Morpion', 'Tic-Tac-Toe', 'Cờ X-O'), levels: true, duo: true,
     help: T('Aligne trois ✕ (en ligne, en colonne ou en diagonale) avant que l’ordinateur aligne trois ◯. On commence chacun son tour d’une partie à l’autre. En difficile, l’ordinateur ne se trompe jamais : vise au moins le match nul !',
       'Line up three ✕ (across, down or diagonally) before the computer lines up three ◯. You take turns starting from one game to the next. On Hard the computer never makes a mistake: aim for at least a draw!',
       'Xếp ba dấu ✕ thẳng hàng (ngang, dọc hoặc chéo) trước khi máy xếp được ba dấu ◯. Hai bên luân phiên đi trước sau mỗi ván. Ở mức Khó máy không bao giờ sai: hãy cố ít nhất là hòa!'),
     icon: '<rect x="6" y="6" width="88" height="88" rx="14" fill="#fff"/><path d="M36 14v72M64 14v72M14 36h72M14 64h72" stroke="#2a62d0" stroke-width="5" stroke-linecap="round"/><path d="M18 18l12 12M30 18L18 30M70 70l12 12M82 70L70 82M46 46l8 8M54 46l-8 8" stroke="#e8403a" stroke-width="5" stroke-linecap="round"/><circle cx="76" cy="24" r="7" fill="none" stroke="#2a62d0" stroke-width="5"/><circle cx="24" cy="76" r="7" fill="none" stroke="#2a62d0" stroke-width="5"/>',
     init(k) {
-      const lvl = k.level(), rec = tally('ttt'), b = Array(9).fill(0); let over = false, cpuTurn = false;
+      const lvl = k.level(), rec = tally('ttt'), b = Array(9).fill(0); let over = false, cpuTurn = false, turn = 1; const duo = k.duo(), PN = p => (p === 1 ? '✕ ' : '◯ ') + u(p === 1 ? 'p1' : 'p2');
       const box = k.add('div', 'xttt'); box.innerHTML = b.map((_, i) => `<button data-i="${i}" aria-label="${i + 1}"></button>`).join(''); const els = [...box.children];
       const LN = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
       const winner = s => { for (const l of LN) if (s[l[0]] && s[l[0]] === s[l[1]] && s[l[0]] === s[l[2]]) return { p: s[l[0]], l }; return s.every(Boolean) ? { p: 0, l: [] } : null; };
@@ -53,22 +54,22 @@
       const pick = () => { const free = shuffle(b.map((v, i) => v ? -1 : i).filter(i => i >= 0)); if (Math.random() < [.55, .2, 0][lvl]) return free[0];
         let bi = free[0], bv = -99; free.forEach(i => { b[i] = 2; const v = mm(b, 1, 1); b[i] = 0; if (v > bv) { bv = v; bi = i; } }); return bi; };
       const render = w => { els.forEach((e, i) => { e.innerHTML = b[i] === 1 ? '<i class="ktx">✕</i>' : b[i] === 2 ? '<i class="kto">◯</i>' : ''; e.classList.toggle('ktw', !!(w && w.l.includes(i))); });
-        k.stat(over ? '' : cpuTurn ? u('thinking') : u('yourTurn')); showTally(k, rec); };
+        k.stat(over ? '' : duo ? u('turnOf', { x: PN(turn) }) : cpuTurn ? u('thinking') : u('yourTurn')); if (!duo) showTally(k, rec); };
       const put = (i, p) => { b[i] = p; beep(p === 1 ? 560 : 400, .05, 'triangle', .04); const w = winner(b);
-        if (!w) return false; over = true; const res = w.p === 1 ? true : w.p === 2 ? false : null; record('ttt', rec, res); render(w); k.later(() => k.end(res, tallyMsg(rec)), 700); return true; };
+        if (!w) return false; if (duo) { over = true; render(w); k.later(() => k.end(w.p ? true : null, w.p ? u('winsP', { x: PN(w.p) }) : u('draw')), 700); return true; } over = true; const res = w.p === 1 ? true : w.p === 2 ? false : null; record('ttt', rec, res); render(w); k.later(() => k.end(res, tallyMsg(rec)), 700); return true; };
       const cpu = () => { cpuTurn = true; render(); k.later(() => { cpuTurn = false; if (!put(pick(), 2)) render(); }, 380); };
-      k.on(box, 'click', e => { const t = e.target.closest('[data-i]'); if (!t || over || cpuTurn) return; const i = +t.dataset.i; if (b[i]) return; if (!put(i, 1)) cpu(); });
-      const cpuFirst = rec.g % 2 === 1; render(); k.toast(L(cpuFirst ? 'cpuStarts' : 'youStart')); if (cpuFirst) cpu();
+      k.on(box, 'click', e => { const t = e.target.closest('[data-i]'); if (!t || over || cpuTurn) return; const i = +t.dataset.i; if (b[i]) return; if (duo) { if (!put(i, turn)) { turn = 3 - turn; render(); } return; } if (!put(i, 1)) cpu(); });
+      const cpuFirst = !duo && rec.g % 2 === 1; render(); if (!duo) k.toast(L(cpuFirst ? 'cpuStarts' : 'youStart')); if (cpuFirst) cpu();
     } });
 
   // ================= Cinq en ligne =================
-  add({ id: 'five', c: ['#f0c27a', '#9a5a2a'], name: T('Cinq en ligne', 'Five in a Row', 'Cờ ca-rô'), levels: true,
+  add({ id: 'five', c: ['#f0c27a', '#9a5a2a'], name: T('Cinq en ligne', 'Five in a Row', 'Cờ ca-rô'), levels: true, duo: true,
     help: T('Pose tes pierres noires à tour de rôle avec l’ordinateur (pierres blanches). Le premier qui aligne cinq pierres (ou plus) en ligne, en colonne ou en diagonale gagne. Pense à bloquer les rangées de trois ouvertes de l’ordinateur !',
       'Take turns with the computer (white stones) placing your black stones. The first to line up five stones or more, across, down or diagonally, wins. Remember to block the computer’s open rows of three!',
       'Lần lượt cùng máy (quân trắng) đặt quân đen của bạn. Ai xếp được năm quân trở lên thẳng hàng ngang, dọc hoặc chéo trước sẽ thắng. Nhớ chặn các hàng ba quân hở hai đầu của máy!'),
     icon: '<rect x="6" y="6" width="88" height="88" rx="10" fill="#e8c07a"/><path d="M6 22h88M6 38h88M6 54h88M6 70h88M6 86h88M22 6v88M38 6v88M54 6v88M70 6v88M86 6v88" stroke="#8a5a2a" stroke-width="1.5"/>' + [[22, 70], [38, 54], [54, 38], [70, 22]].map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="7" fill="#222"/>`).join('') + [[38, 70], [54, 54], [70, 70]].map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="7" fill="#fff" stroke="#888"/>`).join(''),
     init(k) {
-      const N = 13, lvl = k.level(), rec = tally('five'), b = Array(N * N).fill(0); let over = false, busy = false, last = -1;
+      const N = 13, lvl = k.level(), rec = tally('five'), b = Array(N * N).fill(0); let over = false, busy = false, last = -1, turn = 1; const duo = k.duo(), PN = p => (p === 1 ? '⚫ ' : '⚪ ') + u(p === 1 ? 'p1' : 'p2');
       const box = k.add('div', 'xgo'); box.style.setProperty('--n', N); box.innerHTML = b.map((_, i) => `<button data-i="${i}"></button>`).join(''); const els = [...box.children];
       const D4 = [[0, 1], [1, 0], [1, 1], [1, -1]], inB = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
       // Longueur de la rangée de p passant par i (en supposant p posé en i) et nombre d'extrémités libres.
@@ -85,17 +86,17 @@
         cand.forEach(i => { const v = (val(i, 2) * 1.05 + val(i, 1) * def) * (1 + Math.random() * noise); if (v > bv) { bv = v; bi = i; } }); return bi; };
       const lineOf = (i, p) => { for (const [dr, dc] of D4) { const cells = [i]; for (const s of [1, -1]) { let r = (i / N | 0) + dr * s, c = i % N + dc * s; while (inB(r, c) && b[r * N + c] === p) { cells.push(r * N + c); r += dr * s; c += dc * s; } } if (cells.length >= 5) return cells; } return []; };
       const render = line => { els.forEach((e, i) => { e.className = (b[i] ? 'gp' + b[i] : '') + (i === last ? ' kgl' : '') + (line && line.includes(i) ? ' kgw' : ''); });
-        k.stat(over ? '' : busy ? u('thinking') : u('yourTurn')); showTally(k, rec); };
+        k.stat(over ? '' : duo ? u('turnOf', { x: PN(turn) }) : busy ? u('thinking') : u('yourTurn')); if (!duo) showTally(k, rec); };
       const put = (i, p) => { b[i] = p; last = i; beep(p === 1 ? 520 : 360, .04, 'triangle', .04);
-        const line = lineOf(i, p); if (line.length) { over = true; const res = p === 1; record('five', rec, res); render(line); k.later(() => k.end(res, tallyMsg(rec)), 900); return true; }
+        const line = lineOf(i, p); if (duo && line.length) { over = true; render(line); k.later(() => k.end(true, u('winsP', { x: PN(p) })), 900); return true; } if (line.length) { over = true; const res = p === 1; record('five', rec, res); render(line); k.later(() => k.end(res, tallyMsg(rec)), 900); return true; }
         if (b.every(Boolean)) { over = true; record('five', rec, null); render(); k.later(() => k.end(null, tallyMsg(rec)), 600); return true; } return false; };
       const cpu = () => { busy = true; render(); k.later(() => { busy = false; if (!put(pick(), 2)) render(); }, 320); };
-      k.on(box, 'click', e => { const t = e.target.closest('[data-i]'); if (!t || over || busy) return; const i = +t.dataset.i; if (b[i]) return; if (!put(i, 1)) cpu(); });
-      const cpuFirst = rec.g % 2 === 1; render(); k.toast(L(cpuFirst ? 'cpuStarts' : 'youStart')); if (cpuFirst) cpu();
+      k.on(box, 'click', e => { const t = e.target.closest('[data-i]'); if (!t || over || busy) return; const i = +t.dataset.i; if (b[i]) return; if (duo) { if (!put(i, turn)) { turn = 3 - turn; render(); } return; } if (!put(i, 1)) cpu(); });
+      const cpuFirst = !duo && rec.g % 2 === 1; render(); if (!duo) k.toast(L(cpuFirst ? 'cpuStarts' : 'youStart')); if (cpuFirst) cpu();
     } });
 
   // ================= Points et carrés =================
-  add({ id: 'dots', c: ['#ff9ad0', '#8a3ad0'], name: T('Points et carrés', 'Dots and Boxes', 'Nối điểm thành ô'), levels: true,
+  add({ id: 'dots', c: ['#ff9ad0', '#8a3ad0'], name: T('Points et carrés', 'Dots and Boxes', 'Nối điểm thành ô'), levels: true, duo: true,
     help: T('À tour de rôle, trace un trait entre deux points voisins. Celui qui ferme le quatrième côté d’un carré le gagne et rejoue. Quand tous les traits sont tracés, celui qui a le plus de carrés gagne. Attention à ne pas tracer le troisième côté d’un carré : l’autre le fermerait !',
       'Take turns drawing a line between two neighbouring dots. Whoever closes the fourth side of a box wins it and plays again. When every line is drawn, whoever has the most boxes wins. Be careful not to draw the third side of a box: the other player would close it!',
       'Lần lượt nối một đoạn giữa hai điểm cạnh nhau. Ai khép cạnh thứ tư của một ô thì được ô đó và đi tiếp. Khi đã nối hết, ai có nhiều ô hơn sẽ thắng. Cẩn thận đừng vẽ cạnh thứ ba của một ô: đối thủ sẽ khép nó!'),
@@ -106,7 +107,7 @@
       const edges = []; for (let r = 0; r <= B; r++) for (let c = 0; c < B; c++) edges.push({ h: 1, r, c, by: 0 }); for (let r = 0; r < B; r++) for (let c = 0; c <= B; c++) edges.push({ h: 0, r, c, by: 0 });
       const BE = [...Array(B * B).keys()].map(i => { const r = i / B | 0, c = i % B; return edges.filter(e => (e.h && e.c === c && (e.r === r || e.r === r + 1)) || (!e.h && e.r === r && (e.c === c || e.c === c + 1))); });
       edges.forEach(e => { e.boxes = BE.map((es, i) => es.includes(e) ? i : -1).filter(i => i >= 0); });
-      const own = Array(B * B).fill(0), sc = [0, 0, 0]; let turn = rec.g % 2 ? 2 : 1, over = false, lastE = null, hover = null;
+      const own = Array(B * B).fill(0), sc = [0, 0, 0]; const duo = k.duo(), PN = p => (p === 1 ? '🔵 ' : '🔴 ') + u(p === 1 ? 'p1' : 'p2'); let turn = !duo && rec.g % 2 ? 2 : 1, over = false, lastE = null, hover = null;
       const sides = i => BE[i].filter(e => e.by).length;
       const take = (e, p) => { e.by = p; lastE = e; let got = 0; e.boxes.forEach(i => { if (sides(i) === 4) { own[i] = p; sc[p]++; got++; } }); beep(got ? 780 : 420, .05, 'triangle', .04); return got; };
       const completes = e => e.boxes.some(i => sides(i) === 3), gives = e => e.boxes.some(i => sides(i) === 2);
@@ -125,24 +126,24 @@
       const draw = () => {
         x.fillStyle = '#fdf6e8'; x.fillRect(0, 0, W, H);
         own.forEach((p, i) => { if (!p) return; const r = i / B | 0, c = i % B; x.fillStyle = p === 1 ? '#3a7ae833' : '#e8403a33'; x.fillRect(pad + c * st + 2, pad + r * st + 2, st - 4, st - 4);
-          x.font = `${Math.round(st * .42)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(p === 1 ? '🙂' : '🤖', pad + (c + .5) * st, pad + (r + .5) * st); });
+          x.font = `${Math.round(st * .42)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(p === 1 ? (duo ? '🔵' : '🙂') : (duo ? '🔴' : '🤖'), pad + (c + .5) * st, pad + (r + .5) * st); });
         edges.forEach(e => { const [x1, y1, x2, y2] = seg(e); x.lineCap = 'round';
           if (e.by) { x.strokeStyle = COL[e.by]; x.lineWidth = e === lastE ? 8 : 6; } else { x.strokeStyle = e === hover ? '#3a7ae888' : '#d8d0c0'; x.lineWidth = e === hover ? 6 : 3; x.setLineDash(e === hover ? [] : [3, 7]); }
           x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.setLineDash([]); });
         for (let r = 0; r <= B; r++) for (let c = 0; c <= B; c++) { x.fillStyle = '#2a2230'; x.beginPath(); x.arc(pad + c * st, pad + r * st, 5.5, 0, 7); x.fill(); }
       };
-      const status = () => { k.stat(`🙂 <b>${sc[1]}</b> – <b>${sc[2]}</b> 🤖${over ? '' : ' · ' + (turn === 1 ? u('yourTurn') : u('thinking'))}`); showTally(k, rec); };
-      const finish = () => { over = true; const res = sc[1] > sc[2] ? true : sc[1] < sc[2] ? false : null; record('dots', rec, res); status(); k.later(() => k.end(res, `🙂 ${sc[1]} – ${sc[2]} 🤖`), 700); };
-      const after = got => { draw(); if (edges.every(e => e.by)) return finish(); if (!got) turn = 3 - turn; status(); if (turn === 2) k.later(cpu, 450); };
+      const status = () => { if (duo) { k.stat(`🔵 <b>${sc[1]}</b> – <b>${sc[2]}</b> 🔴${over ? '' : ' · ' + u('turnOf', { x: PN(turn) })}`); return; } k.stat(`🙂 <b>${sc[1]}</b> – <b>${sc[2]}</b> 🤖${over ? '' : ' · ' + (turn === 1 ? u('yourTurn') : u('thinking'))}`); showTally(k, rec); };
+      const finish = () => { if (duo) { over = true; status(); const a = sc[1], z = sc[2]; k.later(() => k.end(a !== z ? true : null, a !== z ? `${u('winsP', { x: PN(a > z ? 1 : 2) })} (${a}–${z})` : u('draw')), 700); return; } over = true; const res = sc[1] > sc[2] ? true : sc[1] < sc[2] ? false : null; record('dots', rec, res); status(); k.later(() => k.end(res, `🙂 ${sc[1]} – ${sc[2]} 🤖`), 700); };
+      const after = got => { draw(); if (edges.every(e => e.by)) return finish(); if (!got) turn = 3 - turn; status(); if (turn === 2 && !duo) k.later(cpu, 450); };
       const cpu = () => { if (over) return; after(take(pick(), 2)); };
       const nearest = ([px, py]) => { let best = null, bd = st * .38; edges.forEach(e => { if (e.by) return; const [x1, y1, x2, y2] = seg(e), t = clamp(((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / (st * st), 0, 1), d = Math.hypot(px - x1 - t * (x2 - x1), py - y1 - t * (y2 - y1)); if (d < bd) { bd = d; best = e; } }); return best; };
-      k.on(cv, 'click', e => { if (over || turn !== 1) return; const ed = nearest(pt(e)); if (!ed) return; hover = null; after(take(ed, 1)); });
-      k.on(cv, 'pointermove', e => { if (e.pointerType !== 'mouse') return; const h = turn === 1 && !over ? nearest(pt(e)) : null; if (h !== hover) { hover = h; draw(); } });
-      draw(); status(); k.toast(L(turn === 2 ? 'cpuStarts' : 'youStart')); if (turn === 2) k.later(cpu, 600);
+      k.on(cv, 'click', e => { if (over || (!duo && turn !== 1)) return; const ed = nearest(pt(e)); if (!ed) return; hover = null; after(take(ed, turn)); });
+      k.on(cv, 'pointermove', e => { if (e.pointerType !== 'mouse') return; const h = (duo || turn === 1) && !over ? nearest(pt(e)) : null; if (h !== hover) { hover = h; draw(); } });
+      draw(); status(); if (!duo) { k.toast(L(turn === 2 ? 'cpuStarts' : 'youStart')); if (turn === 2) k.later(cpu, 600); }
     } });
 
   // ================= Dames =================
-  add({ id: 'dames', c: ['#d8905a', '#6a2a1a'], name: T('Dames', 'Checkers', 'Cờ đam'), levels: true,
+  add({ id: 'dames', c: ['#d8905a', '#6a2a1a'], name: T('Dames', 'Checkers', 'Cờ đam'), levels: true, duo: true,
     help: T('Tes pions (clairs) avancent d’une case en diagonale vers le haut. Pour prendre, saute par-dessus un pion adverse vers une case libre ; la prise est obligatoire et on enchaîne les sauts tant que c’est possible. Un pion qui atteint la dernière rangée devient une dame (♛) qui se déplace aussi en arrière. Gagne en prenant tous les pions adverses ou en les bloquant. Touche un pion, puis la case d’arrivée.',
       'Your pieces (light) move one square diagonally upwards. To capture, jump over an opposing piece onto an empty square; capturing is compulsory and you keep jumping while you can. A piece that reaches the far row becomes a king (♛), which can also move backwards. Win by taking all the opposing pieces or blocking them. Tap a piece, then the square to move to.',
       'Quân của bạn (màu sáng) đi chéo một ô về phía trước. Muốn ăn, nhảy qua quân đối phương sang ô trống; bắt buộc phải ăn và được ăn liên tiếp nếu còn ăn được. Quân đến hàng cuối thành quân vua (♛), đi được cả về phía sau. Thắng khi ăn hết hoặc chặn hết quân đối phương. Chạm quân, rồi chạm ô muốn đến.'),
@@ -171,6 +172,7 @@
         if (s === -1) { let v = -1e9; for (const m of ms) { v = Math.max(v, search(apply(bb, m), d - 1, 1, a, be)); a = Math.max(a, v); if (a >= be) break; } return v; }
         let v = 1e9; for (const m of ms) { v = Math.min(v, search(apply(bb, m), d - 1, -1, a, be)); be = Math.min(be, v); if (a >= be) break; } return v; };
       let seqs = gen(b, 1), sel = -1, step = 0, cand = [], over = false, busy = false, quiet = 0, lastMove = [];
+      const duo = k.duo(), PN = s => (s === 1 ? '⚪ ' : '⚫ ') + u(s === 1 ? 'p1' : 'p2'); let who = 1;
       const box = k.add('div', 'xdam'); box.innerHTML = b.map((_, i) => `<button data-i="${i}"></button>`).join(''); const els = [...box.children];
       const view = () => { if (sel < 0 || !step) return b; const m = cand[0], nb = b.slice(), v = nb[m.path[0]]; nb[m.path[0]] = 0; for (let j = 0; j < step; j++) nb[m.caps[j]] = 0; nb[m.path[step]] = v; return nb; };
       const targets = () => sel < 0 ? new Set() : new Set(cand.map(m => m.path[step + 1]).filter(t => t != null));
@@ -178,11 +180,12 @@
         els.forEach((e, i) => { const p = v[i], dark = ((i >> 3) + (i & 7)) % 2;
           e.className = (dark ? 'ddk' : 'dlt') + (tg.has(i) ? ' ddt' : '') + (i === cur ? ' dds' : '') + (sel < 0 && mv.has(i) ? ' ddm' : '') + (lastMove.includes(i) ? ' ddl' : '');
           e.innerHTML = p ? `<i class="${p > 0 ? 'dpw' : 'dpb'}${Math.abs(p) === 2 ? ' dkg' : ''}"></i>` : ''; });
-        k.stat(`⚪ <b>${b.filter(z => z > 0).length}</b> – <b>${b.filter(z => z < 0).length}</b> ⚫${over ? '' : ' · ' + (busy ? u('thinking') : u('yourTurn'))}`); showTally(k, rec); };
-      const finish = res => { over = true; record('dames', rec, res); render(); k.later(() => k.end(res, tallyMsg(rec)), 700); };
+        k.stat(`⚪ <b>${b.filter(z => z > 0).length}</b> – <b>${b.filter(z => z < 0).length}</b> ⚫${over ? '' : ' · ' + (duo ? u('turnOf', { x: PN(who) }) : busy ? u('thinking') : u('yourTurn'))}`); if (!duo) showTally(k, rec); };
+      const finish = (res, w) => { if (duo) { over = true; render(); k.later(() => k.end(res === null ? null : true, res === null ? u('draw') : u('winsP', { x: PN(w) })), 700); return; } over = true; record('dames', rec, res); render(); k.later(() => k.end(res, tallyMsg(rec)), 700); };
       const commit = (m, side) => { b = apply(b, m); quiet = m.caps.length ? 0 : quiet + 1; lastMove = m.path; sel = -1; step = 0; cand = [];
         beep(m.caps.length ? 700 : 440, .06, 'triangle', .04);
-        const next = gen(b, -side); if (!next.length) return finish(side === 1); if (quiet >= 80) return finish(null);
+        const next = gen(b, -side); if (!next.length) return finish(side === 1, side); if (quiet >= 80) return finish(null);
+        if (duo) { who = -side; seqs = next; render(); return; }
         if (side === 1) { busy = true; seqs = []; render(); k.later(cpuMove, 350); } else { seqs = next; render(); } };
       const cpuMove = () => { const ms = shuffle(gen(b, -1)), D = [1, 3, 5][lvl]; let best = ms[0], bv = -1e9;
         if (lvl === 0 && Math.random() < .35) best = ms[rnd(ms.length)];
@@ -190,10 +193,10 @@
         busy = false; commit(best, -1); };
       k.on(box, 'click', e => { const t = e.target.closest('[data-i]'); if (!t || over || busy) return; const i = +t.dataset.i;
         if (sel >= 0 && targets().has(i)) { cand = cand.filter(m => m.path[step + 1] === i); step++; const done = cand.find(m => m.path.length - 1 === step);
-          if (done) commit(done, 1); else { beep(600, .04, 'triangle', .03); render(); } return; }
+          if (done) commit(done, duo ? who : 1); else { beep(600, .04, 'triangle', .03); render(); } return; }
         if (step > 0) return;
         const c2 = seqs.filter(m => m.path[0] === i);
-        if (c2.length) { sel = i; cand = c2; click(); } else { sel = -1; cand = []; if (b[i] > 0 && seqs.length && seqs[0].caps.length) k.toast(L('mustCap')); }
+        if (c2.length) { sel = i; cand = c2; click(); } else { sel = -1; cand = []; if (Math.sign(b[i]) === who && seqs.length && seqs[0].caps.length) k.toast(L('mustCap')); }
         render(); });
       render();
     } });
@@ -598,7 +601,7 @@
     } });
 
   // ================= Tennis de table =================
-  add({ id: 'paddle', c: ['#5ad0a0', '#1a5a8a'], name: T('Tennis de table', 'Table Tennis', 'Bóng bàn'), levels: true,
+  add({ id: 'paddle', c: ['#5ad0a0', '#1a5a8a'], name: T('Tennis de table', 'Table Tennis', 'Bóng bàn'), levels: true, duo: true,
     help: T('Ta raquette est en bas : déplace-la avec le doigt, la souris ou les flèches. Renvoie la balle ; frappée avec le bord de la raquette, elle part en biais. Chaque échange accélère la balle. Le premier à 7 points gagne.',
       'Your paddle is at the bottom: move it with your finger, the mouse or the arrow keys. Return the ball; hit with the edge of the paddle, it flies off at an angle. Each rally speeds the ball up. First to 7 points wins.',
       'Vợt của bạn ở phía dưới: di chuyển bằng ngón tay, chuột hoặc phím mũi tên. Đỡ bóng về; đánh bằng mép vợt bóng sẽ bay xiên. Mỗi pha đỡ bóng lại nhanh hơn. Ai được 7 điểm trước sẽ thắng.'),
@@ -609,15 +612,18 @@
       let me = W / 2, ai = W / 2, ball = null, sc = [0, 0], serveTo = 1, pause = 1, over = false, keys = {}, drag = false, err = 0, last = 0;
       const serve = () => { const s = H * .62, a = (serveTo === 1 ? Math.PI / 2 : -Math.PI / 2) + (Math.random() - .5) * .9; ball = { x: W / 2, y: H / 2, vx: Math.cos(a) * s, vy: Math.sin(a) * s, s }; pause = .9; err = (Math.random() * 2 - 1) * ERR; };
       const setMe = e => { me = clamp(pt(e)[0], pw / 2, W - pw / 2); };
-      k.on(cv, 'pointerdown', e => { e.preventDefault(); drag = true; setMe(e); });
-      k.on(window, 'pointermove', e => { if (drag || e.pointerType === 'mouse') setMe(e); });
-      k.on(window, 'pointerup', () => { drag = false; });
-      k.key(e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { keys[e.key] = 1; e.preventDefault(); } }); k.keyup(e => { keys[e.key] = 0; });
+      // À deux : chaque doigt pilote la raquette de la moitié de table où il s'est posé.
+      const duo = k.duo(), ptrs = new Map(), setP = (e, top) => { const v = clamp(pt(e)[0], pw / 2, W - pw / 2); if (top) ai = v; else me = v; };
+      k.on(cv, 'pointerdown', e => { e.preventDefault(); if (duo) { const top = pt(e)[1] < H / 2; ptrs.set(e.pointerId, top); setP(e, top); return; } drag = true; setMe(e); });
+      k.on(window, 'pointermove', e => { if (duo) { if (ptrs.has(e.pointerId)) setP(e, ptrs.get(e.pointerId)); return; } if (drag || e.pointerType === 'mouse') setMe(e); });
+      k.on(window, 'pointerup', e => { drag = false; ptrs.delete(e.pointerId); }); k.on(window, 'pointercancel', e => { ptrs.delete(e.pointerId); });
+      k.key(e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || (duo && (e.key === 'a' || e.key === 'd'))) { keys[e.key] = 1; e.preventDefault(); } }); k.keyup(e => { keys[e.key] = 0; });
       const point = who => { sc[who]++; beep(who ? 180 : 760, .2, who ? 'sawtooth' : 'triangle', .05); serveTo = who ? 1 : 0;
-        if (sc[who] >= 7) { over = true; const res = who === 0; record('paddle', rec, res); k.later(() => k.end(res, `🙂 ${sc[0]} – ${sc[1]} 🤖`), 500); } else serve(); };
+        if (sc[who] >= 7 && duo) { over = true; k.later(() => k.end(true, `${u('winsP', { x: who ? '🟠 ' + u('p2') : '🟡 ' + u('p1') })} (${sc[0]}–${sc[1]})`), 500); } else if (sc[who] >= 7) { over = true; const res = who === 0; record('paddle', rec, res); k.later(() => k.end(res, `🙂 ${sc[0]} – ${sc[1]} 🤖`), 500); } else serve(); };
       const step = dt => {
         me = clamp(me + ((keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0)) * W * 1.4 * dt, pw / 2, W - pw / 2);
-        const target = ball && ball.vy < 0 ? ball.x + err : W / 2; ai += clamp(target - ai, -AIS * dt, AIS * dt); ai = clamp(ai, pw / 2, W - pw / 2);
+        if (duo) ai = clamp(ai + ((keys.d ? 1 : 0) - (keys.a ? 1 : 0)) * W * 1.4 * dt, pw / 2, W - pw / 2);
+        else { const target = ball && ball.vy < 0 ? ball.x + err : W / 2; ai += clamp(target - ai, -AIS * dt, AIS * dt); ai = clamp(ai, pw / 2, W - pw / 2); }
         if (pause > 0) { pause -= dt; return; }
         const n = Math.ceil(ball.s * dt / (br * .7));
         for (let i = 0; i < n; i++) { ball.x += ball.vx * dt / n; ball.y += ball.vy * dt / n;
@@ -633,8 +639,8 @@
         x.font = `800 ${Math.round(H * .09)}px sans-serif`; x.textAlign = 'right'; x.textBaseline = 'middle'; x.fillStyle = '#ffffff40'; x.fillText(sc[1], W - 18, H * .32); x.fillText(sc[0], W - 18, H * .68);
         x.fillStyle = '#ff8a6a'; rrect(x, ai - pw / 2, yAi, pw, ph, 5); x.fill(); x.fillStyle = '#ffe46a'; rrect(x, me - pw / 2, yMe, pw, ph, 5); x.fill();
         if (ball) { x.fillStyle = '#0003'; x.beginPath(); x.ellipse(ball.x + 4, ball.y + 5, br, br * .7, 0, 0, 7); x.fill(); ball3d(x, ball.x, ball.y, br, '#fffaf0'); } };
-      k.frame(t => { const dt = Math.min(.033, last ? (t - last) / 1000 : 0); last = t; if (!over && !k.busy()) step(dt); draw(); k.stat(`🙂 <b>${sc[0]}</b> – <b>${sc[1]}</b> 🤖`); });
-      showTally(k, rec); k.toast(L('first7')); serve(); draw();
+      k.frame(t => { const dt = Math.min(.033, last ? (t - last) / 1000 : 0); last = t; if (!over && !k.busy()) step(dt); draw(); k.stat(duo ? `🟡 <b>${sc[0]}</b> – <b>${sc[1]}</b> 🟠` : `🙂 <b>${sc[0]}</b> – <b>${sc[1]}</b> 🤖`); });
+      if (!duo) showTally(k, rec); k.toast(L(duo ? 'duoPaddle' : 'first7')); serve(); draw();
     } });
 
   // ================= Tape-taupe =================

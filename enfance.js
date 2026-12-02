@@ -936,4 +936,66 @@
       tools(); draw();
     } });
 
+
+  // ================= Cờ gánh =================
+  // Plateau 5×5 : on se déplace le long des traits ; les diagonales ne partent que des points où (ligne + colonne) est pair.
+  const GI = (r, c) => r * 5 + c, GON = (r, c) => r >= 0 && r < 5 && c >= 0 && c < 5;
+  const GDIR = i => { const r = i / 5 | 0, c = i % 5, d = [[0, 1], [1, 0], [0, -1], [-1, 0]]; if ((r + c) % 2 === 0) d.push([1, 1], [1, -1], [-1, 1], [-1, -1]); return d; };
+  const GN = [...Array(25).keys()].map(i => GDIR(i).map(([dr, dc]) => [(i / 5 | 0) + dr, i % 5 + dc]).filter(([r, c]) => GON(r, c)).map(([r, c]) => GI(r, c)));
+  const ganhGen = (b, p) => { const out = []; for (let i = 0; i < 25; i++) if (b[i] === p) for (const t of GN[i]) if (!b[t]) out.push([i, t]); return out; };
+  // Gánh : en arrivant entre deux pions adverses alignés, on les prend tous les deux. Vây : un groupe adverse qui n'a plus aucune case libre change de camp.
+  const ganhApply = (b, [f, t], p) => { const nb = b.slice(), o = 3 - p, r = t / 5 | 0, c = t % 5, got = []; nb[f] = 0; nb[t] = p;
+    for (const [dr, dc] of GDIR(t)) { if (dr < 0 || (dr === 0 && dc < 0)) continue; const a = [r + dr, c + dc], z = [r - dr, c - dc];
+      if (GON(...a) && GON(...z) && nb[GI(...a)] === o && nb[GI(...z)] === o) { nb[GI(...a)] = nb[GI(...z)] = p; got.push(GI(...a), GI(...z)); } }
+    const seen = new Set(); for (let i = 0; i < 25; i++) if (nb[i] === o && !seen.has(i)) { const grp = [i], st = [i]; seen.add(i); let free = false;
+      while (st.length) { const q = st.pop(); for (const n of GN[q]) { if (!nb[n]) free = true; else if (nb[n] === o && !seen.has(n)) { seen.add(n); grp.push(n); st.push(n); } } }
+      if (!free) grp.forEach(g => { nb[g] = p; got.push(g); }); }
+    return [nb, got]; };
+  const ganhCount = (b, p) => b.filter(v => v === p).length;
+  const ganhEv = b => (ganhCount(b, 2) - ganhCount(b, 1)) * 10 + (ganhGen(b, 2).length - ganhGen(b, 1).length) * .3;
+  const ganhSearch = (b, d, p, al, be) => { if (!ganhCount(b, 1)) return 1000 + d; if (!ganhCount(b, 2)) return -1000 - d; if (!d) return ganhEv(b); const ms = ganhGen(b, p); if (!ms.length) return ganhEv(b);
+    if (p === 2) { let v = -1e9; for (const m of ms) { v = Math.max(v, ganhSearch(ganhApply(b, m, 2)[0], d - 1, 1, al, be)); al = Math.max(al, v); if (al >= be) break; } return v; }
+    let v = 1e9; for (const m of ms) { v = Math.min(v, ganhSearch(ganhApply(b, m, 1)[0], d - 1, 2, al, be)); be = Math.min(be, v); if (al >= be) break; } return v; };
+  const GS = {
+    took: T('Gánh ! +{n}', 'Gánh! +{n}', 'Gánh! +{n}'),
+    red: T('Rouge', 'Red', 'Đỏ'), blue: T('Bleu', 'Blue', 'Xanh')
+  };
+  add({ id: 'ganh', grp: 'kid', c: ['#ffd08a', '#2a6ad0'], levels: true, duo: true,
+    name: T('Cờ gánh', 'Cờ gánh', 'Cờ gánh'), sub: T('le jeu du porteur', 'the carrying game', ''),
+    help: T('Chacun a 8 pions. À ton tour, avance un pion d’un pas le long d’un trait vers un point libre (en diagonale seulement là où les traits se croisent en diagonale). « Gánh » : si ton pion arrive entre deux pions adverses alignés, comme une palanche sur l’épaule, les deux deviennent à toi. « Vây » : un groupe adverse encerclé, qui ne peut plus bouger, devient à toi aussi. Celui qui prend tous les pions gagne.',
+      'Each player has 8 pieces. On your turn, move one piece one step along a line to a free point (diagonally only where diagonal lines cross). “Gánh”: if your piece lands between two opposing pieces in a line, like a carrying pole on the shoulder, both become yours. “Vây”: an opposing group that is surrounded and cannot move becomes yours too. Whoever takes every piece wins.',
+      'Mỗi bên có 8 quân. Đến lượt, đi một quân một bước theo đường kẻ tới điểm trống (chỉ đi chéo ở những điểm có đường chéo). “Gánh”: quân của bạn đi vào giữa hai quân đối phương thẳng hàng, như đòn gánh trên vai, thì hai quân đó thành của bạn. “Vây”: nhóm quân đối phương bị vây kín, không đi được nữa, cũng thành của bạn. Ai ăn hết quân đối phương sẽ thắng.'),
+    icon: '<rect x="4" y="4" width="92" height="92" rx="14" fill="#f8e4b8"/><g stroke="#8a5a2a" stroke-width="2.5" fill="none"><path d="M14 14h72v72H14zM14 32h72M14 50h72M14 68h72M32 14v72M50 14v72M68 14v72M14 14l72 72M86 14L14 86M50 14L86 50L50 86L14 50z"/></g>' + [14, 32, 50, 68, 86].map(cx => `<circle cx="${cx}" cy="14" r="6" fill="#3a7ae8"/><circle cx="${cx}" cy="86" r="6" fill="#e8403a"/>`).join('') + '<circle cx="14" cy="32" r="6" fill="#3a7ae8"/><circle cx="86" cy="32" r="6" fill="#3a7ae8"/><circle cx="14" cy="68" r="6" fill="#e8403a"/><circle cx="86" cy="68" r="6" fill="#e8403a"/>',
+    init(k) {
+      const lvl = k.level(), duo = k.duo(), rec = tally('ganh'), ICO = ['🔴', '🔵'];
+      let b = Array(25).fill(0); for (let c = 0; c < 5; c++) { b[GI(0, c)] = 2; b[GI(4, c)] = 1; } b[GI(1, 0)] = b[GI(1, 4)] = b[GI(2, 4)] = 2; b[GI(3, 0)] = b[GI(3, 4)] = b[GI(2, 0)] = 1;
+      let turn = 1, sel = -1, over = false, busy = false, lastM = [], flash = [], plies = 0;
+      const who = p => duo ? ICO[p - 1] + ' ' + X(p === 1 ? GS.red : GS.blue) : p === 1 ? u('you') : u('cpu');
+      const box = k.add('div', 'kgn');
+      const render = () => { const human = !over && !busy && (duo || turn === 1), ms = human ? ganhGen(b, turn) : [], tg = new Set(ms.filter(m => m[0] === sel).map(m => m[1])), mv = new Set(sel < 0 ? ms.map(m => m[0]) : []);
+        let h = '<svg viewBox="-0.6 -0.6 5.2 5.2"><path d="M0 0H4V4H0zM0 1H4M0 2H4M0 3H4M1 0V4M2 0V4M3 0V4M0 0L4 4M4 0L0 4M2 0L4 2L2 4L0 2z"/>';
+        for (let i = 0; i < 25; i++) { const cx = i % 5, cy = i / 5 | 0, v = b[i], cl = [tg.has(i) ? 'kgt' : '', i === sel ? 'kgs' : '', mv.has(i) ? 'kgm' : '', lastM.includes(i) ? 'kgz' : '', flash.includes(i) ? 'kgf' : ''].join(' ').trim();
+          h += `<g data-i="${i}"${cl ? ` class="${cl}"` : ''}><circle class="kgh" cx="${cx}" cy="${cy}" r=".46"/>${v ? `<circle class="kgp${v}" cx="${cx}" cy="${cy}" r=".3"/>` : tg.has(i) ? `<circle class="kgd" cx="${cx}" cy="${cy}" r=".13"/>` : ''}</g>`; }
+        box.innerHTML = h + '</svg>';
+        k.stat(`${ICO[0]} <b>${ganhCount(b, 1)}</b> – <b>${ganhCount(b, 2)}</b> ${ICO[1]}${over ? '' : ' · ' + (duo ? u('turnOf', { x: who(turn) }) : turn === 1 ? u('yourTurn') : u('thinking'))}`); };
+      const finish = w => { over = true; render();
+        if (duo) return k.later(() => k.end(w ? true : null, w ? u('winsP', { x: who(w) }) : u('draw')), 700);
+        const res = w === 1 ? true : w === 2 ? false : null; rec[res === true ? 'w' : res === false ? 'l' : 'd']++; store.set('mt-arc-ganh', rec); k.side(`${u('wins')} <b>${rec.w}</b> · ${u('losses')} <b>${rec.l}</b>`);
+        k.later(() => k.end(res, `${ICO[0]} ${ganhCount(b, 1)} – ${ganhCount(b, 2)} ${ICO[1]}`), 700); };
+      const commit = m => { const p = turn, [nb, got] = ganhApply(b, m, p); b = nb; lastM = m; flash = got; sel = -1; plies++;
+        if (got.length) { [520, 660, 880].forEach((f, j) => k.later(() => beep(f, .08, 'triangle', .05), j * 70)); k.toast(X(GS.took).replace('{n}', got.length)); } else beep(400, .05, 'triangle', .04);
+        const o = 3 - p; if (!ganhCount(b, o)) return finish(p);
+        if (plies >= 200) { const a = ganhCount(b, 1), z = ganhCount(b, 2); return finish(a > z ? 1 : a < z ? 2 : 0); }
+        if (!ganhGen(b, o).length) return finish(p);
+        turn = o; if (!duo && turn === 2) { busy = true; render(); k.later(cpu, 450); } else render(); };
+      const cpu = () => { turn = 2; const ms = shuffle(ganhGen(b, 2)); if (!ms.length) { busy = false; turn = 1; render(); return; } let best = ms[0];
+        if (lvl === 0 && Math.random() < .35) best = ms[rnd(ms.length)];
+        else { const D = [1, 2, 3][lvl]; let bv = -1e9; for (const m of ms) { const v = ganhSearch(ganhApply(b, m, 2)[0], D - 1, 1, -1e9, 1e9); if (v > bv) { bv = v; best = m; } } }
+        busy = false; commit(best); };
+      k.on(box, 'click', e => { const g = e.target.closest('[data-i]'); if (!g || over || busy || (!duo && turn !== 1)) return; const i = +g.dataset.i;
+        if (b[i] === turn && GN[i].some(t => !b[t])) { sel = i; flash = []; click(); render(); return; }
+        if (sel >= 0 && !b[i] && GN[sel].includes(i)) commit([sel, i]); });
+      render(); if (!duo) k.side(`${u('wins')} <b>${rec.w}</b> · ${u('losses')} <b>${rec.l}</b>`);
+    } });
+
 })();

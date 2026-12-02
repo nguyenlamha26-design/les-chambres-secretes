@@ -1071,6 +1071,42 @@ canvas.xcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 .xmole .mbody{position:absolute;left:12%;right:12%;bottom:10%;height:80%;transform:translateY(100%);transition:transform .12s ease-out;clip-path:inset(-50% -20% 4% -20%)}
 .xmole .mbody svg{width:100%;height:100%;display:block}
 .xmole button.mup .mbody{transform:translateY(8%)}.xmole button.mbonk .mbody{animation:mbonk .2s}@keyframes mbonk{50%{transform:translateY(20%) scaleY(.85)}}
+/* ---------- Jeux hors ligne, troisième série (et mode deux joueurs) ---------- */
+.arcduo{margin-right:4px}
+.kmill,.kgn{width:min(100%,420px);margin:0 auto;border-radius:16px;padding:6px;box-shadow:0 6px 20px #0006;user-select:none;-webkit-user-select:none}
+.kmill{background:#e8c88a}.kgn{background:#f8e4b8}
+.kmill svg,.kgn svg{display:block;width:100%;height:auto}
+.kmill rect,.kmill path{fill:none;stroke:#6a4a2a;stroke-width:.07}
+.kgn path{fill:none;stroke:#8a5a2a;stroke-width:.05}
+.kmill .kmh,.kgn .kgh{fill:transparent;cursor:pointer}
+.kmill .kmd{fill:#6a4a2a}.kmill .kmt .kmd,.kgn .kgd{fill:#2a9a5a}
+.kmill .kmp1{fill:#fff6e4;stroke:#a08060;stroke-width:.06}.kmill .kmp2{fill:#3a2420;stroke:#000;stroke-width:.06}
+.kmill .kml .kmp1,.kmill .kml .kmp2{stroke:#f6c82a;stroke-width:.1}
+.kmill .kmm .kmp1,.kmill .kmm .kmp2{stroke:#3aa86a;stroke-width:.09}
+.kmill .kms .kmp1,.kmill .kms .kmp2{stroke:#2a9a5a;stroke-width:.15}
+.kmill .kmr .kmp1,.kmill .kmr .kmp2{stroke:#e8403a;stroke-width:.15;animation:kmpulse .8s infinite alternate}
+@keyframes kmpulse{to{stroke-opacity:.3}}
+.kgn .kgp1{fill:#e8403a;stroke:#8a1a1a;stroke-width:.05}.kgn .kgp2{fill:#3a7ae8;stroke:#1a3a8a;stroke-width:.05}
+.kgn .kgz .kgp1,.kgn .kgz .kgp2{stroke:#f6c82a;stroke-width:.09}
+.kgn .kgm .kgp1,.kgn .kgm .kgp2{stroke:#fff;stroke-width:.07}
+.kgn .kgs .kgp1,.kgn .kgs .kgp2{stroke:#2a9a5a;stroke-width:.13}
+.kgn .kgf circle:not(.kgh){animation:kgflip .6s}
+@keyframes kgflip{0%{transform:scale(.2)}60%{transform:scale(1.25)}}
+.kgn g{transform-box:fill-box;transform-origin:center}
+.kgn .kgf circle:not(.kgh){transform-box:fill-box;transform-origin:center}
+.kflood{display:grid;grid-template-columns:repeat(var(--n),1fr);width:min(100%,420px);margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:0 6px 20px #0006}
+.kflood i{aspect-ratio:1;transition:background .25s;cursor:pointer}
+.kflpal{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.kflpal button{width:44px;height:44px;border-radius:50%;border:3px solid #fff6;cursor:pointer;box-shadow:0 3px 8px #0006}
+.kflpal button:active{transform:scale(.9)}
+.kcol{position:relative;width:min(100%,380px);aspect-ratio:10/12;margin:0 auto;background:#1a1a2a;border-radius:12px;overflow:hidden;box-shadow:0 6px 20px #0006}
+.kcol i{position:absolute;width:10%;height:calc(100%/12);transition:top .22s ease-in,left .22s ease-in,opacity .22s,transform .22s;cursor:pointer}
+.kcol i::after{content:'';position:absolute;inset:2px;border-radius:6px;background:var(--k);box-shadow:inset 0 3px #ffffff55,inset 0 -3px #0003}
+.kcol i.kgone{opacity:0;transform:scale(.3);pointer-events:none}
+.ktrb{display:flex;gap:14px;justify-content:center;margin:8px 0}
+.ktrb button{width:72px;height:52px;border-radius:14px;border:none;background:#3ae0ff33;color:#fff;font-size:28px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.ktrb button:active{background:#3ae0ff77}
+.ktrb.ktrtop{transform:rotate(180deg)}.ktrb.ktrtop button{background:#ff8a3a33}.ktrb.ktrtop button:active{background:#ff8a3a77}
 /* ---------- Jeux d'enfance du Vietnam ---------- */
 /* Tô tượng, Tranh cát, Làm gốm */
 .kkbar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:2px 0 8px}
@@ -1283,6 +1319,7 @@ canvas.kcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 <script src="legende2.js"></script>
 <script src="arcade.js"></script>
 <script src="arcade2.js"></script>
+<script src="arcade3.js"></script>
 <script src="enfance.js"></script>
 <script src="leaderboard.js"></script>
 <script src="comments.js"></script>

@@ -21,13 +21,13 @@
   const U = {
     fr: { mode: 'Jeux hors ligne', modeD: 'Des classiques et les jeux d’enfance du Vietnam, même sans internet', kidTitle: 'Jeux d’enfance du Vietnam', kidSub: 'Les jeux de cour d’école et de village, avec leurs comptines : à jouer contre l’ordinateur, même sans connexion.', title: 'Jeux hors ligne', sub: 'Ouvre le site une fois avec internet : ensuite, tous ces jeux fonctionnent sans connexion.',
       back: 'Jeux', newG: 'Nouvelle partie', again: 'Rejouer', best: 'Record', win: 'Bravo !', lose: 'Perdu !', draw: 'Match nul !', newRec: 'Nouveau record !', undo: 'Annuler', moves: 'Coups', time: 'Temps', level: 'Niveau', score: 'Score', errors: 'Erreurs',
-      next: 'Niveau suivant', start: 'Commencer', you: 'Toi', cpu: 'Ordinateur', yourTurn: 'À toi de jouer', thinking: 'L’ordinateur réfléchit…', lv: ['Facile', 'Moyen', 'Difficile'], flag: 'Drapeau', dig: 'Creuser', pass: '{x} passe son tour', wins: 'Victoires', losses: 'Défaites', streak: 'Série', how: 'Comment jouer' },
+      next: 'Niveau suivant', start: 'Commencer', you: 'Toi', cpu: 'Ordinateur', yourTurn: 'À toi de jouer', thinking: 'L’ordinateur réfléchit…', lv: ['Facile', 'Moyen', 'Difficile'], flag: 'Drapeau', dig: 'Creuser', pass: '{x} passe son tour', wins: 'Victoires', losses: 'Défaites', streak: 'Série', how: 'Comment jouer', solo: '1 joueur', duo: '2 joueurs', p1: 'Joueur 1', p2: 'Joueur 2', turnOf: 'Au tour de {x}', winsP: '{x} gagne !' },
     en: { mode: 'Offline games', modeD: 'Classics and Vietnamese childhood games, even without internet', kidTitle: 'Vietnamese childhood games', kidSub: 'Schoolyard and village games, with their rhymes: play against the computer, even offline.', title: 'Offline games', sub: 'Open the site once with internet: after that, all these games work without a connection.',
       back: 'Games', newG: 'New game', again: 'Play again', best: 'Best', win: 'Well done!', lose: 'Game over!', draw: 'Draw!', newRec: 'New record!', undo: 'Undo', moves: 'Moves', time: 'Time', level: 'Level', score: 'Score', errors: 'Mistakes',
-      next: 'Next level', start: 'Start', you: 'You', cpu: 'Computer', yourTurn: 'Your turn', thinking: 'The computer is thinking…', lv: ['Easy', 'Medium', 'Hard'], flag: 'Flag', dig: 'Dig', pass: '{x} passes', wins: 'Wins', losses: 'Losses', streak: 'Streak', how: 'How to play' },
+      next: 'Next level', start: 'Start', you: 'You', cpu: 'Computer', yourTurn: 'Your turn', thinking: 'The computer is thinking…', lv: ['Easy', 'Medium', 'Hard'], flag: 'Flag', dig: 'Dig', pass: '{x} passes', wins: 'Wins', losses: 'Losses', streak: 'Streak', how: 'How to play', solo: '1 player', duo: '2 players', p1: 'Player 1', p2: 'Player 2', turnOf: '{x}’s turn', winsP: '{x} wins!' },
     vi: { mode: 'Trò chơi ngoại tuyến', modeD: 'Trò chơi kinh điển và trò chơi tuổi thơ, chơi được cả khi không có mạng', kidTitle: 'Trò chơi tuổi thơ', kidSub: 'Những trò chơi ở sân trường, đầu làng, cùng các bài đồng dao: chơi với máy, cả khi không có mạng.', title: 'Trò chơi ngoại tuyến', sub: 'Mở trang một lần khi có mạng: sau đó, mọi trò chơi ở đây đều chơi được khi không có kết nối.',
       back: 'Trò chơi', newG: 'Ván mới', again: 'Chơi lại', best: 'Kỷ lục', win: 'Giỏi quá!', lose: 'Thua rồi!', draw: 'Hòa!', newRec: 'Kỷ lục mới!', undo: 'Hoàn tác', moves: 'Nước đi', time: 'Thời gian', level: 'Màn', score: 'Điểm', errors: 'Lỗi',
-      next: 'Màn tiếp', start: 'Bắt đầu', you: 'Bạn', cpu: 'Máy', yourTurn: 'Đến lượt bạn', thinking: 'Máy đang nghĩ…', lv: ['Dễ', 'Vừa', 'Khó'], flag: 'Cắm cờ', dig: 'Mở ô', pass: '{x} mất lượt', wins: 'Thắng', losses: 'Thua', streak: 'Chuỗi thắng', how: 'Cách chơi' }
+      next: 'Màn tiếp', start: 'Bắt đầu', you: 'Bạn', cpu: 'Máy', yourTurn: 'Đến lượt bạn', thinking: 'Máy đang nghĩ…', lv: ['Dễ', 'Vừa', 'Khó'], flag: 'Cắm cờ', dig: 'Mở ô', pass: '{x} mất lượt', wins: 'Thắng', losses: 'Thua', streak: 'Chuỗi thắng', how: 'Cách chơi', solo: '1 người', duo: '2 người', p1: 'Người 1', p2: 'Người 2', turnOf: 'Lượt của {x}', winsP: '{x} thắng!' }
   };
   const u = (k, p) => { let s = (U[lang()] || U.fr)[k] ?? U.fr[k]; if (p && typeof s === 'string') for (const n in p) s = s.split('{' + n + '}').join(p[n]); return s; };
 
@@ -200,22 +200,22 @@
     for (const c of cols) { const r = c4Drop(b, c); b[r][c] = max ? 2 : 1; const s = c4Mini(b, d - 1, a, z, !max)[1]; b[r][c] = 0;
       if (max ? s > v : s < v) { v = s; best = c; } if (max) a = Math.max(a, v); else z = Math.min(z, v); if (a >= z) break; }
     return [best, v]; };
-  add({ id: 'c4', c: ['#4a7ae8', '#1a3aa0'], name: T('Puissance 4', 'Four in a Row', 'Bốn nước'), levels: true,
+  add({ id: 'c4', c: ['#4a7ae8', '#1a3aa0'], name: T('Puissance 4', 'Four in a Row', 'Bốn nước'), levels: true, duo: true,
     help: T('Toi : rouge. L’ordinateur : jaune. Touche une colonne pour y lâcher un jeton. Le premier qui aligne 4 jetons (ligne, colonne ou diagonale) gagne.', 'You: red. The computer: yellow. Tap a column to drop a disc. The first to line up 4 discs (row, column or diagonal) wins.', 'Bạn: đỏ. Máy: vàng. Chạm vào một cột để thả quân. Ai xếp được 4 quân thẳng hàng (ngang, dọc hoặc chéo) trước sẽ thắng.'),
     icon: '<rect x="6" y="14" width="88" height="76" rx="8" fill="#2a5ad8"/>' + [0, 1, 2, 3].map(r => [0, 1, 2, 3, 4].map(c => `<circle cx="${20 + c * 15}" cy="${28 + r * 16}" r="6" fill="${['#1a2a6a', '#e83a3a', '#f6d02a'][(r * 5 + c * 3 + (r > 1 ? 1 : 0)) % 3 * (r > 0 ? 1 : 0)]}"/>`).join('')).join(''),
     init(k) {
-      const b = Array.from({ length: 6 }, () => Array(7).fill(0)); let turn = 1, over = false, lastCell = null;
+      const b = Array.from({ length: 6 }, () => Array(7).fill(0)); let turn = 1, over = false, lastCell = null; const duo = k.duo(), PN = p => (p === 1 ? '🔴 ' : '🟡 ') + u(p === 1 ? 'p1' : 'p2');
       const depth = [2, 4, 6][k.level()];
       const box = k.add('div', 'c4'); const rec = store.get('mt-arc-c4', { w: 0, l: 0, d: 0 });
       const render = win => {
         box.innerHTML = [...Array(7).keys()].map(c => `<button class="col" data-c="${c}">${[...Array(6).keys()].map(r => `<i class="p${b[r][c]}${win && win.some(([rr, cc]) => rr === r && cc === c) ? ' c4w' : ''}${lastCell && lastCell[0] === r && lastCell[1] === c ? ' c4drop' : ''}"></i>`).join('')}</button>`).join('');
-        k.stat(over ? '' : turn === 1 ? `🔴 ${u('yourTurn')}` : `🟡 ${u('thinking')}`);
-        k.side(`${u('wins')} <b>${rec.w}</b> · ${u('losses')} <b>${rec.l}</b>`);
+        k.stat(over ? '' : duo ? u('turnOf', { x: PN(turn) }) : turn === 1 ? `🔴 ${u('yourTurn')}` : `🟡 ${u('thinking')}`);
+        k.side(duo ? '' : `${u('wins')} <b>${rec.w}</b> · ${u('losses')} <b>${rec.l}</b>`);
       };
       const play = (c, p) => { const r = c4Drop(b, c); if (r < 0) return false; b[r][c] = p; lastCell = [r, c]; beep(p === 1 ? 300 : 240, .06, 'triangle', .04); return true; };
-      const after = p => { const w = c4Win(b, p); if (w) { over = true; if (p === 1) rec.w++; else rec.l++; store.set('mt-arc-c4', rec); render(w); return k.end(p === 1, `${u('wins')} ${rec.w} · ${u('losses')} ${rec.l}`), true; }
+      const after = p => { const w = c4Win(b, p); if (w && duo) { over = true; render(w); k.end(true, u('winsP', { x: PN(p) })); return true; } if (b[0].every(Boolean) && duo) { over = true; render(); k.end(null, u('draw')); return true; } if (w) { over = true; if (p === 1) rec.w++; else rec.l++; store.set('mt-arc-c4', rec); render(w); return k.end(p === 1, `${u('wins')} ${rec.w} · ${u('losses')} ${rec.l}`), true; }
         if (b[0].every(Boolean)) { over = true; rec.d++; store.set('mt-arc-c4', rec); render(); k.end(null, u('draw')); return true; } return false; };
-      box.onclick = e => { const col = e.target.closest('[data-c]'); if (!col || over || turn !== 1) return; if (!play(+col.dataset.c, 1)) return; render(); if (after(1)) return;
+      box.onclick = e => { const col = e.target.closest('[data-c]'); if (duo) { if (!col || over || !play(+col.dataset.c, turn)) return; render(); if (after(turn)) return; turn = 3 - turn; render(); return; } if (!col || over || turn !== 1) return; if (!play(+col.dataset.c, 1)) return; render(); if (after(1)) return;
         turn = 2; render(); k.later(() => { const [c] = c4Mini(b.map(r => r.slice()), depth, -Infinity, Infinity, true); play(c, 2); turn = 1; render(); after(2); }, 380); };
       render();
     } });
@@ -394,19 +394,20 @@
 
   // ================= Memory =================
   const EMO = ['🍉', '🍓', '🥭', '🍍', '🥥', '🍒', '🐼', '🦊', '🐢', '🐙', '🦋', '🌸', '🏮', '🎐', '🪁', '⛵', '🌙', '⭐'];
-  add({ id: 'memory', c: ['#ff8ab0', '#d03a7a'], name: T('Paires', 'Pairs', 'Lật hình'), best: 'low', levels: true,
+  add({ id: 'memory', c: ['#ff8ab0', '#d03a7a'], name: T('Paires', 'Pairs', 'Lật hình'), best: 'low', levels: true, duo: true,
     help: T('Retourne deux cartes à la fois et retrouve toutes les paires avec le moins de coups possible.', 'Turn over two cards at a time and find all the pairs in as few moves as possible.', 'Lật hai lá mỗi lượt và tìm hết các cặp giống nhau với ít lượt nhất.'),
     icon: '<rect x="10" y="12" width="36" height="48" rx="6" fill="#fff"/><text x="28" y="44" font-size="22" text-anchor="middle">🍓</text><rect x="54" y="12" width="36" height="48" rx="6" fill="#fff"/><text x="72" y="44" font-size="22" text-anchor="middle">🍓</text><rect x="32" y="50" width="36" height="44" rx="6" fill="#7a2a5a" stroke="#fff" stroke-width="2"/><text x="50" y="79" font-size="18" text-anchor="middle" fill="#fff">?</text>',
     init(k) {
       const P = [6, 8, 12][k.level()], cards = shuffle(shuffle(EMO.slice()).slice(0, P).flatMap(e => [e, e])); const st = cards.map(() => 0);
-      let open = [], moves = 0, lock = false;
+      let open = [], moves = 0, lock = false, turn = 1; const duo = k.duo(), sc = [0, 0, 0], PN = p => (p === 1 ? '🔵 ' : '🔴 ') + u(p === 1 ? 'p1' : 'p2');
       const box = k.add('div', 'memory'); box.style.setProperty('--n', P > 8 ? 6 : 4);
-      const render = () => { box.innerHTML = cards.map((e, i) => `<button data-i="${i}" class="${st[i] ? 'up' : ''}${st[i] === 2 ? ' got' : ''}"><span>${e}</span></button>`).join(''); k.stat(`${u('moves')} <b>${moves}</b>`); };
+      const render = () => { box.innerHTML = cards.map((e, i) => `<button data-i="${i}" class="${st[i] ? 'up' : ''}${st[i] === 2 ? ' got' : ''}"><span>${e}</span></button>`).join(''); k.stat(duo ? `🔵 <b>${sc[1]}</b> – <b>${sc[2]}</b> 🔴 · ${u('turnOf', { x: PN(turn) })}` : `${u('moves')} <b>${moves}</b>`); };
       box.onclick = ev => { const b = ev.target.closest('[data-i]'); if (!b || lock) return; const i = +b.dataset.i; if (st[i]) return;
         st[i] = 1; open.push(i); beep(500, .03, 'sine', .03); render();
-        if (open.length === 2) { moves++; const [a, c] = open; open = []; k.stat(`${u('moves')} <b>${moves}</b>`);
-          if (cards[a] === cards[c]) { st[a] = st[c] = 2; beep(780, .08, 'triangle', .04); render(); if (st.every(v => v === 2)) k.end(true, `${u('moves')} : ${moves}`, false, moves); }
-          else { lock = true; k.later(() => { st[a] = st[c] = 0; lock = false; render(); }, 750); } } };
+        if (open.length === 2) { moves++; const [a, c] = open; open = []; if (!duo) k.stat(`${u('moves')} <b>${moves}</b>`);
+          if (cards[a] === cards[c]) { st[a] = st[c] = 2; if (duo) sc[turn]++; beep(780, .08, 'triangle', .04); render();
+            if (st.every(v => v === 2)) { if (duo) k.end(sc[1] !== sc[2] ? true : null, sc[1] !== sc[2] ? `${u('winsP', { x: PN(sc[1] > sc[2] ? 1 : 2) })} (${sc[1]}–${sc[2]})` : u('draw')); else k.end(true, `${u('moves')} : ${moves}`, false, moves); } }
+          else { lock = true; k.later(() => { st[a] = st[c] = 0; lock = false; if (duo) turn = 3 - turn; render(); }, duo ? 1000 : 750); } } };
       render();
     } });
 
@@ -417,18 +418,18 @@
     return out; };
   const rvMoves = (b, p) => { const m = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const f = rvFlips(b, r, c, p); if (f.length) m.push([r, c, f]); } return m; };
   const rvScore = (b, p) => { let s = 0; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (b[r][c]) s += (b[r][c] === p ? 1 : -1) * RW[r][c]; return s + 3 * (rvMoves(b, p).length - rvMoves(b, 3 - p).length); };
-  add({ id: 'reversi', c: ['#3ab87a', '#0e5a3a'], name: T('Othello', 'Reversi', 'Cờ lật'), levels: true,
+  add({ id: 'reversi', c: ['#3ab87a', '#0e5a3a'], name: T('Othello', 'Reversi', 'Cờ lật'), levels: true, duo: true,
     help: T('Toi : noirs. Pose un pion pour encadrer des pions blancs en ligne : ils deviennent noirs. Les points montrent où tu peux jouer. Celui qui a le plus de pions à la fin gagne.', 'You: black. Place a disc so that white discs are trapped in a line: they turn black. Dots show where you can play. Most discs at the end wins.', 'Bạn: quân đen. Đặt quân sao cho kẹp được quân trắng thành hàng: chúng sẽ lật thành đen. Dấu chấm cho biết nơi có thể đi. Cuối ván ai nhiều quân hơn sẽ thắng.'),
     icon: '<rect x="8" y="8" width="84" height="84" rx="8" fill="#1a8a5a"/><path d="M36 8v84M64 8v84M8 36h84M8 64h84" stroke="#0e5a3a" stroke-width="2"/><circle cx="36" cy="36" r="11" fill="#fff"/><circle cx="64" cy="36" r="11" fill="#111"/><circle cx="36" cy="64" r="11" fill="#111"/><circle cx="64" cy="64" r="11" fill="#fff"/>',
     init(k) {
       const b = Array.from({ length: 8 }, () => Array(8).fill(0)); b[3][3] = b[4][4] = 2; b[3][4] = b[4][3] = 1;
-      let turn = 1, over = false, last = null; const lvl = k.level(); const box = k.add('div', 'reversi');
+      let turn = 1, over = false, last = null; const lvl = k.level(), duo = k.duo(), PN = p => (p === 1 ? '⚫ ' : '⚪ ') + u(p === 1 ? 'p1' : 'p2'); const box = k.add('div', 'reversi');
       const count = p => b.flat().filter(v => v === p).length;
-      const render = () => { const mv = turn === 1 && !over ? rvMoves(b, 1) : [];
+      const render = () => { const mv = (duo || turn === 1) && !over ? rvMoves(b, turn) : [];
         box.innerHTML = b.map((row, r) => row.map((v, c) => `<button data-r="${r}" data-c="${c}">${v ? `<i class="p${v}${last && last[0] === r && last[1] === c ? ' last' : ''}"></i>` : mv.some(m => m[0] === r && m[1] === c) ? '<em></em>' : ''}</button>`).join('')).join('');
-        k.stat(`⚫ <b>${count(1)}</b> · ⚪ <b>${count(2)}</b>`); k.side(over ? '' : turn === 1 ? u('yourTurn') : u('thinking')); };
+        k.stat(`⚫ <b>${count(1)}</b> · ⚪ <b>${count(2)}</b>`); k.side(over ? '' : duo ? u('turnOf', { x: PN(turn) }) : turn === 1 ? u('yourTurn') : u('thinking')); };
       const apply = (r, c, f, p) => { b[r][c] = p; f.forEach(([rr, cc]) => { b[rr][cc] = p; }); last = [r, c]; beep(p === 1 ? 340 : 280, .05, 'triangle', .04); };
-      const endCheck = () => { if (!rvMoves(b, 1).length && !rvMoves(b, 2).length) { over = true; render(); const a = count(1), z = count(2); k.end(a > z ? true : a < z ? false : null, `⚫ ${a} · ⚪ ${z}`); return true; } return false; };
+      const endCheck = () => { if (!rvMoves(b, 1).length && !rvMoves(b, 2).length) { over = true; render(); const a = count(1), z = count(2); if (duo && a !== z) { k.end(true, `${u('winsP', { x: PN(a > z ? 1 : 2) })} (${a}–${z})`); return true; } k.end(a > z ? true : a < z ? false : null, `⚫ ${a} · ⚪ ${z}`); return true; } return false; };
       const cpu = () => {
         const mv = rvMoves(b, 2); if (!mv.length) { turn = 1; k.toast(u('pass', { x: u('cpu') })); render(); return endCheck(); }
         let best = mv[0], bv = -Infinity;
@@ -439,7 +440,10 @@
         apply(best[0], best[1], best[2], 2); turn = 1; render();
         if (endCheck()) return; if (!rvMoves(b, 1).length) { k.toast(u('pass', { x: u('you') })); turn = 2; render(); k.later(cpu, 600); }
       };
-      box.onclick = e => { const bt = e.target.closest('[data-r]'); if (!bt || over || turn !== 1) return; const r = +bt.dataset.r, c = +bt.dataset.c, f = rvFlips(b, r, c, 1); if (!f.length) return;
+      box.onclick = e => { const bt = e.target.closest('[data-r]');
+        if (duo) { if (!bt || over) return; const r = +bt.dataset.r, c = +bt.dataset.c, f = rvFlips(b, r, c, turn); if (!f.length) return; apply(r, c, f, turn); if (endCheck()) return;
+          if (rvMoves(b, 3 - turn).length) turn = 3 - turn; else k.toast(u('pass', { x: PN(3 - turn) })); render(); return; }
+        if (!bt || over || turn !== 1) return; const r = +bt.dataset.r, c = +bt.dataset.c, f = rvFlips(b, r, c, 1); if (!f.length) return;
         apply(r, c, f, 1); turn = 2; render(); if (endCheck()) return; k.later(cpu, 450); };
       render();
     } });
@@ -603,6 +607,7 @@
       add(tag, cls) { const e = document.createElement(tag); if (cls) e.className = cls; body.appendChild(e); return e; },
       width: () => body.clientWidth || 360,
       level: () => store.get('mt-arc-lv', {})[g.id] ?? 1,
+      duo: () => !!g.duo && store.get('mt-arc-duo', {})[g.id] === 1,
       stat(h) { const s = $('#arcStat'); if (s) s.innerHTML = h; },
       side(h) { const s = $('#arcSide'); if (s) s.innerHTML = h; },
       key(fn) { L.keys.push(fn); },
@@ -625,7 +630,8 @@
         if (win && g.best === 'low' && val != null) { const r = recs(), key = g.id + sub(); if (r[key] == null || val < r[key]) { r[key] = val; store.set('mt-arc', r); rec = true; } showBest(); }
         beep(win ? 660 : 160, .25, win ? 'triangle' : 'sawtooth', .06); if (win) k.later(() => beep(990, .3, 'triangle', .05), 160);
         const o = document.createElement('div'); o.className = 'arcover'; overlayOn = true;
-        o.innerHTML = `<div><h3>${win ? '🎉 ' + u('win') : win === null ? '🤝 ' + u('draw') : '😵 ' + u('lose')}</h3><p>${esc(msg || '')}</p>${rec ? `<p class="rec">🏆 ${u('newRec')}</p>` : ''}<div class="arcrow">${soft ? `<button class="abtn" data-x="keep">▶</button>` : ''}<button class="abtn gold" data-x="again">${nextLabel || u('again')}</button></div></div>`;
+        const duoT = k.duo() && win !== null;
+        o.innerHTML = `<div><h3>${duoT ? '🏆 ' + esc(msg || '') : win ? '🎉 ' + u('win') : win === null ? '🤝 ' + u('draw') : '😵 ' + u('lose')}</h3>${duoT ? '' : `<p>${esc(msg || '')}</p>`}${rec ? `<p class="rec">🏆 ${u('newRec')}</p>` : ''}<div class="arcrow">${soft ? `<button class="abtn" data-x="keep">▶</button>` : ''}<button class="abtn gold" data-x="again">${nextLabel || u('again')}</button></div></div>`;
         o.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; click(); o.remove(); overlayOn = false; if (b.dataset.x === 'again') restart(); };
         body.appendChild(o);
       },
@@ -638,10 +644,10 @@
   }
 
   function header() {
-    const g = cur, lv = store.get('mt-arc-lv', {})[g.id] ?? 1;
+    const g = cur, lv = store.get('mt-arc-lv', {})[g.id] ?? 1, duo = !!g.duo && store.get('mt-arc-duo', {})[g.id] === 1;
     return `<header class="arctop"><button class="abtn" id="arcBack">← ${u('back')}</button><b class="arcname"><span class="ai sm" style="--a:${g.c[0]};--b:${g.c[1]}">${icon(g)}</span>${esc(X(g.name))}</b>
       <span class="arcstat" id="arcStat"></span><span class="arcstat dim" id="arcSide"></span><span class="arcstat gold" id="arcBest"></span>
-      <span class="arcsp"></span>${g.levels ? `<span class="arclv">${u('lv').map((n, i) => `<button class="${i === lv ? 'on' : ''}" data-lv="${i}">${n}</button>`).join('')}</span>` : ''}
+      <span class="arcsp"></span>${g.duo ? `<span class="arclv arcduo">${[['0', '🤖 ' + u('solo')], ['1', '👥 ' + u('duo')]].map(([v, n]) => `<button class="${+v === +duo ? 'on' : ''}" data-duo="${v}">${n}</button>`).join('')}</span>` : ''}${g.levels && !duo ? `<span class="arclv">${u('lv').map((n, i) => `<button class="${i === lv ? 'on' : ''}" data-lv="${i}">${n}</button>`).join('')}</span>` : ''}
       <button class="abtn" id="arcNew">↺ ${u('newG')}</button><div class="dlangs">${[['fr', 'FR'], ['en', 'EN'], ['vi', 'VI']].map(([c, n]) => `<button class="lg${c === lang() ? ' on' : ''}" data-l="${c}">${n}</button>`).join('')}</div></header>`;
   }
 
@@ -653,6 +659,7 @@
     $('#arcBack').onclick = () => { click(); close(); };
     $('#arcNew').onclick = () => { click(); restart(); };
     el.querySelectorAll('[data-lv]').forEach(b => { b.onclick = () => { click(); const m = store.get('mt-arc-lv', {}); m[g.id] = +b.dataset.lv; store.set('mt-arc-lv', m); restart(); }; });
+    el.querySelectorAll('[data-duo]').forEach(b => { b.onclick = () => { click(); const m = store.get('mt-arc-duo', {}); m[g.id] = +b.dataset.duo; store.set('mt-arc-duo', m); restart(); }; });
     try { g.init(kit); } catch (e) { body.innerHTML = `<p class="dwarn">${esc(e.message)}</p>`; }
     kit.showBest();
   }
