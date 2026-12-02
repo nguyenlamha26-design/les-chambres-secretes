@@ -75,6 +75,11 @@ Sous la grille des classiques, une seconde section reprend les jeux de cour d’
 - **Làm gốm** — modeler l’argile sur le tour, la cuire au four, puis l’émailler (uni, points, vagues)
 - **Tranh cát** — saupoudrer de sable coloré (et de paillettes) les zones d’un tableau : mare aux lotus, papillon, maison, voilier, montagnes, aquarium, vase de fleurs
 - **Cờ gánh** — le jeu de plateau traditionnel : « gánh » (arriver entre deux pions adverses pour les prendre) et « vây » (encercler), contre l’ordinateur ou à deux
+- **Cờ tỷ phú** — le jeu des villes : acheter Hội An, Huế, Hà Nội… percevoir les loyers, construire des maisons, piocher des cartes Surprise ; le plus riche après 25 tours gagne
+- **Cá ngựa** — les petits chevaux à la vietnamienne : sortir sur un 6, « đá » les chevaux adverses, monter les marches de l’écurie (3, 4, 5, 6)
+- **Cờ rắn leo thang** — serpents et échelles, de 1 à 100
+
+Ces trois jeux de plateau se jouent de 2 à 4 sur le même écran : chaque couleur est tenue par un enfant ou par l’ordinateur.
 - **Tranh số hóa** — la peinture par numéros : chaque zone porte un numéro, on la peint avec la couleur du même numéro (montgolfière, lanterne étoile, chaton, fruits, coucher de soleil, arc-en-ciel)
 
 Les comptines sont de tradition orale ; le code et les dessins sont originaux.
@@ -97,7 +102,8 @@ Ouvre `index.html` dans un navigateur, ou joue en ligne via GitHub Pages. Aucune
 | `arcade2.js` | Les 18 jeux hors ligne de la deuxième série |
 | `arcade3.js` | Les 6 jeux hors ligne de la troisième série |
 | `arcade4.js` | Les 10 jeux hors ligne de la quatrième série |
-| `enfance.js` | Les 14 jeux d’enfance (dont les briques, la poterie, les statuettes, le sable et la peinture par numéros) |
+| `enfance.js` | 14 jeux d’enfance (dont les briques, la poterie, les statuettes, le sable et la peinture par numéros) |
+| `bancoi.js` | Les jeux de plateau d’enfance : Cờ tỷ phú, Cá ngựa et Cờ rắn leo thang (2 à 4 joueurs) |
 | `sw.js` | Copie du site pour jouer sans connexion |
 | `leaderboard.js` | Classement en ligne |
 | `widgets2.js` … `widgets11.js` | Types d'énigmes ajoutés |

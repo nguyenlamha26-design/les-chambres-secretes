@@ -1155,6 +1155,48 @@ canvas.xcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 .kdf>div{flex:1 1 280px;max-width:420px;border-radius:12px;overflow:hidden;box-shadow:0 6px 20px #0006;cursor:crosshair}
 .kdf svg{display:block;width:100%;height:auto}
 /* ---------- Jeux d'enfance du Vietnam ---------- */
+/* Jeux de plateau d'enfance : Cá ngựa, Cờ rắn leo thang, Cờ tỷ phú */
+.kbseat{display:flex;gap:8px;justify-content:center;align-items:center;margin:0 0 10px;font-size:13px;opacity:.95}
+.kbseat button{width:40px;height:40px;border-radius:50%;border:3px solid var(--k);background:color-mix(in srgb,var(--k) 30%,transparent);font-size:18px;cursor:pointer;color:#fff}
+.kbseat button.off{opacity:.4;background:none}
+.kcn,.krl{width:min(100%,440px);margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:0 6px 20px #0006;user-select:none;-webkit-user-select:none}
+.kcn svg,.krl svg{display:block;width:100%;height:auto}
+.krl{background:#5a3a1a}
+.kcn .kcnon{cursor:pointer}
+.kcn .kcnon circle:nth-child(2){animation:kcnb .55s infinite alternate}
+@keyframes kcnb{to{stroke:#ffe46a;stroke-width:.16}}
+.kcn .kcnglow{animation:kcng 1s infinite alternate}
+@keyframes kcng{to{opacity:.3}}
+.krl .krlon{animation:kcng .6s infinite alternate}
+.kcnbar{display:flex;gap:12px;justify-content:center;align-items:center;margin:12px 0}
+.kcnwho{display:flex;flex-direction:column;gap:2px;min-width:150px}
+.kcnwho small{opacity:.8;font-size:12px}
+.kcndie{width:62px;height:62px;padding:0;border:0;background:none;cursor:pointer;border-radius:14px}
+.kcndie svg{display:block;width:100%;height:100%}
+.kcndie:disabled{cursor:default;opacity:.85}
+.kcndie.kcnpulse{animation:kcnp .7s infinite alternate}
+@keyframes kcnp{to{transform:scale(1.1) rotate(6deg)}}
+.ktp{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,auto);gap:2px;width:min(100%,520px);margin:0 auto;padding:3px;background:#3a6a3a;border-radius:12px;box-shadow:0 6px 20px #0006}
+.ktpc{position:relative;aspect-ratio:1;background:#fffaf0;color:#2a2030;border-radius:4px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:clamp(7px,2.1vw,11px);line-height:1.05;padding:1px}
+.ktpc i{position:absolute;top:0;left:0;right:0;height:18%}
+.ktpc b{font-weight:700;margin-top:12%}
+.ktpc em{font-style:normal;font-size:.95em;opacity:.8}
+.ktpc u{text-decoration:none;font-size:1.8em}
+.ktpc.ktpk{background:#fff0c8}.ktpc.ktpk b{margin-top:0}
+.ktpc[data-own]{box-shadow:inset 0 0 0 3px var(--o)}
+.ktpc[data-own] em{color:var(--o);opacity:1}
+.ktpc span{position:absolute;bottom:2px;left:0;right:0;display:flex;justify-content:center;gap:1px}
+.ktpc span s{width:28%;max-width:12px;aspect-ratio:1;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 2px #0008}
+.ktpm{grid-area:2/2/7/7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;background:#c8e8b0;color:#2a2030;border-radius:6px;text-align:center}
+.ktpp{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;font-size:12px}
+.ktpp div{background:#fff8;border-radius:8px;padding:2px 4px;border:2px solid transparent;white-space:nowrap}
+.ktpp div.on{border-color:var(--k);background:#fff}
+.ktpp div.out{opacity:.4;text-decoration:line-through}
+.ktpd{display:flex;gap:6px}.ktpd svg{width:36px;height:36px}
+.ktpn{margin:0;font-size:12px;min-height:1.2em}
+.ktpm p{margin:0;font-size:12px}
+.ktpm .abtn{color:#2a2030;border-color:#2a203055;background:#fff8}.ktpm .abtn.gold{color:#2a1a00}
+
 /* Tô tượng, Tranh cát, Làm gốm */
 .kkbar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:2px 0 8px}
 .kkbar button{font-size:24px;width:48px;height:44px;border-radius:12px;border:2px solid #fff3;background:#ffffff14;cursor:pointer}
@@ -1369,6 +1411,7 @@ canvas.kcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 <script src="arcade3.js"></script>
 <script src="arcade4.js"></script>
 <script src="enfance.js"></script>
+<script src="bancoi.js"></script>
 <script src="leaderboard.js"></script>
 <script src="comments.js"></script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});</script>
