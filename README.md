@@ -78,8 +78,10 @@ Sous la grille des classiques, une seconde section reprend les jeux de cour d’
 - **Cờ tỷ phú** — le jeu des villes : acheter Hội An, Huế, Hà Nội… percevoir les loyers, construire des maisons, piocher des cartes Surprise ; le plus riche après 25 tours gagne
 - **Cá ngựa** — les petits chevaux à la vietnamienne : sortir sur un 6, « đá » les chevaux adverses, monter les marches de l’écurie (3, 4, 5, 6)
 - **Cờ rắn leo thang** — serpents et échelles, de 1 à 100
+- **Bầu cua cá cọp** — le jeu du Tết, joué avec des bonbons : miser sur nai, bầu, gà, cá, cua, tôm, secouer le bol, l’ouvrir
+- **Lô tô** — le loto des fêtes : le crieur annonce les numéros (à voix haute si l’appareil le permet), on pose ses pions et on crie « Kinh ! » le premier
 
-Ces trois jeux de plateau se jouent de 2 à 4 sur le même écran : chaque couleur est tenue par un enfant ou par l’ordinateur.
+Ces cinq jeux se jouent de 2 à 4 sur le même écran : chaque couleur est tenue par un enfant ou par l’ordinateur.
 - **Tranh số hóa** — la peinture par numéros : chaque zone porte un numéro, on la peint avec la couleur du même numéro (montgolfière, lanterne étoile, chaton, fruits, coucher de soleil, arc-en-ciel)
 
 Les comptines sont de tradition orale ; le code et les dessins sont originaux.
@@ -103,7 +105,7 @@ Ouvre `index.html` dans un navigateur, ou joue en ligne via GitHub Pages. Aucune
 | `arcade3.js` | Les 6 jeux hors ligne de la troisième série |
 | `arcade4.js` | Les 10 jeux hors ligne de la quatrième série |
 | `enfance.js` | 14 jeux d’enfance (dont les briques, la poterie, les statuettes, le sable et la peinture par numéros) |
-| `bancoi.js` | Les jeux de plateau d’enfance : Cờ tỷ phú, Cá ngựa et Cờ rắn leo thang (2 à 4 joueurs) |
+| `bancoi.js` | Les jeux de plateau d’enfance : Cờ tỷ phú, Cá ngựa, Cờ rắn leo thang, Bầu cua cá cọp et Lô tô (2 à 4 joueurs) |
 | `sw.js` | Copie du site pour jouer sans connexion |
 | `leaderboard.js` | Classement en ligne |
 | `widgets2.js` … `widgets11.js` | Types d'énigmes ajoutés |

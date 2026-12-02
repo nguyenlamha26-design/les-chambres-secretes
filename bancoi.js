@@ -1,9 +1,9 @@
-// Jeux d'enfance du Vietnam, jeux de plateau : Cờ tỷ phú, Cá ngựa et Cờ rắn leo thang.
+// Jeux d'enfance du Vietnam, jeux de plateau : Cờ tỷ phú, Cá ngựa, Cờ rắn leo thang, Bầu cua cá cọp et Lô tô.
 // De 2 à 4 joueurs sur le même écran, chaque place tenue par un enfant ou par l'ordinateur. Plateaux, cartes et règles écrits de zéro.
 (() => {
   'use strict';
   const A = window.Arcade; if (!A || !A.kit) return;
-  const { add, T, X, u, esc, store, click, beep, rnd } = A.kit;
+  const { add, T, X, u, esc, store, click, beep, rnd, shuffle } = A.kit;
   const S = {
     players: T('Joueurs', 'Players', 'Người chơi'), seatHelp: T('Touche une couleur : 👤 enfant, 🤖 ordinateur, – absent', 'Tap a colour: 👤 child, 🤖 computer, – empty', 'Chạm vào màu: 👤 người chơi, 🤖 máy, – bỏ trống'),
     roll: T('Lancer', 'Roll', 'Gieo'), pickH: T('Touche un cheval qui clignote', 'Tap a blinking horse', 'Chạm vào ngựa đang nhấp nháy'),
@@ -246,5 +246,107 @@
         rollAnim(k, board.querySelector('.ktpd'), 2, v => { dice = v; dbl = v[0] === v[1] ? dbl + 1 : 0; walk(p, v[0] + v[1], () => land(p)); }); };
       k.on(board, 'click', e => { if (s[turn] !== 'h' || over) return; if (e.target.closest('[data-roll]')) { click(); doRoll(); return; } const o = e.target.closest('[data-o]'); if (o && phase === 'offer' && offer) { click(); offer.go(o.dataset.o === '1'); } });
       render(); if (s[turn] === 'c') k.later(doRoll, 900);
+    } });
+  // ================= Bầu cua cá cọp =================
+  // Pour les enfants : on mise des bonbons, pas d'argent. La banque (nhà cái) est l'ordinateur et ne s'épuise jamais.
+  const B2 = {
+    betting: T('{x} mise : touche les cases', '{x} bets: tap the squares', '{x} đặt: chạm vào các ô'), done: T('C’est misé', 'Done', 'Xong'), clear: T('Reprendre', 'Take back', 'Lấy lại'),
+    open: T('Ouvrir le bol', 'Lift the bowl', 'Mở bát'), nextR: T('Manche suivante', 'Next round', 'Ván tiếp'), shaking: T('On secoue le bol…', 'Shaking the bowl…', 'Lắc bát…'),
+    noBet: T('Personne n’a misé', 'Nobody placed a bet', 'Không ai đặt'), candies: T('bonbons', 'sweets', 'kẹo'), roundN: T('Manche', 'Round', 'Ván'),
+    callN: T('Le {n} !', 'Number {n}!', 'Số {n}!'), quine: T('Quine !', 'Bingo!', 'Kinh!'), falseQ: T('Pas encore : il manque des numéros sur cette ligne', 'Not yet: that row is missing numbers', 'Chưa kinh: hàng này còn thiếu số'),
+    notCalled: T('Ce numéro n’a pas encore été tiré', 'That number has not been called yet', 'Số này chưa được gọi'), last: T('Derniers numéros', 'Last numbers', 'Các số vừa gọi'),
+    wait: T('Le tirage commence…', 'The draw is starting…', 'Bắt đầu gọi số…'), row: T('ligne', 'row', 'hàng'), empty: T('Le sac est vide', 'The bag is empty', 'Hết số trong túi')
+  };
+  const L2 = (key, p) => { let t = X(B2[key]); if (p) for (const n in p) t = t.split('{' + n + '}').join(p[n]); return t; };
+  const BC = [['🦌', T('Cerf', 'Deer', 'Nai'), '#f6d6a0'], ['', T('Gourde', 'Gourd', 'Bầu'), '#d6f0a8'], ['🐓', T('Coq', 'Rooster', 'Gà'), '#ffd8b0'], ['🐟', T('Poisson', 'Fish', 'Cá'), '#b0dcff'], ['🦀', T('Crabe', 'Crab', 'Cua'), '#ffbcae'], ['🦐', T('Crevette', 'Shrimp', 'Tôm'), '#ffd0e6']];
+  const GOURD = '<svg viewBox="0 0 40 40"><path d="M20 8V3" stroke="#6a4a2a" stroke-width="2.4" stroke-linecap="round"/><path d="M21 5q6-3 9 1" stroke="#3a8a2a" stroke-width="2" fill="none"/><circle cx="20" cy="14" r="6.5" fill="#7ab83a"/><circle cx="20" cy="27" r="10.5" fill="#8ac840"/><ellipse cx="16" cy="24" rx="3" ry="4.5" fill="#fff5"/></svg>';
+  const bcIco = i => i === 1 ? GOURD : `<span>${BC[i][0]}</span>`;
+  add({ id: 'baucua', grp: 'kid', c: ['#ffd06a', '#d0302a'], name: T('Bầu cua cá cọp', 'Bầu cua cá cọp', 'Bầu cua cá cọp'), sub: T('le jeu du Tết', 'the Tết dice game', 'trò chơi ngày Tết'), best: 'high', fmt: v => `${v} 🍬`,
+    help: T('Le jeu des fêtes du Tết, joué ici avec des bonbons. Chaque joueur commence avec 30 bonbons et les pose sur les six images : cerf, gourde, coq, poisson, crabe et crevette. Puis on secoue le bol avec trois dés et on l’ouvre. Pour chaque image qui sort, la mise revient avec autant de bonbons en plus que de dés montrant cette image ; une mise sur une image absente est perdue. Après 10 manches, celui qui a le plus de bonbons gagne. Touche les couleurs en haut pour choisir qui joue.',
+      'The Tết festival game, played here with sweets. Each player starts with 30 sweets and places them on the six pictures: deer, gourd, rooster, fish, crab and shrimp. Then the bowl with three dice is shaken and lifted. For each picture that shows, the bet comes back plus as many sweets as dice showing that picture; a bet on a missing picture is lost. After 10 rounds, whoever has the most sweets wins. Tap the colours at the top to choose who plays.',
+      'Trò chơi ngày Tết, ở đây chơi bằng kẹo. Mỗi người có 30 viên kẹo, đặt lên sáu hình: nai, bầu, gà, cá, cua, tôm. Rồi lắc bát ba con xúc xắc và mở ra. Hình nào xuất hiện thì được trả lại kẹo đặt, cộng thêm số kẹo bằng số con xúc xắc ra hình đó; đặt vào hình không ra thì mất. Sau 10 ván, ai nhiều kẹo nhất sẽ thắng. Chạm vào các màu ở trên để chọn người chơi.'),
+    icon: '<rect x="4" y="4" width="92" height="92" rx="12" fill="#d0302a"/><g font-size="20" text-anchor="middle"><rect x="10" y="12" width="25" height="34" rx="5" fill="#f6d6a0"/><text x="22.5" y="36">🦌</text><rect x="37.5" y="12" width="25" height="34" rx="5" fill="#d6f0a8"/><circle cx="50" cy="35" r="7" fill="#8ac840"/><circle cx="50" cy="25" r="4.5" fill="#7ab83a"/><rect x="65" y="12" width="25" height="34" rx="5" fill="#ffd8b0"/><text x="77.5" y="36">🐓</text><rect x="10" y="54" width="25" height="34" rx="5" fill="#b0dcff"/><text x="22.5" y="78">🐟</text><rect x="37.5" y="54" width="25" height="34" rx="5" fill="#ffbcae"/><text x="50" y="78">🦀</text><rect x="65" y="54" width="25" height="34" rx="5" fill="#ffd0e6"/><text x="77.5" y="78">🦐</text></g>',
+    init(k) {
+      const s = seatBar(k, 'baucua', ['h', 'c', '', '']), act = [0, 1, 2, 3].filter(i => s[i]), ROUNDS = 10;
+      const cand = {}, bets = {}; act.forEach(i => { cand[i] = 30; bets[i] = [0, 0, 0, 0, 0, 0]; });
+      let round = 1, phase = 'bet', order = [], bi = 0, res = [0, 0, 0], over = false, gains = {};
+      const plate = k.add('div', 'kbcp'), grid = k.add('div', 'kbcg'), ctl = k.add('div', 'kbcc');
+      const humanIn = () => act.some(i => s[i] === 'h' && (cand[i] > 0 || bets[i].some(Boolean)));
+      const cur = () => order[bi];
+      const render = () => {
+        plate.innerHTML = phase === 'bet' || phase === 'shake' || phase === 'open' ? `<div class="kbcbowl${phase === 'shake' ? ' kbcsh' : ''}"></div>` : res.map(r => `<i style="background:${BC[r][2]}">${bcIco(r)}</i>`).join('');
+        grid.innerHTML = BC.map((b, t) => `<button data-t="${t}" style="background:${b[2]}" class="${phase === 'show' && res.includes(t) ? 'kbcw' : ''}">${bcIco(t)}<b>${esc(X(b[1]))}</b><span>${act.filter(i => bets[i][t]).map(i => `<s style="background:${SEAT[i][0]}">${bets[i][t]}</s>`).join('')}</span></button>`).join('');
+        const p = cur(), hb = phase === 'bet' && p != null && s[p] === 'h';
+        let h = `<div class="kbcl">${act.map(i => `<span class="${i === p && phase === 'bet' ? 'on' : ''}" style="--k:${SEAT[i][0]}">${SEAT[i][1]}${s[i] === 'c' ? '🤖' : ''} 🍬${cand[i]}${phase === 'show' && gains[i] ? ` <em>${gains[i] > 0 ? '+' : ''}${gains[i]}</em>` : ''}</span>`).join('')}</div>`;
+        if (hb) h += `<p>${esc(L2('betting', { x: pname(p, s) }))}</p><div class="arcrow"><button class="abtn" data-a="clear">↶ ${esc(L2('clear'))}</button><button class="abtn gold" data-a="done">✔ ${esc(L2('done'))}</button></div>`;
+        else if (phase === 'shake') h += `<p>${esc(L2('shaking'))}</p>`;
+        else if (phase === 'open' && humanIn()) h += `<div class="arcrow"><button class="abtn gold" data-a="open">🥣 ${esc(L2('open'))}</button></div>`;
+        else if (phase === 'show' && !over && act.some(i => s[i] === 'h')) h += `<div class="arcrow"><button class="abtn gold" data-a="next">▶ ${esc(L2('nextR'))}</button></div>`;
+        ctl.innerHTML = h; k.stat(`${L2('roundN')} <b>${Math.min(round, ROUNDS)}</b>/${ROUNDS}`); };
+      const startBet = () => { order = act.filter(i => cand[i] > 0); if (!order.length) return finish(); act.forEach(i => { bets[i] = [0, 0, 0, 0, 0, 0]; }); gains = {}; bi = 0; phase = 'bet'; turnBet(); };
+      const turnBet = () => { if (bi >= order.length) return shake(); const p = cur(); render();
+        if (s[p] === 'c') { const n = 1 + rnd(3); for (let j = 0; j < n && cand[p] > 0; j++) { const t = rnd(6), a = Math.min(cand[p], 1 + rnd(3)); bets[p][t] += a; cand[p] -= a; }
+          k.later(() => { beep(600, .04, 'triangle', .03); render(); k.later(() => { bi++; turnBet(); }, 600); }, 500); } };
+      const shake = () => { if (!act.some(i => bets[i].some(Boolean))) { k.toast(L2('noBet')); } phase = 'shake'; render();
+        for (let j = 0; j < 8; j++) k.later(() => beep(200 + rnd(200), .04, 'square', .025), j * 110);
+        k.later(() => { res = [rnd(6), rnd(6), rnd(6)]; phase = 'open'; render(); if (!humanIn()) k.later(open, 700); }, 1200); };
+      const open = () => { if (phase !== 'open') return; phase = 'show';
+        act.forEach(i => { let g = 0; bets[i].forEach((b, t) => { if (!b) return; const n = res.filter(r => r === t).length; if (n) { cand[i] += b * (n + 1); g += b * n; } else g -= b; }); gains[i] = g; });
+        const solo = act.filter(i => s[i] === 'h'); if (solo.length === 1) k.high(cand[solo[0]]);
+        [523, 659, 784].forEach((f, j) => k.later(() => beep(f, .08, 'triangle', .04), j * 90));
+        round++; if (round > ROUNDS || !act.some(i => cand[i] > 0)) { render(); return finish(); }
+        render(); if (!act.some(i => s[i] === 'h')) k.later(startBet, 1500); };
+      const finish = () => { over = true; render(); const w = act.slice().sort((a, b) => cand[b] - cand[a])[0];
+        k.later(() => finishM(k, s, w, `${u('winsP', { x: pname(w, s) })} · 🍬 ${cand[w]}`), 900); };
+      k.on(grid, 'click', e => { const b = e.target.closest('[data-t]'), p = cur(); if (!b || phase !== 'bet' || p == null || s[p] !== 'h' || cand[p] <= 0) return; bets[p][+b.dataset.t]++; cand[p]--; beep(700, .03, 'triangle', .03); render(); });
+      k.on(ctl, 'click', e => { const a = e.target.closest('[data-a]'); if (!a) return; const p = cur(); click();
+        if (a.dataset.a === 'clear' && phase === 'bet') { bets[p].forEach((v, t) => { cand[p] += v; bets[p][t] = 0; }); render(); }
+        else if (a.dataset.a === 'done' && phase === 'bet') { bi++; turnBet(); }
+        else if (a.dataset.a === 'open') open();
+        else if (a.dataset.a === 'next' && phase === 'show' && !over) startBet(); });
+      startBet();
+    } });
+
+  // ================= Lô tô =================
+  // Carton : 9 lignes de 5 numéros ; la colonne c contient les numéros de la dizaine c (1–9, 10–19, … 80–90).
+  const lotoCard = () => { const pools = [...Array(9)].map((_, c) => shuffle([...Array(c === 0 ? 9 : c === 8 ? 11 : 10).keys()].map(j => c === 0 ? j + 1 : c * 10 + j)));
+    return [...Array(9)].map(() => { const row = Array(9).fill(0); shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 5).forEach(c => { row[c] = pools[c].pop(); }); return row; }); };
+  const LOTOC = ['#ff9a9a', '#9ad0ff', '#a8e8a0', '#ffd27a'];
+  add({ id: 'loto', grp: 'kid', c: ['#fff0c0', '#e8403a'], levels: true, name: T('Lô tô', 'Lô tô', 'Lô tô'), sub: T('le loto des fêtes', 'festival bingo', 'hội chợ ngày Tết'),
+    help: T('Chacun reçoit un carton de 9 lignes de 5 numéros. Le crieur tire les numéros de 1 à 90 un par un et les annonce. Dès qu’un numéro tiré est sur ton carton, touche-le pour poser un pion. Le premier qui complète une ligne entière crie « Quine ! » (Kinh !) avec le bouton et gagne, mais attention : l’ordinateur aussi surveille ses cartons. Le niveau règle la vitesse du crieur. Touche les couleurs en haut pour choisir qui joue.',
+      'Each player gets a card of 9 rows of 5 numbers. The caller draws the numbers from 1 to 90 one by one and announces them. As soon as a called number is on your card, tap it to put a marker on it. The first to complete a whole row shouts “Bingo!” (Kinh!) with the button and wins, but beware: the computer is watching its cards too. The level sets the caller’s speed. Tap the colours at the top to choose who plays.',
+      'Mỗi người có một tờ lô tô 9 hàng, mỗi hàng 5 số. Người hô rút lần lượt các số từ 1 đến 90 và hô lên. Số vừa hô có trên tờ của bạn thì chạm vào để đánh dấu. Ai đủ một hàng trước thì bấm nút « Kinh! » và thắng, nhưng coi chừng: máy cũng dò tờ của nó đấy. Cấp độ chọn tốc độ hô. Chạm vào các màu ở trên để chọn người chơi.'),
+    icon: '<rect x="4" y="4" width="92" height="92" rx="12" fill="#fff0c0"/><g stroke="#c8a060" stroke-width="1.2" fill="none"><path d="M10 14h80v52H10zM10 27h80M10 40h80M10 53h80M26 14v52M42 14v52M58 14v52M74 14v52"/></g><rect x="26" y="14" width="16" height="13" fill="#ff9a9a"/><rect x="58" y="27" width="16" height="13" fill="#ff9a9a"/><rect x="10" y="40" width="16" height="13" fill="#ff9a9a"/><rect x="74" y="53" width="16" height="13" fill="#ff9a9a"/><g font-size="9" font-weight="700" text-anchor="middle" fill="#3a2a1a"><text x="18" y="24">7</text><text x="50" y="24">35</text><text x="82" y="24">81</text><text x="34" y="37">16</text><text x="66" y="50">52</text></g><circle cx="50" cy="21" r="6" fill="#e8403a" opacity=".8"/><circle cx="72" cy="82" r="12" fill="#e8403a"/><text x="72" y="87" font-size="13" font-weight="700" text-anchor="middle" fill="#fff">35</text>',
+    init(k) {
+      const s = seatBar(k, 'loto', ['h', 'c', 'c', '']), act = [0, 1, 2, 3].filter(i => s[i]), SPEED = [5200, 3800, 2600][k.level()];
+      const cards = {}, mark = {}; act.forEach(i => { cards[i] = lotoCard(); mark[i] = new Set(); });
+      const bag = shuffle([...Array(90).keys()].map(i => i + 1)), called = new Set(), hist = [];
+      let over = false, paused = false, voice = store.get('mt-loto-voice', true);
+      const head = k.add('div', 'klth'), box = k.add('div', 'kltc');
+      const rowDone = (i, r) => cards[i][r].every(v => !v || mark[i].has(v));
+      const best = i => Math.max(...cards[i].map(row => row.filter(v => v && mark[i].has(v)).length));
+      const hum = act.filter(i => s[i] === 'h'), bots = act.filter(i => s[i] === 'c');
+      const speak = n => { if (!voice) return; try { const sy = window.speechSynthesis; if (!sy) return; sy.cancel(); const ut = new SpeechSynthesisUtterance(String(n)); ut.lang = { vi: 'vi-VN', en: 'en-GB', fr: 'fr-FR' }[A.kit.lang()] || 'vi-VN'; sy.speak(ut); } catch (e) { /* pas de voix */ } };
+      const renderHead = () => { const n = hist[hist.length - 1];
+        head.innerHTML = `<div class="klball">${n || '?'}</div><div class="kltinfo"><small>${esc(L2('last'))}</small><div>${hist.slice(-7, -1).reverse().map(v => `<i>${v}</i>`).join('') || '…'}</div>
+          <div class="kltbots">${bots.map(i => `<span style="--k:${SEAT[i][0]}">${SEAT[i][1]}🤖 ${best(i)}/5</span>`).join('')}</div></div>
+          <div class="kltbtn"><button class="abtn" data-a="voice">${voice ? '🔊' : '🔇'}</button><button class="abtn" data-a="pause">${paused ? '▶' : '⏸'}</button></div>`;
+        k.stat(`🎱 <b>${called.size}</b>/90`); };
+      const renderCards = () => { box.innerHTML = hum.map(i => `<div class="kltk" style="--k:${SEAT[i][0]};--e:${LOTOC[i]}"><div class="klthd"><b>${SEAT[i][1]} ${esc(X(SEAT[i][2]))}</b><button class="abtn gold" data-k="${i}">📣 ${esc(L2('quine'))}</button></div><div class="kltg">${cards[i].map((row, r) => row.map(v => v ? `<button data-p="${i}" data-n="${v}" class="${mark[i].has(v) ? 'on' : ''}${rowDone(i, r) ? ' kltr' : ''}">${v}</button>` : '<i></i>').join('')).join('')}</div></div>`).join(''); };
+      const win = i => { over = true; try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) { /* rien */ } renderHead(); renderCards();
+        [523, 659, 784, 1046].forEach((f, j) => k.later(() => beep(f, .1, 'triangle', .05), j * 100)); k.later(() => finishM(k, s, i, `📣 ${L2('quine')} ${u('winsP', { x: pname(i, s) })}`), 700); };
+      const call = () => { if (over || paused || k.busy()) return; if (!bag.length) { over = true; k.toast(L2('empty')); return k.later(() => k.end(null, L2('empty')), 600); }
+        const n = bag.pop(); called.add(n); hist.push(n); speak(n); beep(880, .06, 'sine', .04); k.toast(L2('callN', { n }));
+        bots.forEach(i => { if (cards[i].some(row => row.includes(n))) { mark[i].add(n); if (cards[i].some((_, r) => rowDone(i, r))) k.later(() => { if (!over) win(i); }, 1300 + rnd(900)); } });
+        renderHead(); };
+      k.on(head, 'click', e => { const a = e.target.closest('[data-a]'); if (!a) return; click();
+        if (a.dataset.a === 'voice') { voice = !voice; store.set('mt-loto-voice', voice); } else paused = !paused; renderHead(); });
+      k.on(box, 'click', e => { if (over) return; const kb = e.target.closest('[data-k]');
+        if (kb) { const i = +kb.dataset.k; if (cards[i].some((_, r) => rowDone(i, r))) win(i); else { beep(150, .15, 'sawtooth', .04); k.toast(L2('falseQ')); } return; }
+        const b = e.target.closest('[data-n]'); if (!b) return; const i = +b.dataset.p, n = +b.dataset.n;
+        if (mark[i].has(n)) { mark[i].delete(n); click(); } else if (called.has(n)) { mark[i].add(n); beep(660, .04, 'triangle', .04); } else { beep(160, .06, 'square', .02); k.toast(L2('notCalled')); }
+        renderCards(); });
+      renderHead(); renderCards(); k.toast(L2('wait'));
+      k.later(() => { call(); k.every(call, SPEED); }, 1500);
     } });
 })();
