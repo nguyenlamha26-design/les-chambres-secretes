@@ -1107,6 +1107,53 @@ canvas.xcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 .ktrb button{width:72px;height:52px;border-radius:14px;border:none;background:#3ae0ff33;color:#fff;font-size:28px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 .ktrb button:active{background:#3ae0ff77}
 .ktrb.ktrtop{transform:rotate(180deg)}.ktrb.ktrtop button{background:#ff8a3a33}.ktrb.ktrtop button:active{background:#ff8a3a77}
+/* Quatrième série : yams, billes alignées, pousse-caisses, solitaire à billes, mahjong, différences */
+.kyd{display:flex;gap:8px;justify-content:center;margin:4px 0 10px}
+.kyd button{width:54px;height:54px;padding:0;border:3px solid transparent;border-radius:12px;background:none;cursor:pointer;transition:transform .15s}
+.kyd button svg{display:block;width:100%;height:100%}
+.kyd button.on{border-color:#f6c82a;transform:translateY(-6px)}
+.kyd button.kyz{opacity:.35}
+.kyb{display:flex;justify-content:center;margin-bottom:10px}
+.kyt table{margin:0 auto;border-collapse:collapse;width:min(100%,380px);font-size:14px;background:#ffffff0d;border-radius:12px;overflow:hidden}
+.kyt th,.kyt td{padding:4px 8px;border-bottom:1px solid #ffffff14;text-align:center}
+.kyt td:first-child{text-align:left}
+.kyt th.on{background:#f6c82a33}
+.kyt .kyp{color:#7aff9a;cursor:pointer;background:#3ab85a1f;font-weight:700}
+.kyt .kyp:hover{background:#3ab85a55}
+.kyt .kysub td{background:#ffffff10;font-weight:600}
+.kydi svg{width:22px;height:22px;vertical-align:middle}
+.klnx{display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:8px;font-size:13px;opacity:.9}
+.klnx i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff9,var(--k) 45%)}
+.kln{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px;width:min(100%,420px);margin:0 auto;padding:4px;background:#2a2a40;border-radius:12px;box-shadow:0 6px 20px #0006}
+.kln button{aspect-ratio:1;border:0;border-radius:4px;background:#3c3c58;padding:12%;cursor:pointer;display:flex}
+.kln button i{flex:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffa,var(--k) 45%);box-shadow:0 2px 4px #0006}
+.kln button i.on{animation:klnb .5s infinite alternate}
+@keyframes klnb{to{transform:translateY(-18%) scale(1.05)}}
+.ksk{display:grid;grid-template-columns:repeat(var(--c),1fr);width:min(100%,420px);margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.ksk i{aspect-ratio:1;position:relative;display:flex;align-items:center;justify-content:center}
+.ksk .kskw{background:#7a5a3a;box-shadow:inset 0 -4px #5a3a1a,inset 0 3px #9a7a5a;border-radius:3px}
+.ksk .kskf{background:#e8dcc0}
+.ksk .kskg::before{content:'';position:absolute;inset:32%;border-radius:50%;border:3px solid #e8403a}
+.ksk b{position:absolute;inset:8%;border-radius:4px;background:#d8903a;border:3px solid #8a5a1a;box-shadow:inset 0 0 0 3px #e8a85a;transition:background .2s}
+.ksk b.kskon{background:#3ab85a;border-color:#1a6a2a;box-shadow:inset 0 0 0 3px #6ad08a}
+.ksk u{text-decoration:none;font-size:min(7vw,30px);line-height:1;position:relative}
+.kskp{display:grid;grid-template-columns:repeat(3,56px);gap:8px;justify-content:center;margin:12px 0}
+.kskp button{height:48px;border-radius:12px;border:1px solid #fff3;background:#ffffff14;color:#fff;font-size:22px;cursor:pointer}
+.kskp button:active{background:#ffffff33}
+.kpeg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;width:min(100%,360px);margin:0 auto 10px;padding:14px;background:radial-gradient(circle,#b07a3a,#7a4a1a);border-radius:50%;box-shadow:0 6px 20px #0006}
+.kpeg button,.kpeg i{aspect-ratio:1}
+.kpeg button{border:0;border-radius:50%;background:#4a2a0a;box-shadow:inset 0 3px 5px #0008;cursor:pointer;padding:0}
+.kpeg button.kpb{background:radial-gradient(circle at 35% 35%,#fff,#c8a0ff 30%,#6a3ab0);box-shadow:0 3px 5px #0007}
+.kpeg button.on{outline:3px solid #f6c82a;outline-offset:1px}
+.kpeg button.kpt{background:#2a9a5a66;box-shadow:inset 0 0 0 3px #6aff9a}
+.kmj{position:relative;margin:0 auto 10px;max-width:100%}
+.kmj button{position:absolute;width:var(--tw);height:var(--th);padding:0;border:0;border-radius:6px;background:linear-gradient(#fffdf6,#f0e4c4);box-shadow:3px 3px 0 #b8a070,4px 5px 6px #0006;font-size:calc(var(--tw)*.6);line-height:var(--th);cursor:pointer}
+.kmj button.kmjb{filter:brightness(.72)}
+.kmj button.on{background:linear-gradient(#fff4a0,#f6c82a)}
+.kmj button.kmjh{background:linear-gradient(#c0ffd0,#6ad08a)}
+.kdf{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.kdf>div{flex:1 1 280px;max-width:420px;border-radius:12px;overflow:hidden;box-shadow:0 6px 20px #0006;cursor:crosshair}
+.kdf svg{display:block;width:100%;height:auto}
 /* ---------- Jeux d'enfance du Vietnam ---------- */
 /* Tô tượng, Tranh cát, Làm gốm */
 .kkbar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:2px 0 8px}
@@ -1320,6 +1367,7 @@ canvas.kcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 <script src="arcade.js"></script>
 <script src="arcade2.js"></script>
 <script src="arcade3.js"></script>
+<script src="arcade4.js"></script>
 <script src="enfance.js"></script>
 <script src="leaderboard.js"></script>
 <script src="comments.js"></script>
