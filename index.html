@@ -1164,6 +1164,22 @@ canvas.xcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 @keyframes kfsp{to{transform:scale(1.5);opacity:0}}
 .kfs button.kfsd{animation:kfsd .28s ease-out}
 @keyframes kfsd{from{transform:translateY(-60%);opacity:.3}}
+/* Téléphone en portrait : la scène est petite, donc les flèches, le nom de la pièce, l'inventaire et les messages
+   passent SOUS la scène au lieu de recouvrir les objets à fouiller. */
+@media (orientation:portrait) and (max-width:900px){
+  #wrap{place-items:start center;padding-top:10px;overflow-y:auto}
+  #stage{overflow:visible}
+  #hs{overflow:hidden;border-radius:inherit}#wrap{overflow-x:hidden}
+  #gameui:not([hidden]){position:absolute;top:100%;left:0;right:0;display:grid;grid-template-columns:56px 1fr 56px;grid-template-areas:"l n r" "i i i" "m m m";align-items:center;gap:10px 6px;padding:10px 8px 24px}
+  #gameui #vname{grid-area:n;position:static;transform:none;justify-self:center;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+  #gameui .nav{position:static;transform:none;width:52px;height:52px;font-size:22px}
+  #gameui .nav:hover{transform:scale(1.06)}#gameui .nav span{display:none}
+  #gameui #navL{grid-area:l;justify-self:start}#gameui #navR{grid-area:r;justify-self:end}
+  #gameui #invbar{grid-area:i;position:static;transform:none;max-width:100%;justify-self:center}
+  #gameui #msg{grid-area:m;position:relative;left:auto;bottom:auto;transform:none;width:auto;justify-self:stretch}
+}
+/* Écran bas (téléphone couché) : flèches plus petites et plus discrètes. */
+@media (max-height:500px) and (orientation:landscape){.nav{width:44px;height:44px;font-size:18px;opacity:.85}#navL{left:4px}#navR{right:4px}}
 /* ---------- Sixième série de jeux hors ligne ---------- */
 .xcd{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:38px;height:54px;border-radius:6px;background:#fff;color:#1a1a24;font:800 16px/1 "Baloo 2",system-ui,sans-serif;box-shadow:0 2px 4px #0005;margin:2px;vertical-align:middle}
 .xcd i{font-style:normal;font-size:17px}.xcd.red{color:#d42a3a}
