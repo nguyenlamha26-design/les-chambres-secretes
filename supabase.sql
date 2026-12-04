@@ -47,3 +47,83 @@ create policy "ajout public" on public.comments for insert to anon with check (h
 grant select (name, message, scenario, rating, hidden, created_at) on public.comments to anon;
 grant insert (name, message, scenario, rating) on public.comments to anon;
 grant usage, select on sequence public.comments_id_seq to anon;
+
+-- ---------------------------------------------------------------------------
+-- Comptes joueurs : un pseudo + un code secret pour retrouver sa progression sur n'importe quel appareil.
+-- À exécuter une fois, comme ci-dessus. La table n'est jamais lisible directement : on passe par les fonctions
+-- mt_register / mt_login / mt_load / mt_save / mt_logout, qui vérifient le code (haché avec bcrypt) ou le jeton de session.
+-- Après 5 codes faux de suite, le compte est bloqué 10 minutes.
+create extension if not exists pgcrypto with schema extensions;
+
+create table if not exists public.players (
+  username text primary key check (username ~ '^[a-z0-9_.-]{3,20}$'),
+  pass_hash text not null,
+  tokens text[] not null default '{}',
+  data jsonb not null default '{}'::jsonb,
+  fails smallint not null default 0,
+  locked_until timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.players enable row level security;
+revoke all on public.players from anon, authenticated;
+
+create or replace function public.mt_register(p_user text, p_code text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u text := lower(btrim(p_user)); t text;
+begin
+  if u !~ '^[a-z0-9_.-]{3,20}$' then return jsonb_build_object('ok', false, 'err', 'name'); end if;
+  if p_code is null or char_length(p_code) < 4 or char_length(p_code) > 32 then return jsonb_build_object('ok', false, 'err', 'code'); end if;
+  if exists (select 1 from players where username = u) then return jsonb_build_object('ok', false, 'err', 'taken'); end if;
+  t := encode(gen_random_bytes(24), 'hex');
+  insert into players (username, pass_hash, tokens) values (u, crypt(p_code, gen_salt('bf', 8)), array[encode(digest(t, 'sha256'), 'hex')]);
+  return jsonb_build_object('ok', true, 'tok', t, 'user', u, 'at', extract(epoch from now()));
+end $$;
+
+create or replace function public.mt_login(p_user text, p_code text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u text := lower(btrim(p_user)); r players; t text;
+begin
+  select * into r from players where username = u for update;
+  if not found then return jsonb_build_object('ok', false, 'err', 'nouser'); end if;
+  if r.locked_until is not null and r.locked_until > now() then return jsonb_build_object('ok', false, 'err', 'locked'); end if;
+  if p_code is null or crypt(p_code, r.pass_hash) <> r.pass_hash then
+    update players set fails = case when fails >= 4 then 0 else fails + 1 end,
+      locked_until = case when fails >= 4 then now() + interval '10 minutes' else locked_until end
+      where username = u;
+    return jsonb_build_object('ok', false, 'err', 'bad');
+  end if;
+  t := encode(gen_random_bytes(24), 'hex');
+  update players set fails = 0, locked_until = null, tokens = (array[encode(digest(t, 'sha256'), 'hex')] || tokens)[1:5] where username = u;
+  return jsonb_build_object('ok', true, 'tok', t, 'user', u, 'data', r.data, 'at', extract(epoch from r.updated_at));
+end $$;
+
+create or replace function public.mt_load(p_user text, p_tok text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare r players;
+begin
+  select * into r from players where username = lower(btrim(p_user)) and encode(digest(coalesce(p_tok, ''), 'sha256'), 'hex') = any(tokens);
+  if not found then return jsonb_build_object('ok', false, 'err', 'auth'); end if;
+  return jsonb_build_object('ok', true, 'data', r.data, 'at', extract(epoch from r.updated_at));
+end $$;
+
+create or replace function public.mt_save(p_user text, p_tok text, p_data jsonb) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare n timestamptz := now();
+begin
+  if p_data is null or jsonb_typeof(p_data) <> 'object' or pg_column_size(p_data) > 300000 then return jsonb_build_object('ok', false, 'err', 'big'); end if;
+  update players set data = p_data, updated_at = n
+    where username = lower(btrim(p_user)) and encode(digest(coalesce(p_tok, ''), 'sha256'), 'hex') = any(tokens);
+  if not found then return jsonb_build_object('ok', false, 'err', 'auth'); end if;
+  return jsonb_build_object('ok', true, 'at', extract(epoch from n));
+end $$;
+
+create or replace function public.mt_logout(p_user text, p_tok text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  update players set tokens = array_remove(tokens, encode(digest(coalesce(p_tok, ''), 'sha256'), 'hex')) where username = lower(btrim(p_user));
+  return jsonb_build_object('ok', true);
+end $$;
+
+revoke execute on function public.mt_register(text, text), public.mt_login(text, text), public.mt_load(text, text), public.mt_save(text, text, jsonb), public.mt_logout(text, text) from public;
+grant execute on function public.mt_register(text, text), public.mt_login(text, text), public.mt_load(text, text), public.mt_save(text, text, jsonb), public.mt_logout(text, text) to anon, authenticated;

@@ -86,6 +86,19 @@ Ces cinq jeux se jouent de 2 à 4 sur le même écran : chaque couleur est tenue
 
 Les comptines sont de tradition orale ; le code et les dessins sont originaux.
 
+## Compte joueur (pseudo + code)
+
+Bouton « 👤 Se connecter » sous les langues. Le joueur choisit un pseudo (3 à 20 caractères : lettres sans accent, chiffres, _ . -) et un code secret (4 à 32 caractères). Toute la progression (scénarios, dossiers, records, jeux d’enfance) est sauvegardée en ligne automatiquement, quelques secondes après chaque changement, et se retrouve sur n’importe quel appareil. Sans compte, tout reste dans le navigateur comme avant.
+
+- Le code est haché côté serveur (bcrypt) et ne peut pas être récupéré.
+- Après 5 codes faux, le compte est bloqué 10 minutes.
+- La table `players` n’est accessible qu’à travers les fonctions `mt_register`, `mt_login`, `mt_load`, `mt_save`, `mt_logout`.
+- **À faire une fois :** exécuter le bloc « Comptes joueurs » de `supabase.sql` dans Supabase › SQL Editor. Avant cela, le site affiche « Les comptes ne sont pas encore activés ».
+
+## Polices
+
+Les textes du mode enquête utilisent des polices web (IBM Plex Mono, Noto Serif, Patrick Hand) qui contiennent tous les accents vietnamiens : les dossiers s’affichent correctement sur téléphone.
+
 ## Jouer
 
 Ouvre `index.html` dans un navigateur, ou joue en ligne via GitHub Pages. Aucune installation, aucune dépendance : tout est en HTML, CSS et JavaScript.
@@ -109,6 +122,7 @@ Ouvre `index.html` dans un navigateur, ou joue en ligne via GitHub Pages. Aucune
 | `bancoi.js` | Les jeux de plateau d’enfance : Cờ tỷ phú, Cá ngựa, Cờ rắn leo thang, Bầu cua cá cọp et Lô tô (2 à 4 joueurs) |
 | `sw.js` | Copie du site pour jouer sans connexion |
 | `leaderboard.js` | Classement en ligne |
+| `account.js` | Compte joueur : pseudo + code, sauvegarde en ligne |
 | `widgets2.js` … `widgets11.js` | Types d'énigmes ajoutés |
 | `logic.js` | Générateurs d'énigmes (aléatoires à chaque partie) |
 | `content*.js` | Histoires, objets, documents et énigmes des scénarios |
