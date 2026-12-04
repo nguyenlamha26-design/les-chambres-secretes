@@ -1164,6 +1164,43 @@ canvas.xcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 @keyframes kfsp{to{transform:scale(1.5);opacity:0}}
 .kfs button.kfsd{animation:kfsd .28s ease-out}
 @keyframes kfsd{from{transform:translateY(-60%);opacity:.3}}
+/* ---------- Sixième série de jeux hors ligne ---------- */
+.xcd{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:38px;height:54px;border-radius:6px;background:#fff;color:#1a1a24;font:800 16px/1 "Baloo 2",system-ui,sans-serif;box-shadow:0 2px 4px #0005;margin:2px;vertical-align:middle}
+.xcd i{font-style:normal;font-size:17px}.xcd.red{color:#d42a3a}
+.xcd.back{background:repeating-linear-gradient(45deg,#2a4aa0 0 4px,#3a5ac0 4px 8px);border:2px solid #fff}
+.xtl,.xbj,.xdm{width:min(100%,520px);margin:0 auto;display:flex;flex-direction:column;gap:8px;border-radius:16px;padding:10px;box-shadow:0 6px 20px #0006;color:#fff;box-sizing:border-box}
+.xtl{background:radial-gradient(#1a6a3a,#0d3a1e)}
+.xtlbots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.xtlb{background:#0004;border-radius:10px;padding:6px 4px;text-align:center;font-size:14px;display:flex;flex-direction:column;border:2px solid transparent}
+.xtlb.on{border-color:#f6c82a}.xtlb.pass{opacity:.55}.xtlb small{color:#ffe8a0;font-size:12px}
+.xtlt{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#dfe;gap:2px;background:#0002;border-radius:12px;padding:4px}
+.xtlc{display:flex;flex-wrap:wrap;justify-content:center}
+.xtln,.xbjm,.xdmn{margin:0;text-align:center;color:#ffd46a;font-size:14px;font-weight:700;min-height:1.3em}
+.xtlh{display:flex;flex-wrap:wrap;justify-content:center;gap:0;padding-top:10px}
+.xtlh button{background:none;border:0;padding:0;cursor:pointer;transition:transform .12s}
+.xtlh button.on{transform:translateY(-10px)}.xtlh button.on .xcd{box-shadow:0 0 0 3px #f6c82a}
+.xtlr,.xbjc,.xdmr{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.xbj{width:min(100%,460px);background:radial-gradient(#1a6a4a,#0b3a28)}
+.xbjrow{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:84px}
+.xbjrow>div{display:flex;flex-wrap:wrap;justify-content:center}
+.xbjc .abtn.on{outline:2px solid #f6c82a}
+.xdm{background:radial-gradient(#2a5a8a,#14304e)}
+.xdmo{text-align:center;font-size:14px}
+.xdmc{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:60px;align-items:center;background:#0003;border-radius:10px;padding:6px}
+.xdmt{display:inline-flex;background:#fbf8ee;border-radius:5px;box-shadow:0 1px 3px #0006;--h:18px;vertical-align:middle}
+.xdmf{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:var(--h);height:var(--h);padding:2px;gap:1px}
+.xdmf+.xdmf{border-left:1px solid #0004}.xdmf i{border-radius:50%}.xdmf i.p{background:#1a1a24}
+.xdmh{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.xdmh button{background:none;border:2px solid transparent;border-radius:8px;padding:2px;cursor:pointer;opacity:.55;transition:transform .12s}
+.xdmh button.ok{opacity:1;border-color:#f6c82a88}.xdmh button.on{border-color:#f6c82a;transform:translateY(-6px)}
+.xdmh .xdmt{--h:28px}
+.xtk{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;width:min(100%,420px);margin:0 auto;padding:6px;background:#2a2a40;border-radius:12px;box-sizing:border-box}
+.xtk button{aspect-ratio:1;border:0;border-radius:6px;background:#3e3e5e;cursor:pointer;position:relative;padding:0}
+.xtk button::after{content:'';position:absolute;inset:16%;border-radius:50%}
+.xtk .z0::after{background:radial-gradient(circle at 35% 35%,#ffe08a,#f59a2a)}
+.xtk .z1::after{background:radial-gradient(circle at 35% 35%,#9ad8ff,#2a6ad0)}
+.xtk .fx{background:#22223a}.xtk .fx::after{inset:22%}
+.xtk .bad{box-shadow:inset 0 0 0 3px #ff4a4a}
 /* Compte joueur (pseudo + code) */
 #accModal{z-index:20}
 .langs{flex-wrap:wrap}.langs .lg{white-space:nowrap}.langs .accb{border:1px dashed rgba(232,196,104,.5);color:var(--gold)}@media(max-width:420px){.langs .lg{padding:5px 9px}.langs .accb{flex-basis:100%;max-width:220px}}.langs .accb.on{border-style:solid}.langs .accb small{font-size:11px}
@@ -1474,6 +1511,7 @@ canvas.kcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 <script src="arcade3.js"></script>
 <script src="arcade4.js"></script>
 <script src="arcade5.js"></script>
+<script src="arcade6.js"></script>
 <script src="enfance.js"></script>
 <script src="bancoi.js"></script>
 <script src="leaderboard.js"></script>
