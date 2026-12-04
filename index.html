@@ -1154,6 +1154,16 @@ canvas.xcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 .kdf{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .kdf>div{flex:1 1 280px;max-width:420px;border-radius:12px;overflow:hidden;box-shadow:0 6px 20px #0006;cursor:crosshair}
 .kdf svg{display:block;width:100%;height:auto}
+/* Cinquième série : échange de fruits */
+.kfs{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:min(100%,420px);margin:0 auto;padding:6px;background:linear-gradient(#6a3a8a,#4a2a6a);border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user-select:none;-webkit-user-select:none}
+.kfs button{aspect-ratio:1;border:0;border-radius:8px;background:#ffffff1c;font-size:clamp(20px,6.4vw,32px);line-height:1;padding:0;cursor:pointer;transition:transform .12s}
+.kfs button.on{background:#ffe46a66;transform:scale(1.1)}
+.kfs button.kfsh{animation:kfsh .5s infinite alternate}
+@keyframes kfsh{to{background:#ffffff55;transform:scale(1.08)}}
+.kfs button.kfsp{animation:kfsp .26s forwards}
+@keyframes kfsp{to{transform:scale(1.5);opacity:0}}
+.kfs button.kfsd{animation:kfsd .28s ease-out}
+@keyframes kfsd{from{transform:translateY(-60%);opacity:.3}}
 /* ---------- Jeux d'enfance du Vietnam ---------- */
 /* Bầu cua cá cọp et Lô tô */
 .kbcp{display:flex;gap:10px;justify-content:center;align-items:center;height:96px;margin:0 auto 10px;width:min(100%,300px);background:radial-gradient(#fff,#e8e0d0);border-radius:50%;box-shadow:0 6px 16px #0006,inset 0 -6px 10px #0002}
@@ -1449,6 +1459,7 @@ canvas.kcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 <script src="arcade2.js"></script>
 <script src="arcade3.js"></script>
 <script src="arcade4.js"></script>
+<script src="arcade5.js"></script>
 <script src="enfance.js"></script>
 <script src="bancoi.js"></script>
 <script src="leaderboard.js"></script>
