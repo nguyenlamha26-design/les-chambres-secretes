@@ -216,8 +216,9 @@
           <div class="dfbtns"><button class="dbtn red" data-open="${c.id}">${s && !s.done && (s.open.length || s.intro) ? u('resume') : u('open')} →</button>${s ? `<button class="dbtn ghost" data-restart="${c.id}">↺ ${u('restart')}</button>` : ''}</div></article>`;
     };
     const group = (cls, title, sub, arr) => arr.length ? `<div class="darch${cls}"><h3>${title}</h3><p class="dsubt">${sub}</p><div class="dfiles">${arr.map(cardOf).join('')}</div></div>` : '';
-    el.innerHTML = (window.Ranks ? `<div class="rkbar"><button class="btn gold" id="dosRanks">🏆 ${esc(window.Ranks.t('title'))}</button></div>` : '') + group('', '🗄️ ' + u('archTitle'), u('archSub'), window.Dossiers.filter(c => c.mode !== 'cul'))
-      + group(' old', '🏮 ' + u('culTitle'), u('culSub'), window.Dossiers.filter(c => c.mode === 'cul'));
+    el.innerHTML = group('', '🗄️ ' + u('archTitle'), u('archSub'), window.Dossiers.filter(c => c.mode !== 'cul'))
+      + group(' old', '🏮 ' + u('culTitle'), u('culSub'), window.Dossiers.filter(c => c.mode === 'cul'))
+      + (window.Ranks ? `<div class="row"><button class="btn big" id="dosRanks">🏆 ${esc(window.Ranks.t('title'))}</button></div>` : '');
     if ($('#dosRanks')) $('#dosRanks').onclick = () => { click(); window.Ranks.open('d:' + window.Dossiers[0].id); };
     el.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => { click(); openCase(b.dataset.open, false); }; });
     el.querySelectorAll('[data-restart]').forEach(b => { b.onclick = () => { click(); const id = b.dataset.restart, box = b.closest('.dfbtns');
@@ -389,9 +390,10 @@
     el.innerHTML = `<div class="dend${C.era === 'old' ? ' old' : ''}" style="--acc:${C.color || '#c8302a'}"><div class="dintop">${langs()}</div><div class="dendbox">
       <div class="dstampbig">${u('endTitle')}</div><h2>${C.icon} ${H(C.title)}</h2>
       <div class="dscores"><div><b>${st.score}</b><small>/ 1000</small></div><div><b>${mm}:${ss}</b><small>${u('time')}</small></div><div><b>${st.err}</b><small>${u('errors')}</small></div><div><b>${Object.keys(st.hints).length}</b><small>${u('hints')}</small></div></div>
-      <p class="drank">🎖️ ${u(C.era === 'old' ? 'ranksOld' : 'ranks')[r]}</p><h4>${u('truth')}</h4><div class="dtruth">${X(C.truth).split('\n').map(p => `<p>${esc(p)}</p>`).join('')}</div>
+      <p class="drank">🎖️ ${u(C.era === 'old' ? 'ranksOld' : 'ranks')[r]}</p><p class="rkmsg" id="drkmsg"></p><h4>${u('truth')}</h4><div class="dtruth">${X(C.truth).split('\n').map(p => `<p>${esc(p)}</p>`).join('')}</div>
       <div class="drow"><button class="dbtn ghost" id="dback">${u('toArch')}</button>${window.Ranks ? `<button class="dbtn ghost" id="drank">🏆 ${esc(window.Ranks.t('title'))}</button>` : ''}<button class="dbtn red" id="dagain">↺ ${u('replay')}</button></div></div></div>`;
     $('#dback').onclick = () => { click(); quit(); };
+    if (window.Ranks) window.Ranks.place('d:' + C.id, $('#drkmsg'));
     if ($('#drank')) $('#drank').onclick = () => { click(); window.Ranks.open('d:' + C.id); };
     $('#dagain').onclick = () => { click(); const id = C.id; openCase(id, true); };
   }

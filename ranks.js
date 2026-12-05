@@ -11,17 +11,20 @@
       wins: '{n} victoires', win1: '1 victoire', winsT: 'Classé au nombre de victoires contre l’ordinateur.', lowT: 'Plus c’est bas, mieux c’est.', highT: 'Plus c’est haut, mieux c’est.', dosT: 'Classé au score, puis au temps.',
       empty: 'Personne n’est encore classé ici. Sois le premier !', you: 'Toi', yours: 'Ton record : {v} · rang {r} sur {t}', noRec: 'Tu n’as pas encore de record dans ce jeu.',
       name: 'Ton nom pour les classements', save: 'Enregistrer', change: 'Changer de nom', as: 'Tu apparais sous le nom {n}.', loading: 'Chargement…',
-      local: 'Classement en ligne indisponible pour l’instant : seul ton record sur cet appareil est affiché.', world: 'Classement mondial', lvAll: '' },
+      local: 'Classement en ligne indisponible pour l’instant : seul ton record sur cet appareil est affiché.', world: 'Classement mondial', lvAll: '',
+      placed: 'Tu es classé(e) {r}e sur {t} joueurs !', first: 'Tu es 1er/1re sur {t} joueur(s) ! 🥇', placeAsk: 'Donne ton nom pour apparaître au classement :', seeAll: 'Voir le classement' },
     en: { title: 'Leaderboards', arc: 'Offline games', kid: 'Childhood games', dos: 'Investigations', pick: 'Game', rank: 'Rank', player: 'Player', res: 'Result', date: 'Date',
       wins: '{n} wins', win1: '1 win', winsT: 'Ranked by number of wins against the computer.', lowT: 'Lower is better.', highT: 'Higher is better.', dosT: 'Ranked by score, then by time.',
       empty: 'Nobody is ranked here yet. Be the first!', you: 'You', yours: 'Your best: {v} · rank {r} of {t}', noRec: 'You don’t have a record in this game yet.',
       name: 'Your name for the leaderboards', save: 'Save', change: 'Change name', as: 'You appear as {n}.', loading: 'Loading…',
-      local: 'Online leaderboard unavailable for now: only your record on this device is shown.', world: 'World leaderboard', lvAll: '' },
+      local: 'Online leaderboard unavailable for now: only your record on this device is shown.', world: 'World leaderboard', lvAll: '',
+      placed: 'You are ranked #{r} out of {t} players!', first: 'You are #1 out of {t} player(s)! 🥇', placeAsk: 'Enter your name to appear on the leaderboard:', seeAll: 'See the leaderboard' },
     vi: { title: 'Bảng xếp hạng', arc: 'Trò chơi ngoại tuyến', kid: 'Trò chơi tuổi thơ', dos: 'Phá án', pick: 'Trò chơi', rank: 'Hạng', player: 'Người chơi', res: 'Thành tích', date: 'Ngày',
       wins: '{n} trận thắng', win1: '1 trận thắng', winsT: 'Xếp theo số trận thắng máy.', lowT: 'Càng thấp càng giỏi.', highT: 'Càng cao càng giỏi.', dosT: 'Xếp theo điểm, rồi theo thời gian.',
       empty: 'Chưa có ai trên bảng này. Hãy là người đầu tiên!', you: 'Bạn', yours: 'Kỷ lục của bạn: {v} · hạng {r} trên {t}', noRec: 'Bạn chưa có kỷ lục ở trò này.',
       name: 'Tên của bạn trên bảng xếp hạng', save: 'Lưu', change: 'Đổi tên', as: 'Bạn xuất hiện với tên {n}.', loading: 'Đang tải…',
-      local: 'Tạm thời chưa kết nối được bảng xếp hạng trực tuyến: chỉ hiện kỷ lục trên máy này.', world: 'Bảng xếp hạng toàn cầu', lvAll: '' }
+      local: 'Tạm thời chưa kết nối được bảng xếp hạng trực tuyến: chỉ hiện kỷ lục trên máy này.', world: 'Bảng xếp hạng toàn cầu', lvAll: '',
+      placed: 'Bạn đang đứng hạng {r} trên {t} người chơi!', first: 'Bạn đứng hạng nhất trên {t} người chơi! 🥇', placeAsk: 'Nhập tên để có mặt trên bảng xếp hạng:', seeAll: 'Xem bảng xếp hạng' }
   };
   const t = (k, p) => { let s = (S[lang()] || S.fr)[k] ?? S.fr[k]; if (p) for (const n in p) s = s.split('{' + n + '}').join(p[n]); return s; };
   const store = {
@@ -74,6 +77,29 @@
     } catch { offline = true; }
     syncing = false;
   }
+  const flush = async () => { clearTimeout(syncT); while (syncing) await new Promise(r => setTimeout(r, 120)); await doSync(); };
+
+  // Message de fin de partie : « Tu es classé(e) 3e sur 12 ». Sans nom, on le demande sur place.
+  async function place(key, el) {
+    if (!el || !online) return;
+    const I = info(key), mine = local()[key]; if (!I || !mine) return;
+    const name = nameOf();
+    if (!name) {
+      el.innerHTML = `<p>${esc(t('placeAsk'))}</p><div class="rkask"><input class="ans" maxlength="20" autocomplete="nickname"><button class="abtn gold" type="button">${esc(t('save'))}</button></div>`;
+      const inp = el.querySelector('input'), btn = el.querySelector('button'); inp.style.textTransform = 'none';
+      const go = () => { const n = clean(inp.value); if (!n) { inp.focus(); return; } store.set('mt-name', n); place(key, el); };
+      btn.onclick = e => { e.stopPropagation(); go(); }; inp.onclick = e => e.stopPropagation(); inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') go(); };
+      return;
+    }
+    el.innerHTML = `<small>${esc(t('loading'))}</small>`;
+    await flush();
+    const rows = await fetchRows(key, I.low); if (!el.isConnected) return;
+    const i = rows ? rows.findIndex(x => x.name === name) : -1;
+    if (i < 0) { el.innerHTML = ''; return; }
+    el.innerHTML = `<b>🏆 ${esc(i === 0 ? t('first', { t: rows.length }) : t('placed', { r: i + 1, t: rows.length }))}</b> <button class="lnk" type="button">${esc(t('seeAll'))}</button>`;
+    el.querySelector('button').onclick = e => { e.stopPropagation(); open(key); };
+  }
+
   async function fetchRows(key, low) {
     if (!online) return null;
     try {
@@ -143,5 +169,5 @@
   document.addEventListener('click', e => { if (e.target.closest('.lg[data-l]') && isOpen()) setTimeout(render, 0); });
   setTimeout(() => sync(true), 4000);
 
-  window.Ranks = { open, close, isOpen, sync, keyOf, t, local };
+  window.Ranks = { open, close, isOpen, sync, keyOf, t, local, place };
 })();

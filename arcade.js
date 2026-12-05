@@ -593,8 +593,9 @@
       const keys = Object.keys(r).filter(x => x === g.id || x.startsWith(g.id + '-')), b = keys.length ? r[keys.sort((a, z) => (g.best === 'low' ? r[a] - r[z] : r[z] - r[a]))[0]] : null, sb = X(g.sub);
       return `<button class="arct" data-g="${g.id}" style="--a:${g.c[0]};--b:${g.c[1]}"><span class="ai">${icon(g)}</span><b>${esc(X(g.name))}</b>${sb ? `<i class="asub">${esc(sb)}</i>` : ''}${b != null ? `<small>🏆 ${esc(g.fmt ? g.fmt(b) : b)}</small>` : ''}</button>`; };
     const kids = GAMES.filter(g => g.grp === 'kid');
-    el.innerHTML = (window.Ranks ? `<div class="rkbar"><button class="btn gold" id="arcRanks">🏆 ${esc(window.Ranks.t('title'))}</button></div>` : '') + `<div class="arcl"><h3>🎮 ${u('title')}</h3><p class="dsubt">${u('sub')}</p><div class="arcgrid">${GAMES.filter(g => !g.grp).map(tile).join('')}</div></div>`
-      + (kids.length ? `<div class="arcl kid" id="arcKid"><h3>🪁 ${u('kidTitle')}</h3><p class="dsubt">${u('kidSub')}</p><div class="arcgrid">${kids.map(tile).join('')}</div></div>` : '');
+    el.innerHTML = `<div class="arcl"><h3>🎮 ${u('title')}</h3><p class="dsubt">${u('sub')}</p><div class="arcgrid">${GAMES.filter(g => !g.grp).map(tile).join('')}</div></div>`
+      + (kids.length ? `<div class="arcl kid" id="arcKid"><h3>🪁 ${u('kidTitle')}</h3><p class="dsubt">${u('kidSub')}</p><div class="arcgrid">${kids.map(tile).join('')}</div></div>` : '')
+      + (window.Ranks ? `<div class="row"><button class="btn big" id="arcRanks">🏆 ${esc(window.Ranks.t('title'))}</button></div>` : '');
     el.querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { click(); open(b.dataset.g); }; });
     if ($('#arcRanks')) $('#arcRanks').onclick = () => { click(); const f = GAMES.find(g => g.best); window.Ranks.open(window.Ranks.keyOf(f, f.levels ? '-1' : '')); };
     if (/enfance|tuoitho|childhood/.test(location.hash) && $('#arcKid')) setTimeout(() => { const k = $('#arcKid'); if (k) k.scrollIntoView({ block: 'start' }); }, 60);
@@ -637,6 +638,7 @@
         o.innerHTML = `<div><h3>${duoT ? '🏆 ' + esc(msg || '') : win ? '🎉 ' + u('win') : win === null ? '🤝 ' + u('draw') : '😵 ' + u('lose')}</h3>${duoT ? '' : `<p>${esc(msg || '')}</p>`}${rec ? `<p class="rec">🏆 ${u('newRec')}</p>` : ''}<div class="arcrow">${soft ? `<button class="abtn" data-x="keep">▶</button>` : ''}${window.Ranks && !k.duo() ? `<button class="abtn" data-x="rank">🏆</button>` : ''}<button class="abtn gold" data-x="again">${nextLabel || u('again')}</button></div></div>`;
         o.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; click(); if (b.dataset.x === 'rank') { window.Ranks.open(window.Ranks.keyOf(g, sub())); return; } o.remove(); overlayOn = false; if (b.dataset.x === 'again') restart(); };
         body.appendChild(o);
+        if (window.Ranks && !k.duo()) { const p = document.createElement('p'); p.className = 'rkmsg'; const row = o.querySelector('.arcrow'); row.parentNode.insertBefore(p, row); window.Ranks.place(window.Ranks.keyOf(g, sub()), p); }
       },
       dispose() { L.timers.forEach(t => { clearTimeout(t); clearInterval(t); }); cancelAnimationFrame(L.raf); L.offs.forEach(f => f()); L.offs = []; L.keys = []; L.ups = []; L.res = null; },
       _L: L
