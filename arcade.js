@@ -35,7 +35,7 @@
   const add = g => GAMES.push(g);
 
   // ================= 2048 =================
-  add({ id: '2048', c: ['#f6c453', '#e8862a'], name: T('2048', '2048', '2048'),
+  add({ id: '2048', c: ['#f6c453', '#e8862a'], name: T('2048', '2048', '2048'), best: 'high',
     help: T('Fais glisser les tuiles avec les flèches ou le doigt. Deux tuiles identiques qui se touchent fusionnent. Atteins la tuile 2048 !', 'Slide the tiles with the arrow keys or your finger. Two identical tiles that touch merge. Reach the 2048 tile!', 'Vuốt hoặc dùng phím mũi tên để trượt các ô. Hai ô giống nhau chạm nhau sẽ gộp lại. Hãy đạt ô 2048!'),
     icon: '<rect x="8" y="8" width="38" height="38" rx="6" fill="#f2e0c0"/><rect x="54" y="8" width="38" height="38" rx="6" fill="#f2b179"/><rect x="8" y="54" width="38" height="38" rx="6" fill="#f67c5f"/><rect x="54" y="54" width="38" height="38" rx="6" fill="#edcf72"/><text x="73" y="80" font-size="15" font-weight="800" text-anchor="middle" fill="#fff">2048</text><text x="27" y="34" font-size="20" font-weight="800" text-anchor="middle" fill="#776e65">2</text>',
     init(k) {
@@ -593,9 +593,10 @@
       const keys = Object.keys(r).filter(x => x === g.id || x.startsWith(g.id + '-')), b = keys.length ? r[keys.sort((a, z) => (g.best === 'low' ? r[a] - r[z] : r[z] - r[a]))[0]] : null, sb = X(g.sub);
       return `<button class="arct" data-g="${g.id}" style="--a:${g.c[0]};--b:${g.c[1]}"><span class="ai">${icon(g)}</span><b>${esc(X(g.name))}</b>${sb ? `<i class="asub">${esc(sb)}</i>` : ''}${b != null ? `<small>🏆 ${esc(g.fmt ? g.fmt(b) : b)}</small>` : ''}</button>`; };
     const kids = GAMES.filter(g => g.grp === 'kid');
-    el.innerHTML = `<div class="arcl"><h3>🎮 ${u('title')}</h3><p class="dsubt">${u('sub')}</p><div class="arcgrid">${GAMES.filter(g => !g.grp).map(tile).join('')}</div></div>`
+    el.innerHTML = (window.Ranks ? `<div class="rkbar"><button class="btn gold" id="arcRanks">🏆 ${esc(window.Ranks.t('title'))}</button></div>` : '') + `<div class="arcl"><h3>🎮 ${u('title')}</h3><p class="dsubt">${u('sub')}</p><div class="arcgrid">${GAMES.filter(g => !g.grp).map(tile).join('')}</div></div>`
       + (kids.length ? `<div class="arcl kid" id="arcKid"><h3>🪁 ${u('kidTitle')}</h3><p class="dsubt">${u('kidSub')}</p><div class="arcgrid">${kids.map(tile).join('')}</div></div>` : '');
     el.querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { click(); open(b.dataset.g); }; });
+    if ($('#arcRanks')) $('#arcRanks').onclick = () => { click(); const f = GAMES.find(g => g.best); window.Ranks.open(window.Ranks.keyOf(f, f.levels ? '-1' : '')); };
     if (/enfance|tuoitho|childhood/.test(location.hash) && $('#arcKid')) setTimeout(() => { const k = $('#arcKid'); if (k) k.scrollIntoView({ block: 'start' }); }, 60);
   }
 
@@ -628,11 +629,13 @@
       end(win, msg, soft, val, nextLabel) {
         let rec = false;
         if (win && g.best === 'low' && val != null) { const r = recs(), key = g.id + sub(); if (r[key] == null || val < r[key]) { r[key] = val; store.set('mt-arc', r); rec = true; } showBest(); }
+        if (win === true && !g.best && !k.duo()) { const w = store.get('mt-arc-win', {}), key = g.id + sub(); w[key] = (w[key] || 0) + 1; store.set('mt-arc-win', w); }
+        if (window.Ranks) window.Ranks.sync();
         beep(win ? 660 : 160, .25, win ? 'triangle' : 'sawtooth', .06); if (win) k.later(() => beep(990, .3, 'triangle', .05), 160);
         const o = document.createElement('div'); o.className = 'arcover'; overlayOn = true;
         const duoT = k.duo() && win !== null;
-        o.innerHTML = `<div><h3>${duoT ? '🏆 ' + esc(msg || '') : win ? '🎉 ' + u('win') : win === null ? '🤝 ' + u('draw') : '😵 ' + u('lose')}</h3>${duoT ? '' : `<p>${esc(msg || '')}</p>`}${rec ? `<p class="rec">🏆 ${u('newRec')}</p>` : ''}<div class="arcrow">${soft ? `<button class="abtn" data-x="keep">▶</button>` : ''}<button class="abtn gold" data-x="again">${nextLabel || u('again')}</button></div></div>`;
-        o.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; click(); o.remove(); overlayOn = false; if (b.dataset.x === 'again') restart(); };
+        o.innerHTML = `<div><h3>${duoT ? '🏆 ' + esc(msg || '') : win ? '🎉 ' + u('win') : win === null ? '🤝 ' + u('draw') : '😵 ' + u('lose')}</h3>${duoT ? '' : `<p>${esc(msg || '')}</p>`}${rec ? `<p class="rec">🏆 ${u('newRec')}</p>` : ''}<div class="arcrow">${soft ? `<button class="abtn" data-x="keep">▶</button>` : ''}${window.Ranks && !k.duo() ? `<button class="abtn" data-x="rank">🏆</button>` : ''}<button class="abtn gold" data-x="again">${nextLabel || u('again')}</button></div></div>`;
+        o.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; click(); if (b.dataset.x === 'rank') { window.Ranks.open(window.Ranks.keyOf(g, sub())); return; } o.remove(); overlayOn = false; if (b.dataset.x === 'again') restart(); };
         body.appendChild(o);
       },
       dispose() { L.timers.forEach(t => { clearTimeout(t); clearInterval(t); }); cancelAnimationFrame(L.raf); L.offs.forEach(f => f()); L.offs = []; L.keys = []; L.ups = []; L.res = null; },
@@ -648,7 +651,7 @@
     return `<header class="arctop"><button class="abtn" id="arcBack">← ${u('back')}</button><b class="arcname"><span class="ai sm" style="--a:${g.c[0]};--b:${g.c[1]}">${icon(g)}</span>${esc(X(g.name))}</b>
       <span class="arcstat" id="arcStat"></span><span class="arcstat dim" id="arcSide"></span><span class="arcstat gold" id="arcBest"></span>
       <span class="arcsp"></span>${g.duo ? `<span class="arclv arcduo">${[['0', '🤖 ' + u('solo')], ['1', '👥 ' + u('duo')]].map(([v, n]) => `<button class="${+v === +duo ? 'on' : ''}" data-duo="${v}">${n}</button>`).join('')}</span>` : ''}${g.levels && !duo ? `<span class="arclv">${u('lv').map((n, i) => `<button class="${i === lv ? 'on' : ''}" data-lv="${i}">${n}</button>`).join('')}</span>` : ''}
-      <button class="abtn" id="arcNew">↺ ${u('newG')}</button><div class="dlangs">${[['fr', 'FR'], ['en', 'EN'], ['vi', 'VI']].map(([c, n]) => `<button class="lg${c === lang() ? ' on' : ''}" data-l="${c}">${n}</button>`).join('')}</div></header>`;
+      ${window.Ranks ? `<button class="abtn" id="arcRank" title="${esc(window.Ranks.t('title'))}">🏆</button>` : ''}<button class="abtn" id="arcNew">↺ ${u('newG')}</button><div class="dlangs">${[['fr', 'FR'], ['en', 'EN'], ['vi', 'VI']].map(([c, n]) => `<button class="lg${c === lang() ? ' on' : ''}" data-l="${c}">${n}</button>`).join('')}</div></header>`;
   }
 
   function restart() {
@@ -658,6 +661,7 @@
     const body = $('#arcBody'); kit = makeKit(g, body); overlayOn = false;
     $('#arcBack').onclick = () => { click(); close(); };
     $('#arcNew').onclick = () => { click(); restart(); };
+    if ($('#arcRank')) $('#arcRank').onclick = () => { click(); window.Ranks.open(window.Ranks.keyOf(g, g.levels ? '-' + (store.get('mt-arc-lv', {})[g.id] ?? 1) : '')); };
     el.querySelectorAll('[data-lv]').forEach(b => { b.onclick = () => { click(); const m = store.get('mt-arc-lv', {}); m[g.id] = +b.dataset.lv; store.set('mt-arc-lv', m); restart(); }; });
     el.querySelectorAll('[data-duo]').forEach(b => { b.onclick = () => { click(); const m = store.get('mt-arc-duo', {}); m[g.id] = +b.dataset.duo; store.set('mt-arc-duo', m); restart(); }; });
     try { g.init(kit); } catch (e) { body.innerHTML = `<p class="dwarn">${esc(e.message)}</p>`; }
@@ -668,12 +672,14 @@
     $('#menu').hidden = true; ensureEl().hidden = false; document.body.classList.add('arcmode'); window.scrollTo(0, 0); restart();
   }
   function close() {
+    if (window.Ranks) window.Ranks.sync();
     if (kit) kit.dispose(); kit = null; cur = null; const el = ensureEl(); el.hidden = true; el.innerHTML = ''; document.body.classList.remove('arcmode');
     $('#menu').hidden = false; if (window.GameKit) window.GameKit.menu();
   }
 
   document.addEventListener('keydown', e => {
     if (!cur || !kit) return;
+    if (window.Ranks && window.Ranks.isOpen()) return;
     if (e.key === 'Escape') { if (overlayOn) return; close(); return; }
     if (overlayOn || /INPUT|TEXTAREA/.test((e.target.tagName || ''))) return;
     kit._L.keys.forEach(fn => fn(e));
