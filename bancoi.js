@@ -20,7 +20,8 @@
     dbl: T('Double : rejoue !', 'Doubles: roll again!', 'Đổ đôi: gieo tiếp!'), round: T('Tour', 'Round', 'Vòng'),
     richest: T('Fin des {n} tours : le plus riche gagne', 'After {n} rounds the richest wins', 'Hết {n} vòng: ai giàu nhất sẽ thắng'), worth: T('fortune', 'worth', 'tài sản'),
     start: T('Départ', 'Start', 'Xuất phát'), luck: T('Surprise', 'Surprise', 'Bất ngờ'), taxN: T('Taxe', 'Tax', 'Thuế'),
-    rest: T('Halte', 'Rest stop', 'Nghỉ chân'), park: T('Parc', 'Park', 'Công viên'), lostN: T('Égaré', 'Lost', 'Lạc đường')
+    rest: T('Halte', 'Rest stop', 'Nghỉ chân'), speed: T('Vitesse', 'Speed', 'Tốc độ'), sp0: T('Lente', 'Slow', 'Chậm'), sp1: T('Normale', 'Normal', 'Vừa'), sp2: T('Rapide', 'Fast', 'Nhanh'),
+    drawQ: T('Surprise ! Tire une carte', 'Surprise! Draw a card', 'Bất ngờ! Rút một thẻ'), drawBot: T('{x} tire une carte…', '{x} draws a card…', '{x} đang rút thẻ…'), cardOk: T('OK', 'OK', 'Tiếp tục'), park: T('Parc', 'Park', 'Công viên'), lostN: T('Égaré', 'Lost', 'Lạc đường')
   };
   const L = (key, p) => { let s = X(S[key]); if (p) for (const n in p) s = s.split('{' + n + '}').join(p[n]); return s; };
   const SEAT = [['#e8403a', '🔴', T('Rouge', 'Red', 'Đỏ')], ['#2a9a4a', '🟢', T('Vert', 'Green', 'Xanh lá')], ['#f0b020', '🟡', T('Jaune', 'Yellow', 'Vàng')], ['#2a6ad0', '🔵', T('Bleu', 'Blue', 'Xanh dương')]];
@@ -180,17 +181,28 @@
     [T('Excursion à Hà Nội', 'Trip to Hà Nội', 'Đi chơi Hà Nội'), 'go', 23],
     [T('Tu rapportes un porte-monnaie perdu : +50 de récompense', 'You hand in a lost purse: +50 reward', 'Nhặt được ví trả người đánh rơi: thưởng +50'), 'gain', 50],
     [T('Vacances à Đà Lạt', 'Holiday in Đà Lạt', 'Nghỉ hè ở Đà Lạt'), 'go', 7],
+    [T('Lì xì du Tết : +150', 'Tết lucky money: +150', 'Được lì xì Tết: +150'), 'gain', 150],
+    [T('Avance de 3 cases', 'Move forward 3 squares', 'Tiến lên 3 ô'), 'fwd', 3],
+    [T('Tu as oublié tes devoirs : passe un tour', 'You forgot your homework: miss a turn', 'Quên làm bài tập: mất một lượt'), 'skip', 1],
+    [T('Balade dans les ruelles de Hội An', 'A stroll through Hội An', 'Dạo phố cổ Hội An'), 'go', 11],
+    [T('Tu offres le chè à tout le monde : donne 20 à chaque joueur', 'You treat everyone to chè: give 20 to each player', 'Bạn khao cả nhóm ăn chè: trả mỗi người 20'), 'give', 20],
+    [T('Plongée à Phú Quốc', 'Diving in Phú Quốc', 'Lặn biển Phú Quốc'), 'go', 4],
     [T('Tu aides à réparer l’école : chaque maison te coûte 20', 'You help repair the school: 20 for each of your houses', 'Góp tiền sửa trường: mỗi căn nhà của bạn 20'), 'house', 20]
   ];
-  add({ id: 'typhu', grp: 'kid', c: ['#7ad08a', '#e8b02a'], name: T('Cờ tỷ phú', 'Cờ tỷ phú', 'Cờ tỷ phú'), sub: T('le jeu des villes', 'the city game', 'du lịch Việt Nam'),
+  add({ id: 'typhu', grp: 'kid', big: true, c: ['#7ad08a', '#e8b02a'], name: T('Cờ tỷ phú', 'Cờ tỷ phú', 'Cờ tỷ phú'), sub: T('le jeu des villes', 'the city game', 'du lịch Việt Nam'),
     help: T('De 2 à 4 joueurs, chacun commence avec 1500. Lance les deux dés et avance. Sur une ville libre, tu peux l’acheter ; sur une ville d’un autre joueur, tu lui paies un loyer (doublé s’il a les deux villes de la même couleur). En retombant sur ta propre ville, tu peux y construire une maison (jusqu’à 3) : le loyer grimpe. Chaque passage au Départ rapporte 200. Un double permet de rejouer. Surprise : tire une carte ; Égaré : direction la halte et un tour de repos. Qui ne peut plus payer fait faillite. Après 25 tours, le plus riche gagne.',
       'From 2 to 4 players, each starting with 1500. Roll both dice and move. On a free city you may buy it; on another player’s city you pay them rent (doubled if they own both cities of that colour). Landing on your own city again lets you build a house there (up to 3): the rent goes up. Every pass through Start pays 200. Doubles let you roll again. Surprise: draw a card; Lost: off to the rest stop and miss a turn. Whoever cannot pay goes bankrupt. After 25 rounds the richest wins.',
       'Từ 2 đến 4 người, mỗi người có 1500. Gieo hai xúc xắc rồi đi. Gặp thành phố còn trống thì có thể mua; gặp thành phố của người khác thì trả tiền thuê (gấp đôi nếu người đó có cả hai thành phố cùng màu). Quay lại thành phố của mình thì được xây nhà (tối đa 3): tiền thuê tăng lên. Mỗi lần qua ô Xuất phát được 200. Đổ đôi thì gieo tiếp. Bất ngờ: rút một thẻ; Lạc đường: về ô Nghỉ chân và mất một lượt. Ai không trả nổi thì phá sản. Sau 25 vòng, ai giàu nhất sẽ thắng.'),
     icon: '<rect x="4" y="4" width="92" height="92" rx="10" fill="#e8f4d8"/><rect x="24" y="24" width="52" height="52" fill="#c8e8b0"/><g fill="#fffaf0" stroke="#3a6a3a" stroke-width="1.5"><path d="M4 4h20v20H4zM76 4h20v20H76zM4 76h20v20H4zM76 76h20v20H76z"/></g><rect x="24" y="4" width="13" height="5" fill="#e8403a"/><rect x="37" y="4" width="13" height="5" fill="#e8403a"/><rect x="63" y="4" width="13" height="5" fill="#3a5ad0"/><rect x="91" y="24" width="5" height="13" fill="#3ab060"/><rect x="91" y="50" width="5" height="13" fill="#f09030"/><rect x="4" y="37" width="5" height="13" fill="#5ac0ea"/><rect x="50" y="91" width="13" height="5" fill="#e060a0"/><path d="M38 62V44l12-9 12 9v18z" fill="#e8b02a"/><rect x="46" y="51" width="8" height="11" fill="#8a5a2a"/><text x="14" y="18" font-size="11" text-anchor="middle">🏁</text>',
     init(k) {
       const s = seatBar(k, 'typhu', ['h', 'c', 'c', '']), act = [0, 1, 2, 3].filter(i => s[i]);
+      // Vitesse de jeu (déplacements, ordinateur, cartes) : réglable à tout moment, gardée pour la prochaine partie
+      const SPD = [1.8, 1, .45]; let sp = store.get('mt-typhu-speed', 1); if (!SPD[sp]) sp = 1;
+      const W = ms => Math.round(ms * SPD[sp]), sbar = k.add('div', 'kbseat ktpspd');
+      const rsb = () => { sbar.innerHTML = `<span>${esc(L('speed'))}</span>` + ['🐢', '🚶', '🐇'].map((e, j) => `<button data-v="${j}" class="${j === sp ? 'on' : ''}">${e} ${esc(L('sp' + j))}</button>`).join(''); };
+      rsb(); k.on(sbar, 'click', e => { const b = e.target.closest('[data-v]'); if (!b) return; click(); sp = +b.dataset.v; store.set('mt-typhu-speed', sp); rsb(); });
       const P = {}; act.forEach(i => { P[i] = { i, money: 1500, pos: 0, out: false, skip: 0 }; });
-      const own = {}, houses = {}; let turn = act[0], phase = 'roll', over = false, dice = [6, 6], dbl = 0, round = 1, note = '', offer = null;
+      const own = {}, houses = {}; let turn = act[0], phase = 'roll', over = false, deck = [], draw = null, dice = [6, 6], dbl = 0, round = 1, note = '', offer = null;
       const board = k.add('div', 'ktp');
       const pn = i => pname(i, s), alive = () => act.filter(i => !P[i].out);
       const price = q => TP[q][2], hcost = q => price(q) / 2;
@@ -204,6 +216,9 @@
         const human = s[turn] === 'h' && !over;
         let act2 = '';
         if (phase === 'offer' && human && offer) act2 = `<p>${esc(offer.q)}</p><div class="arcrow"><button class="abtn gold" data-o="1">${esc(offer.yes)}</button><button class="abtn" data-o="0">${esc(L('pass'))}</button></div>`;
+        else if (phase === 'card' && draw) act2 = draw.open
+          ? `<div class="ktpcard face"><small>🎁 ${esc(L('luck'))}</small><b>${esc(X(draw.c[0]))}</b></div>${human ? `<button class="abtn gold" data-cok>${esc(L('cardOk'))}</button>` : ''}`
+          : `<div class="ktpdeck${human ? ' can' : ''}">${[0, 1, 2, 3, 4].map(j => `<button class="ktpcard" data-card="${j}" style="--t:${(j - 2) * 7}deg"${human ? '' : ' disabled'}>🎁</button>`).join('')}</div>`;
         else if (phase === 'roll' && human) act2 = `<button class="abtn gold" data-roll>🎲 ${esc(L('roll'))}</button>`;
         h += `<div class="ktpm"><div class="ktpp">${act.map(i => `<div class="${i === turn ? 'on' : ''}${P[i].out ? ' out' : ''}" style="--k:${SEAT[i][0]}"><b>${SEAT[i][1]}${s[i] === 'c' ? '🤖' : ''}</b>💰${P[i].money}</div>`).join('')}</div>
           <div class="ktpd">${dice.map(die).join('')}</div><p class="ktpn">${esc(note)}</p>${act2}</div>`;
@@ -214,38 +229,46 @@
         if (p.money < 0) { p.out = true; p.money = 0; k.toast(L('broke', { x: pn(p.i) })); beep(140, .4, 'sawtooth', .05); } };
       const pay = (p, n) => { p.money -= n; sellOff(p); };
       const transfer = (a, b, n) => { a.money -= n; b.money += n; sellOff(a); };
-      const walk = (p, n, done) => { if (!n) return done(); p.pos = (p.pos + 1) % 24; if (!p.pos) { p.money += 200; k.toast(L('passStart')); beep(880, .08, 'triangle', .04); } else beep(480, .02, 'square', .015); render(); k.later(() => walk(p, n - 1, done), 140); };
+      const walk = (p, n, done) => { if (!n) return done(); p.pos = (p.pos + 1) % 24; if (!p.pos) { p.money += 200; k.toast(L('passStart')); beep(880, .08, 'triangle', .04); } else beep(480, .02, 'square', .015); render(); k.later(() => walk(p, n - 1, done), W(140)); };
       const endTurn = () => { if (over) return; const al = alive();
         if (al.length < 2) return finish(al[0]);
-        const p = P[turn]; if (dbl && !p.out && !p.skip && dbl < 3) { say(L('dbl')); phase = 'roll'; render(); if (s[turn] === 'c') k.later(doRoll, 900); return; }
+        const p = P[turn]; if (dbl && !p.out && !p.skip && dbl < 3) { say(L('dbl')); phase = 'roll'; render(); if (s[turn] === 'c') k.later(doRoll, W(900)); return; }
         dbl = 0; let idx = act.indexOf(turn);
         for (let g = 0; g < 8; g++) { const ni = (idx + 1) % act.length; if (ni <= idx) round++; idx = ni; const q = P[act[idx]]; if (q.out) continue; if (q.skip) { q.skip--; say(L('skipT', { x: pn(q.i) })); continue; } break; }
         if (round > ROUNDS) return finish(alive().sort((a, b) => worth(b) - worth(a))[0], true);
-        turn = act[idx]; phase = 'roll'; render(); if (s[turn] === 'c') k.later(doRoll, 900); };
-      const finish = (w, rich) => { over = true; phase = 'over'; render(); k.later(() => finishM(k, s, w, `${u('winsP', { x: pn(w) })}${rich ? ' · ' + L('worth') + ' ' + worth(w) : ''}`), 600); };
+        turn = act[idx]; phase = 'roll'; render(); if (s[turn] === 'c') k.later(doRoll, W(900)); };
+      const finish = (w, rich) => { over = true; phase = 'over'; render(); k.later(() => finishM(k, s, w, `${u('winsP', { x: pn(w) })}${rich ? ' · ' + L('worth') + ' ' + worth(w) : ''}`), W(600)); };
       const ask = (kind, p, q) => { const n = kind === 'buy' ? price(q) : hcost(q), city = TP[q][0];
         const doIt = () => { if (kind === 'buy') { own[q] = p.i; say(L('bought', { x: pn(p.i), y: city })); } else { houses[q] = (houses[q] || 0) + 1; say(L('built', { x: pn(p.i), y: city })); } p.money -= n; [660, 880].forEach((f, j) => k.later(() => beep(f, .07, 'triangle', .04), j * 80)); };
-        if (s[p.i] === 'c') { const keep = kind === 'buy' ? 120 + rnd(120) : 300; if (p.money - n >= keep) doIt(); render(); return k.later(endTurn, 800); }
+        if (s[p.i] === 'c') { const keep = kind === 'buy' ? 120 + rnd(120) : 300; if (p.money - n >= keep) doIt(); render(); return k.later(endTurn, W(800)); }
         offer = { q: L(kind === 'buy' ? 'buyQ' : 'buildQ', { x: city, n }), yes: L(kind) + ' ' + n, go: yes => { offer = null; if (yes) doIt(); render(); endTurn(); } }; phase = 'offer'; render(); };
       const land = p => { const q = p.pos, sq = TP[q];
         if (sq.length === 3) { const o = own[q];
           if (o == null) return p.money >= price(q) ? ask('buy', p, q) : endTurn();
           if (o === p.i) return (houses[q] || 0) < 3 && p.money >= hcost(q) ? ask('build', p, q) : endTurn();
-          const r = rent(q); transfer(p, P[o], r); say(L('paid', { x: pn(p.i), n: r, y: pn(o) })); beep(300, .1, 'triangle', .04); render(); return k.later(endTurn, 700); }
-        if (sq[0] === 'tax') { pay(p, 100); say(L('tax')); render(); return k.later(endTurn, 700); }
-        if (sq[0] === 'lost') { say(L('lost')); dbl = 0; p.skip = 1; k.later(() => { p.pos = 6; render(); k.later(endTurn, 500); }, 500); return; }
-        if (sq[0] === 'luck') { const c = CARDS[rnd(CARDS.length)]; say('🎁 ' + X(c[0])); render(); beep(990, .1, 'triangle', .05);
-          return k.later(() => { const [, kind, n] = c;
-            if (kind === 'gain') { if (n > 0) p.money += n; else pay(p, -n); render(); return k.later(endTurn, 600); }
-            if (kind === 'bday') { act.forEach(i => { if (i !== p.i && !P[i].out) transfer(P[i], p, n); }); render(); return k.later(endTurn, 600); }
-            if (kind === 'house') { pay(p, n * Object.keys(own).filter(z => own[z] === p.i).reduce((a, z) => a + (houses[z] || 0), 0)); render(); return k.later(endTurn, 600); }
-            if (kind === 'back') { p.pos = (p.pos + 24 - n) % 24; render(); return k.later(() => land(p), 400); }
-            walk(p, (n - p.pos + 24) % 24, () => land(p)); }, 1300); }
-        render(); k.later(endTurn, 400); };
+          const r = rent(q); transfer(p, P[o], r); say(L('paid', { x: pn(p.i), n: r, y: pn(o) })); beep(300, .1, 'triangle', .04); render(); return k.later(endTurn, W(700)); }
+        if (sq[0] === 'tax') { pay(p, 100); say(L('tax')); render(); return k.later(endTurn, W(700)); }
+        if (sq[0] === 'lost') { say(L('lost')); dbl = 0; p.skip = 1; k.later(() => { p.pos = 6; render(); k.later(endTurn, W(500)); }, W(500)); return; }
+        if (sq[0] === 'luck') { if (!deck.length) deck = shuffle(CARDS.map((_, j) => j));
+          draw = { c: CARDS[deck.pop()], open: false, pick: -1 }; phase = 'card'; say(s[p.i] === 'c' ? L('drawBot', { x: pn(p.i) }) : L('drawQ')); render(); beep(990, .1, 'triangle', .05);
+          if (s[p.i] === 'c') k.later(() => reveal(rnd(5)), W(900)); return; }
+        render(); k.later(endTurn, W(400)); };
+      // Retourne la carte choisie ; l'enfant lit la carte puis appuie sur OK, l'ordinateur continue seul
+      const reveal = j => { if (!draw || draw.open) return; draw.open = true; draw.pick = j; say(''); render(); [880, 1175].forEach((f, n) => k.later(() => beep(f, .08, 'triangle', .05), n * 90));
+        if (s[turn] === 'c') k.later(useCard, W(1800)); };
+      const useCard = () => { if (!draw || !draw.open) return; const p = P[turn], [txt, kind, n] = draw.c; draw = null; phase = 'anim'; say('🎁 ' + X(txt)); render();
+        if (kind === 'gain') { if (n > 0) p.money += n; else pay(p, -n); render(); return k.later(endTurn, W(600)); }
+        if (kind === 'bday') { act.forEach(i => { if (i !== p.i && !P[i].out) transfer(P[i], p, n); }); render(); return k.later(endTurn, W(600)); }
+        if (kind === 'give') { act.forEach(i => { if (i !== p.i && !P[i].out && !p.out) transfer(p, P[i], n); }); render(); return k.later(endTurn, W(600)); }
+        if (kind === 'house') { pay(p, n * Object.keys(own).filter(z => own[z] === p.i).reduce((a, z) => a + (houses[z] || 0), 0)); render(); return k.later(endTurn, W(600)); }
+        if (kind === 'skip') { p.skip = 1; dbl = 0; render(); return k.later(endTurn, W(600)); }
+        if (kind === 'back') { p.pos = (p.pos + 24 - n) % 24; render(); return k.later(() => land(p), W(400)); }
+        if (kind === 'fwd') return walk(p, n, () => land(p));
+        walk(p, (n - p.pos + 24) % 24, () => land(p)); };
       const doRoll = () => { if (phase !== 'roll' || over) return; phase = 'anim'; note = ''; render(); const p = P[turn];
         rollAnim(k, board.querySelector('.ktpd'), 2, v => { dice = v; dbl = v[0] === v[1] ? dbl + 1 : 0; walk(p, v[0] + v[1], () => land(p)); }); };
-      k.on(board, 'click', e => { if (s[turn] !== 'h' || over) return; if (e.target.closest('[data-roll]')) { click(); doRoll(); return; } const o = e.target.closest('[data-o]'); if (o && phase === 'offer' && offer) { click(); offer.go(o.dataset.o === '1'); } });
-      render(); if (s[turn] === 'c') k.later(doRoll, 900);
+      k.on(board, 'click', e => { if (s[turn] !== 'h' || over) return; if (e.target.closest('[data-roll]')) { click(); doRoll(); return; } const cd = e.target.closest('[data-card]'); if (cd && phase === 'card') { click(); reveal(+cd.dataset.card); return; } if (e.target.closest('[data-cok]')) { click(); useCard(); return; } const o = e.target.closest('[data-o]'); if (o && phase === 'offer' && offer) { click(); offer.go(o.dataset.o === '1'); } });
+      render(); if (s[turn] === 'c') k.later(doRoll, W(900));
     } });
   // ================= Bầu cua cá cọp =================
   // Pour les enfants : on mise des bonbons, pas d'argent. La banque (nhà cái) est l'ordinateur et ne s'épuise jamais.

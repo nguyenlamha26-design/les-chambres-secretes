@@ -1299,8 +1299,9 @@ button.seal[data-f]{animation:sealpulse 2s infinite}@keyframes sealpulse{50%{box
 .kcndie:disabled{cursor:default;opacity:.85}
 .kcndie.kcnpulse{animation:kcnp .7s infinite alternate}
 @keyframes kcnp{to{transform:scale(1.1) rotate(6deg)}}
-.ktp{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,auto);gap:2px;width:min(100%,520px);margin:0 auto;padding:3px;background:#3a6a3a;border-radius:12px;box-shadow:0 6px 20px #0006}
-.ktpc{position:relative;aspect-ratio:1;background:#fffaf0;color:#2a2030;border-radius:4px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:clamp(7px,2.1vw,11px);line-height:1.05;padding:1px}
+.arcbody.big{max-width:min(960px,100%)}
+.ktp{container-type:inline-size;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,auto);gap:clamp(2px,.5cqi,4px);width:min(100%,920px,max(520px,calc(100dvh - 130px)));margin:0 auto;padding:3px;background:#3a6a3a;border-radius:12px;box-shadow:0 6px 20px #0006}
+.ktpc{position:relative;aspect-ratio:1;background:#fffaf0;color:#2a2030;border-radius:4px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:clamp(7px,1.8cqi,16px);line-height:1.1;padding:1px}
 .ktpc i{position:absolute;top:0;left:0;right:0;height:18%}
 .ktpc b{font-weight:700;margin-top:12%}
 .ktpc em{font-style:normal;font-size:.95em;opacity:.8}
@@ -1309,15 +1310,21 @@ button.seal[data-f]{animation:sealpulse 2s infinite}@keyframes sealpulse{50%{box
 .ktpc[data-own]{box-shadow:inset 0 0 0 3px var(--o)}
 .ktpc[data-own] em{color:var(--o);opacity:1}
 .ktpc span{position:absolute;bottom:2px;left:0;right:0;display:flex;justify-content:center;gap:1px}
-.ktpc span s{width:28%;max-width:12px;aspect-ratio:1;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 2px #0008}
+.ktpc span s{width:28%;max-width:clamp(10px,2.7cqi,22px);aspect-ratio:1;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 2px #0008}
 .ktpm{grid-area:2/2/7/7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;background:#c8e8b0;color:#2a2030;border-radius:6px;text-align:center}
-.ktpp{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;font-size:12px}
+.ktpp{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;font-size:clamp(11px,2.1cqi,18px)}
 .ktpp div{background:#fff8;border-radius:8px;padding:2px 4px;border:2px solid transparent;white-space:nowrap}
 .ktpp div.on{border-color:var(--k);background:#fff}
 .ktpp div.out{opacity:.4;text-decoration:line-through}
-.ktpd{display:flex;gap:6px}.ktpd svg{width:36px;height:36px}
-.ktpn{margin:0;font-size:12px;min-height:1.2em}
-.ktpm p{margin:0;font-size:12px}
+.ktpd{display:flex;gap:6px}.ktpd svg{width:clamp(32px,8cqi,66px);height:clamp(32px,8cqi,66px)}
+.ktpn{margin:0;font-size:clamp(12px,2.2cqi,19px);min-height:1.2em}
+.ktpm p{margin:0;font-size:clamp(12px,2.2cqi,19px)}.ktpm .abtn{font-size:clamp(13px,2.3cqi,19px)}
+.ktpdeck{display:flex;justify-content:center;padding:6px 0}.ktpcard{width:clamp(40px,9cqi,84px);aspect-ratio:2/3;margin:0 -5px;border-radius:9px;border:2px solid #fff;background:repeating-linear-gradient(45deg,#e8403a 0 6px,#c8302a 6px 12px);box-shadow:0 3px 8px #0006;font-size:clamp(15px,3.2cqi,30px);color:#fff;transform:rotate(var(--t));transition:transform .15s;cursor:default;padding:0}
+.ktpcard:disabled{opacity:1}.ktpdeck.can .ktpcard{cursor:pointer}.ktpdeck.can .ktpcard:hover{transform:rotate(var(--t)) translateY(-12px)}
+.ktpcard.face{width:min(92%,clamp(160px,44cqi,340px));aspect-ratio:auto;margin:0;background:#fffaf0;color:#2a2030;border:3px solid #e8b02a;padding:12px;display:flex;flex-direction:column;gap:6px;transform:none;animation:ktpflip .5s ease-out}
+.ktpcard.face small{color:#c8302a;font-weight:800;font-size:clamp(11px,2cqi,15px)}.ktpcard.face b{font-size:clamp(14px,2.8cqi,22px);line-height:1.3}
+@keyframes ktpflip{from{transform:rotateY(90deg) scale(.7)}to{transform:none}}
+.ktpspd button{width:auto;height:32px;border-radius:999px;padding:0 12px;border:2px solid #fff5;background:none;font-size:13px}.ktpspd button.on{background:#ffd27a33;border-color:#ffd27a}
 .ktpm .abtn{color:#2a2030;border-color:#2a203055;background:#fff8}.ktpm .abtn.gold{color:#2a1a00}
 
 /* Tô tượng, Tranh cát, Làm gốm */

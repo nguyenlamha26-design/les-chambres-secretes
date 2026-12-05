@@ -79,7 +79,7 @@ Sous la grille des classiques, une seconde section reprend les jeux de cour d’
 - **Làm gốm** — modeler l’argile sur le tour, la cuire au four, puis l’émailler (uni, points, vagues)
 - **Tranh cát** — saupoudrer de sable coloré (et de paillettes) les zones d’un tableau : mare aux lotus, papillon, maison, voilier, montagnes, aquarium, vase de fleurs
 - **Cờ gánh** — le jeu de plateau traditionnel : « gánh » (arriver entre deux pions adverses pour les prendre) et « vây » (encercler), contre l’ordinateur ou à deux
-- **Cờ tỷ phú** — le jeu des villes : acheter Hội An, Huế, Hà Nội… percevoir les loyers, construire des maisons, piocher des cartes Surprise ; le plus riche après 25 tours gagne
+- **Cờ tỷ phú** — le jeu des villes : acheter Hội An, Huế, Hà Nội… percevoir les loyers, construire des maisons, piocher soi-même une carte Surprise parmi cinq (16 cartes), régler la vitesse (lente, normale, rapide) ; grand plateau ; le plus riche après 25 tours gagne
 - **Cá ngựa** — les petits chevaux à la vietnamienne : sortir sur un 6, « đá » les chevaux adverses, monter les marches de l’écurie (3, 4, 5, 6)
 - **Cờ rắn leo thang** — serpents et échelles, de 1 à 100
 - **Bầu cua cá cọp** — le jeu du Tết, joué avec des bonbons : miser sur nai, bầu, gà, cá, cua, tôm, secouer le bol, l’ouvrir
