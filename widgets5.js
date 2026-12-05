@@ -9,24 +9,24 @@
   const T = (fr, en, vi) => ({ fr, en, vi });
 
   const UI = {
-    fr: { target: 'Couleur demandée', yours: 'Ton mélange', drops: 'gouttes', mixH: 'Il faut {n} goutte(s) de {x} (dans la recette la plus simple).', rushH: 'Déplace ce bloc : {x}.', abVal: 'Valeur : {v}', abH: 'Le nombre à former est {x}.',
+    fr: { mixTarget: 'Couleur demandée', yours: 'Ton mélange', drops: 'gouttes', mixH: 'Il faut {n} goutte(s) de {x} (dans la recette la plus simple).', rushH: 'Déplace ce bloc : {x}.', abVal: 'Valeur : {v}', abH: 'Le nombre à former est {x}.',
       zodRef: 'Repère : {y} était l’année du {a}. Le cycle dure 12 ans.', zodQ: 'Quel animal pour quelqu’un né en {y}, après le Tết ?', zodH: 'Réponse : {x}.', round: 'Question {n} / {m}', symH: 'La case qui clignote est fausse.',
       tap: '🥁 Frappe !', rhyListen: '▶ Écouter le rythme', rhyH: 'Le rythme est : {x} (• court, — long).', rhyBad: 'Ce n’est pas le bon rythme…',
-      schQ: 'À quelle heure (HH:MM) le train arrivera-t-il à {t} ?', schH: 'Heure prévue à {t} : {x}, puis ajoute le retard.', station: 'Gare', time: 'Heure',
+      schQ: 'À quelle heure (HH:MM) le train arrivera-t-il à {t} ?', schH: 'Heure prévue à {t} : {x}, puis ajoute le retard.', station: 'Gare', clkTime: 'Heure',
       trackA: 'Arrivée', siding: 'Voie de garage', trackB: 'Départ', wanted: 'Ordre demandé', mAB: 'Arrivée → Départ', mAS: 'Arrivée → Garage', mSB: 'Garage → Départ', shuntBad: 'Mauvais wagon ! On recommence la manœuvre.', shuntH: 'Prochaine manœuvre : {x}.',
       rotate: '⟳ Tourner', packH: 'Commence par la plus grande valise, dans un coin.', valveH: 'La vanne {x} doit être tournée {n} fois.', gauge: 'Jauge', valve: 'Vanne', goalV: 'objectif',
       fpRound: 'Empreinte {n} / {m}', fpH: 'C’est l’empreinte n° {x}.', wsFound: 'Mots trouvés : {n} / {m}', wsH: 'Cherche le mot {x}.', clozeH: 'Le premier trou est : {x}.', blank: '_____' },
-    en: { target: 'Requested colour', yours: 'Your mix', drops: 'drops', mixH: 'You need {n} drop(s) of {x} (in the simplest recipe).', rushH: 'Move this block: {x}.', abVal: 'Value: {v}', abH: 'The number to make is {x}.',
+    en: { mixTarget: 'Requested colour', yours: 'Your mix', drops: 'drops', mixH: 'You need {n} drop(s) of {x} (in the simplest recipe).', rushH: 'Move this block: {x}.', abVal: 'Value: {v}', abH: 'The number to make is {x}.',
       zodRef: 'Reference: {y} was the year of the {a}. The cycle lasts 12 years.', zodQ: 'Which animal for someone born in {y}, after Tết?', zodH: 'Answer: {x}.', round: 'Question {n} / {m}', symH: 'The blinking square is wrong.',
       tap: '🥁 Strike!', rhyListen: '▶ Listen to the rhythm', rhyH: 'The rhythm is: {x} (• short, — long).', rhyBad: 'That is not the right rhythm…',
-      schQ: 'At what time (HH:MM) will the train reach {t}?', schH: 'Scheduled time at {t}: {x}, then add the delay.', station: 'Station', time: 'Time',
+      schQ: 'At what time (HH:MM) will the train reach {t}?', schH: 'Scheduled time at {t}: {x}, then add the delay.', station: 'Station', clkTime: 'Time',
       trackA: 'Arrivals', siding: 'Siding', trackB: 'Departures', wanted: 'Requested order', mAB: 'Arrivals → Departures', mAS: 'Arrivals → Siding', mSB: 'Siding → Departures', shuntBad: 'Wrong wagon! Start the shunting again.', shuntH: 'Next move: {x}.',
       rotate: '⟳ Rotate', packH: 'Start with the biggest suitcase, in a corner.', valveH: 'Valve {x} must be turned {n} time(s).', gauge: 'Gauge', valve: 'Valve', goalV: 'target',
       fpRound: 'Fingerprint {n} / {m}', fpH: 'It is fingerprint no. {x}.', wsFound: 'Words found: {n} / {m}', wsH: 'Look for the word {x}.', clozeH: 'The first gap is: {x}.', blank: '_____' },
-    vi: { target: 'Màu cần pha', yours: 'Màu của bạn', drops: 'giọt', mixH: 'Cần {n} giọt {x} (theo công thức đơn giản nhất).', rushH: 'Hãy di chuyển khối này: {x}.', abVal: 'Giá trị: {v}', abH: 'Số cần tạo là {x}.',
+    vi: { mixTarget: 'Màu cần pha', yours: 'Màu của bạn', drops: 'giọt', mixH: 'Cần {n} giọt {x} (theo công thức đơn giản nhất).', rushH: 'Hãy di chuyển khối này: {x}.', abVal: 'Giá trị: {v}', abH: 'Số cần tạo là {x}.',
       zodRef: 'Mốc: năm {y} là năm {a}. Một vòng con giáp kéo dài 12 năm.', zodQ: 'Người sinh năm {y}, sau Tết, tuổi con gì?', zodH: 'Đáp án: {x}.', round: 'Câu {n} / {m}', symH: 'Ô đang nhấp nháy bị sai.',
       tap: '🥁 Đánh!', rhyListen: '▶ Nghe nhịp trống', rhyH: 'Nhịp trống là: {x} (• ngắn, — dài).', rhyBad: 'Chưa đúng nhịp rồi…',
-      schQ: 'Tàu sẽ đến {t} lúc mấy giờ (HH:MM)?', schH: 'Giờ dự kiến ở {t}: {x}, rồi cộng thêm thời gian trễ.', station: 'Ga', time: 'Giờ',
+      schQ: 'Tàu sẽ đến {t} lúc mấy giờ (HH:MM)?', schH: 'Giờ dự kiến ở {t}: {x}, rồi cộng thêm thời gian trễ.', station: 'Ga', clkTime: 'Giờ',
       trackA: 'Đường đến', siding: 'Đường tránh', trackB: 'Đường đi', wanted: 'Thứ tự yêu cầu', mAB: 'Đường đến → Đường đi', mAS: 'Đường đến → Đường tránh', mSB: 'Đường tránh → Đường đi', shuntBad: 'Sai toa rồi! Làm lại từ đầu.', shuntH: 'Bước tiếp theo: {x}.',
       rotate: '⟳ Xoay', packH: 'Bắt đầu với chiếc vali lớn nhất, đặt vào một góc.', valveH: 'Van {x} phải được vặn {n} lần.', gauge: 'Đồng hồ', valve: 'Van', goalV: 'mục tiêu',
       fpRound: 'Dấu vân tay {n} / {m}', fpH: 'Đó là dấu vân tay số {x}.', wsFound: 'Từ đã tìm: {n} / {m}', wsH: 'Hãy tìm từ {x}.', clozeH: 'Ô trống đầu tiên là: {x}.', blank: '_____' }
@@ -96,7 +96,7 @@
     },
     same(a, b) { const sa = a.reduce((x, y) => x + y, 0), sb = b.reduce((x, y) => x + y, 0); return sa > 0 && a.every((v, i) => v * sb === b[i] * sa); },
     render(p) {
-      box().innerHTML = `<div class="swatches"><div><span style="background:${mixRGB(p.keys, p.rec)}"></span><small>${tr('target')}</small></div><div><span style="background:${mixRGB(p.keys, p.cnt)}"></span><small>${tr('yours')}</small></div></div>
+      box().innerHTML = `<div class="swatches"><div><span style="background:${mixRGB(p.keys, p.rec)}"></span><small>${tr('mixTarget')}</small></div><div><span style="background:${mixRGB(p.keys, p.cnt)}"></span><small>${tr('yours')}</small></div></div>
         <div class="dyes">${p.keys.map((k, i) => `<div class="dye"><i style="background:rgb(${DYES[k]})"></i><b>${esc(X(DYEN[k]))}</b><div><button class="btn" data-i="${i}" data-d="-1">−</button><em>${p.cnt[i]}</em><button class="btn" data-i="${i}" data-d="1">+</button></div></div>`).join('')}</div>
         <div class="row"><button class="btn" id="rs">↺ ${tr('reset')}</button><button class="btn gold" id="ok">${tr('check')}</button></div>`;
       box().querySelectorAll('.dye .btn').forEach(b => { b.onclick = () => { const i = +b.dataset.i; p.cnt[i] = Math.max(0, Math.min(9, p.cnt[i] + +b.dataset.d)); K.beep(300 + i * 80, .05, 'sine', .06); W.mix.render(p); }; });
@@ -254,7 +254,7 @@
       return base + grow;
     },
     render(p) {
-      box().innerHTML = `<table class="sched"><tr><th>${tr('station')}</th><th>${tr('time')}</th></tr>${p.rows.map(([s, t]) => `<tr><td>${s}</td><td>${hm(t)}</td></tr>`).join('')}</table>
+      box().innerHTML = `<table class="sched"><tr><th>${tr('station')}</th><th>${tr('clkTime')}</th></tr>${p.rows.map(([s, t]) => `<tr><td>${s}</td><td>${hm(t)}</td></tr>`).join('')}</table>
         <p class="goal">${esc(W.schedule.question(p))}</p><p class="goal">${tr('schQ', { t: STN[p.ti] })}</p>` + K.inputRow();
       K.bindInput(v => { const d = String(v).replace(/\D/g, ''); return d.length >= 3 && d.padStart(4, '0') === hm(p.ans).replace(':', ''); }, p);
     },

@@ -12,17 +12,17 @@
     fr: { diffFound: 'Différences trouvées : {n} / {m}', pairsHead: '{a} ↔ {b}', ringTarget: 'Position à obtenir', ringH: 'Tourne l’anneau {n} vers la {d}.', left: 'gauche', right: 'droite',
       countH: 'La réponse est entre {a} et {b}.', oddRound: 'Manche {n} / {m}', hanoiMoves: 'Coups : {n}', hanoiMax: 'Coups : {n} / {m}', hanoiOver: 'Trop de coups ! Les disques reprennent leur place.', hanoiH: 'Déplace le disque du pilier {a} vers le pilier {b}.',
       magicSum: 'Chaque ligne, colonne et diagonale doit faire {s}.', strokeLeft: 'Cases restantes : {n}', strokeH: 'La case surlignée est la suivante sur un bon chemin (reviens en arrière si besoin).', shadowRound: 'Pièce {n} / {m}', shadowH: 'C’est la pièce n° {x}.',
-      cheap: 'Du moins cher ➜ au plus cher', sortH: 'Le moins cher est : {x}.', dialRec: 'Arrêts enregistrés', dialH: 'Première étape : {x}.', dialR: 'droite', dialL: 'gauche', open: 'Ouvrir',
+      cheap: 'Du moins cher ➜ au plus cher', sortH: 'Le moins cher est : {x}.', dialRec: 'Arrêts enregistrés', dialH: 'Première étape : {x}.', dialR: 'droite', dialL: 'gauche', opn: 'Ouvrir',
       chessMoves: 'Coups : {n} / {m}', chessOver: 'Trop de coups : le cavalier revient au départ.', chessH: 'Saute sur la case surlignée.', seriesH: 'Indice : {x}', missed: 'Raté !', sudokuH: 'Une case vient d’être remplie pour toi.', magicH: 'Une pierre vient d’être posée pour toi.' },
     en: { diffFound: 'Differences found: {n} / {m}', pairsHead: '{a} ↔ {b}', ringTarget: 'Position to reach', ringH: 'Turn ring {n} to the {d}.', left: 'left', right: 'right',
       countH: 'The answer is between {a} and {b}.', oddRound: 'Round {n} / {m}', hanoiMoves: 'Moves: {n}', hanoiMax: 'Moves: {n} / {m}', hanoiOver: 'Too many moves! The discs go back to the start.', hanoiH: 'Move the disc from pillar {a} to pillar {b}.',
       magicSum: 'Every row, column and diagonal must add up to {s}.', strokeLeft: 'Squares left: {n}', strokeH: 'The highlighted square is next on a good path (go back if needed).', shadowRound: 'Piece {n} / {m}', shadowH: 'It is piece no. {x}.',
-      cheap: 'Cheapest ➜ most expensive', sortH: 'The cheapest is: {x}.', dialRec: 'Recorded stops', dialH: 'First step: {x}.', dialR: 'right', dialL: 'left', open: 'Open',
+      cheap: 'Cheapest ➜ most expensive', sortH: 'The cheapest is: {x}.', dialRec: 'Recorded stops', dialH: 'First step: {x}.', dialR: 'right', dialL: 'left', opn: 'Open',
       chessMoves: 'Moves: {n} / {m}', chessOver: 'Too many moves: the knight goes back to the start.', chessH: 'Jump to the highlighted square.', seriesH: 'Hint: {x}', missed: 'Missed!', sudokuH: 'A square has just been filled in for you.', magicH: 'A stone has just been placed for you.' },
     vi: { diffFound: 'Đã tìm thấy: {n} / {m} điểm khác', pairsHead: '{a} ↔ {b}', ringTarget: 'Vị trí cần đạt', ringH: 'Xoay vòng {n} sang {d}.', left: 'trái', right: 'phải',
       countH: 'Đáp án nằm trong khoảng {a} đến {b}.', oddRound: 'Lượt {n} / {m}', hanoiMoves: 'Số bước: {n}', hanoiMax: 'Số bước: {n} / {m}', hanoiOver: 'Quá nhiều bước! Các đĩa trở về chỗ cũ.', hanoiH: 'Chuyển đĩa từ cột {a} sang cột {b}.',
       magicSum: 'Mỗi hàng, cột và đường chéo phải có tổng bằng {s}.', strokeLeft: 'Ô còn lại: {n}', strokeH: 'Ô được tô sáng là ô tiếp theo trên một đường đi đúng (lùi lại nếu cần).', shadowRound: 'Mảnh {n} / {m}', shadowH: 'Đó là mảnh số {x}.',
-      cheap: 'Rẻ nhất ➜ đắt nhất', sortH: 'Món rẻ nhất là: {x}.', dialRec: 'Các điểm dừng đã ghi', dialH: 'Bước đầu tiên: {x}.', dialR: 'phải', dialL: 'trái', open: 'Mở',
+      cheap: 'Rẻ nhất ➜ đắt nhất', sortH: 'Món rẻ nhất là: {x}.', dialRec: 'Các điểm dừng đã ghi', dialH: 'Bước đầu tiên: {x}.', dialR: 'phải', dialL: 'trái', opn: 'Mở',
       chessMoves: 'Số nước: {n} / {m}', chessOver: 'Quá nhiều nước: quân mã trở về chỗ xuất phát.', chessH: 'Nhảy đến ô được tô sáng.', seriesH: 'Gợi ý: {x}', missed: 'Trượt rồi!', sudokuH: 'Một ô vừa được điền giúp bạn.', magicH: 'Một hòn đá vừa được đặt giúp bạn.' }
   };
   const PZ = {
@@ -391,7 +391,7 @@
         <div class="dnum">${p.pos}</div></div>
         <div class="row"><button class="btn" data-d="-1" data-k="5">⟲ 5</button><button class="btn" data-d="-1" data-k="1">⟲ 1</button><button class="btn" data-d="1" data-k="1">1 ⟳</button><button class="btn" data-d="1" data-k="5">5 ⟳</button></div>
         ${lvl() === 0 ? `<p class="cnt">${tr('dialRec')} : ${p.stops.map(([d, v]) => nm(d) + v).join(' · ') || '—'}</p>` : ''}
-        <div class="row"><button class="btn" id="rs">↺ ${tr('reset')}</button><button class="btn gold" id="ok">${tr('open')}</button></div>`;
+        <div class="row"><button class="btn" id="rs">↺ ${tr('reset')}</button><button class="btn gold" id="ok">${tr('opn')}</button></div>`;
       box().querySelectorAll('[data-d]').forEach(b => { b.onclick = () => W.dial.move(p, +b.dataset.d, +b.dataset.k); });
       $('#rs').onclick = () => { W.dial.init(p); W.dial.render(p); };
       $('#ok').onclick = () => {

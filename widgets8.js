@@ -23,7 +23,7 @@
       pkQ: 'Qui remporte la main ?', pkRank: 'Du plus faible au plus fort :', pkH: 'La main gagnante est : {x}.',
       roPlay: '▶ Écouter la ligne', roQ: 'Un ancien téléphone à cadran : chaque chiffre fait autant de déclics que sa valeur (0 = 10 déclics). Quel numéro a été composé ?', roH: 'Le premier chiffre est {x}.',
       skQ: 'Partage le quartier en rectangles. Chaque rectangle contient un seul nombre, égal à son nombre de cases. Clique sur deux coins opposés pour tracer un rectangle ; clique dans un rectangle pour l’effacer.', skBad: 'Le partage n’est pas bon : un rectangle a zéro ou plusieurs nombres, ou une mauvaise taille.', skFull: 'Couvre toutes les cases avant de valider.', skH: 'Le rectangle du {n} en haut à gauche fait {w} × {h}.',
-      knQ: 'Le camion supporte {c} kg. Charge la marchandise la plus précieuse possible.', knTot: 'Poids : {w} / {c} kg · Valeur : {v} $', knGo: '🚚 Charger le camion', knOver: 'Trop lourd : les essieux craquent !', knLow: 'Le camion part… mais on pouvait emporter plus de valeur.', knH: 'La meilleure cargaison vaut {v} $.',
+      kpQ: 'Le camion supporte {c} kg. Charge la marchandise la plus précieuse possible.', kpTot: 'Poids : {w} / {c} kg · Valeur : {v} $', kpGo: '🚚 Charger le camion', kpOver: 'Trop lourd : les essieux craquent !', kpLow: 'Le camion part… mais on pouvait emporter plus de valeur.', kpH: 'La meilleure cargaison vaut {v} $.',
       syQ: 'Des deux premières phrases, quelles conclusions découlent forcément ?', syRound: 'Raisonnement {n} / {m}', syY: '✓ découle', syN: '✗ ne découle pas', syU: '❔', syAll: 'Juge chaque conclusion.', syH: 'Une conclusion correcte : « {x} »',
       syAll2: 'Tous les {x} sont {y}.', syNo: 'Aucun {xs} n’est {ys}.', sySome: 'Certains {x} sont {y}.', syNot: 'Certains {x} ne sont pas {y}.',
       euRound: 'Solide {n} / {m}', euV: 'sommets', euE: 'arêtes', euF: 'faces', euQ: '{s} : {a}. Combien de {x} ?', euH: 'Sommets − arêtes + faces = 2.', euAnon: 'Un solide convexe',
@@ -45,7 +45,7 @@
       pkQ: 'Who wins the hand?', pkRank: 'From weakest to strongest:', pkH: 'The winning hand is: {x}.',
       roPlay: '▶ Listen to the line', roQ: 'An old rotary phone: each digit makes as many clicks as its value (0 = 10 clicks). Which number was dialled?', roH: 'The first digit is {x}.',
       skQ: 'Split the district into rectangles. Each rectangle contains exactly one number, equal to its number of squares. Click two opposite corners to draw a rectangle; click inside one to erase it.', skBad: 'Not a valid split: a rectangle has no number, several numbers or the wrong size.', skFull: 'Cover every square before checking.', skH: 'The rectangle of the top-left {n} is {w} × {h}.',
-      knQ: 'The truck can carry {c} kg. Load the most valuable cargo possible.', knTot: 'Weight: {w} / {c} kg · Value: ${v}', knGo: '🚚 Load the truck', knOver: 'Too heavy: the axles crack!', knLow: 'The truck leaves… but you could have taken more value.', knH: 'The best cargo is worth ${v}.',
+      kpQ: 'The truck can carry {c} kg. Load the most valuable cargo possible.', kpTot: 'Weight: {w} / {c} kg · Value: ${v}', kpGo: '🚚 Load the truck', kpOver: 'Too heavy: the axles crack!', kpLow: 'The truck leaves… but you could have taken more value.', kpH: 'The best cargo is worth ${v}.',
       syQ: 'From the first two sentences, which conclusions necessarily follow?', syRound: 'Argument {n} / {m}', syY: '✓ follows', syN: '✗ doesn’t follow', syU: '❔', syAll: 'Judge every conclusion.', syH: 'One correct conclusion: “{x}”',
       syAll2: 'All {x} are {y}.', syNo: 'No {x} are {y}.', sySome: 'Some {x} are {y}.', syNot: 'Some {x} are not {y}.',
       euRound: 'Solid {n} / {m}', euV: 'vertices', euE: 'edges', euF: 'faces', euQ: '{s}: {a}. How many {x}?', euH: 'Vertices − edges + faces = 2.', euAnon: 'A convex solid',
@@ -67,7 +67,7 @@
       pkQ: 'Ai thắng ván này?', pkRank: 'Từ yếu nhất đến mạnh nhất:', pkH: 'Bài thắng là: {x}.',
       roPlay: '▶ Nghe đường dây', roQ: 'Một chiếc điện thoại quay số cũ: mỗi chữ số kêu bấy nhiêu tiếng tách (0 = 10 tiếng). Số nào đã được quay?', roH: 'Chữ số đầu tiên là {x}.',
       skQ: 'Chia khu phố thành các hình chữ nhật. Mỗi hình chứa đúng một con số, bằng số ô của nó. Bấm hai góc đối nhau để vẽ; bấm vào bên trong để xóa.', skBad: 'Cách chia chưa đúng: có hình không có số, có nhiều số hoặc sai kích thước.', skFull: 'Hãy phủ kín mọi ô trước khi kiểm tra.', skH: 'Hình chữ nhật của số {n} ở góc trên bên trái có kích thước {w} × {h}.',
-      knQ: 'Xe tải chở được {c} kg. Hãy chất hàng có giá trị cao nhất có thể.', knTot: 'Khối lượng: {w} / {c} kg · Giá trị: {v} $', knGo: '🚚 Chất hàng', knOver: 'Quá nặng: trục xe nứt rồi!', knLow: 'Xe chạy đi… nhưng lẽ ra có thể mang được nhiều giá trị hơn.', knH: 'Chuyến hàng tốt nhất trị giá {v} $.',
+      kpQ: 'Xe tải chở được {c} kg. Hãy chất hàng có giá trị cao nhất có thể.', kpTot: 'Khối lượng: {w} / {c} kg · Giá trị: {v} $', kpGo: '🚚 Chất hàng', kpOver: 'Quá nặng: trục xe nứt rồi!', kpLow: 'Xe chạy đi… nhưng lẽ ra có thể mang được nhiều giá trị hơn.', kpH: 'Chuyến hàng tốt nhất trị giá {v} $.',
       syQ: 'Từ hai câu đầu, những kết luận nào chắc chắn đúng?', syRound: 'Lập luận {n} / {m}', syY: '✓ suy ra được', syN: '✗ không suy ra được', syU: '❔', syAll: 'Hãy đánh giá từng kết luận.', syH: 'Một kết luận đúng: « {x} »',
       syAll2: 'Mọi {x} đều là {y}.', syNo: 'Không {x} nào là {y}.', sySome: 'Có những {x} là {y}.', syNot: 'Có những {x} không phải là {y}.',
       euRound: 'Khối {n} / {m}', euV: 'đỉnh', euE: 'cạnh', euF: 'mặt', euQ: '{s}: {a}. Có bao nhiêu {x}?', euH: 'Đỉnh − cạnh + mặt = 2.', euAnon: 'Một khối lồi',
@@ -503,12 +503,12 @@
     },
     render(p) {
       const w = [...p.sel].reduce((s, i) => s + p.items[i].w, 0), v = [...p.sel].reduce((s, i) => s + p.items[i].v, 0);
-      box().innerHTML = `<p class="goal">${tr('knQ', { c: p.cap })}</p><div class="crates">${p.items.map((x, i) => `<button class="crate${p.sel.has(i) ? ' on' : ''}" data-i="${i}"><span>${x.e}</span><b>${x.w} kg</b><small>${x.v} $</small></button>`).join('')}</div>
-        <p class="cnt">${tr('knTot', { w, c: p.cap, v })}</p><div class="row"><button class="btn gold" id="kng">${tr('knGo')}</button></div>`;
+      box().innerHTML = `<p class="goal">${tr('kpQ', { c: p.cap })}</p><div class="crates">${p.items.map((x, i) => `<button class="crate${p.sel.has(i) ? ' on' : ''}" data-i="${i}"><span>${x.e}</span><b>${x.w} kg</b><small>${x.v} $</small></button>`).join('')}</div>
+        <p class="cnt">${tr('kpTot', { w, c: p.cap, v })}</p><div class="row"><button class="btn gold" id="kng">${tr('kpGo')}</button></div>`;
       box().querySelectorAll('.crate').forEach(b => { b.onclick = () => { const i = +b.dataset.i; p.sel.has(i) ? p.sel.delete(i) : p.sel.add(i); K.beep(400, .04, 'triangle', .05); W.knap.render(p); }; });
-      $('#kng').onclick = () => { if (w > p.cap) { K.fail(tr('knOver')); return; } if (v === p.best) { K.solve(p); return; } K.fail(tr('knLow')); };
+      $('#kng').onclick = () => { if (w > p.cap) { K.fail(tr('kpOver')); return; } if (v === p.best) { K.solve(p); return; } K.fail(tr('kpLow')); };
     },
-    hint: p => tr('knH', { v: p.best })
+    hint: p => tr('kpH', { v: p.best })
   };
 
   // ======================= L'AGORA DU TEMPS =======================

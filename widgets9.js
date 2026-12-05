@@ -13,24 +13,24 @@
 
   const UI = {
     fr: {
-      lbLoose: 'Pages éparpillées', lbTorn: 'date arrachée', lbEmpty: 'Clique sur la page qui vient en premier.', lbCount: 'Pages remises en place : {n} / {m}',
-      lbBad: 'Cette page ne vient pas maintenant. Relis la dernière page placée.', lbH: 'La page suivante commence par : « {x} »',
+      pgLoose: 'Pages éparpillées', pgTorn: 'date arrachée', pgEmpty: 'Clique sur la page qui vient en premier.', pgCount: 'Pages remises en place : {n} / {m}',
+      pgBad: 'Cette page ne vient pas maintenant. Relis la dernière page placée.', pgH: 'La page suivante commence par : « {x} »',
       tnPieces: 'Les morceaux', tnUndo: 'Clique sur une ligne de la lettre pour la retirer.', tnBad: 'Les phrases ne s’enchaînent pas. On recommence.', tnH: 'La ligne suivante : « {x} »', tnBack: 'Une ligne est mal placée : retire les lignes jusqu’à « {x} ».',
       rfTrust: 'Confiance', rfH: 'La réponse qui touche juste : « {x} »',
       hdRules: 'Relis ton journal intime : il dit comment, toi, tu écris.', hdAll: 'Attribue d’abord toutes les notes.', hdBad: '{n} note(s) mal attribuée(s).', hdH: '« {x} » a été écrite par : {y}.',
       rcBad: '{n} réponse(s) fausse(s).', rcH: 'Première question : « {x} ».'
     },
     en: {
-      lbLoose: 'Loose pages', lbTorn: 'date torn off', lbEmpty: 'Click the page that comes first.', lbCount: 'Pages put back: {n} / {m}',
-      lbBad: 'This page doesn’t come next. Reread the last page you placed.', lbH: 'The next page begins: “{x}”',
+      pgLoose: 'Loose pages', pgTorn: 'date torn off', pgEmpty: 'Click the page that comes first.', pgCount: 'Pages put back: {n} / {m}',
+      pgBad: 'This page doesn’t come next. Reread the last page you placed.', pgH: 'The next page begins: “{x}”',
       tnPieces: 'The pieces', tnUndo: 'Click a line of the letter to remove it.', tnBad: 'The sentences don’t follow on. Start again.', tnH: 'The next line: “{x}”', tnBack: 'A line is out of place: remove lines back to “{x}”.',
       rfTrust: 'Trust', rfH: 'The answer that rings true: “{x}”',
       hdRules: 'Reread your diary: it says how YOU write.', hdAll: 'Assign every note first.', hdBad: '{n} note(s) assigned to the wrong person.', hdH: '“{x}” was written by: {y}.',
       rcBad: '{n} wrong answer(s).', rcH: 'First question: “{x}”.'
     },
     vi: {
-      lbLoose: 'Những trang rời', lbTorn: 'mất ngày tháng', lbEmpty: 'Bấm vào trang đứng đầu.', lbCount: 'Đã xếp lại: {n} / {m} trang',
-      lbBad: 'Trang này chưa đến lượt. Hãy đọc lại trang vừa xếp.', lbH: 'Trang tiếp theo bắt đầu bằng: « {x} »',
+      pgLoose: 'Những trang rời', pgTorn: 'mất ngày tháng', pgEmpty: 'Bấm vào trang đứng đầu.', pgCount: 'Đã xếp lại: {n} / {m} trang',
+      pgBad: 'Trang này chưa đến lượt. Hãy đọc lại trang vừa xếp.', pgH: 'Trang tiếp theo bắt đầu bằng: « {x} »',
       tnPieces: 'Các mảnh giấy', tnUndo: 'Bấm vào một dòng của lá thư để gỡ nó ra.', tnBad: 'Các câu không nối được với nhau. Làm lại nhé.', tnH: 'Dòng tiếp theo: « {x} »', tnBack: 'Có một dòng bị đặt sai: hãy gỡ các dòng cho đến « {x} ».',
       rfTrust: 'Niềm tin', rfH: 'Câu trả lời chạm đến lòng người: « {x} »',
       hdRules: 'Hãy đọc lại nhật ký của bạn: nó cho biết BẠN viết như thế nào.', hdAll: 'Hãy gán người viết cho tất cả ghi chú trước.', hdBad: '{n} ghi chú bị gán sai người.', hdH: '« {x} » do {y} viết.',
@@ -70,19 +70,19 @@
       const dated = i => l === 0 || (l === 1 ? i % 3 !== 1 : i % 2 === 0);
       const left = p.order.filter(i => !p.done.includes(i));
       box().innerHTML = `<div class="lbk ${d.look || ''}">
-        <div class="lbk-loose"><h4>${tr('lbLoose')}</h4>${left.map(i => `<button class="lpage${p.bad === i ? ' bad' : ''}" data-i="${i}" style="--r:${tilt(i)}">${dated(i) ? `<b>${esc(X(pg[i].d))}</b>` : `<b class="torn">${d.torn ? esc(X(d.torn)) : tr('lbTorn')}</b>`}${br(X(pg[i].b))}</button>`).join('')}</div>
-        <div class="lbk-book"><h4>${esc(X(d.book))}</h4>${p.done.map((i, k) => `<div class="lline${k === p.done.length - 1 ? ' nw' : ''}"><b>${esc(X(pg[i].d))}</b> ${br(X(pg[i].b))}</div>`).join('') || `<p class="lempty">${tr('lbEmpty')}</p>`}</div></div>
-        <p class="cnt">${tr('lbCount', { n: p.done.length, m: pg.length })}</p>`;
+        <div class="lbk-loose"><h4>${tr('pgLoose')}</h4>${left.map(i => `<button class="lpage${p.bad === i ? ' bad' : ''}" data-i="${i}" style="--r:${tilt(i)}">${dated(i) ? `<b>${esc(X(pg[i].d))}</b>` : `<b class="torn">${d.torn ? esc(X(d.torn)) : tr('pgTorn')}</b>`}${br(X(pg[i].b))}</button>`).join('')}</div>
+        <div class="lbk-book"><h4>${esc(X(d.book))}</h4>${p.done.map((i, k) => `<div class="lline${k === p.done.length - 1 ? ' nw' : ''}"><b>${esc(X(pg[i].d))}</b> ${br(X(pg[i].b))}</div>`).join('') || `<p class="lempty">${tr('pgEmpty')}</p>`}</div></div>
+        <p class="cnt">${tr('pgCount', { n: p.done.length, m: pg.length })}</p>`;
       const bk = box().querySelector('.lbk-book'); bk.scrollTop = bk.scrollHeight;
       box().querySelectorAll('.lpage').forEach(b => { b.onclick = () => {
         if (K.G.f['pz_' + p.id]) return;
         const i = +b.dataset.i;
-        if (i !== p.done.length) { p.bad = i; W.logbook.render(p); K.fail(tr('lbBad')); return; }
+        if (i !== p.done.length) { p.bad = i; W.logbook.render(p); K.fail(tr('pgBad')); return; }
         p.bad = null; p.done.push(i); K.beep(440 + p.done.length * 40, .07, 'triangle', .06); W.logbook.render(p);
         if (p.done.length === pg.length) setTimeout(() => K.solve(p), 900);
       }; });
     },
-    hint(p) { const pg = p.def.pages(K.G); return tr('lbH', { x: start(X(pg[Math.min(p.done.length, pg.length - 1)].b)) }); }
+    hint(p) { const pg = p.def.pages(K.G); return tr('pgH', { x: start(X(pg[Math.min(p.done.length, pg.length - 1)].b)) }); }
   };
 
   // ---- Lettre déchirée : lignes données dans l'ordre ----
