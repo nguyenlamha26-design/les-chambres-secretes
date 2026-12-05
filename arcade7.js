@@ -16,7 +16,7 @@
     gate: T('Portes', 'Gates', 'Cổng'), missed: T('Porte ratée : +3 s', 'Missed gate: +3 s', 'Trượt cổng: +3 giây'), crash: T('Chute ! +2 s', 'Crash! +2 s', 'Ngã! +2 giây'), finish: T('Arrivée', 'Finish', 'Về đích'),
     steer: T('Touche à gauche ou à droite pour tourner', 'Touch left or right to turn', 'Chạm bên trái hoặc phải để rẽ'),
     frame: T('Jeu', 'Frame', 'Lượt'), setPos: T('Touche pour choisir la position', 'Tap to set the position', 'Chạm để chọn vị trí'), setAim: T('Touche pour choisir la direction', 'Tap to set the direction', 'Chạm để chọn hướng'),
-    strike: T('STRIKE !', 'STRIKE!', 'STRIKE!'), spare: T('SPARE !', 'SPARE!', 'SPARE!'), gutter: T('Rigole…', 'Gutter…', 'Lăn ra rãnh…'), pins: T('{n} quilles', '{n} pins', '{n} ki'),
+    bowlHelp: T('Fais glisser pour te placer, puis lance d’un geste vers le haut', 'Drag to set your position, then swipe up to throw', 'Kéo để chọn vị trí, rồi vuốt lên để ném'), strike: T('STRIKE !', 'STRIKE!', 'STRIKE!'), spare: T('SPARE !', 'SPARE!', 'SPARE!'), gutter: T('Rigole…', 'Gutter…', 'Lăn ra rãnh…'), pins: T('{n} quilles', '{n} pins', '{n} ki'),
     left: T('Gauche', 'Left', 'Trái'), right: T('Droite', 'Right', 'Phải'), swimHelp: T('Alterne gauche, droite, gauche… le plus vite possible', 'Alternate left, right, left… as fast as you can', 'Bấm xen kẽ trái, phải, trái… thật nhanh'),
     ready: T('À vos marques…', 'On your marks…', 'Vào vị trí…'), go: T('Partez !', 'Go!', 'Xuất phát!'), place: T('{n}ᵉ place', 'Place {n}', 'Hạng {n}'), wrong: T('Même bras deux fois !', 'Same arm twice!', 'Một tay hai lần!'),
     run: T('Courir', 'Run', 'Chạy'), jump: T('Sauter', 'Jump', 'Nhảy'), jumpHelp: T('Tape vite sur Courir, puis garde Sauter appuyé pour l’angle et lâche avant la planche', 'Tap Run fast, then hold Jump to set the angle and let go before the board', 'Bấm Chạy thật nhanh, rồi giữ Nhảy để chỉnh góc và thả ra trước tấm ván'),
@@ -197,52 +197,125 @@
       });
     } });
 
-  // ================= Patinage artistique =================
-  const ARW = ['←', '↓', '↑', '→'], ACOL = ['#ff6a9a', '#4ac8ff', '#7ae86a', '#ffc84a'];
-  add({ id: 'patinage', grp: 'sport', c: ['#bfe8ff', '#7a5ae8'], name: T('Patinage artistique', 'Figure Skating', 'Trượt băng nghệ thuật'), best: 'high', levels: true,
-    help: T('Un programme en musique : les flèches descendent vers la ligne. Touche la bonne colonne (ou la flèche du clavier) au moment où la flèche arrive sur la ligne. Les enchaînements sans faute font monter le combo et le score ; la patineuse fait ses figures quand tu es en rythme.',
-      'A programme set to music: arrows fall towards the line. Tap the matching column (or arrow key) just as the arrow reaches the line. Clean sequences build your combo and your score; the skater performs her jumps and spins when you keep the rhythm.',
-      'Một bài biểu diễn theo nhạc: các mũi tên rơi xuống vạch. Chạm đúng cột (hoặc phím mũi tên) đúng lúc mũi tên chạm vạch. Không sai liên tục thì combo và điểm tăng; cô vận động viên sẽ xoay và nhảy khi bạn giữ đúng nhịp.'),
-    icon: '<rect x="6" y="6" width="88" height="88" rx="14" fill="#dff2ff"/><ellipse cx="50" cy="80" rx="36" ry="8" fill="#a8d8f0"/><circle cx="54" cy="22" r="7" fill="#7a5ae8"/><path d="M54 29l-4 22 12 18M50 51l-14 12M52 36l18 -8M52 38l-20 6" stroke="#7a5ae8" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M58 70h10M30 66l6 4" stroke="#555" stroke-width="3"/>',
+  // ================= Patinage artistique (sauts) =================
+  // Programme libre de 7 sauts. Pour chaque saut : choix du type (T, S, Lo, F, Lz, A) et du nombre de tours.
+  // Un seul bouton : maintenu = élan (la jauge de force monte puis redescend), relâché = appel ;
+  // en l'air, maintenu = bras serrés (la rotation accélère), relâché = bras ouverts (la rotation freine).
+  // Les tours effectués doivent correspondre au saut annoncé ; la carre au moment de l'appel compte aussi.
+  const JUMPS = [
+    { c: 'T', n: T('Boucle piquée', 'Toe loop', 'Toe loop'), v: [.4, 1.3, 4.2, 9.5], edge: 0, w: 1 },
+    { c: 'S', n: T('Salchow', 'Salchow', 'Salchow'), v: [.4, 1.3, 4.3, 9.7], edge: -1, w: .1 },
+    { c: 'Lo', n: T('Boucle', 'Loop', 'Loop'), v: [.5, 1.7, 4.9, 10.5], edge: 1, w: .1 },
+    { c: 'F', n: T('Flip', 'Flip', 'Flip'), v: [.5, 1.8, 5.3, 11], edge: -1, w: .45 },
+    { c: 'Lz', n: T('Lutz', 'Lutz', 'Lutz'), v: [.6, 2.1, 5.9, 11.5], edge: 1, w: .55 },
+    { c: 'A', n: T('Axel', 'Axel', 'Axel'), v: [1.1, 3.3, 8, 12.5], edge: 1, w: .1, half: 1 }
+  ];
+  const SK = {
+    skHelp: T('Choisis le saut et le nombre de tours, puis garde le bouton appuyé pour l’élan', 'Pick the jump and the number of turns, then hold the button to build up speed', 'Chọn kiểu nhảy và số vòng, rồi giữ nút để lấy đà'),
+    skAir: T('Garde appuyé pour tourner, lâche pour ouvrir les bras avant de retomber', 'Hold to spin, let go to open your arms before landing', 'Giữ để xoay, thả ra để mở tay trước khi tiếp băng'),
+    skBtn: T('Élan · Saut', 'Glide · Jump', 'Lấy đà · Nhảy'), skBtnAir: T('Tourner', 'Spin', 'Xoay'),
+    force: T('Force', 'Force', 'Lực bật'), edgeOut: T('carre extérieure', 'outside edge', 'cạnh ngoài'), edgeIn: T('carre intérieure', 'inside edge', 'cạnh trong'), edgeAny: T('toutes carres', 'any edge', 'cạnh nào cũng được'),
+    clean: T('Propre !', 'Clean!', 'Đẹp!'), under: T('Sous-rotation', 'Under-rotated', 'Thiếu vòng'), down: T('Saut déclassé', 'Downgraded', 'Bị hạ bậc'), fall: T('Chute', 'Fall', 'Ngã'), wrongEdge: T('Mauvaise carre', 'Wrong edge', 'Sai cạnh'),
+    still: T('Bras encore serrés : chute', 'Arms still in: fall', 'Chưa mở tay: ngã'), repeat: T('Répétition : saut non compté', 'Repeated jump: not counted', 'Lặp lại: không tính điểm'),
+    jumpN: T('Saut {n}/7', 'Jump {n}/7', 'Bước nhảy {n}/7'), tes: T('Note technique', 'Technical score', 'Điểm kỹ thuật'), turns: T('tours', 'turns', 'vòng')
+  };
+  for (const k2 in SK) S[k2] = SK[k2];
+  add({ id: 'skate', grp: 'sport', c: ['#bfe8ff', '#7a5ae8'], name: T('Patinage artistique', 'Figure Skating', 'Trượt băng nghệ thuật'), best: 'high', fmt: v => (v / 100).toFixed(2),
+    help: T('Programme libre de 7 sauts, noté comme en compétition. Avant chaque saut, choisis le type (T boucle piquée, S Salchow, Lo boucle, F flip, Lz Lutz, A Axel) et le nombre de tours (1 à 4 ; l’Axel compte un demi-tour de plus). Garde le gros bouton appuyé : la jauge de force monte puis redescend, lâche au sommet pour sauter haut. Au moment de lâcher, la carre doit être la bonne (extérieure pour Lo, Lz et A, intérieure pour S et F ; la boucle piquée accepte tout) : regarde l’indicateur de carre qui bascule. En l’air, garde appuyé pour serrer les bras et tourner vite, puis lâche pour ouvrir les bras et freiner avant de retomber, sinon c’est la chute. Il faut faire le bon nombre de tours : un quart de tour en moins = sous-rotation, un demi-tour en moins = saut déclassé, trop de tours = chute. Un même saut compte au plus deux fois.',
+      'Free skate of 7 jumps, scored like a competition. Before each jump, pick the type (T toe loop, S Salchow, Lo loop, F flip, Lz Lutz, A Axel) and the number of turns (1 to 4; the Axel has an extra half turn). Hold the big button: the force gauge rises then falls, let go at the top to jump high. When you let go, the edge must be right (outside for Lo, Lz and A, inside for S and F; the toe loop accepts any): watch the edge indicator rock back and forth. In the air, hold to pull your arms in and spin fast, then let go to open your arms and slow down before landing, otherwise you fall. You must do the right number of turns: a quarter short = under-rotated, half a turn short = downgraded, too many turns = fall. The same jump counts at most twice.',
+      'Bài tự do gồm 7 bước nhảy, chấm điểm như thi đấu. Trước mỗi lần nhảy, chọn kiểu (T toe loop, S Salchow, Lo loop, F flip, Lz Lutz, A Axel) và số vòng (1 đến 4; Axel có thêm nửa vòng). Giữ nút lớn: thanh lực bật tăng lên rồi giảm xuống, thả ra ở đỉnh để bật cao. Lúc thả, cạnh lưỡi giày phải đúng (cạnh ngoài cho Lo, Lz và A, cạnh trong cho S và F; toe loop cạnh nào cũng được): hãy nhìn chỉ báo cạnh đang nghiêng qua lại. Trên không, giữ nút để khép tay và xoay nhanh, rồi thả ra để mở tay và giảm tốc trước khi tiếp băng, nếu không sẽ ngã. Phải xoay đúng số vòng: thiếu một phần tư vòng = thiếu vòng, thiếu nửa vòng = bị hạ bậc, xoay quá = ngã. Mỗi bước nhảy chỉ được tính tối đa hai lần.'),
+    icon: '<rect x="6" y="6" width="88" height="88" rx="14" fill="#dff2ff"/><ellipse cx="50" cy="84" rx="36" ry="6" fill="#a8d8f0"/><path d="M30 60q20 -50 40 0" stroke="#7a5ae8" stroke-width="2" stroke-dasharray="4 3" fill="none"/><circle cx="50" cy="20" r="6" fill="#7a5ae8"/><path d="M50 26v22M50 32l-7 6M50 32l7 6M50 48l-4 12M50 48l4 12" stroke="#7a5ae8" stroke-width="5" stroke-linecap="round"/><path d="M36 30a16 6 0 1 0 28 0" stroke="#c86ae8" stroke-width="3" fill="none"/><text x="50" y="77" font-size="13" text-anchor="middle" font-weight="800" fill="#7a5ae8">3A</text>',
     init(k) {
-      const { cv, x, W, H, pt } = canvas(k, 1.2, 460), lv = k.level(), BPM = [92, 112, 132][lv], SPD = H * [.45, .58, .72][lv], beat = 60 / BPM;
-      const HL = H * .82, LW = W / 4, notes = [], MEL = [523, 587, 659, 784, 880, 784, 659, 587];
-      // partition : 48 temps, motifs de 4 avec quelques doubles croches au niveau difficile
-      let s = 7 + lv; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-      for (let b = 4; b < 52; b++) { const dens = [.55, .75, .9][lv]; if (r() < dens) notes.push({ t: b * beat, l: Math.floor(r() * 4), h: 0 }); if (lv && r() < (lv === 2 ? .3 : .12)) notes.push({ t: (b + .5) * beat, l: Math.floor(r() * 4), h: 0 }); }
-      const END = 54 * beat;
-      let t = -1, score = 0, combo = 0, maxC = 0, hits = 0, judged = 0, pop = null, over = false, spin = 0, flashL = [0, 0, 0, 0], bi = -1;
-      const judge = l => { if (over || k.busy() || t < 0) return; flashL[l] = .15;
-        const n = notes.find(o => !o.h && o.l === l && Math.abs(o.t - t) < .2); if (!n) return;
-        const d = Math.abs(n.t - t); n.h = 1; judged++;
-        if (d < .2) { const pf = d < .075; combo++; maxC = Math.max(maxC, combo); hits += pf ? 1 : .6; score += Math.round((pf ? 300 : 120) * (1 + Math.floor(combo / 10) * .5)); pop = { s: L(pf ? 'perfect' : 'good'), t: .5, c: pf ? '#ffd84a' : '#7ae8ff' }; beep(MEL[(judged + l) % 8], .12, 'triangle', .05); if (pf && combo % 8 === 0) spin = 1.2; } };
-      k.on(cv, 'pointerdown', e => { e.preventDefault(); const [px] = pt(e); judge(clamp(Math.floor(px / LW), 0, 3)); });
-      k.key(e => { const i = { ArrowLeft: 0, ArrowDown: 1, ArrowUp: 2, ArrowRight: 3 }[e.key]; if (i != null) { e.preventDefault(); judge(i); } });
+      const { x, W, H } = canvas(k, .75, 560), IY = H * .78;
+      let ji = 4, rot = 3, phase = 'ready', charge = 0, holding = false, t = 0, sx = W * .2, dir = 1, air = null, done = [], over = false, msg = null, ang = 0, spray = [];
+      const edgeAt = tt => Math.sin(tt * TAU / 2.2); // > 0 : carre extérieure, < 0 : intérieure
+      const need = () => rot + (JUMPS[ji].half ? .5 : 0);
+      const ui = k.add('div', 'skui');
+      const paintUI = () => {
+        ui.innerHTML = `<div class="skrow">${JUMPS.map((j, i) => `<button class="abtn${i === ji ? ' gold' : ''}" data-j="${i}" title="${X(j.n)}">${j.c}</button>`).join('')}</div>
+          <div class="skrow">${[1, 2, 3, 4].map(r => `<button class="abtn${r === rot ? ' gold' : ''}" data-r="${r}">${r}${JUMPS[ji].half ? '½' : ''}</button>`).join('')}<b class="skname">${r2label()}</b></div>`;
+        ui.querySelectorAll('[data-j]').forEach(b => { b.onclick = () => { if (phase !== 'ready') return; ji = +b.dataset.j; paintUI(); }; });
+        ui.querySelectorAll('[data-r]').forEach(b => { b.onclick = () => { if (phase !== 'ready') return; rot = +b.dataset.r; paintUI(); }; });
+      };
+      const r2label = () => `${rot}${JUMPS[ji].c} · ${X(JUMPS[ji].n)} · ${JUMPS[ji].v[rot - 1].toFixed(2)}`;
+      paintUI();
+      const main = pad(k, [{ label: '⛸️ ' + L('skBtn'), hold: v => press(v), gold: true }]);
+      const btn = main.querySelector('button'); btn.classList.add('skbig');
+      k.key(e => { if (e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); if (!e.repeat) press(true); } });
+      k.keyup(e => { if (e.key === ' ' || e.key === 'ArrowUp') press(false); });
+      function press(v) {
+        if (over || k.busy()) return;
+        if (v && phase === 'ready') { phase = 'charge'; charge = 0; holding = true; }
+        else if (!v && phase === 'charge') { holding = false; takeoff(); }
+        else if (v && phase === 'air') holding = true;
+        else if (!v && phase === 'air') holding = false;
+      }
+      function takeoff() {
+        const f = 1 - Math.abs(1 - (charge % 2)), J = JUMPS[ji], e = edgeAt(t), okEdge = J.edge === 0 || (J.edge > 0 ? e > J.w : e < -J.w);
+        air = { f, dur: .38 + f * .55, t: 0, rev: 0, rate: 1.4, okEdge, openT: 0, c: `${rot}${J.c}` };
+        phase = 'air'; btn.innerHTML = '🌀 ' + L('skBtnAir'); beep(400 + f * 300, .08, 'triangle', .05);
+      }
+      function land() {
+        const J = JUMPS[ji], n = need(), r = air.rev, diff = r - n, base0 = J.v[rot - 1];
+        let code = air.c, val = base0, note = '', fell = false;
+        if (air.openT < .08) { fell = true; note = L('still'); }
+        else if (diff > .35) { fell = true; note = L('fall'); }
+        if (!fell && diff < -.5) { if (rot > 1) { val = J.v[rot - 2]; code += '<<'; note = L('down'); } else { val = 0; code += '<<'; note = L('down'); } }
+        else if (!fell && diff < -.25) { val *= .8; code += '<'; note = L('under'); }
+        if (!air.okEdge) { val *= .7; code += ' e'; note = (note ? note + ' · ' : '') + L('wrongEdge'); }
+        const same = done.filter(d => d.key === `${rot}${J.c}`).length;
+        let goe = 0;
+        if (fell) { val *= .5; goe = -1; code += ' F'; }
+        else if (code === air.c) { goe = val * (.1 + air.f * .15 + (1 - Math.min(1, Math.abs(diff) * 4)) * .1); note = L('clean'); }
+        if (same >= 2) { val = 0; goe = 0; note = L('repeat'); }
+        const pts = Math.round((val + goe) * 100) / 100;
+        done.push({ key: `${rot}${J.c}`, code, pts }); msg = { s: `${code}  ${pts >= 0 ? '+' : ''}${pts.toFixed(2)}`, sub: note, t: 1.8, bad: fell };
+        beep(fell ? 140 : 660 + Math.min(4, rot) * 80, fell ? .4 : .25, fell ? 'sawtooth' : 'triangle', .06); if (!fell) for (let i = 0; i < 14; i++) spray.push({ x: sx, y: IY, vx: (Math.random() - .5) * W * .4, vy: -Math.random() * H * .3, t: .6 });
+        phase = 'land'; btn.innerHTML = '⛸️ ' + L('skBtn'); holding = false;
+        k.later(() => { if (done.length >= 7) { over = true; const tot = done.reduce((a, d) => a + d.pts, 0), sc = Math.max(0, Math.round(tot * 100)); k.high(sc); k.end(true, `${L('tes')} : ${(sc / 100).toFixed(2)}`); } else { phase = 'ready'; air = null; paintUI(); } }, 1900);
+      }
       loop(k, dt => {
-        if (!k.busy() && !over) { t += dt; spin = Math.max(0, spin - dt); flashL = flashL.map(v => Math.max(0, v - dt)); if (pop) { pop.t -= dt; if (pop.t <= 0) pop = null; }
-          const b = Math.floor(t / beat); if (b !== bi && t > 0) { bi = b; if (b % 2 === 0 && b < 54) beep(b % 8 === 0 ? 196 : 262, .06, 'sine', .025); }
-          notes.forEach(n => { if (!n.h && t - n.t > .2) { n.h = 2; judged++; combo = 0; pop = { s: L('miss'), t: .4, c: '#ff7a7a' }; } });
-          if (t > END) { over = true; const acc = Math.round(hits / Math.max(1, notes.length) * 100); k.high(score); k.later(() => k.end(true, `${u('score')} ${score} · ${L('acc')} ${acc} % · ${L('combo')} ${maxC}`), 400); } }
-        const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a2a5a'); g.addColorStop(.5, '#6a7ac8'); g.addColorStop(1, '#dff2ff'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-        x.fillStyle = '#fff3'; for (let i = 0; i < 10; i++) { x.beginPath(); x.arc((i * 97) % W, (i * 53) % (H * .4), 2, 0, TAU); x.fill(); }
+        if (!k.busy() && !over) { t += dt; if (msg) { msg.t -= dt; if (msg.t <= 0) msg = null; }
+          const speed = W * (phase === 'charge' ? .12 + Math.min(1, charge) * .25 : .14); sx += dir * speed * dt; if (sx > W * .88) dir = -1; if (sx < W * .12) dir = 1;
+          if (phase === 'charge') charge += dt * 1.25;
+          if (phase === 'air') { air.t += dt; air.rate = holding ? Math.min(5.6, air.rate + 15 * dt) : Math.max(.3, air.rate - 14 * dt); if (!holding) air.openT += dt; air.rev += air.rate * dt; ang += air.rate * TAU * dt; if (air.t >= air.dur) land(); }
+          else ang *= Math.exp(-6 * dt);
+          spray.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += H * dt; p.t -= dt; }); spray = spray.filter(p => p.t > 0); }
+        const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a1a4a'); g.addColorStop(.55, '#4a5aa8'); g.addColorStop(.56, '#2a3060'); g.addColorStop(.6, '#dff2ff'); g.addColorStop(1, '#bfe2f8'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+        for (let i = 0; i < 9; i++) { x.fillStyle = ['#e84a6a', '#4ac8ff', '#ffd84a'][i % 3] + '88'; x.fillRect(i * W / 9 + 3, H * .5, W / 9 - 6, H * .05); }
+        x.fillStyle = '#fff3'; for (let i = 0; i < 40; i++) { x.beginPath(); x.arc((i * 73) % W, H * .1 + (i * 37) % (H * .35), 1.5, 0, TAU); x.fill(); }
+        x.strokeStyle = '#a8d0ec'; x.lineWidth = 1; for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(0, IY + i * H * .05); x.lineTo(W, IY + i * H * .05 - H * .02); x.stroke(); }
         // patineuse
-        const cx = W / 2 + Math.sin(t * .8) * W * .22, cy = H * .38 + Math.sin(t * 1.6) * H * .05, s = W * .07, a = spin > 0 ? spin * 14 : 0, dir = Math.cos(t * .8) > 0 ? 1 : -1;
-        x.save(); x.translate(cx, cy); x.scale(spin > 0 ? Math.cos(a) : dir, 1); x.strokeStyle = '#7a3ad8'; x.fillStyle = '#7a3ad8'; x.lineWidth = s * .2; x.lineCap = 'round';
-        x.beginPath(); x.moveTo(0, -s); x.lineTo(0, s * .4); x.lineTo(s * .3, s * 1.3); x.moveTo(0, s * .4); x.lineTo(-s * .9, s * .5); x.moveTo(0, -s * .6); x.lineTo(s * .9, -s * 1.1); x.moveTo(0, -s * .6); x.lineTo(-s * .8, -s * .3); x.stroke();
-        x.beginPath(); x.moveTo(-s * .4, -s * .1); x.lineTo(s * .4, -s * .1); x.lineTo(s * .6, s * .5); x.lineTo(-s * .6, s * .5); x.closePath(); x.fillStyle = '#c86ae8'; x.fill();
-        x.fillStyle = '#f0c8a0'; x.beginPath(); x.arc(0, -s * 1.35, s * .3, 0, TAU); x.fill(); x.restore();
-        x.fillStyle = '#fff6'; x.beginPath(); x.ellipse(cx, cy + s * 1.45, s * 1.2, s * .2, 0, 0, TAU); x.fill();
-        if (spin > 0) for (let i = 0; i < 6; i++) { const aa = t * 8 + i; txt(x, '✦', cx + Math.cos(aa) * s * 2, cy + Math.sin(aa) * s * 1.2, W * .04, '#fff'); }
-        // colonnes
-        for (let l = 0; l < 4; l++) { x.fillStyle = flashL[l] ? '#ffffff40' : '#ffffff12'; x.fillRect(l * LW + 3, H * .55, LW - 6, H * .45); }
-        x.fillStyle = '#fff'; x.fillRect(0, HL - 2, W, 4);
-        for (let l = 0; l < 4; l++) { x.strokeStyle = ACOL[l]; x.lineWidth = 3; x.beginPath(); x.arc(l * LW + LW / 2, HL, LW * .3, 0, TAU); x.stroke(); }
-        notes.forEach(n => { if (n.h) return; const y = HL - (n.t - t) * SPD; if (y < H * .5 || y > H + 30) return; x.globalAlpha = clamp((y - H * .5) / (H * .08), 0, 1);
-          x.fillStyle = ACOL[n.l]; x.beginPath(); x.arc(n.l * LW + LW / 2, y, LW * .28, 0, TAU); x.fill(); txt(x, ARW[n.l], n.l * LW + LW / 2, y, LW * .32, '#fff'); x.globalAlpha = 1; });
-        txt(x, `${score}`, W / 2, H * .06, W * .07, '#fff'); if (combo > 2) txt(x, `${L('combo')} ×${combo}`, W / 2, H * .12, W * .04, '#ffd84a');
-        if (pop) txt(x, pop.s, W / 2, H * .5, W * .06, pop.c);
-        if (t < 1.5) txt(x, L('tapLanes'), W / 2, H * .94, W * .032, '#223', 'center', 700);
-        k.stat(`${u('score')} <b>${score}</b>`);
+        const h = air ? Math.sin(Math.min(1, air.t / air.dur) * Math.PI) * H * (.1 + air.f * .17) : 0, cy = IY - h, s = H * .1, tight = phase === 'air' && holding;
+        x.fillStyle = '#0002'; x.beginPath(); x.ellipse(sx, IY + 2, s * (1 - h / H), s * .2, 0, 0, TAU); x.fill();
+        x.save(); x.translate(sx, cy); const sc2 = Math.cos(ang); x.scale((Math.abs(sc2) < .3 ? .3 * Math.sign(sc2 || 1) : sc2) * dir, 1);
+        x.strokeStyle = '#7a3ad8'; x.lineWidth = s * .22; x.lineCap = 'round'; x.beginPath();
+        if (phase === 'air') { x.moveTo(0, -s * .2); x.lineTo(s * .08, s * .9); x.moveTo(0, -s * .2); x.lineTo(-s * .08, s * .9); }
+        else { x.moveTo(0, -s * .2); x.lineTo(s * .3, s * .9); x.moveTo(0, -s * .2); x.lineTo(-s * .5, s * .7); }
+        x.moveTo(0, -s * .2); x.lineTo(0, -s * 1.1);
+        if (tight) { x.moveTo(0, -s * .9); x.lineTo(s * .25, -s * .6); x.moveTo(0, -s * .9); x.lineTo(-s * .25, -s * .6); }
+        else { x.moveTo(0, -s * .9); x.lineTo(s * .9, -s * 1.2); x.moveTo(0, -s * .9); x.lineTo(-s * .9, -s * .7); }
+        x.stroke(); x.fillStyle = '#c86ae8'; x.beginPath(); x.moveTo(-s * .3, -s * .3); x.lineTo(s * .3, -s * .3); x.lineTo(s * .45, s * .15); x.lineTo(-s * .45, s * .15); x.fill();
+        x.fillStyle = '#f0c8a0'; x.beginPath(); x.arc(0, -s * 1.4, s * .28, 0, TAU); x.fill(); x.fillStyle = '#3a2a1a'; x.beginPath(); x.arc(-s * .05, -s * 1.5, s * .28, Math.PI * .9, TAU * .98); x.fill(); x.restore();
+        spray.forEach(p => { x.fillStyle = `rgba(255,255,255,${p.t / .6})`; x.fillRect(p.x, p.y, 3, 3); });
+        // jauge de force et indicateur de carre
+        const J = JUMPS[ji], f = phase === 'charge' ? 1 - Math.abs(1 - (charge % 2)) : air ? air.f : 0;
+        x.fillStyle = '#0006'; x.fillRect(W * .04, H * .06, W * .3, H * .05); x.fillStyle = f > .85 ? '#3ae86a' : f > .6 ? '#ffd84a' : '#ff8a4a'; x.fillRect(W * .04, H * .06, W * .3 * f, H * .05);
+        txt(x, L('force'), W * .19, H * .085, W * .026, '#fff', 'center', 700);
+        const e = edgeAt(t), ok = J.edge === 0 || (J.edge > 0 ? e > J.w : e < -J.w), ex = W * .82, ey = H * .085;
+        x.fillStyle = '#0006'; x.fillRect(ex - W * .14, ey - H * .025, W * .28, H * .05);
+        if (J.edge) { x.fillStyle = '#3ae86a55'; const z0 = J.edge > 0 ? J.w : -1, z1 = J.edge > 0 ? 1 : -J.w; x.fillRect(ex + z0 * W * .14, ey - H * .025, (z1 - z0) * W * .14, H * .05); }
+        x.fillStyle = ok ? '#3ae86a' : '#ff6a6a'; x.beginPath(); x.arc(ex + e * W * .13, ey, H * .02, 0, TAU); x.fill();
+        txt(x, `${L('edgeIn')}   ${L('edgeOut')}`, ex, ey + H * .05, W * .022, '#fff', 'center', 600);
+        txt(x, `${J.c}: ${J.edge === 0 ? L('edgeAny') : J.edge > 0 ? L('edgeOut') : L('edgeIn')}`, ex, ey - H * .05, W * .024, '#ffd84a', 'center', 700);
+        if (phase === 'air') txt(x, `${air.rev.toFixed(1)} / ${need()} ${L('turns')}`, W / 2, H * .2, W * .05, air.rev > need() + .35 ? '#ff6a6a' : air.rev >= need() - .25 ? '#3ae86a' : '#fff');
+        if (msg) { txt(x, msg.s, W / 2, H * .28, W * .06, msg.bad ? '#ff6a6a' : '#ffd84a'); if (msg.sub) txt(x, msg.sub, W / 2, H * .36, W * .032, '#fff', 'center', 700); }
+        else if (phase === 'ready' || phase === 'charge') txt(x, L('skHelp'), W / 2, H * .3, W * .028, '#fff', 'center', 700);
+        else if (phase === 'air') txt(x, L('skAir'), W / 2, H * .3, W * .028, '#fff', 'center', 700);
+        // feuille de notes
+        done.forEach((d, i) => txt(x, `${d.code} ${d.pts.toFixed(2)}`, W * .02, H * .2 + i * H * .045, W * .026, d.pts > 0 ? '#fff' : '#ff9a9a', 'left', 700));
+        const tot = done.reduce((a, d) => a + d.pts, 0);
+        k.stat(`${L('jumpN', { n: Math.min(7, done.length + (phase === 'land' ? 0 : 1)) })} · <b>${tot.toFixed(2)}</b>`);
       });
     } });
 
@@ -294,18 +367,23 @@
     } });
 
   // ================= Bowling =================
-  add({ id: 'bowling', grp: 'sport', c: ['#e84a6a', '#2a1a4a'], name: T('Bowling', 'Bowling', 'Bowling'), best: 'high',
-    help: T('10 jeux de 2 boules (3 au dernier jeu si tu fais strike ou spare). Touche une première fois pour arrêter le curseur qui glisse (position de départ), une deuxième fois pour arrêter la flèche qui oscille (direction). Strike : 10 + les 2 boules suivantes. Spare : 10 + la boule suivante.',
-      '10 frames of 2 balls (3 in the last frame after a strike or spare). Tap once to stop the sliding marker (starting position), and a second time to stop the swinging arrow (direction). Strike: 10 + the next 2 balls. Spare: 10 + the next ball.',
-      '10 lượt, mỗi lượt 2 bóng (lượt cuối 3 bóng nếu strike hoặc spare). Chạm lần đầu để dừng con trỏ đang trượt (vị trí ném), lần hai để dừng mũi tên đang lắc (hướng ném). Strike: 10 + 2 bóng kế tiếp. Spare: 10 + bóng kế tiếp.'),
-    icon: '<rect x="6" y="6" width="88" height="88" rx="14" fill="#2a1a4a"/><rect x="30" y="6" width="40" height="88" fill="#d8a860"/>' + [[50, 20], [44, 28], [56, 28], [38, 36], [50, 36], [62, 36]].map(([a, b]) => `<ellipse cx="${a}" cy="${b}" rx="4" ry="5" fill="#fff"/><rect x="${a - 3}" y="${b - 2}" width="6" height="1.5" fill="#e84a4a"/>`).join('') + '<circle cx="50" cy="74" r="10" fill="#3a3ad8"/><circle cx="47" cy="71" r="1.6" fill="#111"/><circle cx="52" cy="70" r="1.6" fill="#111"/>',
+  // Le joueur fait tout : il place la boule, puis la lance d'un geste. Vitesse du geste = puissance,
+  // direction = visée, courbe en fin de geste = effet (la boule « croche » dans le dernier tiers de la piste).
+  // Une quille ne tombe que si elle reçoit un vrai choc : un tir mal placé laisse des quilles debout.
+  add({ id: 'bowl', grp: 'sport', c: ['#e84a6a', '#2a1a4a'], name: T('Bowling', 'Bowling', 'Bowling'), best: 'high',
+    help: T('10 jeux de 2 boules (3 au dernier jeu après un strike ou un spare). Fais glisser la boule à gauche ou à droite pour choisir ta position. Puis pose le doigt sur la boule et lance-la d’un geste vers le haut : la direction du geste donne la direction, sa vitesse donne la puissance, et si ton geste se courbe à la fin, la boule prend de l’effet et tourne en fin de piste. Pour un strike, vise la « poche », entre la quille de tête et sa voisine, plutôt que la quille de face. Au clavier : ← → pour te placer, ↑ ↓ pour viser, Q / D pour l’effet, Espace maintenu puis relâché pour la puissance.',
+      '10 frames of 2 balls (3 in the last frame after a strike or spare). Drag the ball left or right to choose your position. Then put your finger on the ball and throw it with an upward swipe: the swipe’s direction is the aim, its speed is the power, and if your swipe curves at the end, the ball gets spin and hooks at the end of the lane. For a strike, aim for the “pocket”, between the head pin and the one beside it, rather than straight at the head pin. Keyboard: ← → to move, ↑ ↓ to aim, Q / D for spin, hold then release Space for power.',
+      '10 lượt, mỗi lượt 2 bóng (lượt cuối 3 bóng nếu strike hoặc spare). Kéo bóng sang trái hoặc phải để chọn vị trí. Rồi đặt ngón tay lên bóng và vuốt lên để ném: hướng vuốt là hướng bóng, vuốt càng nhanh bóng càng mạnh, và nếu đường vuốt cong ở cuối thì bóng sẽ xoáy và ôm cua ở cuối đường lăn. Muốn strike, hãy nhắm vào « túi », giữa ki đầu và ki bên cạnh, đừng nhắm thẳng ki đầu. Bàn phím: ← → để di chuyển, ↑ ↓ để ngắm, Q / D để tạo xoáy, giữ rồi thả phím cách để chọn lực.'),
+    icon: '<rect x="6" y="6" width="88" height="88" rx="14" fill="#2a1a4a"/><rect x="30" y="6" width="40" height="88" fill="#d8a860"/>' + [[50, 20], [44, 28], [56, 28], [38, 36], [50, 36], [62, 36]].map(([a, b]) => `<ellipse cx="${a}" cy="${b}" rx="4" ry="5" fill="#fff"/><rect x="${a - 3}" y="${b - 2}" width="6" height="1.5" fill="#e84a4a"/>`).join('') + '<path d="M56 84q-2-22 -8-40" stroke="#ffd84a" stroke-width="2" stroke-dasharray="4 3" fill="none"/><circle cx="56" cy="78" r="10" fill="#3a3ad8"/><circle cx="53" cy="75" r="1.6" fill="#111"/><circle cx="58" cy="74" r="1.6" fill="#111"/>',
     init(k) {
-      const { cv, x, W, H } = canvas(k, 1.55, 400), LX = W * .2, LWd = W * .6, RB = LWd * .085, RP = LWd * .042, TOP = H * .2, FOUL = H * .86;
+      const { cv, x, W, H, pt } = canvas(k, 1.55, 400), LX = W * .2, LWd = W * .6, RB = LWd * .085, RP = LWd * .042, TOP = H * .2, FOUL = H * .86;
+      const HOOK_Y = FOUL - (FOUL - TOP) * .45, KNOCK = H * .2;
       const PINS = []; const sp = LWd * .14; [[0], [-.5, .5], [-1, 0, 1], [-1.5, -.5, .5, 1.5]].forEach((row, ri) => row.forEach(c => PINS.push([LX + LWd / 2 + c * sp, TOP + H * .12 - ri * sp * .9])));
-      let pins, ball, phase = 'pos', mk = 0, ang = 0, tt = 0, rolls = [], frame = 0, inFrame = 0, standing = PINS.map(() => 1), over = false, msg = null, simT = 0;
+      let pins, ball = null, phase = 'pos', bx = LX + LWd / 2, aim = 0, spinK = 0, charge = 0, charging = false, rolls = [], frame = 0, inFrame = 0, standing = PINS.map(() => 1), over = false, msg = null, simT = 0, info = null;
+      let drag = null; // { mode: 'move' | 'swipe', pts: [[x, y, t]] }
       const rack = keep => { pins = PINS.map(([a, b], i) => ({ x: a, y: b, vx: 0, vy: 0, up: keep ? keep[i] : 1, down: keep ? !keep[i] : false })); };
       rack();
-      const frames = () => { // découpe des boules en jeux et calcul du score
+      const frames = () => {
         const out = []; let i = 0;
         for (let f = 0; f < 10 && i < rolls.length; f++) {
           if (f < 9) { if (rolls[i] === 10) { out.push({ r: [10], s: rolls[i + 2] != null ? 10 + rolls[i + 1] + rolls[i + 2] : null }); i++; }
@@ -317,42 +395,72 @@
       const mark = (o, f) => { const r = o.r, out = [];
         if (f < 9) { if (r[0] === 10) return 'X'; out.push(r[0] || '-'); if (r[1] != null) out.push(r[0] + r[1] === 10 ? '/' : (r[1] || '-')); return out.join(' '); }
         let left = 10; r.forEach(v => { if (v === 10 && left === 10) out.push('X'); else if (v === left) { out.push('/'); left = 10; return; } else { out.push(v || '-'); left -= v; return; } left = 10; }); return out.join(' '); };
-      const total = () => { const f = frames(); let t = 0; f.forEach(o => { if (o.tot != null) t = o.tot; }); return t; };
-      const tap = () => { if (over || k.busy()) return; if (phase === 'pos') { phase = 'aim'; tt = 0; beep(520, .05, 'triangle', .03); } else if (phase === 'aim') { phase = 'roll'; const bx = LX + RB + (LWd - 2 * RB) * mk; ball = { x: bx, y: FOUL, vx: Math.sin(ang) * H * .9, vy: -Math.cos(ang) * H * .9, gut: false }; simT = 0; beep(180, .3, 'sine', .05); } };
-      k.on(cv, 'pointerdown', e => { e.preventDefault(); tap(); }); k.key(e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tap(); } });
+      const total = () => { let t = 0; frames().forEach(o => { if (o.tot != null) t = o.tot; }); return t; };
+      const minX = LX + RB, maxX = LX + LWd - RB;
+      // Lancer : vitesse (px/s), angle (rad, 0 = tout droit), effet (-1..1, négatif = crochet vers la gauche)
+      const throwBall = (speed, ang, spin) => {
+        const v = clamp(speed, H * .45, H * 1.35); ang = clamp(ang, -.22, .22); spin = clamp(spin, -1, 1);
+        ball = { x: bx, y: FOUL, vx: Math.sin(ang) * v, vy: -Math.cos(ang) * v, spin, gut: false }; phase = 'roll'; simT = 0;
+        info = `${Math.round(v / H * 26)} km/h${Math.abs(spin) > .15 ? ` · ${spin < 0 ? '↺' : '↻'}` : ''}`; beep(180, .3, 'sine', .05);
+      };
+      k.on(cv, 'pointerdown', e => { e.preventDefault(); if (over || k.busy() || phase !== 'pos') return; const [px, py] = pt(e);
+        if (Math.hypot(px - bx, py - FOUL) < RB * 2.6) drag = { mode: 'swipe', pts: [[px, py, performance.now()]] };
+        else if (py > HOOK_Y) { drag = { mode: 'move', pts: [] }; bx = clamp(px, minX, maxX); } });
+      k.on(window, 'pointermove', e => { if (!drag) return; const [px, py] = pt(e);
+        if (drag.mode === 'move') bx = clamp(px, minX, maxX); else { drag.pts.push([px, py, performance.now()]); if (drag.pts.length > 80) drag.pts.shift(); } });
+      k.on(window, 'pointerup', () => { if (!drag) return; const d = drag; drag = null; if (d.mode !== 'swipe' || phase !== 'pos') return;
+        const P = d.pts, n = P.length; if (n < 3) return; const [x0, y0] = P[0], [x1, y1, t1] = P[n - 1]; if (y0 - y1 < H * .06) return;
+        let j = n - 1; while (j > 0 && t1 - P[j][2] < 120) j--; const dtS = Math.max(16, t1 - P[j][2]) / 1000, vx = (x1 - P[j][0]) / dtS, vy = (y1 - P[j][1]) / dtS;
+        const speed = Math.hypot(vx, vy) * .55;
+        const a = Math.floor(n * .45), ang0 = Math.atan2(P[a][0] - x0, y0 - P[a][1]), ang1 = Math.atan2(x1 - P[a][0], P[a][1] - y1);
+        throwBall(speed, Math.atan2(x1 - x0, y0 - y1) * .6, (ang1 - ang0) * 2.2); });
+      k.key(e => { if (phase !== 'pos' || over) return;
+        if (e.key === 'ArrowLeft') bx = clamp(bx - LWd * .03, minX, maxX); else if (e.key === 'ArrowRight') bx = clamp(bx + LWd * .03, minX, maxX);
+        else if (e.key === 'ArrowUp') aim = clamp(aim + .02, -.22, .22); else if (e.key === 'ArrowDown') aim = clamp(aim - .02, -.22, .22);
+        else if (e.key === 'q' || e.key === 'a') spinK = clamp(spinK - .25, -1, 1); else if (e.key === 'd') spinK = clamp(spinK + .25, -1, 1);
+        else if (e.key === ' ') { e.preventDefault(); if (!charging) { charging = true; charge = 0; } } });
+      k.keyup(e => { if (e.key === ' ' && charging && phase === 'pos') { charging = false; const p = 1 - Math.abs(1 - (charge % 2)); throwBall(H * (.45 + p * .9), aim, spinK); } });
       const endRoll = () => {
         const n = pins.filter(p => p.up && !p.down).length, knocked = standing.filter(Boolean).length - n;
         rolls.push(knocked); standing = pins.map(p => (p.up && !p.down ? 1 : 0));
-        const first = inFrame === 0, last = frame === 9;
-        msg = { s: (first && knocked === 10) ? L('strike') : (!first && n === 0 && !(last && rolls[rolls.length - 2] === 10 && inFrame === 1) ? L('spare') : ball.gut && !knocked ? L('gutter') : L('pins', { n: knocked })), t: 1.3 };
+        const first = inFrame === 0, last = frame === 9, prevStrike = last && inFrame === 1 && rolls[rolls.length - 2] === 10;
+        msg = { s: (first || prevStrike) && knocked === 10 ? L('strike') : (!first && n === 0 && !prevStrike ? L('spare') : ball.gut && !knocked ? L('gutter') : L('pins', { n: knocked })), t: 1.3 };
         beep(knocked >= 10 ? 880 : knocked ? 440 : 160, .2, 'triangle', .05);
         let next = false;
         if (!last) { if (first && knocked === 10) next = true; else if (!first) next = true; else inFrame = 1; }
         else { const r = rolls.slice(rolls.length - inFrame - 1); inFrame++;
           if (inFrame === 2 && r[0] + r[1] < 10) over = true; if (inFrame === 3) over = true;
-          if (!over && n === 0) { standing = PINS.map(() => 1); } }
+          if (!over && n === 0) standing = PINS.map(() => 1); }
         if (next) { frame++; inFrame = 0; standing = PINS.map(() => 1); }
         if (over) { const s = total(); k.high(s); k.later(() => k.end(true, `${u('score')} ${s}`), 1400); }
-        k.later(() => { if (!over) { rack(standing); ball = null; phase = 'pos'; tt = 0; } }, 1300);
+        k.later(() => { if (!over) { rack(standing); ball = null; phase = 'pos'; info = null; } }, 1300);
         phase = 'wait';
       };
-      const collide = (a, b, ra, rb, ma, mb) => { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d >= ra + rb || d === 0) return false; const nx = dx / d, ny = dy / d, ov = ra + rb - d;
-        a.x -= nx * ov * mb / (ma + mb); a.y -= ny * ov * mb / (ma + mb); b.x += nx * ov * ma / (ma + mb); b.y += ny * ov * ma / (ma + mb);
-        const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (rv > 0) return true; const j = -(1.8) * rv / (1 / ma + 1 / mb);
-        a.vx -= j * nx / ma; a.vy -= j * ny / ma; b.vx += j * nx / mb; b.vy += j * ny / mb; return true; };
+      // Choc entre un objet en mouvement a et une quille b. Si le choc est trop faible, la quille reste debout (et ne bouge pas).
+      const hit = (a, b, ra, ma, eRest) => {
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d >= ra + RP || d === 0) return;
+        const nx = dx / d, ny = dy / d, ov = ra + RP - d, rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+        if (rv >= 0) { a.x -= nx * ov; a.y -= ny * ov; return; }
+        const j = -(1 + eRest) * rv / (1 / ma + 1), dvb = j;
+        if (!b.down && dvb < KNOCK) { // quille juste effleurée : elle vacille mais reste debout ; l'objet rebondit
+          a.x -= nx * ov; a.y -= ny * ov; const r2 = (a.vx * nx + a.vy * ny); a.vx -= (1 + .3) * r2 * nx; a.vy -= (1 + .3) * r2 * ny; b.wob = .35; return; }
+        a.x -= nx * ov * .5; a.y -= ny * ov * .5; b.x += nx * ov * .5; b.y += ny * ov * .5;
+        a.vx -= j * nx / ma; a.vy -= j * ny / ma; b.vx += j * nx; b.vy += j * ny; b.down = true;
+      };
       loop(k, dt => {
-        if (!k.busy()) { tt += dt; if (msg) { msg.t -= dt; if (msg.t <= 0) msg = null; }
-          if (phase === 'pos') mk = (Math.sin(tt * 2.2 - Math.PI / 2) + 1) / 2;
-          if (phase === 'aim') ang = Math.sin(tt * 2.6) * .13;
-          if (phase === 'roll') { simT += dt; const n = 4;
+        if (!k.busy()) { if (msg) { msg.t -= dt; if (msg.t <= 0) msg = null; } if (charging) charge += dt * 1.4;
+          pins.forEach(p => { if (p.wob) p.wob = Math.max(0, p.wob - dt); });
+          if (phase === 'roll') { simT += dt; const n = 5;
             for (let s = 0; s < n; s++) { const h = dt / n;
-              if (ball) { ball.x += ball.vx * h; ball.y += ball.vy * h; if (!ball.gut && (ball.x < LX + RB * .3 || ball.x > LX + LWd - RB * .3)) { ball.gut = true; ball.vx = 0; ball.x = ball.x < LX + LWd / 2 ? LX - RB * .2 : LX + LWd + RB * .2; } }
-              pins.forEach(p => { if (!p.up) return; p.x += p.vx * h; p.y += p.vy * h; const f = Math.exp(-2.2 * h); p.vx *= f; p.vy *= f; if (Math.hypot(p.vx, p.vy) > H * .04) p.down = true; if (p.x < LX || p.x > LX + LWd || p.y < TOP - H * .1) { p.up = 0; p.down = true; } });
-              if (ball && !ball.gut) pins.forEach(p => { if (p.up && collide(ball, p, RB, RP, 5, 1)) p.down = true; });
-              for (let i = 0; i < pins.length; i++) for (let j = i + 1; j < pins.length; j++) { const a = pins[i], b = pins[j]; if (a.up && b.up && collide(a, b, RP, RP, 1, 1) && (Math.hypot(a.vx, a.vy) > H * .02 || Math.hypot(b.vx, b.vy) > H * .02)) { a.down = true; b.down = true; } }
+              if (ball) { if (!ball.gut && ball.y < HOOK_Y) ball.vx += ball.spin * LWd * 1.3 * h * (1 + (HOOK_Y - ball.y) / H);
+                ball.x += ball.vx * h; ball.y += ball.vy * h;
+                if (!ball.gut && (ball.x < LX + RB * .2 || ball.x > LX + LWd - RB * .2)) { ball.gut = true; ball.vx = 0; ball.x = ball.x < LX + LWd / 2 ? LX - RB * .3 : LX + LWd + RB * .3; } }
+              pins.forEach(p => { if (!p.up || !p.down) return; p.x += p.vx * h; p.y += p.vy * h; const f = Math.exp(-2.6 * h); p.vx *= f; p.vy *= f; if (p.x < LX - RP || p.x > LX + LWd + RP || p.y < TOP - H * .12) p.up = 0; });
+              if (ball && !ball.gut) pins.forEach(p => { if (p.up) hit(ball, p, RB, 3.2, .5); });
+              pins.forEach(a => { if (!a.up || !a.down || Math.hypot(a.vx, a.vy) < H * .05) return; pins.forEach(b => { if (b !== a && b.up) hit(a, b, RP, 1, .7); }); });
             }
             if (ball && ball.y < TOP - H * .15) ball.vy = 0;
-            const still = pins.every(p => !p.up || Math.hypot(p.vx, p.vy) < H * .01);
+            const still = pins.every(p => !p.up || !p.down || Math.hypot(p.vx, p.vy) < H * .02);
             if ((ball && ball.y < TOP - H * .1 && still) || simT > 5) endRoll(); } }
         x.fillStyle = '#2a1a4a'; x.fillRect(0, 0, W, H); x.fillStyle = '#1a1030'; x.fillRect(LX - RB * .9, 0, LWd + RB * 1.8, H);
         const lg = x.createLinearGradient(LX, 0, LX + LWd, 0); lg.addColorStop(0, '#c89850'); lg.addColorStop(.5, '#e8c080'); lg.addColorStop(1, '#c89850'); x.fillStyle = lg; x.fillRect(LX, 0, LWd, H);
@@ -360,17 +468,19 @@
         x.fillStyle = '#e84a4a'; x.fillRect(LX, FOUL + RB * 1.2, LWd, 3);
         for (let i = 0; i < 5; i++) { const ax = LX + LWd * (.2 + i * .15); x.fillStyle = '#7a4a2a'; x.beginPath(); x.moveTo(ax, H * .62); x.lineTo(ax - 5, H * .62 + 12); x.lineTo(ax + 5, H * .62 + 12); x.fill(); }
         pins.forEach(p => { if (!p.up) return; if (p.down) { x.fillStyle = '#fffa'; x.beginPath(); x.ellipse(p.x, p.y, RP * 1.6, RP * .7, Math.atan2(p.vy, p.vx), 0, TAU); x.fill(); return; }
-          x.fillStyle = '#0003'; x.beginPath(); x.arc(p.x + 2, p.y + 2, RP, 0, TAU); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(p.x, p.y, RP, 0, TAU); x.fill(); x.strokeStyle = '#e84a4a'; x.lineWidth = 2; x.beginPath(); x.arc(p.x, p.y, RP * .6, 0, TAU); x.stroke(); });
-        const bx = ball ? ball.x : LX + RB + (LWd - 2 * RB) * mk, by = ball ? ball.y : FOUL;
-        if (phase === 'aim' || phase === 'pos') { x.strokeStyle = phase === 'aim' ? '#ffd84a' : '#ffd84a66'; x.lineWidth = 3; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(bx, by); x.lineTo(bx + Math.sin(ang) * H * .35, by - Math.cos(ang) * H * .35); x.stroke(); x.setLineDash([]); }
-        x.fillStyle = '#3a3ad8'; x.beginPath(); x.arc(bx, by, RB, 0, TAU); x.fill(); x.fillStyle = '#111'; [[-.3, -.3], [.2, -.4], [-.05, .1]].forEach(([a, b]) => { x.beginPath(); x.arc(bx + a * RB, by + b * RB, RB * .13, 0, TAU); x.fill(); });
-        // feuille de score
+          const wx = p.wob ? Math.sin(p.wob * 60) * 2 : 0;
+          x.fillStyle = '#0003'; x.beginPath(); x.arc(p.x + 2, p.y + 2, RP, 0, TAU); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(p.x + wx, p.y, RP, 0, TAU); x.fill(); x.strokeStyle = '#e84a4a'; x.lineWidth = 2; x.beginPath(); x.arc(p.x + wx, p.y, RP * .6, 0, TAU); x.stroke(); });
+        const qx = ball ? ball.x : bx, qy = ball ? ball.y : FOUL;
+        if (phase === 'pos' && charging) { const p = 1 - Math.abs(1 - (charge % 2)); x.fillStyle = '#0008'; x.fillRect(LX + LWd + RB, FOUL - H * .25, 10, H * .25); x.fillStyle = p > .8 ? '#ff6a4a' : '#ffd84a'; x.fillRect(LX + LWd + RB, FOUL - H * .25 * p, 10, H * .25 * p); }
+        if (phase === 'pos' && !drag) { x.strokeStyle = '#ffd84a55'; x.lineWidth = 2; x.setLineDash([5, 6]); x.beginPath(); x.moveTo(qx, qy); x.lineTo(qx + Math.sin(aim) * H * .22, qy - Math.cos(aim) * H * .22); x.stroke(); x.setLineDash([]); }
+        if (drag && drag.mode === 'swipe' && drag.pts.length > 1) { x.strokeStyle = '#ffd84acc'; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); drag.pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.stroke(); }
+        x.fillStyle = '#3a3ad8'; x.beginPath(); x.arc(qx, qy, RB, 0, TAU); x.fill(); x.fillStyle = '#111'; [[-.3, -.3], [.2, -.4], [-.05, .1]].forEach(([a, b]) => { x.beginPath(); x.arc(qx + a * RB, qy + b * RB, RB * .13, 0, TAU); x.fill(); });
         const fr = frames(), cw = W / 10; x.fillStyle = '#000a'; x.fillRect(0, 0, W, H * .1);
         for (let f = 0; f < 10; f++) { const o = fr[f], cx0 = f * cw; x.strokeStyle = f === frame && !over ? '#ffd84a' : '#fff4'; x.lineWidth = 1; x.strokeRect(cx0 + 1, 1, cw - 2, H * .1 - 2);
-          if (o) { const marks = mark(o, f);
-            txt(x, marks, cx0 + cw / 2, H * .03, cw * .26, '#fff', 'center', 700); if (o.tot != null) txt(x, String(o.tot), cx0 + cw / 2, H * .072, cw * .3, '#ffd84a', 'center', 800); } }
+          if (o) { txt(x, mark(o, f), cx0 + cw / 2, H * .03, cw * .26, '#fff', 'center', 700); if (o.tot != null) txt(x, String(o.tot), cx0 + cw / 2, H * .072, cw * .3, '#ffd84a', 'center', 800); } }
         if (msg) txt(x, msg.s, W / 2, H * .45, W * .09, '#ffd84a');
-        else if (phase === 'pos' || phase === 'aim') txt(x, L(phase === 'pos' ? 'setPos' : 'setAim'), W / 2, H * .95, W * .036, '#fff', 'center', 700);
+        else if (phase === 'pos') txt(x, L('bowlHelp'), W / 2, H * .955, W * .03, '#fff', 'center', 700);
+        if (info) txt(x, info, W / 2, H * .13, W * .035, '#fff', 'center', 700);
         k.stat(`${L('frame')} <b>${Math.min(10, frame + 1)}</b> · ${u('score')} <b>${total()}</b>`);
       });
     } });
@@ -507,6 +617,9 @@
         k.stat(`${L('kicks')} <b>${kicks}</b>`);
       });
     } });
+
+  // Anciennes versions du bowling et du patinage (records non comparables) : on efface leurs records locaux.
+  try { const r = JSON.parse(localStorage.getItem('mt-arc') || '{}'); let ch = false; for (const key in r) if (key === 'bowling' || /^patinage(-d)?$/.test(key)) { delete r[key]; ch = true; } if (ch) localStorage.setItem('mt-arc', JSON.stringify(r)); } catch { /* stockage indisponible */ }
 
   // Les jeux de sport déjà présents rejoignent la section Sport.
   ['paddle', 'hockey', 'golf', 'pool', 'basket', 'archery'].forEach(id => { const g = A.games.find(o => o.id === id); if (g && !g.grp) g.grp = 'sport'; });

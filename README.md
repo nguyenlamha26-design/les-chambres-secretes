@@ -60,7 +60,7 @@ Après une première visite avec internet, un service worker (`sw.js`) garde une
 
 ## Sport (dans les jeux hors ligne)
 
-Une section de 14 jeux de sport : 8 nouveaux (`arcade7.js`) — Escrime (duel à l’épée en 5 touches, fente et parade, 3 niveaux), Tirs au but (5 tirs chacun puis mort subite, on tire et on garde, 3 niveaux), Patinage artistique (rythme : flèches à toucher en musique, 3 niveaux), Slalom à ski (contre la montre, portes ratées +3 s), Bowling (10 jeux, vrai calcul des strikes et spares), Natation (50 m en alternant gauche et droite), Saut en longueur (élan, angle, planche, 3 essais) et Đá cầu (jongles au volant) — plus Tennis de table, Hockey sur table, Mini-golf, Billard, Paniers et Tir à l’arc, rangés ici.
+Une section de 14 jeux de sport : 8 nouveaux (`arcade7.js`) — Escrime (duel à l’épée en 5 touches, fente et parade, 3 niveaux), Tirs au but (5 tirs chacun puis mort subite, on tire et on garde, 3 niveaux), Patinage artistique (programme de 7 sauts notés comme en compétition : T, S, Lo, F, Lz, A de 1 à 4 tours ; force de l’appel, carre, rotation bras serrés, sous-rotations et chutes), Slalom à ski (contre la montre, portes ratées +3 s), Bowling (10 jeux : on place la boule et on la lance d’un geste — puissance, direction, effet ; vrai calcul des strikes et spares), Natation (50 m en alternant gauche et droite), Saut en longueur (élan, angle, planche, 3 essais) et Đá cầu (jongles au volant) — plus Tennis de table, Hockey sur table, Mini-golf, Billard, Paniers et Tir à l’arc, rangés ici.
 
 ## Jeux d’enfance du Vietnam (dans les jeux hors ligne)
 
