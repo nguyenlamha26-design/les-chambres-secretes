@@ -255,6 +255,7 @@
     noBet: T('Personne n’a misé', 'Nobody placed a bet', 'Không ai đặt'), candies: T('bonbons', 'sweets', 'kẹo'), roundN: T('Manche', 'Round', 'Ván'),
     callN: T('Le {n} !', 'Number {n}!', 'Số {n}!'), quine: T('Quine !', 'Bingo!', 'Kinh!'), falseQ: T('Pas encore : il manque des numéros sur cette ligne', 'Not yet: that row is missing numbers', 'Chưa kinh: hàng này còn thiếu số'),
     notCalled: T('Ce numéro n’a pas encore été tiré', 'That number has not been called yet', 'Số này chưa được gọi'), last: T('Derniers numéros', 'Last numbers', 'Các số vừa gọi'),
+    noVoice: T('Pas de voix française sur cet appareil : suis les numéros à l’écran. (Windows : Paramètres › Heure et langue › Voix, ou le navigateur Edge.)', 'No English voice on this device: follow the numbers on screen. (Windows: Settings › Time & language › Speech, or the Edge browser.)', 'Máy này chưa có giọng đọc tiếng Việt: hãy theo dõi số trên màn hình. (Windows: Cài đặt › Thời gian và ngôn ngữ › Giọng nói, hoặc dùng trình duyệt Edge.)'),
     wait: T('Le tirage commence…', 'The draw is starting…', 'Bắt đầu gọi số…'), row: T('ligne', 'row', 'hàng'), empty: T('Le sac est vide', 'The bag is empty', 'Hết số trong túi')
   };
   const L2 = (key, p) => { let t = X(B2[key]); if (p) for (const n in p) t = t.split('{' + n + '}').join(p[n]); return t; };
@@ -326,10 +327,16 @@
       const rowDone = (i, r) => cards[i][r].every(v => !v || mark[i].has(v));
       const best = i => Math.max(...cards[i].map(row => row.filter(v => v && mark[i].has(v)).length));
       const hum = act.filter(i => s[i] === 'h'), bots = act.filter(i => s[i] === 'c');
-      const speak = n => { if (!voice) return; try { const sy = window.speechSynthesis; if (!sy) return; sy.cancel(); const ut = new SpeechSynthesisUtterance(String(n)); ut.lang = { vi: 'vi-VN', en: 'en-GB', fr: 'fr-FR' }[A.kit.lang()] || 'vi-VN'; sy.speak(ut); } catch (e) { /* pas de voix */ } };
+      const sy = window.speechSynthesis, VL = { vi: 'vi-VN', en: 'en-GB', fr: 'fr-FR' };
+      // Choisit une voix de la langue du jeu (les voix « Natural / Online » d'Edge sont les plus naturelles)
+      const pickVoice = () => { if (!sy) return null; const l = A.kit.lang(), lc = v => (v.lang || '').replace('_', '-').toLowerCase(), mine = sy.getVoices().filter(v => lc(v).split('-')[0] === l);
+        return mine.find(v => /natural|online/i.test(v.name) && lc(v) === VL[l].toLowerCase()) || mine.find(v => /natural|online/i.test(v.name)) || mine.find(v => lc(v) === VL[l].toLowerCase()) || mine[0] || null; };
+      // Liste des voix vide : le navigateur ne l'a pas encore chargée, on se contente d'indiquer la langue
+      const noVoice = () => !!sy && sy.getVoices().length > 0 && !pickVoice();
+      const speak = n => { if (!voice || !sy) return; try { const v = pickVoice(); if (!v && sy.getVoices().length) return; sy.cancel(); const ut = new SpeechSynthesisUtterance(String(n)); ut.lang = v ? v.lang : VL[A.kit.lang()] || 'vi-VN'; if (v) ut.voice = v; sy.speak(ut); } catch (e) { /* pas de voix */ } };
       const renderHead = () => { const n = hist[hist.length - 1];
         head.innerHTML = `<div class="klball">${n || '?'}</div><div class="kltinfo"><small>${esc(L2('last'))}</small><div>${hist.slice(-7, -1).reverse().map(v => `<i>${v}</i>`).join('') || '…'}</div>
-          <div class="kltbots">${bots.map(i => `<span style="--k:${SEAT[i][0]}">${SEAT[i][1]}🤖 ${best(i)}/5</span>`).join('')}</div></div>
+          <div class="kltbots">${bots.map(i => `<span style="--k:${SEAT[i][0]}">${SEAT[i][1]}🤖 ${best(i)}/5</span>`).join('')}</div>${voice && noVoice() ? `<p class="kltnv">🔇 ${esc(L2('noVoice'))}</p>` : ''}</div>
           <div class="kltbtn"><button class="abtn" data-a="voice">${voice ? '🔊' : '🔇'}</button><button class="abtn" data-a="pause">${paused ? '▶' : '⏸'}</button></div>`;
         k.stat(`🎱 <b>${called.size}</b>/90`); };
       const renderCards = () => { box.innerHTML = hum.map(i => `<div class="kltk" style="--k:${SEAT[i][0]};--e:${LOTOC[i]}"><div class="klthd"><b>${SEAT[i][1]} ${esc(X(SEAT[i][2]))}</b><button class="abtn gold" data-k="${i}">📣 ${esc(L2('quine'))}</button></div><div class="kltg">${cards[i].map((row, r) => row.map(v => v ? `<button data-p="${i}" data-n="${v}" class="${mark[i].has(v) ? 'on' : ''}${rowDone(i, r) ? ' kltr' : ''}">${v}</button>` : '<i></i>').join('')).join('')}</div></div>`).join(''); };
@@ -346,6 +353,7 @@
         const b = e.target.closest('[data-n]'); if (!b) return; const i = +b.dataset.p, n = +b.dataset.n;
         if (mark[i].has(n)) { mark[i].delete(n); click(); } else if (called.has(n)) { mark[i].add(n); beep(660, .04, 'triangle', .04); } else { beep(160, .06, 'square', .02); k.toast(L2('notCalled')); }
         renderCards(); });
+      if (sy) k.on(sy, 'voiceschanged', () => { if (!over) renderHead(); });
       renderHead(); renderCards(); k.toast(L2('wait'));
       k.later(() => { call(); k.every(call, SPEED); }, 1500);
     } });
