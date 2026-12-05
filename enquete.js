@@ -18,7 +18,7 @@
   // ---------------- Textes de l'interface ----------------
   const U = {
     fr: {
-      pendS: '{n} scellé(s) à ouvrir', pendD: '{n} document(s) pas encore lu(s)', pend: '⚠️ Tu n’as pas encore tout vu : {x}. La pièce qui le prouve est peut-être là.', notYet: 'Aucun des documents que tu as lus ne le prouve encore. Ouvre les scellés disponibles (colonne « Scellés ») et lis les nouveaux documents. (Pas de pénalité.)', canOpen: '{n} à ouvrir', 
+      yes: 'Oui', no: 'Non', pendS: '{n} scellé(s) à ouvrir', pendD: '{n} document(s) pas encore lu(s)', pend: '⚠️ Tu n’as pas encore tout vu : {x}. La pièce qui le prouve est peut-être là.', notYet: 'Aucun des documents que tu as lus ne le prouve encore. Ouvre les scellés disponibles (colonne « Scellés ») et lis les nouveaux documents. (Pas de pénalité.)', canOpen: '{n} à ouvrir', 
       modeEsc: 'Jeux d’évasion', modeEscD: 'Explore des salles, fouille, résous des énigmes', modeEnq: 'Enquêtes', modeEnqD: 'Affaires d’aujourd’hui et légendes d’autrefois : recoupe les preuves, désigne le coupable',
       culTitle: 'Contes et légendes', culSub: 'Des contes que l’on se raconte depuis des siècles, rouverts comme de vraies affaires : actes, chansons, témoignages. Lis, recoupe, puis rends ton jugement, preuve à l’appui.',
       startOld: 'Entrer au tribunal', messenger: 'Un messager frappe le tambour', receive: 'Recevoir le message', ranksOld: ['Garde du tribunal', 'Greffier', 'Mandarin du district', 'Grand juge de la province'], depOld: 'TÉMOIGNAGE RECUEILLI AU TRIBUNAL',
@@ -40,7 +40,7 @@
       depT: 'DÉPOSITION', depOf: 'Témoin', q: 'Question', ownerOf: 'Téléphone de {x}', camT: 'EXTRAIT VIDÉO', total: 'TOTAL'
     },
     en: {
-      pendS: '{n} seal(s) to open', pendD: '{n} document(s) not read yet', pend: '⚠️ You haven’t seen everything yet: {x}. The proof may be there.', notYet: 'None of the documents you have read proves it yet. Open the available seals (“Sealed evidence” column) and read the new documents. (No penalty.)', canOpen: '{n} to open', 
+      yes: 'Yes', no: 'No', pendS: '{n} seal(s) to open', pendD: '{n} document(s) not read yet', pend: '⚠️ You haven’t seen everything yet: {x}. The proof may be there.', notYet: 'None of the documents you have read proves it yet. Open the available seals (“Sealed evidence” column) and read the new documents. (No penalty.)', canOpen: '{n} to open', 
       modeEsc: 'Escape games', modeEscD: 'Explore rooms, search, solve puzzles', modeEnq: 'Investigations', modeEnqD: 'Cases of today and legends of old: cross-check the evidence, name the culprit',
       culTitle: 'Tales and legends', culSub: 'Tales people have told for centuries, reopened as real cases: deeds, songs, testimonies. Read, cross-check, then deliver your judgment, with evidence.',
       startOld: 'Enter the courthouse', messenger: 'A messenger beats the drum', receive: 'Receive the message', ranksOld: ['Court guard', 'Clerk', 'District mandarin', 'Provincial high judge'], depOld: 'TESTIMONY TAKEN AT THE COURT',
@@ -62,7 +62,7 @@
       depT: 'WITNESS STATEMENT', depOf: 'Witness', q: 'Question', ownerOf: '{x}’s phone', camT: 'VIDEO EXTRACT', total: 'TOTAL'
     },
     vi: {
-      pendS: '{n} hồ sơ niêm phong chưa bóc', pendD: '{n} tài liệu chưa đọc', pend: '⚠️ Bạn chưa xem hết: {x}. Tài liệu chứng minh có thể nằm ở đó.', notYet: 'Chưa có tài liệu nào bạn đã đọc chứng minh được điều này. Hãy bóc các hồ sơ niêm phong đang mở được (cột « Hồ sơ niêm phong ») và đọc tài liệu mới. (Không bị trừ điểm.)', canOpen: '{n} mở được', 
+      yes: 'Có', no: 'Không', pendS: '{n} hồ sơ niêm phong chưa bóc', pendD: '{n} tài liệu chưa đọc', pend: '⚠️ Bạn chưa xem hết: {x}. Tài liệu chứng minh có thể nằm ở đó.', notYet: 'Chưa có tài liệu nào bạn đã đọc chứng minh được điều này. Hãy bóc các hồ sơ niêm phong đang mở được (cột « Hồ sơ niêm phong ») và đọc tài liệu mới. (Không bị trừ điểm.)', canOpen: '{n} mở được', 
       modeEsc: 'Thoát phòng', modeEscD: 'Khám phá căn phòng, lục tìm, giải câu đố', modeEnq: 'Phá án', modeEnqD: 'Vụ án hôm nay và truyền thuyết ngày xưa: đối chiếu chứng cứ, chỉ ra thủ phạm',
       culTitle: 'Truyền thuyết', culSub: 'Những câu chuyện được kể lại qua bao đời, mở lại như những vụ án thật: văn tự, câu vè, lời khai. Hãy đọc, đối chiếu, rồi xử án kèm bằng chứng.',
       startOld: 'Vào công đường', messenger: 'Có người đánh trống báo tin', receive: 'Nhận tin', ranksOld: ['Lính lệ', 'Thư lại', 'Tri huyện', 'Quan Án sát'], depOld: 'LỜI KHAI TẠI NHA MÔN',
@@ -188,7 +188,7 @@
   }
 
   // ---------------- État ----------------
-  let C = null, st = null, view = 'board', modal = null, ring = null, toastT = null, shown = null;
+  let hintArm = false, C = null, st = null, view = 'board', modal = null, ring = null, toastT = null, shown = null;
   const KEY = id => 'mt-dos-' + id;
   const fresh = c => ({ intro: 0, open: [], read: [], ch: 0, m: 0, score: 1000, hints: {}, notes: '', marks: {}, done: false, t0: Date.now(), t: 0, err: 0, sel: {}, pd: {} });
   const save = () => { if (C && st) store.set(KEY(C.id), st); };
@@ -219,7 +219,9 @@
     el.innerHTML = group('', '🗄️ ' + u('archTitle'), u('archSub'), window.Dossiers.filter(c => c.mode !== 'cul'))
       + group(' old', '🏮 ' + u('culTitle'), u('culSub'), window.Dossiers.filter(c => c.mode === 'cul'));
     el.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => { click(); openCase(b.dataset.open, false); }; });
-    el.querySelectorAll('[data-restart]').forEach(b => { b.onclick = () => { if (!confirm(u('confirmRestart'))) return; click(); openCase(b.dataset.restart, true); }; });
+    el.querySelectorAll('[data-restart]').forEach(b => { b.onclick = () => { click(); const id = b.dataset.restart, box = b.closest('.dfbtns');
+      box.innerHTML = `<p class="dconf">${u('confirmRestart')}</p><button class="dbtn red" data-yes>${u('yes')}</button><button class="dbtn ghost" data-no>${u('no')}</button>`;
+      box.querySelector('[data-yes]').onclick = () => { click(); openCase(id, true); }; box.querySelector('[data-no]').onclick = () => { click(); list(el); }; }; });
   }
 
   // ---------------- Ouverture / sortie ----------------
@@ -229,7 +231,8 @@
     if (!st || st.done) st = fresh(C);
     st.t0 = Date.now() - (st.t || 0) * 1000;
     save(); view = st.intro >= 3 ? 'board' : 'intro'; modal = null;
-    $('#menu').hidden = true; ensureEl().hidden = false; document.body.classList.add('dosmode'); window.scrollTo(0, 0); render();
+    $('#menu').hidden = true; ensureEl().hidden = false; document.body.classList.add('dosmode'); window.scrollTo(0, 0);
+    if (st.ch >= C.chapters.length) finish(); else render();
   }
   function quit() {
     stopRing(); if (st && !st.done) { st.t = Math.round((Date.now() - st.t0) / 1000); save(); }
@@ -334,12 +337,13 @@
         ${mi.proof ? `<h5>${u('proof')}</h5><p class="dsubt">${u('proofSub')}</p>${rd.length ? `<div class="dprf">${rd.map(id => { const d = C.docs[id]; return `<button class="dpd${pd === id ? ' on' : ''}" data-pd="${id}"><i>${ICON[d.k] || '📄'}</i><span>${H(d.t)}</span></button>`; }).join('')}</div>` : `<p class="dwarn">${u('noRead')}</p>`}${pend ? `<p class="dwarn">${esc(u('pend', { x: pend }))}</p>` : ''}` : ''}
         ${st.hints[key] ? `<p class="dhintt">💡 ${H(mi.hint)}</p>` : ''}
         <p class="dfb" id="dfb">${st.fb ? esc(st.fb) : ''}</p>
-        <div class="drow">${st.hints[key] ? '' : `<button class="dbtn ghost" id="dhint">💡 ${u('hint')} (−100)</button>`}<button class="dbtn red big" id="dsend">${u('send')} ✉</button></div></div>`;
+        ${hintArm && !st.hints[key] ? `<div class="dconf"><p>💡 ${u('hintCost')}</p><button class="dbtn red" id="dhintY">${u('yes')}</button><button class="dbtn ghost" id="dhintN">${u('no')}</button></div>` : ''}
+        <div class="drow">${st.hints[key] || hintArm ? '' : `<button class="dbtn ghost" id="dhint">💡 ${u('hint')} (−100)</button>`}<button class="dbtn red big" id="dsend">${u('send')} ✉</button></div></div>`;
     }
     return '';
   }
   function bindModal() {
-    const close = () => { click(); modal = null; st.fb = ''; render(); };
+    const close = () => { click(); modal = null; hintArm = false; st.fb = ''; render(); };
     if ($('#dx')) $('#dx').onclick = close; if ($('#dx2')) $('#dx2').onclick = close;
     $('#dmod').onclick = e => { if (e.target.id === 'dmod' && modal !== 'ok') close(); };
     document.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { if (b.dataset.go) { click(); showDoc(b.dataset.go); } }; });
@@ -350,9 +354,11 @@
       const key = st.ch + '-' + st.m, mi = mission();
       document.querySelectorAll('.dopt').forEach(b => { b.onclick = () => { click(); st.sel[key] = +b.dataset.o; st.fb = ''; save(); render(); }; });
       document.querySelectorAll('.dpd').forEach(b => { b.onclick = () => { click(); st.pd[key] = b.dataset.pd; st.fb = ''; save(); render(); }; });
-      if ($('#dhint')) $('#dhint').onclick = () => { if (!confirm(u('hintCost'))) return; click(); st.hints[key] = 1; st.score = Math.max(0, st.score - 100); save(); render(); };
+      if ($('#dhint')) $('#dhint').onclick = () => { click(); hintArm = true; render(); };
+      if ($('#dhintN')) $('#dhintN').onclick = () => { click(); hintArm = false; render(); };
+      if ($('#dhintY')) $('#dhintY').onclick = () => { click(); hintArm = false; if (!st.hints[key]) { st.hints[key] = 1; st.score = Math.max(0, st.score - 100); } save(); render(); };
       $('#dsend').onclick = () => {
-        const sel = st.sel[key], pd = st.pd[key];
+        const sel = st.sel[key], pd = st.pd[key]; hintArm = false;
         if (sel == null) { st.fb = u('needAns'); return render(); }
         if (mi.proof && !pd) { st.fb = u('needDoc'); return render(); }
         if (sel !== 0) {
@@ -387,10 +393,10 @@
   }
 
   // ---------------- Événements globaux ----------------
-  document.addEventListener('click', e => { if (e.target.closest('.lg[data-l]') && C && !ensureEl().hidden) setTimeout(render, 0); });
+  document.addEventListener('click', e => { if (e.target.closest('.lg[data-l]') && C && !ensureEl().hidden) { if (st) st.fb = ''; setTimeout(render, 0); } });
   document.addEventListener('keydown', e => {
     if (!C || ensureEl().hidden || view !== 'board' || !modal) return;
-    if (e.key === 'Escape' && modal !== 'ok') { modal = null; st.fb = ''; render(); }
+    if (e.key === 'Escape' && modal !== 'ok') { modal = null; hintArm = false; st.fb = ''; render(); return; }
     if (modal.startsWith('d:') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { const od = openDocs(), i = od.indexOf(modal.slice(2)), j = i + (e.key === 'ArrowRight' ? 1 : -1); if (od[j]) showDoc(od[j]); }
   });
 
