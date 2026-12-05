@@ -18,6 +18,7 @@
   // ---------------- Textes de l'interface ----------------
   const U = {
     fr: {
+      pendS: '{n} scellé(s) à ouvrir', pendD: '{n} document(s) pas encore lu(s)', pend: '⚠️ Tu n’as pas encore tout vu : {x}. La pièce qui le prouve est peut-être là.', notYet: 'Aucun des documents que tu as lus ne le prouve encore. Ouvre les scellés disponibles (colonne « Scellés ») et lis les nouveaux documents. (Pas de pénalité.)', canOpen: '{n} à ouvrir', 
       modeEsc: 'Jeux d’évasion', modeEscD: 'Explore des salles, fouille, résous des énigmes', modeEnq: 'Enquêtes', modeEnqD: 'Affaires d’aujourd’hui et légendes d’autrefois : recoupe les preuves, désigne le coupable',
       culTitle: 'Contes et légendes', culSub: 'Des contes que l’on se raconte depuis des siècles, rouverts comme de vraies affaires : actes, chansons, témoignages. Lis, recoupe, puis rends ton jugement, preuve à l’appui.',
       startOld: 'Entrer au tribunal', messenger: 'Un messager frappe le tambour', receive: 'Recevoir le message', ranksOld: ['Garde du tribunal', 'Greffier', 'Mandarin du district', 'Grand juge de la province'], depOld: 'TÉMOIGNAGE RECUEILLI AU TRIBUNAL',
@@ -39,6 +40,7 @@
       depT: 'DÉPOSITION', depOf: 'Témoin', q: 'Question', ownerOf: 'Téléphone de {x}', camT: 'EXTRAIT VIDÉO', total: 'TOTAL'
     },
     en: {
+      pendS: '{n} seal(s) to open', pendD: '{n} document(s) not read yet', pend: '⚠️ You haven’t seen everything yet: {x}. The proof may be there.', notYet: 'None of the documents you have read proves it yet. Open the available seals (“Sealed evidence” column) and read the new documents. (No penalty.)', canOpen: '{n} to open', 
       modeEsc: 'Escape games', modeEscD: 'Explore rooms, search, solve puzzles', modeEnq: 'Investigations', modeEnqD: 'Cases of today and legends of old: cross-check the evidence, name the culprit',
       culTitle: 'Tales and legends', culSub: 'Tales people have told for centuries, reopened as real cases: deeds, songs, testimonies. Read, cross-check, then deliver your judgment, with evidence.',
       startOld: 'Enter the courthouse', messenger: 'A messenger beats the drum', receive: 'Receive the message', ranksOld: ['Court guard', 'Clerk', 'District mandarin', 'Provincial high judge'], depOld: 'TESTIMONY TAKEN AT THE COURT',
@@ -60,6 +62,7 @@
       depT: 'WITNESS STATEMENT', depOf: 'Witness', q: 'Question', ownerOf: '{x}’s phone', camT: 'VIDEO EXTRACT', total: 'TOTAL'
     },
     vi: {
+      pendS: '{n} hồ sơ niêm phong chưa bóc', pendD: '{n} tài liệu chưa đọc', pend: '⚠️ Bạn chưa xem hết: {x}. Tài liệu chứng minh có thể nằm ở đó.', notYet: 'Chưa có tài liệu nào bạn đã đọc chứng minh được điều này. Hãy bóc các hồ sơ niêm phong đang mở được (cột « Hồ sơ niêm phong ») và đọc tài liệu mới. (Không bị trừ điểm.)', canOpen: '{n} mở được', 
       modeEsc: 'Thoát phòng', modeEscD: 'Khám phá căn phòng, lục tìm, giải câu đố', modeEnq: 'Phá án', modeEnqD: 'Vụ án hôm nay và truyền thuyết ngày xưa: đối chiếu chứng cứ, chỉ ra thủ phạm',
       culTitle: 'Truyền thuyết', culSub: 'Những câu chuyện được kể lại qua bao đời, mở lại như những vụ án thật: văn tự, câu vè, lời khai. Hãy đọc, đối chiếu, rồi xử án kèm bằng chứng.',
       startOld: 'Vào công đường', messenger: 'Có người đánh trống báo tin', receive: 'Nhận tin', ranksOld: ['Lính lệ', 'Thư lại', 'Tri huyện', 'Quan Án sát'], depOld: 'LỜI KHAI TẠI NHA MÔN',
@@ -193,7 +196,7 @@
   const openDocs = () => C.folders.filter(f => st.open.includes(f.id)).flatMap(f => f.docs);
   const mission = () => C.chapters[st.ch] && C.chapters[st.ch].missions[st.m];
   const seed = s => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
-  const order = (n, key) => { const a = [...Array(n).keys()]; let h = seed(key); for (let i = n - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const order = (n, key) => { const a = [...Array(n).keys()]; let h = seed(key); for (let i = n - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 16) % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const ensureEl = () => {
     let el = $('#dossier'); if (!el) { el = document.createElement('section'); el.id = 'dossier'; el.className = 'screen'; el.hidden = true; document.body.appendChild(el); }
     return el;
@@ -283,7 +286,7 @@
         ${C.folders.filter(f => st.open.includes(f.id)).map(f => `<div class="cgroup"><h5>${esc(f.id)} · ${H(f.t)}</h5><div class="crow">${f.docs.map((id, j) => { const d = C.docs[id], un = !st.read.includes(id);
           return `<button class="dcard k-${d.k}${un ? ' new' : ''}" data-d="${id}" style="--r:${((seed(id) % 7) - 3) * .8}deg"><span class="pin"></span><i>${ICON[d.k] || '📄'}</i><small>${u('k')[d.k] || ''}</small><b>${H(d.t)}</b>${un ? `<em>${u('newDoc')}</em>` : ''}</button>`; }).join('')}</div></div>`).join('')}
       </div>
-      <aside class="tray"><h4>🔒 ${u('sealed')}</h4><p>${u('sealedSub')}</p>${C.folders.filter(f => !st.open.includes(f.id)).map(f => f.ch <= st.ch
+      <aside class="tray"><h4>🔒 ${u('sealed')}${(n => n ? ` <em class="trayn">${u('canOpen', { n })}</em>` : '')(C.folders.filter(f => f.ch <= st.ch && !st.open.includes(f.id)).length)}</h4><p>${u('sealedSub')}</p>${C.folders.filter(f => !st.open.includes(f.id)).map(f => f.ch <= st.ch
         ? `<button class="seal" data-f="${f.id}"><small>${esc(f.id)}</small><b>${H(f.t)}</b><i>${f.docs.length} ${u('docs')}</i><span class="tape">${u('unseal')}</span></button>`
         : `<div class="seal lock"><small>${esc(f.id)}</small><b>${H(f.t)}</b><i>${u('locked', { n: f.ch + 1 })}</i></div>`).join('')}</aside></div>
       <footer class="dbar"><button class="dbtn ghost" id="dnotes">📝 ${u('notes')}</button><button class="dbtn ghost" id="drules">❔ ${u('rules')}</button>
@@ -325,10 +328,10 @@
       return `<div class="dok"><div class="dstamp2">✔</div><h3>${u('okTitle')}</h3><p class="dbossq">« ${H(st.lastOk)} »</p><p class="dsubt">— ${H(C.intro.boss.name)}</p>${st.newCh && !done ? `<p class="dnew">🔓 ${u('newSeals')}</p>` : ''}<div class="drow"><button class="dbtn red" id="dcont">${u('cont')} →</button></div></div>`;
     }
     if (modal === 'report') {
-      const mi = mission(), key = st.ch + '-' + st.m, sel = st.sel[key], pd = st.pd[key], ord = order(mi.opts.length, C.id + key), rd = openDocs().filter(d => st.read.includes(d));
+      const mi = mission(), key = st.ch + '-' + st.m, sel = st.sel[key], pd = st.pd[key], ord = order(mi.opts.length, C.id + key), rd = openDocs().filter(d => st.read.includes(d)), nS = C.folders.filter(f => f.ch <= st.ch && !st.open.includes(f.id)).length, nD = openDocs().length - rd.length, pend = [nS ? u('pendS', { n: nS }) : '', nD ? u('pendD', { n: nD }) : ''].filter(Boolean).join(', ');
       return `<div class="dmh"><span>${H(C.intro.boss.name)} · ${u('mission')} ${st.m + 1}</span><b>${u('report')}</b>${x}</div><div class="drep">
         <h3>${H(mi.q)}</h3><h5>${u('answer')}</h5><div class="dopts">${ord.map((o, j) => `<button class="dopt${sel === o ? ' on' : ''}" data-o="${o}"><b>${'ABCDE'[j]}</b><span>${H(mi.opts[o])}</span></button>`).join('')}</div>
-        ${mi.proof ? `<h5>${u('proof')}</h5><p class="dsubt">${u('proofSub')}</p>${rd.length ? `<div class="dprf">${rd.map(id => { const d = C.docs[id]; return `<button class="dpd${pd === id ? ' on' : ''}" data-pd="${id}"><i>${ICON[d.k] || '📄'}</i><span>${H(d.t)}</span></button>`; }).join('')}</div>` : `<p class="dwarn">${u('noRead')}</p>`}` : ''}
+        ${mi.proof ? `<h5>${u('proof')}</h5><p class="dsubt">${u('proofSub')}</p>${rd.length ? `<div class="dprf">${rd.map(id => { const d = C.docs[id]; return `<button class="dpd${pd === id ? ' on' : ''}" data-pd="${id}"><i>${ICON[d.k] || '📄'}</i><span>${H(d.t)}</span></button>`; }).join('')}</div>` : `<p class="dwarn">${u('noRead')}</p>`}${pend ? `<p class="dwarn">${esc(u('pend', { x: pend }))}</p>` : ''}` : ''}
         ${st.hints[key] ? `<p class="dhintt">💡 ${H(mi.hint)}</p>` : ''}
         <p class="dfb" id="dfb">${st.fb ? esc(st.fb) : ''}</p>
         <div class="drow">${st.hints[key] ? '' : `<button class="dbtn ghost" id="dhint">💡 ${u('hint')} (−100)</button>`}<button class="dbtn red big" id="dsend">${u('send')} ✉</button></div></div>`;
@@ -356,6 +359,7 @@
           const pen = mi.accuse ? 250 : 100; st.score = Math.max(0, st.score - pen); st.err++; st.fb = mi.accuse ? u('wrongAcc') : u('wrongAns', { n: pen });
           beep(140, .35, 'sawtooth', .06); save(); return render();
         }
+        if (mi.proof && !mi.proof.includes(pd) && !mi.proof.some(p => st.read.includes(p))) { st.fb = u('notYet'); beep(300, .2, 'triangle', .04); save(); return render(); }
         if (mi.proof && !mi.proof.includes(pd)) { st.score = Math.max(0, st.score - 50); st.err++; st.fb = u('wrongDoc'); beep(160, .3, 'sawtooth', .05); save(); return render(); }
         beep(660, .12, 'triangle', .06); setTimeout(() => beep(990, .2, 'triangle', .06), 130);
         st.lastOk = mi.ok; st.fb = ''; st.newCh = false; st.m++;
