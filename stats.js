@@ -1,4 +1,4 @@
-// Statistiques de visites : compteur anonyme (Supabase, fonction mt_visit) et page privée #stats / #thongke (fonction mt_stats, réservée au compte « lamha »).
+// Statistiques de visites : compteur anonyme (Supabase, fonction mt_visit) et page privée #stats / #thongke (fonction mt_stats, réservée au compte « lamha_26 »).
 // Le navigateur ne garde qu'un identifiant tiré au hasard (clé « mtv », hors sauvegarde de compte) : ni nom, ni cookie.
 (() => {
   'use strict';
@@ -56,7 +56,7 @@
       <h3>🌍 ${t('langs')}</h3>${kv(d.langs, k => L[k] || k || '?')}
       <h3>📱 ${t('dev')}</h3>${kv(d.devices, k => t(k) || k || '?')}`;
   };
-  const OWNER = 'lamha', owner = () => { try { const a = JSON.parse(localStorage.getItem('mt-acc')); return a && a.u === OWNER && a.tok ? a : null; } catch (e) { return null; } };
+  const OWNER = 'lamha_26', owner = () => { try { const a = JSON.parse(localStorage.getItem('mt-acc')); return a && a.u === OWNER && a.tok ? a : null; } catch (e) { return null; } };
   const openAdmin = () => {
     if (document.getElementById('mtStats')) return;
     if (!document.getElementById('mtStatsCss')) { const st = document.createElement('style'); st.id = 'mtStatsCss'; st.textContent = css; document.head.appendChild(st); }

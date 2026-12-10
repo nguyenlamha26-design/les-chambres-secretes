@@ -1,5 +1,5 @@
 -- Statistiques de visites (à coller une seule fois dans Supabase > SQL Editor > Run).
--- Les statistiques ne sont visibles que par le compte « lamha » : connecte-toi avec ce compte puis ouvre le site avec #thongke.
+-- Les statistiques ne sont visibles que par le compte « lamha_26 » : connecte-toi avec ce compte puis ouvre le site avec #thongke.
 -- Le site n'envoie qu'un identifiant anonyme tiré au hasard dans le navigateur : ni nom, ni adresse IP, ni cookie publicitaire.
 
 create extension if not exists pgcrypto with schema extensions;
@@ -17,7 +17,7 @@ create index if not exists visits_day on public.visits (day);
 alter table public.visits enable row level security;
 revoke all on public.visits from anon, authenticated;
 
--- Les statistiques ne sont lisibles que par le compte joueur « lamha » (connecté sur le site).
+-- Les statistiques ne sont lisibles que par le compte joueur « lamha_26 » (connecté sur le site).
 drop function if exists public.mt_stats(text);
 drop table if exists public.site_admin;
 
@@ -30,12 +30,12 @@ begin
     on conflict (day, vid, page) do update set hits = least(visits.hits + 1, 500);
 end $$;
 
--- Lecture des statistiques : seulement pour le compte « lamha », avec un jeton de connexion valide
+-- Lecture des statistiques : seulement pour le compte « lamha_26 », avec un jeton de connexion valide
 create or replace function public.mt_stats(p_user text, p_tok text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 begin
-  if lower(btrim(coalesce(p_user, ''))) <> 'lamha' then return jsonb_build_object('ok', false, 'err', 'only'); end if;
-  if not exists (select 1 from players where username = 'lamha' and encode(digest(coalesce(p_tok, ''), 'sha256'), 'hex') = any(tokens)) then
+  if lower(btrim(coalesce(p_user, ''))) <> 'lamha_26' then return jsonb_build_object('ok', false, 'err', 'only'); end if;
+  if not exists (select 1 from players where username = 'lamha_26' and encode(digest(coalesce(p_tok, ''), 'sha256'), 'hex') = any(tokens)) then
     return jsonb_build_object('ok', false, 'err', 'auth'); end if;
   return jsonb_build_object('ok', true,
     'today', (select count(distinct vid) from visits where day = current_date and page = 'site'),
