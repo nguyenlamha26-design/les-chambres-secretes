@@ -1,6 +1,5 @@
 -- Statistiques de visites (à coller une seule fois dans Supabase > SQL Editor > Run).
--- 1) Remplace DOI-MA-NAY plus bas par un code secret de ton choix (8 caractères ou plus).
--- 2) Lance tout le script. Tu pourras relancer ce script plus tard pour changer le code.
+-- Les statistiques ne sont visibles que par le compte « lamha » : connecte-toi avec ce compte puis ouvre le site avec #thongke.
 -- Le site n'envoie qu'un identifiant anonyme tiré au hasard dans le navigateur : ni nom, ni adresse IP, ni cookie publicitaire.
 
 create extension if not exists pgcrypto with schema extensions;
@@ -18,18 +17,9 @@ create index if not exists visits_day on public.visits (day);
 alter table public.visits enable row level security;
 revoke all on public.visits from anon, authenticated;
 
-create table if not exists public.site_admin (
-  id smallint primary key default 1 check (id = 1),
-  code_hash text not null,
-  fails smallint not null default 0,
-  locked_until timestamptz
-);
-alter table public.site_admin enable row level security;
-revoke all on public.site_admin from anon, authenticated;
-
--- Ton code secret pour voir les statistiques (remplace DOI-MA-NAY avant de lancer) :
-insert into public.site_admin (id, code_hash) values (1, extensions.crypt('DOI-MA-NAY', extensions.gen_salt('bf', 8)))
-  on conflict (id) do update set code_hash = excluded.code_hash, fails = 0, locked_until = null;
+-- Les statistiques ne sont lisibles que par le compte joueur « lamha » (connecté sur le site).
+drop function if exists public.mt_stats(text);
+drop table if exists public.site_admin;
 
 -- Une visite : une ligne par visiteur, par page et par jour (les visites répétées augmentent hits)
 create or replace function public.mt_visit(p_vid text, p_page text, p_lang text, p_device text) returns void
@@ -40,20 +30,13 @@ begin
     on conflict (day, vid, page) do update set hits = least(visits.hits + 1, 500);
 end $$;
 
--- Lecture des statistiques, seulement avec le bon code (5 erreurs : bloqué 10 minutes)
-create or replace function public.mt_stats(p_code text) returns jsonb
+-- Lecture des statistiques : seulement pour le compte « lamha », avec un jeton de connexion valide
+create or replace function public.mt_stats(p_user text, p_tok text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare a site_admin;
 begin
-  select * into a from site_admin where id = 1 for update;
-  if not found then return jsonb_build_object('ok', false, 'err', 'setup'); end if;
-  if a.locked_until is not null and a.locked_until > now() then return jsonb_build_object('ok', false, 'err', 'locked'); end if;
-  if p_code is null or crypt(p_code, a.code_hash) <> a.code_hash then
-    update site_admin set fails = case when fails >= 4 then 0 else fails + 1 end,
-      locked_until = case when fails >= 4 then now() + interval '10 minutes' else locked_until end where id = 1;
-    return jsonb_build_object('ok', false, 'err', 'bad');
-  end if;
-  update site_admin set fails = 0 where id = 1;
+  if lower(btrim(coalesce(p_user, ''))) <> 'lamha' then return jsonb_build_object('ok', false, 'err', 'only'); end if;
+  if not exists (select 1 from players where username = 'lamha' and encode(digest(coalesce(p_tok, ''), 'sha256'), 'hex') = any(tokens)) then
+    return jsonb_build_object('ok', false, 'err', 'auth'); end if;
   return jsonb_build_object('ok', true,
     'today', (select count(distinct vid) from visits where day = current_date and page = 'site'),
     'week', (select count(distinct vid) from visits where day > current_date - 7 and page = 'site'),
@@ -70,5 +53,5 @@ begin
       select device as dv, count(distinct vid) as v from visits where page = 'site' and day > current_date - 30 group by device) s));
 end $$;
 
-revoke all on function public.mt_visit(text, text, text, text), public.mt_stats(text) from public;
-grant execute on function public.mt_visit(text, text, text, text), public.mt_stats(text) to anon, authenticated;
+revoke all on function public.mt_visit(text, text, text, text), public.mt_stats(text, text) from public;
+grant execute on function public.mt_visit(text, text, text, text), public.mt_stats(text, text) to anon, authenticated;

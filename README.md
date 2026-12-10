@@ -129,8 +129,8 @@ Ouvre `index.html` dans un navigateur, ou joue en ligne via GitHub Pages. Aucune
 | `arcade6.js` | Les 8 jeux hors ligne de la sixième série |
 | `arcade7.js` | Les 8 jeux de sport (section Sport) |
 | `arcade8.js` | Les 4 jeux de beauté et de maison (section Beauté et maison) |
-| `stats.js` | Compteur de visites anonyme et page privée des statistiques (`#thongke` ou `#stats`, protégée par un code) |
-| `stats.sql` | À lancer une fois dans Supabase pour les statistiques de visites (choisir son code secret dedans) |
+| `stats.js` | Compteur de visites anonyme et page privée des statistiques (`#thongke`, `#stats` ou bouton 📊 du compte), réservée au compte lamha |
+| `stats.sql` | À lancer une fois dans Supabase pour les statistiques de visites |
 | `enfance.js` | 14 jeux d’enfance (dont les briques, la poterie, les statuettes, le sable et la peinture par numéros) |
 | `bancoi.js` | Les jeux de plateau d’enfance : Cờ tỷ phú, Cá ngựa, Cờ rắn leo thang, Bầu cua cá cọp et Lô tô (2 à 4 joueurs) |
 | `sw.js` | Copie du site pour jouer sans connexion |
