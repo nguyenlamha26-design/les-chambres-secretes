@@ -18,13 +18,13 @@
     salonEnd: T('{n} demandes réalisées sur {m}', '{n} wishes granted out of {m}', 'Làm đúng {n} trên {m} yêu cầu'),
     nailsEnd: T('Score total : {s} / {m}', 'Total score: {s} / {m}', 'Tổng điểm: {s} / {m}'), nailRes: T('Ongles : {s} / 100', 'Nails: {s} / 100', 'Bộ móng: {s} / 100'),
     remover: T('Dissolvant', 'Remover', 'Tẩy sơn'), messy: T('Attention, ça déborde sur la peau !', 'Careful, it spills onto the skin!', 'Cẩn thận, sơn lem ra da rồi!'),
-    nailWish: T('Modèle demandé :', 'Requested design:', 'Mẫu khách yêu cầu:'), sticker: T('Autocollant', 'Sticker', 'Hình dán')
+    nailWish: T('Modèle demandé :', 'Requested design:', 'Mẫu khách yêu cầu:'), sticker: T('Autocollant', 'Sticker', 'Hình dán'), glitter: T('Paillettes', 'Glitter', 'Kim tuyến')
   };
   const L = (key, p) => { let s = X(S[key]); if (p) for (const n in p) s = s.split('{' + n + '}').join(p[n]); return s; };
   const TAU = Math.PI * 2, EF = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
   const tenth = v => (v / 10).toFixed(1).replace('.', A.kit.lang() === 'en' ? '.' : ',') + ' s';
   const canvas = (k, ratio, max = 520, extra = 250) => {
-    const cv = k.add('canvas', 'xcv');
+    const cv = k.add('canvas', 'xcv mkcv');
     let W = Math.max(260, Math.min(max, k.width() - 24)); const room = Math.max(300, (window.innerHeight || 800) - extra);
     if (W * ratio > room) W = Math.max(240, Math.round(room / ratio));
     const H = Math.round(W * ratio), dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -286,8 +286,9 @@
       // Main vue de dessus : 5 doigts (pouce à gauche) et leurs ongles
       const PW = W * .3, PY = H * .96, F = [[-.98, .63, -.62, .36], [-.48, .86, -.18, .34], [0, 1, 0, .35], [.48, .9, .17, .33], [.92, .7, .42, .3]];
       const fingers = F.map(([bx, len, ang, wd]) => { const B = [W / 2 + bx * PW * .95, PY - H * .2 - Math.abs(bx) * H * .05], Lf = H * .48 * len, w = W * .1 * wd / .35 * 1.05, d = [Math.sin(ang), -Math.cos(ang)];
-        const tip = [B[0] + d[0] * Lf, B[1] + d[1] * Lf], nc = [tip[0] - d[0] * w * .55, tip[1] - d[1] * w * .55];
-        return { B, tip, w, ang, nc, rx: w * .36, ry: w * .5 }; });
+        const tip = [B[0] + d[0] * Lf, B[1] + d[1] * Lf], nc = [tip[0] - d[0] * w * .5, tip[1] - d[1] * w * .5];
+        const glit = []; for (let g = 0; g < 26; g++) { const a = rnd(628) / 100, r = Math.sqrt(rnd(100) / 100); glit.push([Math.cos(a) * r * .9, Math.sin(a) * r * .9, .6 + rnd(10) / 10, rnd(628) / 100, rnd(3)]); }
+        return { B, tip, w, ang, nc, rx: w * .38, ry: w * .6, glit }; });
       const inNail = (f, px, py) => { const dx = px - f.nc[0], dy = py - f.nc[1], c = Math.cos(-f.ang), s = Math.sin(-f.ang), lx = dx * c - dy * s, ly = dx * s + dy * c; return (lx / f.rx) ** 2 + (ly / f.ry) ** 2 <= 1; };
       const segD = (p, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / (vx * vx + vy * vy))); return Math.hypot(p[0] - a[0] - vx * t, p[1] - a[1] - vy * t); };
       const onSkin = (px, py) => fingers.some(f => segD([px, py], f.B, f.tip) < f.w / 2) || ((px - W / 2) / (PW * 1.15)) ** 2 + ((py - PY) / (H * .26)) ** 2 <= 1;
@@ -295,21 +296,22 @@
         const c = Math.cos(f.ang), s = Math.sin(f.ang); f.smp.push({ x: f.nc[0] + lx * c - ly * s, y: f.nc[1] + lx * s + ly * c, c: -1 }); } });
       const paint = document.createElement('canvas'); paint.width = W * dpr; paint.height = H * dpr; const px2 = paint.getContext('2d'); px2.setTransform(dpr, 0, 0, dpr, 0, 0);
       const nailPath = (c, f) => { c.beginPath(); c.ellipse(f.nc[0], f.nc[1], f.rx, f.ry, f.ang, 0, TAU); };
-      let ci = 0, total = 0, col = 0, tool = 'p', stk = 0, design, stick, smudges, painting = false, busy = false, warnT = 0, last = null;
+      let ci = 0, total = 0, col = 0, tool = 'p', stk = 0, design, stick, glits, smudges, painting = false, busy = false, warnT = 0, last = null;
       const BR = fingers[2].rx * [.62, .55, .48][lv];
       const newClient = () => {
         const pal = shuffle([0, 1, 2, 3, 4, 5, 6, 7]);
         design = fingers.map((_, i) => ({ c: lv === 0 ? pal[0] : lv === 1 ? pal[i % 2] : pal[[0, 1, 2, 1, 0][i]], s: -1 }));
         const ns = [0, 1, 2][lv]; shuffle([0, 1, 2, 3, 4]).slice(0, ns).forEach(i => { design[i].s = rnd(STK.length); });
-        stick = [-1, -1, -1, -1, -1]; smudges = []; fingers.forEach(f => f.smp.forEach(p => { p.c = -1; })); px2.clearRect(0, 0, W, H); col = design[0].c; tool = 'p'; renderUI(); };
+        stick = [-1, -1, -1, -1, -1]; glits = [0, 0, 0, 0, 0]; smudges = []; fingers.forEach(f => f.smp.forEach(p => { p.c = -1; })); px2.clearRect(0, 0, W, H); col = design[0].c; tool = 'p'; renderUI(); };
       const renderUI = () => {
-        wishEl.innerHTML = `<b>💅 ${esc(L('nailWish'))}</b><span class="nlw">${design.map(d => `<span class="nlm" style="background:${NCOL[d.c]}">${d.s >= 0 ? STK[d.s] : ''}</span>`).join('')}</span><small>${esc(L('client'))} ${ci + 1}/${NC}</small>`;
-        tools.innerHTML = NCOL.map((c, i) => `<button class="abtn sw${tool === 'p' && col === i ? ' on' : ''}" data-c="${i}" title="${esc(X(NCN[i]))}"><i style="background:${c}"></i></button>`).join('')
+        wishEl.innerHTML = `<b>💅 ${esc(L('nailWish'))}</b><span class="nlw">${design.map(d => `<span class="nlm" style="--c:${NCOL[d.c]}">${d.s >= 0 ? STK[d.s] : ''}</span>`).join('')}</span><small>${esc(L('client'))} ${ci + 1}/${NC}</small>`;
+        tools.innerHTML = NCOL.map((c, i) => `<button class="abtn sw${tool === 'p' && col === i ? ' on' : ''}" data-c="${i}" title="${esc(X(NCN[i]))}" aria-label="${esc(X(NCN[i]))}"><b class="btl" style="--c:${c}"></b></button>`).join('')
+          + `<button class="abtn${tool === 'g' ? ' on' : ''}" data-g>✨ <span>${esc(L('glitter'))}</span></button>`
           + `<button class="abtn${tool === 'r' ? ' on' : ''}" data-r>🧴 <span>${esc(L('remover'))}</span></button>` + (lv ? STK.map((e, i) => `<button class="abtn${tool === 's' && stk === i ? ' on' : ''}" data-s="${i}" title="${esc(L('sticker'))}">${e}</button>`).join('') : '');
         act.innerHTML = `<button class="abtn gold big" data-done>${esc(L('doneB'))}</button>`;
         k.stat(`⭐ <b>${total}</b> · 💅 ${ci + 1}/${NC}`); };
       k.on(tools, 'click', e => { const b = e.target.closest('button'); if (!b || busy) return; beep(560, .03, 'triangle', .03);
-        if (b.dataset.c != null) { tool = 'p'; col = +b.dataset.c; } else if (b.dataset.r != null) tool = 'r'; else if (b.dataset.s != null) { tool = 's'; stk = +b.dataset.s; } renderUI(); });
+        if (b.dataset.c != null) { tool = 'p'; col = +b.dataset.c; } else if (b.dataset.r != null) tool = 'r'; else if (b.dataset.g != null) tool = 'g'; else if (b.dataset.s != null) { tool = 's'; stk = +b.dataset.s; } renderUI(); });
       const brush = (ax, ay) => {
         if (tool === 'r') { for (let i = smudges.length - 1; i >= 0; i--) if (Math.hypot(smudges[i].x - ax, smudges[i].y - ay) < BR * 1.6) smudges.splice(i, 1);
           fingers.forEach(f => { if (!inNail(f, ax, ay)) return; px2.save(); nailPath(px2, f); px2.clip(); px2.globalCompositeOperation = 'destination-out'; ell(px2, ax, ay, BR * 1.3, BR * 1.3, '#000'); px2.restore();
@@ -322,6 +324,7 @@
         if (f && Math.random() < .3) beep(900 + rnd(300), .02, 'sine', .015); };
       k.on(cv, 'pointerdown', e => { e.preventDefault(); if (busy || k.busy()) return; const [ax, ay] = pt(e);
         if (tool === 's') { const i = fingers.findIndex(f => inNail(f, ax, ay)); if (i >= 0) { stick[i] = stick[i] === stk ? -1 : stk; beep(1000, .06, 'triangle', .04); } return; }
+        if (tool === 'g') { const i = fingers.findIndex(f => inNail(f, ax, ay)); if (i >= 0) { glits[i] = 1 - glits[i]; [1400, 1800, 2200].forEach((q, j) => k.later(() => beep(q, .04, 'sine', .025), j * 50)); } return; }
         painting = true; last = [ax, ay]; brush(ax, ay); try { cv.setPointerCapture(e.pointerId); } catch (er) { /* rien */ } });
       k.on(cv, 'pointermove', e => { if (!painting) return; const [ax, ay] = pt(e), d = Math.hypot(ax - last[0], ay - last[1]), n = Math.max(1, Math.ceil(d / (BR * .4)));
         for (let i = 1; i <= n; i++) brush(last[0] + (ax - last[0]) * i / n, last[1] + (ay - last[1]) * i / n); last = [ax, ay]; });
@@ -333,20 +336,49 @@
         total += sc; const st = sc >= 85 ? 3 : sc >= 65 ? 2 : sc >= 40 ? 1 : 0; k.toast(`${stars(st)} ${L('nailRes', { s: sc })}`);
         (st >= 2 ? [660, 880, 1175] : [300, 220]).forEach((f, i) => k.later(() => beep(f, .1, 'triangle', .05), i * 110));
         k.later(() => { busy = false; ci++; if (ci >= NC) { k.high(total); k.end(total > 0, L('nailsEnd', { s: total, m: NC * 100 })); return; } newClient(); }, 1800); });
-      const skin = SKIN[1 + rnd(2)];
-      loop(k, dt => { if (warnT > 0) warnT -= dt;
-        const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fff0f6'); bg.addColorStop(1, '#ffd6e6'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
-        rr(x, W * .04, H * .62, W * .92, H * .4, 20); x.fillStyle = '#ffffffaa'; x.fill();
-        x.fillStyle = skin; x.strokeStyle = '#0000001a'; x.lineWidth = 2;
-        ell(x, W / 2, PY, PW * 1.15, H * .26, skin);
-        fingers.forEach(f => { x.save(); x.translate(f.B[0], f.B[1]); x.rotate(f.ang); const len = Math.hypot(f.tip[0] - f.B[0], f.tip[1] - f.B[1]); rr(x, -f.w / 2, -len, f.w, len + f.w * .6, f.w / 2); x.fillStyle = skin; x.fill(); x.stroke();
-          x.beginPath(); x.moveTo(-f.w * .25, -len * .45); x.quadraticCurveTo(0, -len * .48, f.w * .25, -len * .45); x.strokeStyle = '#0000001f'; x.stroke(); x.restore(); });
-        fingers.forEach(f => { nailPath(x, f); x.fillStyle = '#ffe6ea'; x.fill(); x.lineWidth = 1.5; x.strokeStyle = '#d8a0a8'; x.stroke(); });
+      const skin = SKIN[1 + rnd(2)], mix = (h, t, p) => { const n = v => parseInt(h.substr(v, 2), 16), m = v => parseInt(t.substr(v, 2), 16); return '#' + [1, 3, 5].map(v => Math.round(n(v) + (m(v) - n(v)) * p).toString(16).padStart(2, '0')).join(''); };
+      const skL = mix(skin, '#ffffff', .35), skD = mix(skin, '#a05a50', .3), skP = mix(skin, '#ff8a9a', .25);
+      // Fond : coussin rose à pois de cœurs, dessiné une seule fois
+      const bgc = document.createElement('canvas'); bgc.width = W * dpr; bgc.height = H * dpr; const b2 = bgc.getContext('2d'); b2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      { const g = b2.createRadialGradient(W / 2, H * .45, 10, W / 2, H * .5, W * .8); g.addColorStop(0, '#fff2fa'); g.addColorStop(.6, '#ffd0ea'); g.addColorStop(1, '#e8b0f0'); b2.fillStyle = g; b2.fillRect(0, 0, W, H);
+        b2.globalAlpha = .35; for (let r = 0; r < 9; r++) for (let c = 0; c < 8; c++) emo(b2, '♥', (c + (r % 2) * .5) * W / 7, r * H / 8 + 10, W * .04); b2.globalAlpha = 1;
+        b2.fillStyle = '#ff9ad0'; b2.font = 'bold ' + Math.round(W * .04) + 'px sans-serif';
+        rr(b2, W * .03, H * .5, W * .94, H * .56, 34); const cg = b2.createLinearGradient(0, H * .5, 0, H); cg.addColorStop(0, '#ffc2e2'); cg.addColorStop(1, '#f59ad0'); b2.fillStyle = cg; b2.fill();
+        rr(b2, W * .055, H * .525, W * .89, H * .5, 28); b2.setLineDash([6, 6]); b2.lineWidth = 2.5; b2.strokeStyle = '#ffffffcc'; b2.stroke(); b2.setLineDash([]);
+        for (let i = 0; i < 7; i++) ell(b2, W * (.1 + i * .13), H * .97, W * .02, W * .02, '#ffffff88'); }
+      const fingerPath = (c, f, grow = 0) => { const len = Math.hypot(f.tip[0] - f.B[0], f.tip[1] - f.B[1]); c.save(); c.translate(f.B[0], f.B[1]); c.rotate(f.ang); rr(c, -f.w / 2 - grow, -len - grow, f.w + grow * 2, len + f.w * .7 + grow, f.w / 2 + grow); c.restore(); return len; };
+      const full = (f, i) => f.smp.filter(p => p.c === design[i].c).length / f.smp.length >= .92;
+      loop(k, (dt, tt) => { if (warnT > 0) warnT -= dt;
+        x.drawImage(bgc, 0, 0, W, H);
+        // Ombre douce de la main
+        x.save(); x.shadowColor = '#b0407060'; x.shadowBlur = 18; x.shadowOffsetY = 8; x.fillStyle = skin; ell(x, W / 2, PY, PW * 1.15, H * .26); x.fill(); fingers.forEach(f => { fingerPath(x, f); x.fill(); }); x.restore();
+        // Paume
+        const pg = x.createRadialGradient(W / 2, PY - H * .05, 4, W / 2, PY, PW * 1.2); pg.addColorStop(0, skL); pg.addColorStop(.7, skin); pg.addColorStop(1, skD); ell(x, W / 2, PY, PW * 1.15, H * .26, pg);
+        // Doigts : dégradé en tube, plis des phalanges, bout rosé
+        fingers.forEach(f => { const len = Math.hypot(f.tip[0] - f.B[0], f.tip[1] - f.B[1]); x.save(); x.translate(f.B[0], f.B[1]); x.rotate(f.ang);
+          const g = x.createLinearGradient(-f.w / 2, 0, f.w / 2, 0); g.addColorStop(0, skD); g.addColorStop(.3, skL); g.addColorStop(.6, skin); g.addColorStop(1, skD);
+          rr(x, -f.w / 2, -len, f.w, len + f.w * .7, f.w / 2); x.fillStyle = g; x.fill();
+          ell(x, 0, -len + f.w * .35, f.w * .42, f.w * .3, skP + '55');
+          x.lineCap = 'round'; x.lineWidth = 1.6; x.strokeStyle = '#8a404030';
+          [.42, .66].forEach(q => { x.beginPath(); x.moveTo(-f.w * .22, -len * q); x.quadraticCurveTo(0, -len * q - f.w * .08, f.w * .22, -len * q); x.stroke(); x.beginPath(); x.moveTo(-f.w * .14, -len * q + 4); x.quadraticCurveTo(0, -len * q + 4 - f.w * .05, f.w * .14, -len * q + 4); x.stroke(); });
+          x.restore(); });
+        // Ongles : lit rosé, lunule, peinture, cuticule, brillance
+        fingers.forEach(f => { x.save(); nailPath(x, f); x.clip();
+          const ng = x.createLinearGradient(f.nc[0] - f.rx, 0, f.nc[0] + f.rx, 0); ng.addColorStop(0, '#f6c4cc'); ng.addColorStop(.5, '#ffe8ee'); ng.addColorStop(1, '#f0b8c2'); x.fillStyle = ng; x.fill();
+          const dx = Math.sin(f.ang), dy = -Math.cos(f.ang); ell(x, f.nc[0] - dx * f.ry * .95, f.nc[1] - dy * f.ry * .95, f.rx * .7, f.ry * .45, '#fff8fa', f.ang); x.restore(); });
         x.drawImage(paint, 0, 0, W, H);
-        fingers.forEach(f => { x.save(); nailPath(x, f); x.clip(); ell(x, f.nc[0] - f.rx * .35, f.nc[1] - f.ry * .3, f.rx * .25, f.ry * .45, '#ffffff55'); x.restore(); });
+        fingers.forEach((f, i) => { const dx = Math.sin(f.ang), dy = -Math.cos(f.ang);
+          if (glits[i]) { x.save(); nailPath(x, f); x.clip(); const c = Math.cos(f.ang), sn = Math.sin(f.ang);
+            f.glit.forEach(([lx, ly, sz, ph, kc]) => { const px = f.nc[0] + lx * f.rx * c - ly * f.ry * sn, py = f.nc[1] + lx * f.rx * sn + ly * f.ry * c; x.globalAlpha = .55 + .45 * Math.sin(tt * 4 + ph); ell(x, px, py, sz * f.rx * .09, sz * f.rx * .09, ['#ffffff', '#ffe27a', '#ffc8f0'][kc]); }); x.globalAlpha = 1; x.restore(); }
+          x.save(); nailPath(x, f); x.lineWidth = 1.4; x.strokeStyle = '#c07a8a80'; x.stroke(); x.clip();
+          x.beginPath(); x.ellipse(f.nc[0] - dx * f.ry * 1.25, f.nc[1] - dy * f.ry * 1.25, f.rx * 1.1, f.ry * .5, f.ang, Math.PI * 1.15, Math.PI * 1.85); x.lineWidth = 2; x.strokeStyle = skD + 'aa'; x.stroke();
+          x.save(); x.translate(f.nc[0], f.nc[1]); x.rotate(f.ang); const gl = x.createLinearGradient(-f.rx, 0, 0, 0); gl.addColorStop(0, '#ffffff00'); gl.addColorStop(.6, '#ffffffb0'); gl.addColorStop(1, '#ffffff00');
+          x.beginPath(); x.ellipse(-f.rx * .38, -f.ry * .1, f.rx * .16, f.ry * .62, -.08, 0, TAU); x.fillStyle = gl; x.fill(); ell(x, f.rx * .35, -f.ry * .55, f.rx * .1, f.rx * .1, '#ffffffc0'); x.restore(); x.restore();
+          if (full(f, i)) { const tw = (Math.sin(tt * 3 + i * 1.3) + 1) / 2; x.globalAlpha = .4 + tw * .6; emo(x, '✨', f.tip[0] + Math.cos(f.ang) * f.w * .45, f.tip[1] - f.w * .05, f.w * (.35 + tw * .15)); x.globalAlpha = 1; } });
         smudges.forEach(m => { x.globalAlpha = .55; ell(x, m.x, m.y, BR * .55, BR * .45, NCOL[m.c]); x.globalAlpha = 1; });
-        stick.forEach((s, i) => { if (s >= 0) emo(x, STK[s], fingers[i].nc[0], fingers[i].nc[1], fingers[i].rx * 1.3, fingers[i].ang); });
-        emo(x, '💅', W * .9, H * .08, W * .07);
+        stick.forEach((s2, i) => { if (s2 >= 0) { x.save(); x.shadowColor = '#0004'; x.shadowBlur = 3; emo(x, STK[s2], fingers[i].nc[0], fingers[i].nc[1], fingers[i].rx * 1.25, fingers[i].ang); x.restore(); } });
+        // Flacon décoratif en coin
+        x.save(); x.translate(W * .9, H * .13); x.rotate(.18); rr(x, -W * .035, -H * .02, W * .07, H * .075, 8); x.fillStyle = NCOL[col]; x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff'; x.stroke(); rr(x, -W * .018, -H * .06, W * .036, H * .042, 4); x.fillStyle = '#3a2a40'; x.fill(); ell(x, -W * .015, H * .01, W * .008, H * .02, '#ffffff90'); x.restore();
       });
       newClient();
     } });
