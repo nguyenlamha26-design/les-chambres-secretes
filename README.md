@@ -62,6 +62,10 @@ Après une première visite avec internet, un service worker (`sw.js`) garde une
 
 Une section de 14 jeux de sport : 8 nouveaux (`arcade7.js`) — Escrime (duel à l’épée en 5 touches, fente et parade, 3 niveaux), Tirs au but (5 tirs chacun puis mort subite, on tire et on garde, 3 niveaux), Patinage artistique (programme de 7 sauts notés comme en compétition : T, S, Lo, F, Lz, A de 1 à 4 tours ; force de l’appel, carre, rotation bras serrés, sous-rotations et chutes), Slalom à ski (contre la montre, portes ratées +3 s), Bowling (10 jeux : on place la boule et on la lance d’un geste — puissance, direction, effet ; vrai calcul des strikes et spares), Natation (50 m en alternant gauche et droite), Saut en longueur (élan, angle, planche, 3 essais) et Đá cầu (jongles au volant) — plus Tennis de table, Hockey sur table, Mini-golf, Billard, Paniers et Tir à l’arc, rangés ici.
 
+## Beauté et maison (dans les jeux hors ligne)
+
+Une section de 4 jeux (`arcade8.js`), chacun en 3 niveaux : Ranger la chambre (glisser chaque objet vers l’armoire, l’étagère, le coffre à jouets, la poubelle ou l’évier, frotter les taches ; contre la montre, erreur +3 s), Percer les boutons (appui long sur les têtes blanches, lâcher dans la zone verte ; 60 secondes, avec un conseil santé), Salon de beauté (5 clientes : coiffure, couleur, fard, rouge à lèvres, blush, accessoire selon leurs envies) et Vernis à ongles (3 clientes : peindre chaque ongle au doigt sans déborder, dissolvant, autocollants ; note sur 100).
+
 ## Jeux d’enfance du Vietnam (dans les jeux hors ligne)
 
 Sous la grille des classiques, une seconde section reprend les jeux de cour d’école et de village, à jouer seul contre l’ordinateur, avec leurs comptines :
@@ -124,6 +128,7 @@ Ouvre `index.html` dans un navigateur, ou joue en ligne via GitHub Pages. Aucune
 | `arcade5.js` | Les 8 jeux hors ligne de la cinquième série |
 | `arcade6.js` | Les 8 jeux hors ligne de la sixième série |
 | `arcade7.js` | Les 8 jeux de sport (section Sport) |
+| `arcade8.js` | Les 4 jeux de beauté et de maison (section Beauté et maison) |
 | `enfance.js` | 14 jeux d’enfance (dont les briques, la poterie, les statuettes, le sable et la peinture par numéros) |
 | `bancoi.js` | Les jeux de plateau d’enfance : Cờ tỷ phú, Cá ngựa, Cờ rắn leo thang, Bầu cua cá cọp et Lô tô (2 à 4 joueurs) |
 | `sw.js` | Copie du site pour jouer sans connexion |

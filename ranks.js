@@ -7,19 +7,19 @@
   const $ = s => document.querySelector(s);
   const lang = () => (window.GameKit ? window.GameKit.lang : 'fr');
   const S = {
-    fr: { title: 'Classements', arc: 'Jeux hors ligne', kid: 'Jeux d’enfance', sport: 'Sport', dos: 'Enquêtes', pick: 'Jeu', rank: 'Rang', player: 'Joueur', res: 'Résultat', date: 'Date',
+    fr: { title: 'Classements', arc: 'Jeux hors ligne', kid: 'Jeux d’enfance', sport: 'Sport', care: 'Beauté et maison', dos: 'Enquêtes', pick: 'Jeu', rank: 'Rang', player: 'Joueur', res: 'Résultat', date: 'Date',
       wins: '{n} victoires', win1: '1 victoire', winsT: 'Classé au nombre de victoires contre l’ordinateur.', lowT: 'Plus c’est bas, mieux c’est.', highT: 'Plus c’est haut, mieux c’est.', dosT: 'Classé au score, puis au temps.',
       empty: 'Personne n’est encore classé ici. Sois le premier !', you: 'Toi', yours: 'Ton record : {v} · rang {r} sur {t}', noRec: 'Tu n’as pas encore de record dans ce jeu.',
       name: 'Ton nom pour les classements', save: 'Enregistrer', change: 'Changer de nom', as: 'Tu apparais sous le nom {n}.', loading: 'Chargement…',
       local: 'Classement en ligne indisponible pour l’instant : seul ton record sur cet appareil est affiché.', world: 'Classement mondial', lvAll: '',
       placed: 'Tu es classé(e) {r}e sur {t} joueurs !', first: 'Tu es 1er/1re sur {t} joueur(s) ! 🥇', placeAsk: 'Donne ton nom pour apparaître au classement :', seeAll: 'Voir le classement' },
-    en: { title: 'Leaderboards', arc: 'Offline games', kid: 'Childhood games', sport: 'Sports', dos: 'Investigations', pick: 'Game', rank: 'Rank', player: 'Player', res: 'Result', date: 'Date',
+    en: { title: 'Leaderboards', arc: 'Offline games', kid: 'Childhood games', sport: 'Sports', care: 'Beauty and home', dos: 'Investigations', pick: 'Game', rank: 'Rank', player: 'Player', res: 'Result', date: 'Date',
       wins: '{n} wins', win1: '1 win', winsT: 'Ranked by number of wins against the computer.', lowT: 'Lower is better.', highT: 'Higher is better.', dosT: 'Ranked by score, then by time.',
       empty: 'Nobody is ranked here yet. Be the first!', you: 'You', yours: 'Your best: {v} · rank {r} of {t}', noRec: 'You don’t have a record in this game yet.',
       name: 'Your name for the leaderboards', save: 'Save', change: 'Change name', as: 'You appear as {n}.', loading: 'Loading…',
       local: 'Online leaderboard unavailable for now: only your record on this device is shown.', world: 'World leaderboard', lvAll: '',
       placed: 'You are ranked #{r} out of {t} players!', first: 'You are #1 out of {t} player(s)! 🥇', placeAsk: 'Enter your name to appear on the leaderboard:', seeAll: 'See the leaderboard' },
-    vi: { title: 'Bảng xếp hạng', arc: 'Trò chơi ngoại tuyến', kid: 'Trò chơi tuổi thơ', sport: 'Thể thao', dos: 'Phá án', pick: 'Trò chơi', rank: 'Hạng', player: 'Người chơi', res: 'Thành tích', date: 'Ngày',
+    vi: { title: 'Bảng xếp hạng', arc: 'Trò chơi ngoại tuyến', kid: 'Trò chơi tuổi thơ', sport: 'Thể thao', care: 'Làm đẹp và việc nhà', dos: 'Phá án', pick: 'Trò chơi', rank: 'Hạng', player: 'Người chơi', res: 'Thành tích', date: 'Ngày',
       wins: '{n} trận thắng', win1: '1 trận thắng', winsT: 'Xếp theo số trận thắng máy.', lowT: 'Càng thấp càng giỏi.', highT: 'Càng cao càng giỏi.', dosT: 'Xếp theo điểm, rồi theo thời gian.',
       empty: 'Chưa có ai trên bảng này. Hãy là người đầu tiên!', you: 'Bạn', yours: 'Kỷ lục của bạn: {v} · hạng {r} trên {t}', noRec: 'Bạn chưa có kỷ lục ở trò này.',
       name: 'Tên của bạn trên bảng xếp hạng', save: 'Lưu', change: 'Đổi tên', as: 'Bạn xuất hiện với tên {n}.', loading: 'Đang tải…',
@@ -113,10 +113,11 @@
   let cur = null, editName = false, still = false;
   const options = () => {
     const opt = (k, n, ic) => `<option value="${k}"${cur && (cur === k || cur.startsWith(k + '-')) ? ' selected' : ''}>${ic ? ic + ' ' : ''}${esc(n)}</option>`;
-    const arc = games().filter(g => !g.grp), kid = games().filter(g => g.grp === 'kid'), spo = games().filter(g => g.grp === 'sport');
+    const arc = games().filter(g => !g.grp), kid = games().filter(g => g.grp === 'kid'), spo = games().filter(g => g.grp === 'sport'), car = games().filter(g => g.grp === 'care');
     return `<optgroup label="🔍 ${esc(t('dos'))}">${cases().map(c => opt('d:' + c.id, X(c.title), c.icon)).join('')}</optgroup>`
       + `<optgroup label="🎮 ${esc(t('arc'))}">${arc.map(g => opt(keyOf(g), X(g.name))).join('')}</optgroup>`
       + `<optgroup label="🏅 ${esc(t('sport'))}">${spo.map(g => opt(keyOf(g), X(g.name))).join('')}</optgroup>`
+      + `<optgroup label="💅 ${esc(t('care'))}">${car.map(g => opt(keyOf(g), X(g.name))).join('')}</optgroup>`
       + `<optgroup label="🪁 ${esc(t('kid'))}">${kid.map(g => opt(keyOf(g), X(g.name))).join('')}</optgroup>`;
   };
   const defLevel = g => (store.get('mt-arc-lv', {})[g.id] ?? 1);
