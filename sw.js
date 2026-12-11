@@ -1,7 +1,7 @@
 // Service worker : le site reste jouable sans connexion.
 // Stratégie « réseau d'abord » : avec internet, on sert toujours la dernière version (et on met la copie à jour) ;
 // sans internet, on sert la copie gardée. Les appels à la base de données (scores, commentaires) ne sont jamais mis en cache.
-const CACHE = 'chambres-v1';
+const CACHE = 'chambres-v2';
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -34,7 +34,8 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     try {
-      const res = await fetch(req);
+      // same origin : on revalide toujours auprès du serveur, pour ne jamais mélanger anciens et nouveaux fichiers
+      const res = await fetch(req, same ? { cache: 'no-cache' } : undefined);
       if (res.ok || res.type === 'opaque') c.put(req, res.clone()).catch(() => {});
       return res;
     } catch (err) {

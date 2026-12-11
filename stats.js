@@ -73,5 +73,12 @@
   const check = () => { if (isAdminHash()) openAdmin(); };
   window.addEventListener('hashchange', check);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check); else check();
-  window.MtStats = { open: openAdmin, isOwner: () => !!owner(), label: () => t('btn') };
+  // Bouton 📊 en haut de la page, seulement pour le compte propriétaire
+  const paint = () => { const row = document.querySelector('#menu .langs'); if (!row) return; let b = row.querySelector('.statb');
+    if (!owner()) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'lg statb'; b.onclick = openAdmin; const acc = row.querySelector('.accb'); acc ? acc.after(b) : row.appendChild(b); }
+    b.textContent = '📊 ' + t('btn'); };
+  window.MtStats = { open: openAdmin, isOwner: () => !!owner(), label: () => t('btn'), paint };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
+  window.addEventListener('load', paint); document.addEventListener('click', e => { if (e.target.closest('.lg[data-l]')) setTimeout(paint, 0); });
 })();

@@ -58,7 +58,7 @@
 
   // ---------- Interface ----------
   let mode = 'login', msg = '', msgOk = false, busy = false;
-  const paintBtn = () => { const row = $('#menu .langs'); if (!row) return; let b = row.querySelector('.accb'); if (!b) { b = document.createElement('button'); b.className = 'lg accb'; b.type = 'button'; b.onclick = open; row.appendChild(b); }
+  const paintBtn = () => { const row = $('#menu .langs'); if (!row) return; if (window.MtStats) setTimeout(window.MtStats.paint, 0); let b = row.querySelector('.accb'); if (!b) { b = document.createElement('button'); b.className = 'lg accb'; b.type = 'button'; b.onclick = open; row.appendChild(b); }
     const a = getAcc(); b.innerHTML = a ? `👤 ${esc(a.u)} <small>☁️</small>` : `👤 ${esc(t('btn'))}`; b.classList.toggle('on', !!a); };
   const open = () => { let box = $('#accModal'); if (!box) { box = document.createElement('section'); box.id = 'accModal'; box.className = 'screen'; document.body.appendChild(box); box.onclick = e => { if (e.target === box) box.hidden = true; }; }
     box.hidden = false; msg = ''; paintModal(); };
