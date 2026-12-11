@@ -200,11 +200,11 @@
     for (const c of cols) { const r = c4Drop(b, c); b[r][c] = max ? 2 : 1; const s = c4Mini(b, d - 1, a, z, !max)[1]; b[r][c] = 0;
       if (max ? s > v : s < v) { v = s; best = c; } if (max) a = Math.max(a, v); else z = Math.min(z, v); if (a >= z) break; }
     return [best, v]; };
-  add({ id: 'c4', c: ['#4a7ae8', '#1a3aa0'], name: T('Puissance 4', 'Four in a Row', 'Bốn nước'), levels: true, duo: true,
+  add({ id: 'c4', c: ['#4a7ae8', '#1a3aa0'], name: T('Puissance 4', 'Four in a Row', 'Bốn nước'), levels: true, duo: true, net: true, nets: ['🔴', '🟡'],
     help: T('Toi : rouge. L’ordinateur : jaune. Touche une colonne pour y lâcher un jeton. Le premier qui aligne 4 jetons (ligne, colonne ou diagonale) gagne.', 'You: red. The computer: yellow. Tap a column to drop a disc. The first to line up 4 discs (row, column or diagonal) wins.', 'Bạn: đỏ. Máy: vàng. Chạm vào một cột để thả quân. Ai xếp được 4 quân thẳng hàng (ngang, dọc hoặc chéo) trước sẽ thắng.'),
     icon: '<rect x="6" y="14" width="88" height="76" rx="8" fill="#2a5ad8"/>' + [0, 1, 2, 3].map(r => [0, 1, 2, 3, 4].map(c => `<circle cx="${20 + c * 15}" cy="${28 + r * 16}" r="6" fill="${['#1a2a6a', '#e83a3a', '#f6d02a'][(r * 5 + c * 3 + (r > 1 ? 1 : 0)) % 3 * (r > 0 ? 1 : 0)]}"/>`).join('')).join(''),
     init(k) {
-      const b = Array.from({ length: 6 }, () => Array(7).fill(0)); let turn = 1, over = false, lastCell = null; const duo = k.duo(), PN = p => (p === 1 ? '🔴 ' : '🟡 ') + u(p === 1 ? 'p1' : 'p2');
+      const b = Array.from({ length: 6 }, () => Array(7).fill(0)); let turn = 1, over = false, lastCell = null; const duo = k.duo(), net = k.net(), PN = p => (p === 1 ? '🔴 ' : '🟡 ') + (net && p === net.me ? u('you') : u(p === 1 ? 'p1' : 'p2'));
       const depth = [2, 4, 6][k.level()];
       const box = k.add('div', 'c4'); const rec = store.get('mt-arc-c4', { w: 0, l: 0, d: 0 });
       const render = win => {
@@ -215,7 +215,8 @@
       const play = (c, p) => { const r = c4Drop(b, c); if (r < 0) return false; b[r][c] = p; lastCell = [r, c]; beep(p === 1 ? 300 : 240, .06, 'triangle', .04); return true; };
       const after = p => { const w = c4Win(b, p); if (w && duo) { over = true; render(w); k.end(true, u('winsP', { x: PN(p) })); return true; } if (b[0].every(Boolean) && duo) { over = true; render(); k.end(null, u('draw')); return true; } if (w) { over = true; if (p === 1) rec.w++; else rec.l++; store.set('mt-arc-c4', rec); render(w); return k.end(p === 1, `${u('wins')} ${rec.w} · ${u('losses')} ${rec.l}`), true; }
         if (b[0].every(Boolean)) { over = true; rec.d++; store.set('mt-arc-c4', rec); render(); k.end(null, u('draw')); return true; } return false; };
-      box.onclick = e => { const col = e.target.closest('[data-c]'); if (duo) { if (!col || over || !play(+col.dataset.c, turn)) return; render(); if (after(turn)) return; turn = 3 - turn; render(); return; } if (!col || over || turn !== 1) return; if (!play(+col.dataset.c, 1)) return; render(); if (after(1)) return;
+      if (net) net.on(m => { if (over) return; if (turn === net.me) return false; if (!play(m.c, turn)) return; render(); if (after(turn)) return; turn = 3 - turn; render(); });
+      box.onclick = e => { const col = e.target.closest('[data-c]'); if (duo) { if (!col || over || (net && turn !== net.me) || !play(+col.dataset.c, turn)) return; if (net) net.send({ c: +col.dataset.c }); render(); if (after(turn)) return; turn = 3 - turn; render(); return; } if (!col || over || turn !== 1) return; if (!play(+col.dataset.c, 1)) return; render(); if (after(1)) return;
         turn = 2; render(); k.later(() => { const [c] = c4Mini(b.map(r => r.slice()), depth, -Infinity, Infinity, true); play(c, 2); turn = 1; render(); after(2); }, 380); };
       render();
     } });
@@ -597,13 +598,106 @@
       + (sports.length ? `<div class="arcl sport" id="arcSport"><h3>🏅 ${u('sportTitle')}</h3><p class="dsubt">${u('sportSub')}</p><div class="arcgrid">${sports.map(tile).join('')}</div></div>` : '')
       + (cares.length ? `<div class="arcl care" id="arcCare"><h3>💅 ${u('careTitle')}</h3><p class="dsubt">${u('careSub')}</p><div class="arcgrid">${cares.map(tile).join('')}</div></div>` : '')
       + (kids.length ? `<div class="arcl kid" id="arcKid"><h3>🪁 ${u('kidTitle')}</h3><p class="dsubt">${u('kidSub')}</p><div class="arcgrid">${kids.map(tile).join('')}</div></div>` : '')
+      + `<form class="netform netlist"><span>${esc(nt('enter'))}</span><input maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(nt('ph'))}"><button class="abtn gold">${esc(nt('join'))}</button></form>`
       + (window.Ranks ? `<div class="row"><button class="btn big" id="arcRanks">🏆 ${esc(window.Ranks.t('title'))}</button></div>` : '');
     el.querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { click(); open(b.dataset.g); }; });
+    const nf = el.querySelector('.netlist'); if (nf) nf.onsubmit = e => { e.preventDefault(); click(); netJoin(nf.querySelector('input').value); };
     if ($('#arcRanks')) $('#arcRanks').onclick = () => { click(); const f = GAMES.find(g => g.best); window.Ranks.open(window.Ranks.keyOf(f, f.levels ? '-1' : '')); };
     if (/sport|thethao/.test(location.hash) && $('#arcSport')) setTimeout(() => { const s = $('#arcSport'); if (s) s.scrollIntoView({ block: 'start' }); }, 60);
     if (/beaute|lamdep|beauty/.test(location.hash) && $('#arcCare')) setTimeout(() => { const c = $('#arcCare'); if (c) c.scrollIntoView({ block: 'start' }); }, 60);
     if (/enfance|tuoitho|childhood/.test(location.hash) && $('#arcKid')) setTimeout(() => { const k = $('#arcKid'); if (k) k.scrollIntoView({ block: 'start' }); }, 60);
   }
+
+
+  // ================= Jeu en ligne : deux appareils reliés par un code de salle =================
+  // Canal « broadcast » de Supabase Realtime : rien n'est enregistré, les messages passent d'un appareil à l'autre.
+  // Chaque appareil envoie ses propres coups (dés et tirages compris) et rejoue ceux de l'autre.
+  const NT = {
+    online: T('🌐 En ligne', '🌐 Online', '🌐 Trực tuyến'), local: T('📱 Même appareil', '📱 Same device', '📱 Cùng máy'),
+    mk: T('🏠 Créer une salle', '🏠 Create a room', '🏠 Tạo phòng'), join: T('Rejoindre', 'Join', 'Vào phòng'), ph: T('Code', 'Code', 'Mã phòng'),
+    lobby: T('Jouer à deux sur deux appareils, chacun chez soi : l’un crée une salle, l’autre entre son code.', 'Play together on two devices, each at home: one creates a room, the other enters its code.', 'Hai người chơi trên hai thiết bị, ở xa nhau: một người tạo phòng, người kia nhập mã phòng.'),
+    orJoin: T('ou rejoindre une salle :', 'or join a room:', 'hoặc vào phòng của bạn:'),
+    code: T('Code de la salle', 'Room code', 'Mã phòng'), wait: T('En attente de l’autre joueur…', 'Waiting for the other player…', 'Đang chờ người chơi thứ hai…'),
+    share: T('Donne ce code à ton ami, ou envoie-lui le lien.', 'Give this code to your friend, or send them the link.', 'Gửi mã này cho bạn mình, hoặc gửi đường link.'),
+    copy: T('🔗 Copier le lien', '🔗 Copy link', '🔗 Sao chép link'), copied: T('Lien copié', 'Link copied', 'Đã sao chép link'),
+    joining: T('Connexion à la salle {c}…', 'Joining room {c}…', 'Đang vào phòng {c}…'), noRoom: T('Aucune salle ouverte avec ce code', 'No open room with this code', 'Không tìm thấy phòng với mã này'),
+    full: T('Cette salle est déjà complète', 'This room is already full', 'Phòng này đã đủ người'), left: T('L’autre joueur a quitté la salle', 'The other player left the room', 'Người chơi kia đã rời phòng'),
+    you: T('Toi : {x}', 'You: {x}', 'Bạn: {x}'), lag: T('connexion faible…', 'weak connection…', 'mạng yếu…'), offline: T('Connexion impossible : vérifie internet', 'Cannot connect: check the internet', 'Không kết nối được: kiểm tra mạng'),
+    waitHost: T('On attend que l’hôte relance la partie…', 'Waiting for the host to restart…', 'Đang chờ chủ phòng bắt đầu ván mới…'), cancel: T('Quitter la salle', 'Leave the room', 'Rời phòng'),
+    enter: T('🌐 Jouer en ligne avec un code', '🌐 Play online with a code', '🌐 Chơi trực tuyến bằng mã phòng'), bad: T('Le code a 5 caractères', 'The code has 5 characters', 'Mã phòng gồm 5 ký tự')
+  };
+  const nt = (key, p) => { let t = X(NT[key]); if (p) for (const n in p) t = t.split('{' + n + '}').join(p[n]); return t; };
+  const NET = { ws: null, code: '', role: 0, id: Math.random().toString(36).slice(2, 10), peer: null, live: false, gid: '', seed: 1, rng: Math.random, q: [], fn: null, seen: 0, timers: [], ref: 1, err: '', pumpT: 0 };
+  const modeOf = g => store.get('mt-arc-duo', {})[g.id] ?? 0;
+  const setMode = (id, v) => { const m = store.get('mt-arc-duo', {}); m[id] = v; store.set('mt-arc-duo', m); };
+  const onlineHere = () => cur && cur.net && modeOf(cur) === 2;
+  const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const topic = () => 'realtime:mt-room-' + NET.code;
+  const netSend = (t, o) => { const ws = NET.ws; if (!ws || ws.readyState !== 1) return; ws.send(JSON.stringify({ topic: topic(), event: 'broadcast', payload: { type: 'broadcast', event: 'm', payload: Object.assign({}, o, { t, f: NET.id }) }, ref: String(++NET.ref), join_ref: '1' })); };
+  const netClose = bye => { if (bye && NET.peer) netSend('bye'); NET.timers.forEach(t => { clearInterval(t); clearTimeout(t); }); NET.timers = []; clearTimeout(NET.pumpT);
+    if (NET.ws) { NET.ws.onclose = null; try { NET.ws.close(); } catch (e) { /* déjà fermé */ } }
+    Object.assign(NET, { ws: null, code: '', role: 0, peer: null, live: false, gid: '', q: [], fn: null }); joinBox(); };
+  const netRefresh = () => { if (onlineHere() && !NET.live) restart({ net: true }); };
+  const netFail = msg => { netClose(false); NET.err = msg; netRefresh(); joinBox(msg); };
+  const netChip = () => { const c = $('#arcNet'); if (!c) return; if (!NET.code) { c.innerHTML = ''; return; }
+    const g = cur, lag = NET.live && Date.now() - NET.seen > 11000; c.innerHTML = '🌐 <b>' + NET.code + '</b>' + (NET.live && g && g.nets ? ' · ' + esc(nt('you', { x: X(g.nets[NET.role - 1]) })) : '') + (lag ? ' · ⚠️ ' + esc(nt('lag')) : ''); };
+  const netPump = () => { clearTimeout(NET.pumpT); while (NET.q.length && NET.fn) { let r; try { r = NET.fn(NET.q[0]); } catch (e) { r = undefined; } if (r === false) { NET.pumpT = setTimeout(netPump, 120); return; } NET.q.shift(); } };
+  const netIn = m => {
+    if (!m || !m.f || m.f === NET.id || (m.to && m.to !== NET.id)) return;
+    if (NET.peer && m.f !== NET.peer) { if (m.t === 'hi' && NET.role === 1) netSend('full', { to: m.f }); return; }
+    NET.seen = Date.now();
+    if (m.t === 'hi' && NET.role === 1 && !NET.peer) { NET.peer = m.f; NET.live = true; NET.gid = cur ? cur.id : ''; beep(880, .1, 'triangle', .05); restart({ net: true }); }
+    else if (m.t === 'full' && NET.role === 2 && !NET.peer) netFail(nt('full'));
+    else if (m.t === 'go' && NET.role === 2) { NET.peer = m.f; NET.live = true; NET.gid = m.g; NET.seed = m.seed; NET.timers.forEach(t => { clearInterval(t); clearTimeout(t); }); NET.timers = [netBeat()]; joinBox();
+      if (!GAMES.some(g => g.id === m.g)) return; setMode(m.g, 2); if (m.lv != null) { const l = store.get('mt-arc-lv', {}); l[m.g] = m.lv; store.set('mt-arc-lv', l); }
+      if (!cur || cur.id !== m.g) open(m.g, { net: true }); else restart({ net: true }); }
+    else if (m.t === 'again' && NET.role === 1 && NET.live) restart({ net: true });
+    else if (m.t === 'mv' && NET.live) { NET.q.push(m.d); netPump(); }
+    else if (m.t === 'bye') { const host = NET.role === 1; Object.assign(NET, { peer: null, live: false, q: [], fn: null }); if (kit) kit.toast(nt('left'));
+      if (host) netRefresh(); else { netClose(false); NET.err = nt('left'); netRefresh(); } }
+  };
+  const netBeat = () => setInterval(() => { const ws = NET.ws; if (ws && ws.readyState === 1) ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++NET.ref) })); if (NET.peer) netSend('p'); netChip(); }, 4000);
+  const netOpen = (code, role, ready) => {
+    const c = window.LB_CONFIG; netClose(true); if (!c || !c.url || !window.WebSocket) return netFail(nt('offline'));
+    NET.code = code; NET.role = role; NET.err = ''; NET.seen = Date.now();
+    let ws; try { ws = new WebSocket(c.url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(c.key) + '&vsn=1.0.0'); } catch (e) { return netFail(nt('offline')); }
+    NET.ws = ws;
+    ws.onopen = () => ws.send(JSON.stringify({ topic: topic(), event: 'phx_join', payload: { config: { broadcast: { self: false }, presence: { key: '' }, private: false }, access_token: c.key }, ref: '1', join_ref: '1' }));
+    ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (er) { return; }
+      if (m.event === 'phx_reply' && m.ref === '1') { if (m.payload && m.payload.status === 'ok') ready(); else netFail(nt('offline')); return; }
+      if (m.event === 'broadcast' && m.payload) netIn(m.payload.payload); };
+    ws.onclose = () => { if (NET.ws === ws) netFail(nt('offline')); };
+    NET.timers.push(netBeat());
+  };
+  const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const netHost = () => { const code = [...Array(5)].map(() => ALPH[rnd(ALPH.length)]).join(''); netOpen(code, 1, () => netRefresh()); netRefresh(); };
+  const netJoin = raw => { const code = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length !== 5) { joinBox(nt('bad')); return; }
+    netOpen(code, 2, () => { netSend('hi'); NET.timers.push(setInterval(() => { if (!NET.peer) netSend('hi'); }, 1500)); NET.timers.push(setTimeout(() => { if (!NET.peer) netFail(nt('noRoom')); }, 9000)); });
+    joinBox(nt('joining', { c: code }), true); netRefresh(); };
+  // Petit bandeau en bas de l'écran pendant qu'on rejoint une salle (depuis la liste des jeux ou un lien)
+  const joinBox = (msg, busy) => { let b = $('#netJoin'); if (!msg) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('div'); b.id = 'netJoin'; b.className = 'netjoin'; document.body.appendChild(b); }
+    b.innerHTML = '<span>' + (busy ? '⏳ ' : '⚠️ ') + esc(msg) + '</span><button class="abtn">✕</button>'; b.querySelector('button').onclick = () => { click(); if (NET.role === 2 && !NET.live) netClose(true); b.remove(); };
+    if (!busy) setTimeout(() => { if (b.isConnected && !b.querySelector('span').textContent.startsWith('⏳')) b.remove(); }, 4000); };
+  // Salle d'attente affichée à la place du jeu en mode « En ligne »
+  const lobby = body => {
+    if (NET.role === 1 && NET.code) {
+      const link = location.origin + location.pathname + '#phong=' + NET.code;
+      body.innerHTML = '<div class="netlobby"><p>' + esc(nt('code')) + '</p><b class="netcode">' + NET.code + '</b><p class="dsubt">' + esc(NET.ws && NET.ws.readyState === 1 ? nt('share') : '…') + '</p><div class="arcrow"><button class="abtn gold" data-n="copy">' + esc(nt('copy')) + '</button><button class="abtn" data-n="quit">' + esc(nt('cancel')) + '</button></div><p class="netwait">⏳ ' + esc(nt('wait')) + '</p></div>';
+      body.querySelector('[data-n="copy"]').onclick = () => { click(); const done = () => kit && kit.toast(nt('copied')); try { if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) navigator.share({ url: link, title: X(cur.name) }).catch(() => {}); else navigator.clipboard.writeText(link).then(done, () => prompt('', link)); } catch (e) { prompt('', link); } };
+    } else if (NET.role === 2 && NET.code) {
+      body.innerHTML = '<div class="netlobby"><p class="netwait">⏳ ' + esc(nt('joining', { c: NET.code })) + '</p><div class="arcrow"><button class="abtn" data-n="quit">' + esc(nt('cancel')) + '</button></div></div>';
+    } else {
+      body.innerHTML = '<div class="netlobby"><p>' + esc(nt('lobby')) + '</p>' + (NET.err ? '<p class="neterr">⚠️ ' + esc(NET.err) + '</p>' : '') + '<button class="abtn gold big" data-n="mk">' + esc(nt('mk')) + '</button><p class="dsubt">' + esc(nt('orJoin')) + '</p><form class="netform"><input maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="' + esc(nt('ph')) + '"><button class="abtn gold">' + esc(nt('join')) + '</button></form></div>';
+      body.querySelector('[data-n="mk"]').onclick = () => { click(); NET.err = ''; netHost(); };
+      body.querySelector('form').onsubmit = e => { e.preventDefault(); click(); NET.err = ''; netJoin(e.target.querySelector('input').value); };
+    }
+    const q = body.querySelector('[data-n="quit"]'); if (q) q.onclick = () => { click(); netClose(true); netRefresh(); };
+  };
+  // Lien partagé : …/#phong=ABCDE ouvre directement la salle
+  const hashJoin = () => { const m = /^#(?:phong|room|salle)=([A-Za-z0-9]{5})$/.exec(location.hash); if (!m) return; history.replaceState(null, '', location.pathname + location.search); netJoin(m[1]); };
+  window.addEventListener('hashchange', hashJoin); setTimeout(hashJoin, 300);
+  window.addEventListener('pagehide', () => { if (NET.peer) netSend('bye'); });
 
   function makeKit(g, body) {
     const L = { keys: [], ups: [], timers: [], raf: 0, res: null, offs: [] };
@@ -613,7 +707,8 @@
       add(tag, cls) { const e = document.createElement(tag); if (cls) e.className = cls; body.appendChild(e); return e; },
       width: () => body.clientWidth || 360,
       level: () => store.get('mt-arc-lv', {})[g.id] ?? 1,
-      duo: () => !!g.duo && store.get('mt-arc-duo', {})[g.id] === 1,
+      duo: () => !!g.duo && (modeOf(g) === 1 || (modeOf(g) === 2 && NET.live)),
+      net: () => g.net && modeOf(g) === 2 && NET.live && NET.gid === g.id && cur === g ? { me: NET.role, rand: () => NET.rng(), send: d => netSend('mv', { d }), on: fn => { NET.fn = fn; setTimeout(netPump, 0); } } : null,
       stat(h) { const s = $('#arcStat'); if (s) s.innerHTML = h; },
       side(h) { const s = $('#arcSide'); if (s) s.innerHTML = h; },
       key(fn) { L.keys.push(fn); },
@@ -653,15 +748,19 @@
   }
 
   function header() {
-    const g = cur, lv = store.get('mt-arc-lv', {})[g.id] ?? 1, duo = !!g.duo && store.get('mt-arc-duo', {})[g.id] === 1;
+    const g = cur, lv = store.get('mt-arc-lv', {})[g.id] ?? 1, md = g.net || g.duo ? modeOf(g) : 0, duo = !!g.duo && md >= 1, modes = [...(g.duo ? [['0', '🤖 ' + u('solo')], ['1', '👥 ' + u('duo')]] : g.net ? [['0', nt('local')]] : []), ...(g.net ? [['2', nt('online')]] : [])];
     return `<header class="arctop"><button class="abtn" id="arcBack">← ${u('back')}</button><b class="arcname"><span class="ai sm" style="--a:${g.c[0]};--b:${g.c[1]}">${icon(g)}</span>${esc(X(g.name))}</b>
       <span class="arcstat" id="arcStat"></span><span class="arcstat dim" id="arcSide"></span><span class="arcstat gold" id="arcBest"></span>
-      <span class="arcsp"></span>${g.duo ? `<span class="arclv arcduo">${[['0', '🤖 ' + u('solo')], ['1', '👥 ' + u('duo')]].map(([v, n]) => `<button class="${+v === +duo ? 'on' : ''}" data-duo="${v}">${n}</button>`).join('')}</span>` : ''}${g.levels && !duo ? `<span class="arclv">${u('lv').map((n, i) => `<button class="${i === lv ? 'on' : ''}" data-lv="${i}">${n}</button>`).join('')}</span>` : ''}
+      <span class="arcsp"></span>${modes.length ? `<span class="arclv arcduo">${modes.map(([v, n]) => `<button class="${+v === md || (!g.net && +v === +duo) ? 'on' : ''}" data-duo="${v}">${esc(n)}</button>`).join('')}</span>` : ''}<span class="arcstat netchip" id="arcNet"></span>${g.levels && !duo ? `<span class="arclv">${u('lv').map((n, i) => `<button class="${i === lv ? 'on' : ''}" data-lv="${i}">${n}</button>`).join('')}</span>` : ''}
       ${window.Ranks ? `<button class="abtn" id="arcRank" title="${esc(window.Ranks.t('title'))}">🏆</button>` : ''}<button class="abtn" id="arcNew">↺ ${u('newG')}</button><div class="dlangs">${[['fr', 'FR'], ['en', 'EN'], ['vi', 'VI']].map(([c, n]) => `<button class="lg${c === lang() ? ' on' : ''}" data-l="${c}">${n}</button>`).join('')}</div></header>`;
   }
 
-  function restart() {
-    if (kit) kit.dispose();
+  function restart(opt) {
+    if (cur && cur.net && modeOf(cur) === 2 && NET.live && !(opt && opt.net)) { if (NET.role === 2) { netSend('again'); if (kit) kit.toast(nt('waitHost')); return; } }
+    if (kit) kit.dispose(); NET.fn = null;
+    const onl = cur && cur.net && modeOf(cur) === 2, live = onl && NET.live && NET.gid === cur.id;
+    if (onl && NET.live && NET.gid !== cur.id && NET.role === 1) NET.gid = cur.id;
+    if (live || (onl && NET.live)) { if (NET.role === 1) { NET.seed = 1 + rnd(2e9); NET.q = []; netSend('go', { g: cur.id, seed: NET.seed, lv: store.get('mt-arc-lv', {})[cur.id] ?? 1 }); } else NET.q = []; NET.rng = mulberry(NET.seed); }
     const el = ensureEl(), g = cur;
     el.innerHTML = `<div class="arcscr" style="--a:${g.c[0]};--b:${g.c[1]}">${header()}<div class="arcbody${g.wide ? ' wide' : ''}${g.big ? ' big' : ''}" id="arcBody"></div><p class="archelp"><b>${u('how')} :</b> ${esc(X(g.help))}</p><div class="arctoast" id="arcToast" hidden></div></div>`;
     const body = $('#arcBody'); kit = makeKit(g, body); overlayOn = false;
@@ -669,15 +768,16 @@
     $('#arcNew').onclick = () => { click(); restart(); };
     if ($('#arcRank')) $('#arcRank').onclick = () => { click(); window.Ranks.open(window.Ranks.keyOf(g, g.levels ? '-' + (store.get('mt-arc-lv', {})[g.id] ?? 1) : '')); };
     el.querySelectorAll('[data-lv]').forEach(b => { b.onclick = () => { click(); const m = store.get('mt-arc-lv', {}); m[g.id] = +b.dataset.lv; store.set('mt-arc-lv', m); restart(); }; });
-    el.querySelectorAll('[data-duo]').forEach(b => { b.onclick = () => { click(); const m = store.get('mt-arc-duo', {}); m[g.id] = +b.dataset.duo; store.set('mt-arc-duo', m); restart(); }; });
-    try { g.init(kit); } catch (e) { body.innerHTML = `<p class="dwarn">${esc(e.message)}</p>`; }
-    kit.showBest();
+    el.querySelectorAll('[data-duo]').forEach(b => { b.onclick = () => { click(); const m = store.get('mt-arc-duo', {}); m[g.id] = +b.dataset.duo; store.set('mt-arc-duo', m); if (+b.dataset.duo !== 2 && NET.code) netClose(true); restart({ net: true }); }; });
+    if (onl && !NET.live) lobby(body); else { try { g.init(kit); } catch (e) { body.innerHTML = `<p class="dwarn">${esc(e.message)}</p>`; } }
+    kit.showBest(); netChip();
   }
-  function open(id) {
-    cur = GAMES.find(g => g.id === id); if (!cur) return;
-    $('#menu').hidden = true; ensureEl().hidden = false; document.body.classList.add('arcmode'); window.scrollTo(0, 0); restart();
+  function open(id, opt) {
+    const g0 = GAMES.find(g => g.id === id); if (!g0) return; if (NET.code && !(opt && opt.net) && (!NET.live || NET.gid !== id)) { if (NET.live || NET.role === 1) netClose(true); } cur = g0;
+    $('#menu').hidden = true; ensureEl().hidden = false; document.body.classList.add('arcmode'); window.scrollTo(0, 0); restart(opt);
   }
   function close() {
+    if (NET.code) netClose(true);
     if (window.Ranks) window.Ranks.sync();
     if (kit) kit.dispose(); kit = null; cur = null; const el = ensureEl(); el.hidden = true; el.innerHTML = ''; document.body.classList.remove('arcmode');
     $('#menu').hidden = false; if (window.GameKit) window.GameKit.menu();
@@ -692,7 +792,7 @@
   });
   document.addEventListener('keyup', e => { if (cur && kit && !overlayOn) kit._L.ups.forEach(fn => fn(e)); });
   // Changement de langue : on relance la partie (les mots du pendu et des mots mêlés dépendent de la langue).
-  document.addEventListener('click', e => { if (cur && e.target.closest('#arcade .lg[data-l]')) setTimeout(restart, 0); });
+  document.addEventListener('click', e => { if (cur && e.target.closest('#arcade .lg[data-l]')) setTimeout(() => { if (!NET.live) restart({ net: true }); }, 0); });
   let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (kit && kit._L.res) kit._L.res(); }, 120); });
 
   window.Arcade = { list, open, u, games: GAMES, kit: { add, T, X, u, esc, store, click, beep, rnd, shuffle, fmtT, norm, lang } };

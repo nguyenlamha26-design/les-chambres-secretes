@@ -27,6 +27,7 @@
   const SEAT = [['#e8403a', '🔴', T('Rouge', 'Red', 'Đỏ')], ['#2a9a4a', '🟢', T('Vert', 'Green', 'Xanh lá')], ['#f0b020', '🟡', T('Jaune', 'Yellow', 'Vàng')], ['#2a6ad0', '🔵', T('Bleu', 'Blue', 'Xanh dương')]];
   // Barre des places : chaque couleur est tenue par un enfant (👤), l'ordinateur (🤖) ou personne (–). Il faut au moins deux joueurs.
   const seatBar = (k, id, def) => {
+    const nt0 = k.net(); if (nt0) { const bar = k.add('div', 'kbseat'); bar.innerHTML = `<span>🌐 ${esc(X(nt0.me === 1 ? SEAT[0][2] : SEAT[1][2]))} : ${esc(u('you'))}</span>`; return ['h', 'h', '', '']; }
     let s = store.get('mt-kid-seats', {})[id]; if (!Array.isArray(s) || s.length !== 4 || s.filter(Boolean).length < 2) s = def;
     const bar = k.add('div', 'kbseat'); bar.title = X(S.seatHelp);
     bar.innerHTML = `<span>${esc(L('players'))}</span>` + s.map((v, i) => `<button data-s="${i}" class="${v ? '' : 'off'}" style="--k:${SEAT[i][0]}" aria-label="${esc(X(SEAT[i][2]))}">${v === 'h' ? '👤' : v === 'c' ? '🤖' : '–'}</button>`).join('')
@@ -39,10 +40,10 @@
     return s;
   };
   const pname = (i, s) => SEAT[i][1] + ' ' + X(SEAT[i][2]) + (s[i] === 'c' ? ' 🤖' : '');
-  const finishM = (k, s, w, msg) => { const hum = s.filter(v => v === 'h').length; k.end(!hum || s[w] === 'h', msg); };
+  const finishM = (k, s, w, msg) => { const nt0 = k.net(); if (nt0) return k.end(w === nt0.me - 1, msg); const hum = s.filter(v => v === 'h').length; k.end(!hum || s[w] === 'h', msg); };
   const PIPS = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[28, 28], [50, 50], [72, 72]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], 6: [[28, 26], [72, 26], [28, 50], [72, 50], [28, 74], [72, 74]] };
   const die = v => `<svg viewBox="0 0 100 100"><rect x="5" y="5" width="90" height="90" rx="18" fill="#fffaf0" stroke="#0004" stroke-width="3"/>${(PIPS[v] || []).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="${v === 1 ? '#e8403a' : '#2a2030'}"/>`).join('')}</svg>`;
-  const rollAnim = (k, el, n, done) => { let i = 0; const tick = () => { const v = [...Array(n)].map(() => 1 + rnd(6)); el.innerHTML = v.map(die).join(''); beep(300 + rnd(300), .02, 'square', .015); if (++i < 7) k.later(tick, 60); else done(v); }; tick(); };
+  const rollAnim = (k, el, n, done, forced) => { let i = 0; const tick = () => { const v = i === 6 && forced ? forced : [...Array(n)].map(() => 1 + rnd(6)); el.innerHTML = v.map(die).join(''); beep(300 + rnd(300), .02, 'square', .015); if (++i < 7) k.later(tick, 60); else done(v); }; tick(); };
 
   // ================= Cá ngựa =================
   // Parcours de 52 cases sur une croix de 15×15 ; chaque couleur part de sa case de sortie, 13 cases plus loin que la précédente.
@@ -63,13 +64,14 @@
       if (s < 6) h += `<rect x="${c}" y="${r}" width="1" height="1" fill="${SEAT[p][0]}" opacity=".55" stroke="#8a7a6a" stroke-width=".04"/>`;
       h += `<text x="${c + .5}" y="${r + .68}" font-size=".5" text-anchor="middle" fill="#fff" font-weight="700">${s}</text>`; }
     return h; })();
-  add({ id: 'cangua', grp: 'kid', c: ['#ffd06a', '#e8403a'], name: T('Cá ngựa', 'Cá ngựa', 'Cờ cá ngựa'), sub: T('les petits chevaux', 'the horse race', ''),
+  add({ id: 'cangua', grp: 'kid', net: true, nets: [T('🔴 Rouge', '🔴 Red', '🔴 Đỏ'), T('🟢 Vert', '🟢 Green', '🟢 Xanh lá')], c: ['#ffd06a', '#e8403a'], name: T('Cá ngựa', 'Cá ngựa', 'Cờ cá ngựa'), sub: T('les petits chevaux', 'the horse race', ''),
     help: T('De 2 à 4 joueurs, chacun avec 4 chevaux. Lance le dé : il faut un 6 pour sortir un cheval de l’écurie, et un 6 permet de rejouer. Les chevaux tournent autour du plateau ; on ne peut pas sauter par-dessus un autre cheval, mais si l’on tombe pile sur un cheval adverse, on le renvoie à son écurie (« đá »). Il faut s’arrêter pile devant sa colonne, puis y monter : depuis l’entrée, le dé indique la marche atteinte, ensuite on monte d’une marche en faisant exactement le numéro suivant. Le premier qui place ses 4 chevaux sur les marches 3, 4, 5 et 6 gagne. Touche les couleurs en haut pour choisir qui joue.',
       'From 2 to 4 players, each with 4 horses. Roll the die: you need a 6 to bring a horse out of the stable, and a 6 lets you roll again. Horses go round the board; you cannot jump over another horse, but landing exactly on an opponent sends it back to its stable (“đá”). You must stop exactly at the foot of your own column, then climb it: from the entrance the die gives the step you reach, then you climb one step by rolling exactly the next number. The first to put all 4 horses on steps 3, 4, 5 and 6 wins. Tap the colours at the top to choose who plays.',
       'Từ 2 đến 4 người, mỗi người 4 con ngựa. Gieo xúc xắc: phải được 6 mới ra quân, và được 6 thì gieo tiếp. Ngựa chạy vòng quanh bàn; không được nhảy qua ngựa khác, nhưng đi đúng vào ô có ngựa đối phương thì đá ngựa đó về chuồng. Phải dừng đúng ở ô trước chuồng của mình rồi mới lên chuồng: từ cửa chuồng, gieo được mấy thì lên bậc đó, sau đó muốn lên thêm một bậc phải gieo đúng số của bậc tiếp theo. Ai đưa đủ 4 ngựa lên các bậc 3, 4, 5, 6 trước sẽ thắng. Chạm vào các màu ở trên để chọn người chơi.'),
     icon: '<rect x="4" y="4" width="92" height="92" rx="10" fill="#fffaf0"/><rect x="4" y="4" width="36" height="36" fill="#e8403a"/><rect x="60" y="4" width="36" height="36" fill="#2a9a4a"/><rect x="60" y="60" width="36" height="36" fill="#f0b020"/><rect x="4" y="60" width="36" height="36" fill="#2a6ad0"/><path d="M40 40h20v20H40z" fill="#fff"/><path d="M40 40l10 10-10 10zM40 40l10 10 10-10z" fill="#e8403a"/><path d="M60 40l-10 10 10 10z" fill="#f0b020"/><path d="M40 60l10-10 10 10z" fill="#2a6ad0"/><path d="M40 40l10 10 10-10z" fill="#2a9a4a"/><text x="22" y="30" font-size="22" text-anchor="middle" fill="#fff">♞</text><text x="78" y="86" font-size="22" text-anchor="middle" fill="#fff">♞</text>',
     init(k) {
       const s = seatBar(k, 'cangua', ['h', 'c', 'c', 'c']), act = [0, 1, 2, 3].filter(i => s[i]);
+      const net = k.net(), hum = i => s[i] === 'h' && (!net || i === net.me - 1), roll = n => [...Array(n)].map(() => 1 + rnd(6));
       const H = [0, 1, 2, 3].map(() => [-1, -1, -1, -1]);
       let turn = act[0], dval = 0, phase = 'roll', over = false;
       const box = k.add('div', 'kcn'), bar = k.add('div', 'kcnbar'); bar.innerHTML = '<span class="kcnwho"></span><button class="kcndie" aria-label="dé"></button>';
@@ -84,14 +86,14 @@
         const st = v - 50; return st < 6 && d === st + 1 && !homeAt(p, st + 1) ? { to: v + 1 } : null; };
       const won = p => [3, 4, 5, 6].every(st => homeAt(p, st));
       const xy = (p, h) => { const v = H[p][h]; if (v < 0) return rp(...SPOT[h], p); if (v <= 50) { const [r, c] = LUDO[abs(p, v)]; return [c + .5, r + .5]; } const [r, c] = rc(7, v - 50, p); return [c + .5, r + .5]; };
-      const movable = () => phase === 'move' && s[turn] === 'h' ? [0, 1, 2, 3].filter(h => moveOf(turn, h, dval)) : [];
+      const movable = () => phase === 'move' && hum(turn) ? [0, 1, 2, 3].filter(h => moveOf(turn, h, dval)) : [];
       const render = () => { const mv = movable(); let h = `<svg viewBox="-.1 -.1 15.2 15.2">${ludoBoard}`;
         const [gx, gy] = rp(3, 3, turn); h += `<circle class="kcnglow" cx="${gx}" cy="${gy}" r="2.9" fill="none" stroke="${SEAT[turn][0]}" stroke-width=".18"/>`;
         for (const p of act) for (let i = 0; i < 4; i++) { const [x, y] = xy(p, i), on = p === turn && mv.includes(i);
           h += `<g transform="translate(${x} ${y})"${on ? ` class="kcnon" data-h="${i}"` : ''}><circle r=".62" fill="transparent"/><circle r=".4" fill="${SEAT[p][0]}" stroke="#fff" stroke-width=".08"/><text y=".19" font-size=".52" text-anchor="middle" fill="#fff">♞</text></g>`; }
         box.innerHTML = h + '</svg>';
-        who.innerHTML = `<b style="color:${SEAT[turn][0]}">${esc(pname(turn, s))}</b><small>${esc(phase === 'move' && s[turn] === 'h' ? L('pickH') : s[turn] === 'h' && phase === 'roll' ? L('roll') + ' 🎲' : '')}</small>`;
-        dieEl.disabled = !(phase === 'roll' && s[turn] === 'h' && !over); dieEl.classList.toggle('kcnpulse', !dieEl.disabled);
+        who.innerHTML = `<b style="color:${SEAT[turn][0]}">${esc(pname(turn, s))}</b><small>${esc(phase === 'move' && hum(turn) ? L('pickH') : hum(turn) && phase === 'roll' ? L('roll') + ' 🎲' : '')}</small>`;
+        dieEl.disabled = !(phase === 'roll' && hum(turn) && !over); dieEl.classList.toggle('kcnpulse', !dieEl.disabled);
         k.stat(u('turnOf', { x: pname(turn, s) })); };
       const next = again => { if (over) return; if (!again) turn = act[(act.indexOf(turn) + 1) % act.length]; phase = 'roll'; render(); if (s[turn] === 'c') k.later(doRoll, 650); };
       const cpuPick = (ms, d) => { let best = ms[0], bv = -1e9;
@@ -100,18 +102,19 @@
           const risk = a => { let n = 0; for (const p of act) if (p !== turn) for (const hv of H[p]) if (hv >= 0 && hv < 50) { const dd = (a - abs(p, hv) + 52) % 52; if (dd >= 1 && dd <= 6) n++; } return n; };
           if (m.to < 50) v -= risk(abs(turn, m.to)) * 12; if (v0 >= 0 && v0 < 50) v += risk(abs(turn, v0)) * 8;
           if (v > bv) { bv = v; best = h; } } return best; };
-      const doRoll = () => { if (phase !== 'roll' || over) return; phase = 'anim'; render();
+      const doRoll = forced => { if (phase !== 'roll' || over) return; phase = 'anim'; render();
         rollAnim(k, dieEl, 1, ([v]) => { dval = v; const ms = [0, 1, 2, 3].filter(h => moveOf(turn, h, v));
           if (!ms.length) { phase = 'wait'; render(); k.toast(v === 6 ? L('six') : L('noMove')); k.later(() => next(v === 6), 900); return; }
-          phase = 'move'; render(); if (s[turn] === 'c') k.later(() => doMove(cpuPick(ms, v)), 600); }); };
+          phase = 'move'; render(); if (s[turn] === 'c') k.later(() => doMove(cpuPick(ms, v)), 600); }, forced); };
       const doMove = h => { const m = moveOf(turn, h, dval); if (!m || phase !== 'move') return; phase = 'anim'; const p = turn, v0 = H[p][h];
         const fin = () => { if (m.kick) { const [q, qh] = m.kick; H[q][qh] = -1; [700, 500, 300].forEach((f, j) => k.later(() => beep(f, .08, 'sawtooth', .04), j * 70)); k.toast(L('kick', { x: pname(p, s) })); }
           render(); if (won(p)) { over = true; return k.later(() => finishM(k, s, p, u('winsP', { x: pname(p, s) })), 500); }
           if (dval === 6) k.toast(L('six')); k.later(() => next(dval === 6), 350); };
         if (v0 >= 0 && v0 < 50) { let r = v0; const stp = () => { r++; H[p][h] = r; beep(420 + r * 6, .03, 'triangle', .03); render(); if (r < m.to) k.later(stp, 130); else fin(); }; stp(); }
         else { H[p][h] = m.to; beep(v0 < 0 ? 660 : 880, .08, 'triangle', .05); render(); fin(); } };
-      k.on(dieEl, 'click', () => { if (s[turn] === 'h') doRoll(); });
-      k.on(box, 'click', e => { const g = e.target.closest('[data-h]'); if (g && s[turn] === 'h') { click(); doMove(+g.dataset.h); } });
+      k.on(dieEl, 'click', () => { if (!hum(turn) || phase !== 'roll' || over) return; if (!net) return doRoll(); const v = roll(1); net.send({ a: 'r', v }); doRoll(v); });
+      k.on(box, 'click', e => { const g = e.target.closest('[data-h]'); if (g && hum(turn)) { click(); const h = +g.dataset.h; if (net && phase === 'move' && moveOf(turn, h, dval)) net.send({ a: 'm', h }); doMove(h); } });
+      if (net) net.on(m => { if (over) return; if (m.a === 'r') { if (phase !== 'roll') return false; doRoll(m.v); } else if (m.a === 'm') { if (phase !== 'move') return false; doMove(m.h); } });
       render(); if (s[turn] === 'c') k.later(doRoll, 800);
     } });
 
@@ -130,13 +133,14 @@
       h += `<path d="${d}" stroke="#0003" stroke-width=".34" fill="none" stroke-linecap="round" transform="translate(.04 .05)"/><path d="${d}" stroke="${col}" stroke-width=".28" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#fff6" stroke-width=".06" fill="none" stroke-dasharray=".12 .18"/>`;
       h += `<ellipse cx="${x1}" cy="${y1}" rx=".26" ry=".22" fill="${col}"/><circle cx="${x1 - .09}" cy="${y1 - .06}" r=".06" fill="#fff"/><circle cx="${x1 + .09}" cy="${y1 - .06}" r=".06" fill="#fff"/><circle cx="${x1 - .09}" cy="${y1 - .06}" r=".03" fill="#000"/><circle cx="${x1 + .09}" cy="${y1 - .06}" r=".03" fill="#000"/>`; });
     return h; })();
-  add({ id: 'ranthang', grp: 'kid', c: ['#ffd890', '#3ab060'], name: T('Serpents et échelles', 'Snakes and Ladders', 'Cờ rắn leo thang'), sub: T('cờ rắn', 'cờ rắn', ''),
+  add({ id: 'ranthang', grp: 'kid', net: true, nets: [T('🔴 Rouge', '🔴 Red', '🔴 Đỏ'), T('🟢 Vert', '🟢 Green', '🟢 Xanh lá')], c: ['#ffd890', '#3ab060'], name: T('Serpents et échelles', 'Snakes and Ladders', 'Cờ rắn leo thang'), sub: T('cờ rắn', 'cờ rắn', ''),
     help: T('De 2 à 4 joueurs. Chacun lance le dé à son tour et avance son pion de case en case, de 1 jusqu’à 100. Au pied d’une échelle, on grimpe tout en haut ; sur la tête d’un serpent, on glisse jusqu’à sa queue. Un 6 permet de rejouer. Il faut tomber pile sur 100 : si le dé donne trop, on recule du surplus. Touche les couleurs en haut pour choisir qui joue.',
       'From 2 to 4 players. Each rolls the die in turn and moves their token square by square, from 1 up to 100. At the foot of a ladder you climb to the top; on a snake’s head you slide down to its tail. A 6 lets you roll again. You must land exactly on 100: if the roll is too big, you bounce back by the extra. Tap the colours at the top to choose who plays.',
       'Từ 2 đến 4 người. Lần lượt gieo xúc xắc và đi quân từng ô, từ 1 đến 100. Đến chân thang thì leo lên đỉnh; gặp đầu rắn thì tụt xuống đuôi. Được 6 thì gieo tiếp. Phải đi đúng vào ô 100: nếu gieo thừa thì lùi lại số bước thừa. Chạm vào các màu ở trên để chọn người chơi.'),
     icon: '<rect x="4" y="4" width="92" height="92" rx="10" fill="#ffd890"/><path d="M4 27h92M4 50h92M4 73h92M27 4v92M50 4v92M73 4v92" stroke="#fff4d8" stroke-width="3"/><g stroke="#8a5a2a" stroke-width="4" stroke-linecap="round"><path d="M22 86L50 24M36 90L64 28"/><path d="M27 75l13 6M32 64l13 6M37 53l13 6M42 42l13 6"/></g><path d="M82 18C60 30 92 52 70 64S60 84 76 90" stroke="#3ab060" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="82" cy="18" r="7" fill="#3ab060"/><circle cx="80" cy="16" r="1.8" fill="#fff"/><circle cx="85" cy="16" r="1.8" fill="#fff"/>',
     init(k) {
       const s = seatBar(k, 'ranthang', ['h', 'c', '', '']), act = [0, 1, 2, 3].filter(i => s[i]);
+      const net = k.net(), hum = i => s[i] === 'h' && (!net || i === net.me - 1), roll = n => [...Array(n)].map(() => 1 + rnd(6));
       const pos = [0, 0, 0, 0], disp = [null, null, null, null], OFF = [[-.22, -.2], [.22, -.2], [-.22, .2], [.22, .2]];
       let turn = act[0], phase = 'roll', over = false;
       const box = k.add('div', 'krl'), bar = k.add('div', 'kcnbar'); bar.innerHTML = '<span class="kcnwho"></span><button class="kcndie" aria-label="dé"></button>';
@@ -146,12 +150,12 @@
         for (const p of act) { const [x, y] = where(p), [ox, oy] = OFF[p]; h += `<g transform="translate(${x + (pos[p] || disp[p] ? ox : 0)} ${y + (pos[p] || disp[p] ? oy : (p - 1.5) * -.5)})"><circle r=".24" fill="${SEAT[p][0]}" stroke="#fff" stroke-width=".07"/>${p === turn && !over ? '<circle r=".34" fill="none" stroke="#fff" stroke-width=".05" class="krlon"/>' : ''}</g>`; }
         box.innerHTML = h + '</svg>';
         who.innerHTML = `<b style="color:${SEAT[turn][0]}">${esc(pname(turn, s))}</b><small>${act.map(p => `${SEAT[p][1]} ${pos[p]}`).join(' · ')}</small>`;
-        dieEl.disabled = !(phase === 'roll' && s[turn] === 'h' && !over); dieEl.classList.toggle('kcnpulse', !dieEl.disabled);
+        dieEl.disabled = !(phase === 'roll' && hum(turn) && !over); dieEl.classList.toggle('kcnpulse', !dieEl.disabled);
         k.stat(u('turnOf', { x: pname(turn, s) })); };
       const next = again => { if (over) return; if (!again) turn = act[(act.indexOf(turn) + 1) % act.length]; phase = 'roll'; render(); if (s[turn] === 'c') k.later(doRoll, 650); };
       const slide = (p, to, done) => { const [x1, y1] = cxy(pos[p]), [x2, y2] = cxy(to); let f = 0;
         const go = () => { f++; const t = f / 14, e = t * t * (3 - 2 * t); disp[p] = [x1 + (x2 - x1) * e, y1 + (y2 - y1) * e]; render(); if (f < 14) k.later(go, 40); else { disp[p] = null; pos[p] = to; render(); done(); } }; go(); };
-      const doRoll = () => { if (phase !== 'roll' || over) return; phase = 'anim'; render();
+      const doRoll = forced => { if (phase !== 'roll' || over) return; phase = 'anim'; render();
         rollAnim(k, dieEl, 1, ([v]) => { const p = turn; let left = v, dir = 1;
           const stp = () => { if (!left) return land(); if (pos[p] === 100) { dir = -1; k.toast(L('bounce')); } pos[p] += dir; left--; beep(400 + pos[p] * 4, .03, 'triangle', .03); render(); k.later(stp, 150); };
           const land = () => { const p2 = turn, lad = LADDERS.find(z => z[0] === pos[p2]), sn = SNAKES.find(z => z[0] === pos[p2]);
@@ -159,8 +163,9 @@
             if (lad) { k.toast(L('ladder')); [520, 660, 780, 990].forEach((f, j) => k.later(() => beep(f, .06, 'triangle', .04), j * 80)); return slide(p2, lad[1], after); }
             if (sn) { k.toast(L('snake')); [600, 480, 360, 240].forEach((f, j) => k.later(() => beep(f, .08, 'sine', .04), j * 90)); return slide(p2, sn[1], after); }
             after(); };
-          stp(); }); };
-      k.on(dieEl, 'click', () => { if (s[turn] === 'h') doRoll(); });
+          stp(); }, forced); };
+      k.on(dieEl, 'click', () => { if (!hum(turn) || phase !== 'roll' || over) return; if (!net) return doRoll(); const v = roll(1); net.send({ a: 'r', v }); doRoll(v); });
+      if (net) net.on(m => { if (over) return; if (m.a === 'r') { if (phase !== 'roll') return false; doRoll(m.v); } });
       render(); if (s[turn] === 'c') k.later(doRoll, 800);
     } });
 
@@ -192,13 +197,14 @@
     [T('Plongée à Phú Quốc', 'Diving in Phú Quốc', 'Lặn biển Phú Quốc'), 'go', 4],
     [T('Tu aides à réparer l’école : chaque maison te coûte 20', 'You help repair the school: 20 for each of your houses', 'Góp tiền sửa trường: mỗi căn nhà của bạn 20'), 'house', 20]
   ];
-  add({ id: 'typhu', grp: 'kid', big: true, c: ['#7ad08a', '#e8b02a'], name: T('Cờ tỷ phú', 'Cờ tỷ phú', 'Cờ tỷ phú'), sub: T('le jeu des villes', 'the city game', 'du lịch Việt Nam'),
+  add({ id: 'typhu', grp: 'kid', net: true, nets: [T('🔴 Rouge', '🔴 Red', '🔴 Đỏ'), T('🟢 Vert', '🟢 Green', '🟢 Xanh lá')], big: true, c: ['#7ad08a', '#e8b02a'], name: T('Cờ tỷ phú', 'Cờ tỷ phú', 'Cờ tỷ phú'), sub: T('le jeu des villes', 'the city game', 'du lịch Việt Nam'),
     help: T('De 2 à 4 joueurs, chacun commence avec 1500. Lance les deux dés et avance. Sur une ville libre, tu peux l’acheter ; sur une ville d’un autre joueur, tu lui paies un loyer (doublé s’il a les deux villes de la même couleur). En retombant sur ta propre ville, tu peux y construire une maison (jusqu’à 3) : le loyer grimpe. Chaque passage au Départ rapporte 200. Un double permet de rejouer. Surprise : tire une carte ; Égaré : direction la halte et un tour de repos. Qui ne peut plus payer fait faillite. Après 25 tours, le plus riche gagne.',
       'From 2 to 4 players, each starting with 1500. Roll both dice and move. On a free city you may buy it; on another player’s city you pay them rent (doubled if they own both cities of that colour). Landing on your own city again lets you build a house there (up to 3): the rent goes up. Every pass through Start pays 200. Doubles let you roll again. Surprise: draw a card; Lost: off to the rest stop and miss a turn. Whoever cannot pay goes bankrupt. After 25 rounds the richest wins.',
       'Từ 2 đến 4 người, mỗi người có 1500. Gieo hai xúc xắc rồi đi. Gặp thành phố còn trống thì có thể mua; gặp thành phố của người khác thì trả tiền thuê (gấp đôi nếu người đó có cả hai thành phố cùng màu). Quay lại thành phố của mình thì được xây nhà (tối đa 3): tiền thuê tăng lên. Mỗi lần qua ô Xuất phát được 200. Đổ đôi thì gieo tiếp. Bất ngờ: rút một thẻ; Lạc đường: về ô Nghỉ chân và mất một lượt. Ai không trả nổi thì phá sản. Sau 25 vòng, ai giàu nhất sẽ thắng.'),
     icon: '<rect x="4" y="4" width="92" height="92" rx="10" fill="#e8f4d8"/><rect x="24" y="24" width="52" height="52" fill="#c8e8b0"/><g fill="#fffaf0" stroke="#3a6a3a" stroke-width="1.5"><path d="M4 4h20v20H4zM76 4h20v20H76zM4 76h20v20H4zM76 76h20v20H76z"/></g><rect x="24" y="4" width="13" height="5" fill="#e8403a"/><rect x="37" y="4" width="13" height="5" fill="#e8403a"/><rect x="63" y="4" width="13" height="5" fill="#3a5ad0"/><rect x="91" y="24" width="5" height="13" fill="#3ab060"/><rect x="91" y="50" width="5" height="13" fill="#f09030"/><rect x="4" y="37" width="5" height="13" fill="#5ac0ea"/><rect x="50" y="91" width="13" height="5" fill="#e060a0"/><path d="M38 62V44l12-9 12 9v18z" fill="#e8b02a"/><rect x="46" y="51" width="8" height="11" fill="#8a5a2a"/><text x="14" y="18" font-size="11" text-anchor="middle">🏁</text>',
     init(k) {
       const s = seatBar(k, 'typhu', ['h', 'c', 'c', '']), act = [0, 1, 2, 3].filter(i => s[i]);
+      const net = k.net(), hum = i => s[i] === 'h' && (!net || i === net.me - 1), roll = n => [...Array(n)].map(() => 1 + rnd(6));
       // Vitesse de jeu (déplacements, ordinateur, cartes) : réglable à tout moment, gardée pour la prochaine partie
       const SPD = [1.8, 1, .45]; let sp = store.get('mt-typhu-speed', 1); if (!SPD[sp]) sp = 1;
       const W = ms => Math.round(ms * SPD[sp]), sbar = k.add('div', 'kbseat ktpspd');
@@ -216,7 +222,7 @@
         TP.forEach((sq, q) => { const [r, c] = tpRC(q), o = own[q], here = act.filter(i => !P[i].out && P[i].pos === q);
           const body = sq.length === 3 ? `<i style="background:${GC[sq[1]]}"></i><b>${esc(sq[0])}</b><em>${o != null ? '🏠'.repeat(houses[q] || 0) || '●' : sq[2]}</em>` : `<u>${SPEC[sq[0]][0]}</u><b>${esc(L(SPEC[sq[0]][1]))}</b>`;
           h += `<div class="ktpc${q % 6 ? '' : ' ktpk'}" style="grid-area:${r + 1}/${c + 1};${o != null ? `--o:${SEAT[o][0]}` : ''}"${o != null ? ' data-own' : ''}>${body}<span>${here.map(i => `<s style="background:${SEAT[i][0]}"></s>`).join('')}</span></div>`; });
-        const human = s[turn] === 'h' && !over;
+        const human = hum(turn) && !over;
         let act2 = '';
         if (phase === 'offer' && human && offer) act2 = `<p>${esc(offer.q)}</p><div class="arcrow"><button class="abtn gold" data-o="1">${esc(offer.yes)}</button><button class="abtn" data-o="0">${esc(L('pass'))}</button></div>`;
         else if (phase === 'card' && draw) act2 = draw.open
@@ -252,7 +258,7 @@
           const r = rent(q); transfer(p, P[o], r); say(L('paid', { x: pn(p.i), n: r, y: pn(o) })); beep(300, .1, 'triangle', .04); render(); return k.later(endTurn, W(700)); }
         if (sq[0] === 'tax') { pay(p, 100); say(L('tax')); render(); return k.later(endTurn, W(700)); }
         if (sq[0] === 'lost') { say(L('lost')); dbl = 0; p.skip = 1; k.later(() => { p.pos = 6; render(); k.later(endTurn, W(500)); }, W(500)); return; }
-        if (sq[0] === 'luck') { if (!deck.length) deck = shuffle(CARDS.map((_, j) => j));
+        if (sq[0] === 'luck') { if (!deck.length) { deck = CARDS.map((_, j) => j); const r = net ? net.rand : Math.random; for (let a = deck.length - 1; a > 0; a--) { const b = Math.floor(r() * (a + 1)); [deck[a], deck[b]] = [deck[b], deck[a]]; } }
           draw = { c: CARDS[deck.pop()], open: false, pick: -1 }; phase = 'card'; say(s[p.i] === 'c' ? L('drawBot', { x: pn(p.i) }) : L('drawQ')); render(); beep(990, .1, 'triangle', .05);
           if (s[p.i] === 'c') k.later(() => reveal(rnd(5)), W(900)); return; }
         render(); k.later(endTurn, W(400)); };
@@ -268,9 +274,15 @@
         if (kind === 'back') { p.pos = (p.pos + 24 - n) % 24; render(); return k.later(() => land(p), W(400)); }
         if (kind === 'fwd') return walk(p, n, () => land(p));
         walk(p, (n - p.pos + 24) % 24, () => land(p)); };
-      const doRoll = () => { if (phase !== 'roll' || over) return; phase = 'anim'; note = ''; render(); const p = P[turn];
-        rollAnim(k, board.querySelector('.ktpd'), 2, v => { dice = v; dbl = v[0] === v[1] ? dbl + 1 : 0; walk(p, v[0] + v[1], () => land(p)); }); };
-      k.on(board, 'click', e => { if (s[turn] !== 'h' || over) return; if (e.target.closest('[data-roll]')) { click(); doRoll(); return; } const cd = e.target.closest('[data-card]'); if (cd && phase === 'card') { click(); reveal(+cd.dataset.card); return; } if (e.target.closest('[data-cok]')) { click(); useCard(); return; } const o = e.target.closest('[data-o]'); if (o && phase === 'offer' && offer) { click(); offer.go(o.dataset.o === '1'); } });
+      const doRoll = forced => { if (phase !== 'roll' || over) return; phase = 'anim'; note = ''; render(); const p = P[turn];
+        rollAnim(k, board.querySelector('.ktpd'), 2, v => { dice = v; dbl = v[0] === v[1] ? dbl + 1 : 0; walk(p, v[0] + v[1], () => land(p)); }, forced); };
+      const tell = m => { if (net) net.send(m); };
+      k.on(board, 'click', e => { if (!hum(turn) || over) return; if (e.target.closest('[data-roll]')) { if (phase !== 'roll') return; click(); const v = roll(2); tell({ a: 'r', v }); doRoll(net ? v : undefined); return; } const cd = e.target.closest('[data-card]'); if (cd && phase === 'card' && draw && !draw.open) { click(); tell({ a: 'c', j: +cd.dataset.card }); reveal(+cd.dataset.card); return; } if (e.target.closest('[data-cok]') && draw && draw.open) { click(); tell({ a: 'k' }); useCard(); return; } const o = e.target.closest('[data-o]'); if (o && phase === 'offer' && offer) { click(); tell({ a: 'o', y: o.dataset.o === '1' }); offer.go(o.dataset.o === '1'); } });
+      if (net) net.on(m => { if (over) return;
+        if (m.a === 'r') { if (phase !== 'roll') return false; doRoll(m.v); }
+        else if (m.a === 'c') { if (phase !== 'card' || !draw || draw.open) return false; reveal(m.j); }
+        else if (m.a === 'k') { if (!draw || !draw.open) return false; useCard(); }
+        else if (m.a === 'o') { if (phase !== 'offer' || !offer) return false; offer.go(m.y); } });
       render(); if (s[turn] === 'c') k.later(doRoll, W(900));
     } });
   // ================= Bầu cua cá cọp =================

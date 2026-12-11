@@ -44,14 +44,14 @@
   const tally = id => store.get('mt-arc-' + id, { w: 0, l: 0, d: 0 });
 
   // ================= Ô ăn quan =================
-  add({ id: 'oan', grp: 'kid', c: ['#f2c46a', '#a8642a'], wide: true, levels: true, duo: true,
+  add({ id: 'oan', grp: 'kid', c: ['#f2c46a', '#a8642a'], wide: true, levels: true, duo: true, net: true, nets: [T('🔵 rangée du bas', '🔵 bottom row', '🔵 hàng dưới'), T('🔴 rangée du haut', '🔴 top row', '🔴 hàng trên')],
     name: T('Ô ăn quan', 'Ô ăn quan', 'Ô ăn quan'), sub: T('le jeu des mandarins', 'mandarin squares', ''),
     help: T('Chacun a 5 cases de 5 petits pions (toi : la rangée du bas). Aux deux bouts, les cases des mandarins (« quan ») contiennent un gros pion qui vaut 10 points. Touche une de tes cases puis un sens (◀ ou ▶ sous le plateau) : tu sèmes ses pions un par un dans ce sens. Après le dernier pion, regarde la case suivante : pleine, tu reprends ses pions et tu continues ; vide, tu manges la case d’après (et tu enchaînes si une case vide suit encore une case pleine) ; une case de mandarin ou deux cases vides : ton tour s’arrête. Si tes 5 cases sont vides, tu dois y reposer 5 pions de ce que tu as mangé. Quand les deux mandarins sont mangés, chacun ramasse les pions de sa rangée : le plus gros total gagne.',
       'Each player has 5 squares with 5 small stones (yours: the bottom row). At both ends, the mandarin squares (“quan”) hold a big stone worth 10 points. Tap one of your squares, then a direction (◀ or ▶ below the board): you sow its stones one by one in that direction. After the last stone, look at the next square: if it is full, pick up its stones and keep sowing; if it is empty, you capture the square after it (and chain again if another empty square is followed by a full one); a mandarin square or two empty squares end your turn. If your 5 squares are empty, you must put back 5 of the stones you captured. When both mandarins have been captured, each player collects the stones in their row: the highest total wins.',
       'Mỗi bên có 5 ô dân, mỗi ô 5 quân (bạn ở hàng dưới). Hai đầu là hai ô quan, mỗi ô có một quân quan tính 10 điểm. Chạm một ô của bạn rồi chọn hướng rải (◀ hoặc ▶ dưới bàn). Rải hết quân thì nhìn ô kế tiếp: có quân thì bốc lên rải tiếp; trống thì ăn ô sau nó (và ăn tiếp nếu lại gặp một ô trống rồi một ô có quân); gặp ô quan hoặc hai ô trống liền thì mất lượt. Nếu 5 ô dân của bạn đều trống, phải lấy 5 quân đã ăn để rải lại. Khi hai quan đều bị ăn hết thì hết quan, tàn dân, thu quân, kéo về: ai nhiều điểm hơn thì thắng.'),
     icon: '<rect x="4" y="30" width="92" height="44" rx="22" fill="#f6e2b0" stroke="#7a4a1a" stroke-width="3"/><path d="M26 30v44M74 30v44M26 52h48M42 30v44M58 30v44" stroke="#7a4a1a" stroke-width="2.5"/><ellipse cx="15" cy="52" rx="7" ry="9" fill="#5a3a2a"/><ellipse cx="85" cy="52" rx="7" ry="9" fill="#5a3a2a"/>' + [[32, 40], [36, 45], [50, 38], [48, 45], [66, 41], [32, 62], [52, 62], [64, 60], [68, 66], [36, 67]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#3a2a1a"/>`).join(''),
     init(k) {
-      const lvl = k.level(), rec = tally('oan'), duo = k.duo(), PN = p => (p === 1 ? '🔵 ' : '🔴 ') + u(p === 1 ? 'p1' : 'p2');
+      const lvl = k.level(), rec = tally('oan'), duo = k.duo(), net = k.net(), myT = t => net ? t === net.me : (duo || t === 1), PN = p => (p === 1 ? '🔵 ' : '🔴 ') + (net && p === net.me ? u('you') : u(p === 1 ? 'p1' : 'p2'));
       let St = { b: [0, 5, 5, 5, 5, 5, 0, 5, 5, 5, 5, 5], q: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0], bank: [0, 0, 0], qn: [0, 0, 0] };
       let turn = 1, busy = false, pick = -1, over = false, hl = -1, hand = 0, cap = -1;
       const own = p => p === 1 ? [1, 2, 3, 4, 5] : [7, 8, 9, 10, 11];
@@ -92,12 +92,14 @@
       const box = k.add('div', 'oan'), dirs = k.add('div', 'arcrow oandir');
       dirs.innerHTML = `<button class="abtn gold" data-d="-1">◀ ${esc(L('pickDir'))}</button><button class="abtn gold" data-d="1">${esc(L('pickDir'))} ▶</button>`;
       // Pour la rangée du haut, l'ordre des cases est inversé à l'écran : ◀ et ▶ gardent leur sens visuel
-      dirs.onclick = e => { const b = e.target.closest('[data-d]'); if (!b || busy || over || (!duo && turn !== 1) || pick < 0) return; const i = pick; pick = -1; click(); play(turn, i, turn === 2 ? -b.dataset.d : +b.dataset.d); };
+      const go = (i, d) => { if (net) net.send({ i, d }); play(turn, i, d); };
+      dirs.onclick = e => { const b = e.target.closest('[data-d]'); if (!b || busy || over || !myT(turn) || pick < 0) return; const i = pick; pick = -1; click(); go(i, turn === 2 ? -b.dataset.d : +b.dataset.d); };
+      if (net) net.on(m => { if (busy || over || myT(turn)) return false; play(turn, m.i, m.d); });
       const dots = (n, i) => { let h = ''; const m = Math.min(n, 24); for (let j = 0; j < m; j++) { const a = i * 1.7 + j * 2.39996, r = 6 + 30 * Math.sqrt((j + .5) / Math.max(m, 7)); h += `<i style="left:${50 + r * Math.cos(a)}%;top:${50 + r * .8 * Math.sin(a)}%"></i>`; } return h; };
       const render = () => {
         box.innerHTML = [...Array(12).keys()].map(i => {
           const quan = i === 0 || i === 6, mine = i >= 1 && i <= 5, area = quan ? `grid-row:1/3;grid-column:${i === 0 ? 1 : 7}` : mine ? `grid-row:2;grid-column:${i + 1}` : `grid-row:1;grid-column:${13 - i}`;
-          const can = own(turn).includes(i) && (duo || turn === 1) && !busy && !over && St.b[i] > 0;
+          const can = own(turn).includes(i) && myT(turn) && !busy && !over && St.b[i] > 0;
           return `<button data-i="${i}" style="${area}" class="o${quan ? ' quan ' + (i === 0 ? 'ql' : 'qr') : mine ? ' me' : ' op'}${can ? ' can' : ''}${i === pick ? ' pk' : ''}${i === hl ? ' hl' : ''}${i === cap ? ' cap' : ''}">
             ${St.q[i] ? '<b class="big"></b>' : ''}<span class="st">${dots(St.b[i], i)}</span><em>${St.b[i]}</em></button>`; }).join('');
         dirs.hidden = pick < 0;
@@ -132,13 +134,13 @@
         step();
       };
       box.onclick = e => {
-        if (busy || over || (!duo && turn !== 1)) return;
+        if (busy || over || !myT(turn)) return;
         const c = e.target.closest('[data-i]'); if (!c) return; const i = +c.dataset.i;
         if (!own(turn).includes(i) || !St.b[i]) { pick = -1; return render(); }
         pick = pick === i ? -1 : i; click(); render();
       };
-      k.key(e => { if (busy || over || (!duo && turn !== 1)) return; const sq = turn === 1 ? +e.key : 12 - +e.key; if (/^[1-5]$/.test(e.key) && St.b[sq]) { pick = sq; render(); }
-        else if (pick >= 0 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); const i = pick, d = e.key === 'ArrowLeft' ? -1 : 1; pick = -1; play(turn, i, turn === 2 ? -d : d); } });
+      k.key(e => { if (busy || over || !myT(turn)) return; const sq = turn === 1 ? +e.key : 12 - +e.key; if (/^[1-5]$/.test(e.key) && St.b[sq]) { pick = sq; render(); }
+        else if (pick >= 0 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); const i = pick, d = e.key === 'ArrowLeft' ? -1 : 1; pick = -1; go(i, turn === 2 ? -d : d); } });
       render();
     } });
 
@@ -489,19 +491,19 @@
     } });
 
   // ================= Kéo co =================
-  add({ id: 'keoco', grp: 'kid', c: ['#ffb04a', '#c0502a'], levels: true, duo: true,
+  add({ id: 'keoco', grp: 'kid', c: ['#ffb04a', '#c0502a'], levels: true, duo: true, net: true, nets: [T('🔵 Bleu, à gauche', '🔵 Blue, on the left', '🔵 đội Xanh, bên trái'), T('🔴 Rouge, à droite', '🔴 Red, on the right', '🔴 đội Đỏ, bên phải')],
     name: T('Kéo co', 'Kéo co', 'Kéo co'), sub: T('le tir à la corde', 'tug of war', ''),
     help: T('Ton équipe (en bleu, à gauche) tire au rythme du « Dô ta ! ». Appuie sur TIRE ! (ou la barre d’espace) pile sur le battement, quand le cercle se referme : un tir parfait vaut bien plus qu’un tir à contretemps, et taper plusieurs fois par battement fait perdre l’élan. Amène le foulard rouge au-delà de ta ligne pour gagner la manche ; deux manches gagnées pour remporter la partie.', 'Your team (blue, on the left) pulls to the rhythm of “Dô ta!”. Press PULL! (or the space bar) right on the beat, when the circle closes: a perfect pull is worth far more than an off-beat one, and tapping several times per beat breaks your momentum. Bring the red scarf past your line to win the round; win two rounds to win the match.', 'Đội của bạn (áo xanh, bên trái) kéo theo nhịp hô “Dô ta!”. Bấm KÉO! (hoặc phím cách) đúng nhịp, lúc vòng tròn khép lại: kéo đúng nhịp mạnh hơn nhiều so với kéo lệch nhịp, còn bấm nhiều lần trong một nhịp sẽ mất đà. Kéo khăn đỏ qua vạch bên bạn để thắng một ván; thắng hai ván là thắng trận.'),
     icon: '<rect x="4" y="4" width="92" height="92" rx="14" fill="#ffe8c0"/><path d="M8 54h84" stroke="#a0703a" stroke-width="5"/><path d="M50 54l-6 16h12z" fill="#e8403a"/><path d="M50 30v48" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>' + [14, 26, 74, 86].map((cx, i) => `<circle cx="${cx}" cy="${40 + (i % 2) * 2}" r="6" fill="#f0c090"/><rect x="${cx - 5}" y="${46 + (i % 2) * 2}" width="10" height="14" rx="3" fill="${i < 2 ? '#3a6ae8' : '#e8403a'}"/>`).join(''),
     init(k) {
-      const lvl = k.level(), rec = tally('keoco'), P = 640, duo = k.duo();
+      const lvl = k.level(), rec = tally('keoco'), P = 640, net = k.net(), me2 = net ? net.me : 0, duo = k.duo(), two = duo && !net;
       const { x, W, H } = canvas(k, .46, 560);
-      const ui = k.add('div', 'kcui'); ui.innerHTML = duo ? `<div class="kside"><button class="pullbtn" id="kPull">🔵 ${esc(L('pull'))}</button><p class="kfb" id="kFb"></p><small>A</small></div><div class="beat" id="kBeat"><i></i></div><div class="kside"><button class="pullbtn red" id="kPull2">${esc(L('pull'))} 🔴</button><p class="kfb" id="kFb2"></p><small>L</small></div>`
-        : `<div class="beat" id="kBeat"><i></i></div><button class="pullbtn" id="kPull">${esc(L('pull'))}</button><p class="kfb" id="kFb"></p>`; if (duo) ui.classList.add('duo');
+      const ui = k.add('div', 'kcui'); ui.innerHTML = net ? `<div class="beat" id="kBeat"><i></i></div><button class="pullbtn${me2 === 2 ? ' red' : ''}" id="kPull">${me2 === 2 ? esc(L('pull')) + ' 🔴' : '🔵 ' + esc(L('pull'))}</button><p class="kfb" id="kFb"></p>` : two ? `<div class="kside"><button class="pullbtn" id="kPull">🔵 ${esc(L('pull'))}</button><p class="kfb" id="kFb"></p><small>A</small></div><div class="beat" id="kBeat"><i></i></div><div class="kside"><button class="pullbtn red" id="kPull2">${esc(L('pull'))} 🔴</button><p class="kfb" id="kFb2"></p><small>L</small></div>`
+        : `<div class="beat" id="kBeat"><i></i></div><button class="pullbtn" id="kPull">${esc(L('pull'))}</button><p class="kfb" id="kFb"></p>`; if (two) ui.classList.add('duo');
       let pos = 0, mom = 0, t0 = 0, started = false, resolved = -1, taps = {}, taps2 = {}, combo2 = 0, combo = 0, me = 0, cp = 0, state = 'count', cpuLast = 0, call = '', lastNow = 0;
       const stat = () => { k.stat(`🔵 <b>${me}</b> – <b>${cp}</b> 🔴`); k.side(duo ? '' : `${u('wins')} <b>${rec.w}</b> · ${u('losses')} <b>${rec.l}</b>`); };
-      const fb = (t, c, p = 1) => { const e = $(p === 2 ? '#kFb2' : '#kFb'); if (!e) return; e.textContent = t; e.className = 'kfb ' + (c || ''); if (duo && p === 1 && (t === L('ready') || t === '')) { const e2 = $('#kFb2'); if (e2) { e2.textContent = t; e2.className = 'kfb'; } } };
-      const newRound = () => { pos = 0; mom = 0; taps = {}; taps2 = {}; combo = 0; combo2 = 0; resolved = -1; state = 'count'; fb(L('ready')); t0 = performance.now() + P * 3; started = true; };
+      const fb = (t, c, p) => { if (net) { if (p && p !== me2) return; p = 1; } p = p || 1; const e = $(p === 2 ? '#kFb2' : '#kFb'); if (!e) return; e.textContent = t; e.className = 'kfb ' + (c || ''); if (two && p === 1 && (t === L('ready') || t === '')) { const e2 = $('#kFb2'); if (e2) { e2.textContent = t; e2.className = 'kfb'; } } };
+      const newRound = () => { if (net && me2 === 1) net.send({ a: 'round' }); pos = 0; mom = 0; taps = {}; taps2 = {}; combo = 0; combo2 = 0; resolved = -1; state = 'count'; fb(L('ready')); t0 = performance.now() + P * 3; started = true; };
       const kid = (px, py, lean, col, flip) => { x.save(); x.translate(px, py); x.rotate(lean * flip); x.fillStyle = col; x.fillRect(-6, -30, 12, 20); x.fillStyle = '#f0c090'; x.beginPath(); x.arc(0, -37, 7, 0, 7); x.fill(); x.fillStyle = '#222'; x.beginPath(); x.arc(0, -39, 7, Math.PI, 0); x.fill();
         x.strokeStyle = '#3a2a1a'; x.lineWidth = 3; x.beginPath(); x.moveTo(-3, -10); x.lineTo(-8 * flip, 0); x.moveTo(3, -10); x.lineTo(-2 * flip, 0); x.stroke(); x.restore(); };
       const draw = () => {
@@ -518,22 +520,24 @@
       };
       const resolve = n => {
         const pw = taps[n] || 0, cpw = duo ? (taps2[n] || 0) : [0.42, .56, .7][lvl] + (Math.random() - .5) * .3 + (Math.random() < .12 ? .35 : 0);
-        mom = mom * .45 + (cpw - pw) * .085; pos += mom; delete taps[n]; delete taps2[n];
-        if (pos <= -1 || pos >= 1) { const won = pos <= -1; if (won) me++; else cp++; stat(); state = 'pause'; if (duo) { fb(won ? '🏆' : '', 'ok'); fb(won ? '' : '🏆', 'ok', 2); } else fb(won ? u('win') : u('lose'), won ? 'ok' : 'no'); beep(won ? 880 : 160, .3, won ? 'triangle' : 'sawtooth', .06);
+        mom = mom * .45 + (cpw - pw) * .085; pos += mom; delete taps[n]; delete taps2[n]; if (net) net.send({ a: 'st', pos, mom, r: n });
+        if (pos <= -1 || pos >= 1) { const won = pos <= -1; if (won) me++; else cp++; if (net) net.send({ a: 'end', me, cp, w: won }); roundOver(won); }
+      };
+      const roundOver = won => { stat(); state = 'pause'; if (net) { const iw = (me2 === 1) === won; fb(iw ? u('win') : u('lose'), iw ? 'ok' : 'no'); } else if (duo) { fb(won ? '🏆' : '', 'ok'); fb(won ? '' : '🏆', 'ok', 2); } else fb(won ? u('win') : u('lose'), won ? 'ok' : 'no'); beep(won ? 880 : 160, .3, won ? 'triangle' : 'sawtooth', .06);
           if (me === 2 || cp === 2) { if (duo) return k.later(() => k.end(true, `${u('winsP', { x: me === 2 ? '🔵 ' + u('p1') : '🔴 ' + u('p2') })} · ${me} – ${cp}`), 800); if (me === 2) rec.w++; else rec.l++; store.set('mt-arc-keoco', rec); stat(); return k.later(() => k.end(me === 2, `${me} – ${cp}`), 800); }
-          k.later(newRound, 1600); }
+          if (!net || me2 === 1) k.later(newRound, 1600);
       };
       // p = 1 (bleu, à gauche) ou 2 (rouge, à droite, seulement à deux)
       const tap = (p = 1) => {
         if (!started) return; const now = performance.now(), ph = (now - t0) / P, n = Math.round(ph), d = Math.abs(ph - n) * P, T2 = p === 2 ? taps2 : taps;
         if (state !== 'run' || n <= resolved) { if (state === 'count') fb('…', '', p); return; }
         let cb = p === 2 ? combo2 : combo;
-        if (T2[n] != null) { T2[n] = Math.max(0, T2[n] - .35); if (p === 2) combo2 = 0; else combo = 0; fb(L('spam'), 'no', p); beep(140, .04, 'square', .02); return; }
+        if (T2[n] != null) { T2[n] = Math.max(0, T2[n] - .35); if (net && me2 === 2) net.send({ a: 'tap', n, v: T2[n] }); if (p === 2) combo2 = 0; else combo = 0; fb(L('spam'), 'no', p); beep(140, .04, 'square', .02); return; }
         let v; if (d < P * .12) { cb = Math.min(6, cb + 1); v = 1 + cb * .1; fb(L('perfect') + (cb > 1 ? ' ×' + cb : ''), 'ok', p); beep(p === 2 ? 760 : 660, .05, 'triangle', .05); }
         else if (d < P * .25) { cb = 0; v = .6; fb(L('good'), 'mid', p); beep(500, .05, 'triangle', .04); }
         else { cb = 0; v = .15; fb(L('miss'), 'no', p); beep(220, .05, 'square', .03); }
         if (p === 2) combo2 = cb; else combo = cb;
-        T2[n] = v; const btn = $(p === 2 ? '#kPull2' : '#kPull'); btn.classList.add('hit'); k.later(() => btn.classList.remove('hit'), 90);
+        T2[n] = v; if (net && me2 === 2) net.send({ a: 'tap', n, v }); const btn = $(p === 2 && !net ? '#kPull2' : '#kPull'); btn.classList.add('hit'); k.later(() => btn.classList.remove('hit'), 90);
       };
       k.frame(now => {
         lastNow = now;
@@ -542,18 +546,23 @@
           if (state === 'count' && ph >= 0) { state = 'run'; fb(''); }
           if (state === 'count') { const c = Math.ceil(-ph); call = ['', 'ba!', 'hai…', 'một…'][c] || ''; }
           else if (state === 'run') { const n = Math.floor(ph); if (n !== cpuLast) { cpuLast = n; beep(n % 2 ? 260 : 200, .09, 'sine', .07); } call = Math.floor(ph + .5) % 2 ? 'ta!' : 'Dô…';
-            const due = Math.floor(ph - .5); while (resolved < due && state === 'run') { resolved++; resolve(resolved); } }
+            if (!net || me2 === 1) { const due = Math.floor(ph - (net ? 1 : .5)); while (resolved < due && state === 'run') { resolved++; resolve(resolved); } } }
           else call = '';
           const f = ((ph % 1) + 1) % 1, ring = $('#kBeat i'); if (ring) ring.style.transform = `scale(${state === 'run' ? 1 + .9 * (1 - f) : 1})`;
         }
         draw();
       });
-      k.on($('#kPull'), 'pointerdown', e => { e.preventDefault(); tap(1); });
-      if (duo) k.on($('#kPull2'), 'pointerdown', e => { e.preventDefault(); tap(2); });
+      k.on($('#kPull'), 'pointerdown', e => { e.preventDefault(); tap(net ? me2 : 1); });
+      if (two) k.on($('#kPull2'), 'pointerdown', e => { e.preventDefault(); tap(2); });
       k.key(e => { if (e.repeat) return; const kk = e.key.toLowerCase();
+        if (net) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tap(me2); } return; }
         if (duo) { if (kk === 'a' || kk === 'q') tap(1); else if (kk === 'l' || kk === 'm') tap(2); return; }
         if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tap(); } });
-      stat(); newRound();
+      if (net) net.on(m => { if (m.a === 'tap') { if (me2 === 1 && m.n > resolved) taps2[m.n] = m.v; }
+        else if (m.a === 'round') newRound();
+        else if (m.a === 'st') { pos = m.pos; mom = m.mom; resolved = Math.max(resolved, m.r); }
+        else if (m.a === 'end') { me = m.me; cp = m.cp; pos = m.w ? -1 : 1; roundOver(m.w); } });
+      stat(); if (!net || me2 === 1) newRound();
     } });
   // ================= Briques (jeu de construction) =================
   // Briques génériques à tenons : on reconstruit un modèle ou on construit librement. Dessins et modèles originaux.

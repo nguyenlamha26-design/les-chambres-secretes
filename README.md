@@ -56,6 +56,8 @@ Troisième mode : une grille de 58 petits jeux classiques, réécrits de zéro (
 
 **Mode deux joueurs** : Puissance 4, Paires, Othello, Morpion, Cinq en ligne, Points et carrés, Dames, Tennis de table, Jeu du moulin, Hockey sur table, Traînées lumineuses, Mini-golf, Billard, Yams et Cờ gánh se jouent aussi à deux sur le même écran (bouton « 👥 2 joueurs » en haut du jeu). Pour les jeux d’adresse, chacun joue avec son doigt dans sa moitié de l’écran.
 
+**Jouer en ligne à deux appareils** : Ô ăn quan, Kéo co, Cờ cá ngựa, Cờ rắn leo thang, Cờ tỷ phú et Puissance 4 ont un bouton « 🌐 En ligne ». L’un crée une salle et obtient un code de 5 caractères (ou un lien `#phong=CODE`) ; l’autre entre ce code, depuis le jeu ou depuis la liste des jeux. Les coups passent par un canal « broadcast » de Supabase Realtime : rien n’est enregistré dans la base. Chaque appareil envoie ses propres coups, dés et tirages compris, et l’autre les rejoue à l’identique. À Kéo co, l’hôte arbitre les battements et l’invité envoie ses tirs.
+
 Après une première visite avec internet, un service worker (`sw.js`) garde une copie du site : tout le jeu, y compris ces jeux, s’ouvre ensuite sans connexion. Avec internet, c’est toujours la dernière version qui est servie. Le classement et les commentaires, eux, demandent une connexion.
 
 ## Sport (dans les jeux hors ligne)
@@ -121,7 +123,7 @@ Ouvre `index.html` dans un navigateur, ou joue en ligne via GitHub Pages. Aucune
 | `enquete.js` | Moteur du mode enquête : archives, scellés, documents, rapports, score |
 | `dossiers1.js` … `dossiers3.js` | Affaires du mode enquête |
 | `legende1.js`, `legende2.js` | Légendes du mode enquête |
-| `arcade.js` | Jeux hors ligne : grille, écran de jeu, records et les 14 premiers jeux |
+| `arcade.js` | Jeux hors ligne : grille, écran de jeu, records, salles en ligne (code à 5 caractères) et les 14 premiers jeux |
 | `arcade2.js` | Les 18 jeux hors ligne de la deuxième série |
 | `arcade3.js` | Les 6 jeux hors ligne de la troisième série |
 | `arcade4.js` | Les 10 jeux hors ligne de la quatrième série |
