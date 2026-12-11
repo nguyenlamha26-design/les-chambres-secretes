@@ -58,7 +58,7 @@
 
   // ---------- Interface ----------
   let mode = 'login', msg = '', msgOk = false, busy = false;
-  const paintBtn = () => { const row = $('#menu .langs'); if (!row) return; if (window.MtStats) setTimeout(window.MtStats.paint, 0); let b = row.querySelector('.accb'); if (!b) { b = document.createElement('button'); b.className = 'lg accb'; b.type = 'button'; b.onclick = open; row.appendChild(b); }
+  const paintBtn = () => { const row = $('#menu .langs'); if (!row) return; let b = row.querySelector('.accb'); if (!b) { b = document.createElement('button'); b.className = 'lg accb'; b.type = 'button'; b.onclick = open; row.appendChild(b); }
     const a = getAcc(); b.innerHTML = a ? `👤 ${esc(a.u)} <small>☁️</small>` : `👤 ${esc(t('btn'))}`; b.classList.toggle('on', !!a); };
   const open = () => { let box = $('#accModal'); if (!box) { box = document.createElement('section'); box.id = 'accModal'; box.className = 'screen'; document.body.appendChild(box); box.onclick = e => { if (e.target === box) box.hidden = true; }; }
     box.hidden = false; msg = ''; paintModal(); };
@@ -66,7 +66,7 @@
   function paintModal() { const box = $('#accModal'); if (!box || box.hidden) return; const a = getAcc();
     let body;
     if (a) body = `<p class="accme">${esc(t('as'))} <b>${esc(a.u)}</b></p><p class="cnt">${esc(t('last'))} : ${esc(fmtAt(a.at))}</p>${status ? `<p class="accmsg">${esc(status)}</p>` : ''}
-      <div class="accrow"><button class="btn gold" id="accSave"${busy ? ' disabled' : ''}>☁️ ${esc(t('saveNow'))}</button><button class="btn" id="accOut">${esc(t('logout'))}</button>${window.MtStats && window.MtStats.isOwner() ? `<button class="btn" id="accStats">📊 ${esc(window.MtStats.label())}</button>` : ''}</div>${msg ? `<p class="accmsg${msgOk ? ' ok' : ''}">${esc(msg)}</p>` : ''}<p class="cnt">${esc(t('note'))}</p>`;
+      <div class="accrow"><button class="btn gold" id="accSave"${busy ? ' disabled' : ''}>☁️ ${esc(t('saveNow'))}</button><button class="btn" id="accOut">${esc(t('logout'))}</button></div>${msg ? `<p class="accmsg${msgOk ? ' ok' : ''}">${esc(msg)}</p>` : ''}<p class="cnt">${esc(t('note'))}</p>`;
     else body = `<p class="accintro">${esc(t('intro'))}</p><div class="tabs">${[['login', 'login'], ['new', 'create']].map(([m, k]) => `<button class="tab${mode === m ? ' on' : ''}" data-m="${m}">${esc(t(k))}</button>`).join('')}</div>
       <form id="accForm" class="accform" autocomplete="on"><label>${esc(t('user'))}<input id="accU" name="username" autocomplete="username" maxlength="20" autocapitalize="none" spellcheck="false" required></label>
       ${mode === 'new' ? `<small>${esc(t('rules'))}</small>` : ''}<label>${esc(t('code'))}<input id="accC" name="password" type="password" autocomplete="${mode === 'new' ? 'new-password' : 'current-password'}" maxlength="32" required></label>
@@ -80,7 +80,6 @@
     if ($('#accForm')) $('#accForm').onsubmit = e => { e.preventDefault(); submit(); };
     if ($('#accSave')) $('#accSave').onclick = async () => { busy = true; paintModal(); const r = await save(); busy = false; msg = r && r.ok ? t('saved') : ''; msgOk = !!(r && r.ok); paintModal(); };
     if ($('#accOut')) $('#accOut').onclick = async () => { const a2 = getAcc(); if (a2) { if (timer) await save(); rpc('mt_logout', { p_user: a2.u, p_tok: a2.tok }); } setAcc(null); clearTimeout(timer); timer = 0; status = ''; msg = ''; mode = 'login'; paintBtn(); paintModal(); };
-    if ($('#accStats')) $('#accStats').onclick = () => window.MtStats.open();
   }
   async function submit() { const u = ($('#accU').value || '').trim().toLowerCase(), c = $('#accC').value || '';
     const fail = k => { msg = t(k); msgOk = false; paintModal(); };
