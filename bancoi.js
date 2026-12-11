@@ -5,7 +5,7 @@
   const A = window.Arcade; if (!A || !A.kit) return;
   const { add, T, X, u, esc, store, click, beep, rnd, shuffle } = A.kit;
   const S = {
-    players: T('Joueurs', 'Players', 'Người chơi'), seatHelp: T('Touche une couleur : 👤 enfant, 🤖 ordinateur, – absent', 'Tap a colour: 👤 child, 🤖 computer, – empty', 'Chạm vào màu: 👤 người chơi, 🤖 máy, – bỏ trống'),
+    players: T('Joueurs', 'Players', 'Người chơi'), two: T('👥 À deux', '👥 2 players', '👥 2 người'), vsCpu: T('🤖 Contre l’ordi', '🤖 Vs computer', '🤖 Chơi với máy'), seatHelp: T('Touche une couleur : 👤 enfant, 🤖 ordinateur, – absent', 'Tap a colour: 👤 child, 🤖 computer, – empty', 'Chạm vào màu: 👤 người chơi, 🤖 máy, – bỏ trống'),
     roll: T('Lancer', 'Roll', 'Gieo'), pickH: T('Touche un cheval qui clignote', 'Tap a blinking horse', 'Chạm vào ngựa đang nhấp nháy'),
     noMove: T('Aucun coup possible', 'No move possible', 'Không đi được'), six: T('Un 6 : rejoue !', 'A 6: roll again!', 'Được 6: gieo tiếp!'),
     kick: T('{x} renvoie un cheval à l’écurie !', '{x} sends a horse back to its stable!', '{x} đá một ngựa về chuồng!'),
@@ -29,9 +29,12 @@
   const seatBar = (k, id, def) => {
     let s = store.get('mt-kid-seats', {})[id]; if (!Array.isArray(s) || s.length !== 4 || s.filter(Boolean).length < 2) s = def;
     const bar = k.add('div', 'kbseat'); bar.title = X(S.seatHelp);
-    bar.innerHTML = `<span>${esc(L('players'))}</span>` + s.map((v, i) => `<button data-s="${i}" class="${v ? '' : 'off'}" style="--k:${SEAT[i][0]}" aria-label="${esc(X(SEAT[i][2]))}">${v === 'h' ? '👤' : v === 'c' ? '🤖' : '–'}</button>`).join('');
-    k.on(bar, 'click', e => { const b = e.target.closest('[data-s]'); if (!b) return; const i = +b.dataset.s, nx = s.slice(); nx[i] = { h: 'c', c: '', '': 'h' }[nx[i]];
-      if (nx.filter(Boolean).length < 2) nx[i] = 'h'; if (nx[i] === s[i]) return; click(); const m = store.get('mt-kid-seats', {}); m[id] = nx; store.set('mt-kid-seats', m);
+    bar.innerHTML = `<span>${esc(L('players'))}</span>` + s.map((v, i) => `<button data-s="${i}" class="${v ? '' : 'off'}" style="--k:${SEAT[i][0]}" aria-label="${esc(X(SEAT[i][2]))}">${v === 'h' ? '👤' : v === 'c' ? '🤖' : '–'}</button>`).join('')
+      + `<button class="kbpre${s.join() === 'h,h,,' ? ' on' : ''}" data-pre="2">${esc(L('two'))}</button><button class="kbpre${s.join() === def.join() ? ' on' : ''}" data-pre="c">${esc(L('vsCpu'))}</button>`;
+    k.on(bar, 'click', e => { const pre = e.target.closest('[data-pre]'); const b = pre || e.target.closest('[data-s]'); if (!b) return; let nx = s.slice();
+      if (pre) nx = pre.dataset.pre === '2' ? ['h', 'h', '', ''] : def.slice(); else { const i = +b.dataset.s; nx[i] = { h: 'c', c: '', '': 'h' }[nx[i]]; if (nx.filter(Boolean).length < 2) nx[i] = 'h'; }
+      if (nx.join() === s.join()) return;
+      click(); const m = store.get('mt-kid-seats', {}); m[id] = nx; store.set('mt-kid-seats', m);
       const nb = document.getElementById('arcNew'); if (nb) nb.click(); });
     return s;
   };

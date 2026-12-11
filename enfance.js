@@ -44,14 +44,14 @@
   const tally = id => store.get('mt-arc-' + id, { w: 0, l: 0, d: 0 });
 
   // ================= Ô ăn quan =================
-  add({ id: 'oan', grp: 'kid', c: ['#f2c46a', '#a8642a'], wide: true, levels: true,
+  add({ id: 'oan', grp: 'kid', c: ['#f2c46a', '#a8642a'], wide: true, levels: true, duo: true,
     name: T('Ô ăn quan', 'Ô ăn quan', 'Ô ăn quan'), sub: T('le jeu des mandarins', 'mandarin squares', ''),
     help: T('Chacun a 5 cases de 5 petits pions (toi : la rangée du bas). Aux deux bouts, les cases des mandarins (« quan ») contiennent un gros pion qui vaut 10 points. Touche une de tes cases puis un sens (◀ ou ▶ sous le plateau) : tu sèmes ses pions un par un dans ce sens. Après le dernier pion, regarde la case suivante : pleine, tu reprends ses pions et tu continues ; vide, tu manges la case d’après (et tu enchaînes si une case vide suit encore une case pleine) ; une case de mandarin ou deux cases vides : ton tour s’arrête. Si tes 5 cases sont vides, tu dois y reposer 5 pions de ce que tu as mangé. Quand les deux mandarins sont mangés, chacun ramasse les pions de sa rangée : le plus gros total gagne.',
       'Each player has 5 squares with 5 small stones (yours: the bottom row). At both ends, the mandarin squares (“quan”) hold a big stone worth 10 points. Tap one of your squares, then a direction (◀ or ▶ below the board): you sow its stones one by one in that direction. After the last stone, look at the next square: if it is full, pick up its stones and keep sowing; if it is empty, you capture the square after it (and chain again if another empty square is followed by a full one); a mandarin square or two empty squares end your turn. If your 5 squares are empty, you must put back 5 of the stones you captured. When both mandarins have been captured, each player collects the stones in their row: the highest total wins.',
       'Mỗi bên có 5 ô dân, mỗi ô 5 quân (bạn ở hàng dưới). Hai đầu là hai ô quan, mỗi ô có một quân quan tính 10 điểm. Chạm một ô của bạn rồi chọn hướng rải (◀ hoặc ▶ dưới bàn). Rải hết quân thì nhìn ô kế tiếp: có quân thì bốc lên rải tiếp; trống thì ăn ô sau nó (và ăn tiếp nếu lại gặp một ô trống rồi một ô có quân); gặp ô quan hoặc hai ô trống liền thì mất lượt. Nếu 5 ô dân của bạn đều trống, phải lấy 5 quân đã ăn để rải lại. Khi hai quan đều bị ăn hết thì hết quan, tàn dân, thu quân, kéo về: ai nhiều điểm hơn thì thắng.'),
     icon: '<rect x="4" y="30" width="92" height="44" rx="22" fill="#f6e2b0" stroke="#7a4a1a" stroke-width="3"/><path d="M26 30v44M74 30v44M26 52h48M42 30v44M58 30v44" stroke="#7a4a1a" stroke-width="2.5"/><ellipse cx="15" cy="52" rx="7" ry="9" fill="#5a3a2a"/><ellipse cx="85" cy="52" rx="7" ry="9" fill="#5a3a2a"/>' + [[32, 40], [36, 45], [50, 38], [48, 45], [66, 41], [32, 62], [52, 62], [64, 60], [68, 66], [36, 67]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#3a2a1a"/>`).join(''),
     init(k) {
-      const lvl = k.level(), rec = tally('oan');
+      const lvl = k.level(), rec = tally('oan'), duo = k.duo(), PN = p => (p === 1 ? '🔵 ' : '🔴 ') + u(p === 1 ? 'p1' : 'p2');
       let St = { b: [0, 5, 5, 5, 5, 5, 0, 5, 5, 5, 5, 5], q: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0], bank: [0, 0, 0], qn: [0, 0, 0] };
       let turn = 1, busy = false, pick = -1, over = false, hl = -1, hand = 0, cap = -1;
       const own = p => p === 1 ? [1, 2, 3, 4, 5] : [7, 8, 9, 10, 11];
@@ -91,32 +91,35 @@
       };
       const box = k.add('div', 'oan'), dirs = k.add('div', 'arcrow oandir');
       dirs.innerHTML = `<button class="abtn gold" data-d="-1">◀ ${esc(L('pickDir'))}</button><button class="abtn gold" data-d="1">${esc(L('pickDir'))} ▶</button>`;
-      dirs.onclick = e => { const b = e.target.closest('[data-d]'); if (!b || busy || over || turn !== 1 || pick < 0) return; const i = pick; pick = -1; click(); play(1, i, +b.dataset.d); };
+      // Pour la rangée du haut, l'ordre des cases est inversé à l'écran : ◀ et ▶ gardent leur sens visuel
+      dirs.onclick = e => { const b = e.target.closest('[data-d]'); if (!b || busy || over || (!duo && turn !== 1) || pick < 0) return; const i = pick; pick = -1; click(); play(turn, i, turn === 2 ? -b.dataset.d : +b.dataset.d); };
       const dots = (n, i) => { let h = ''; const m = Math.min(n, 24); for (let j = 0; j < m; j++) { const a = i * 1.7 + j * 2.39996, r = 6 + 30 * Math.sqrt((j + .5) / Math.max(m, 7)); h += `<i style="left:${50 + r * Math.cos(a)}%;top:${50 + r * .8 * Math.sin(a)}%"></i>`; } return h; };
       const render = () => {
         box.innerHTML = [...Array(12).keys()].map(i => {
           const quan = i === 0 || i === 6, mine = i >= 1 && i <= 5, area = quan ? `grid-row:1/3;grid-column:${i === 0 ? 1 : 7}` : mine ? `grid-row:2;grid-column:${i + 1}` : `grid-row:1;grid-column:${13 - i}`;
-          const can = mine && turn === 1 && !busy && !over && St.b[i] > 0;
+          const can = own(turn).includes(i) && (duo || turn === 1) && !busy && !over && St.b[i] > 0;
           return `<button data-i="${i}" style="${area}" class="o${quan ? ' quan ' + (i === 0 ? 'ql' : 'qr') : mine ? ' me' : ' op'}${can ? ' can' : ''}${i === pick ? ' pk' : ''}${i === hl ? ' hl' : ''}${i === cap ? ' cap' : ''}">
             ${St.q[i] ? '<b class="big"></b>' : ''}<span class="st">${dots(St.b[i], i)}</span><em>${St.b[i]}</em></button>`; }).join('');
         dirs.hidden = pick < 0;
-        k.stat(`🧑 <b>${pts(St, 1)}</b> · 🤖 <b>${pts(St, 2)}</b>`);
-        k.side(over ? '' : busy ? (hand ? `✋ ${hand}` : '…') : turn === 1 ? u('yourTurn') : u('thinking'));
+        k.stat(duo ? `🔵 <b>${pts(St, 1)}</b> · 🔴 <b>${pts(St, 2)}</b>` : `🧑 <b>${pts(St, 1)}</b> · 🤖 <b>${pts(St, 2)}</b>`);
+        k.side(over ? '' : busy ? (hand ? `✋ ${hand}` : '…') : duo ? u('turnOf', { x: PN(turn) }) : turn === 1 ? u('yourTurn') : u('thinking'));
       };
       const finish = why => {
         over = true; [1, 2].forEach(p => own(p).forEach(i => { St.bank[p] += St.b[i]; St.b[i] = 0; })); render();
-        const a = pts(St, 1), z = pts(St, 2); if (a > z) rec.w++; else if (a < z) rec.l++; else rec.d++; store.set('mt-arc-oan', rec);
+        const a = pts(St, 1), z = pts(St, 2);
+        if (duo) return k.end(a === z ? null : true, `${why} · ${a} – ${z} · ${a === z ? u('draw') : u('winsP', { x: PN(a > z ? 1 : 2) })}`);
+        if (a > z) rec.w++; else if (a < z) rec.l++; else rec.d++; store.set('mt-arc-oan', rec);
         k.end(a > z ? true : a < z ? false : null, `${why} · ${a} – ${z} · ${u('wins')} ${rec.w}/${rec.w + rec.l + rec.d}`);
       };
       const after = p => {
         if (!has(St, 0) && !has(St, 6)) return finish(L('endQuan'));
         const o = 3 - p; turn = o;
         if (own(o).every(i => !St.b[i])) {
-          if (St.bank[o] >= 5) { St.bank[o] -= 5; own(o).forEach(i => { St.b[i] = 1; }); k.toast(L('reseed', { x: who(o) })); }
+          if (St.bank[o] >= 5) { St.bank[o] -= 5; own(o).forEach(i => { St.b[i] = 1; }); k.toast(L('reseed', { x: duo ? PN(o) : who(o) })); }
           else return finish(L('endSeed'));
         }
         render();
-        if (o === 2) k.later(() => { const m = cpuPick(); play(2, m[0], m[1]); }, 700);
+        if (o === 2 && !duo) k.later(() => { const m = cpuPick(); play(2, m[0], m[1]); }, 700);
       };
       const play = (p, i, d) => {
         busy = true; const r = sim(St, p, i, d, true); let n = 0;
@@ -129,13 +132,13 @@
         step();
       };
       box.onclick = e => {
-        if (busy || over || turn !== 1) return;
-                const c = e.target.closest('[data-i]'); if (!c) return; const i = +c.dataset.i;
-        if (i < 1 || i > 5 || !St.b[i]) { pick = -1; return render(); }
+        if (busy || over || (!duo && turn !== 1)) return;
+        const c = e.target.closest('[data-i]'); if (!c) return; const i = +c.dataset.i;
+        if (!own(turn).includes(i) || !St.b[i]) { pick = -1; return render(); }
         pick = pick === i ? -1 : i; click(); render();
       };
-      k.key(e => { if (busy || over || turn !== 1) return; if (/^[1-5]$/.test(e.key) && St.b[+e.key]) { pick = +e.key; render(); }
-        else if (pick >= 0 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); const i = pick; pick = -1; play(1, i, e.key === 'ArrowLeft' ? -1 : 1); } });
+      k.key(e => { if (busy || over || (!duo && turn !== 1)) return; const sq = turn === 1 ? +e.key : 12 - +e.key; if (/^[1-5]$/.test(e.key) && St.b[sq]) { pick = sq; render(); }
+        else if (pick >= 0 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); const i = pick, d = e.key === 'ArrowLeft' ? -1 : 1; pick = -1; play(turn, i, turn === 2 ? -d : d); } });
       render();
     } });
 
@@ -486,18 +489,19 @@
     } });
 
   // ================= Kéo co =================
-  add({ id: 'keoco', grp: 'kid', c: ['#ffb04a', '#c0502a'], levels: true,
+  add({ id: 'keoco', grp: 'kid', c: ['#ffb04a', '#c0502a'], levels: true, duo: true,
     name: T('Kéo co', 'Kéo co', 'Kéo co'), sub: T('le tir à la corde', 'tug of war', ''),
     help: T('Ton équipe (en bleu, à gauche) tire au rythme du « Dô ta ! ». Appuie sur TIRE ! (ou la barre d’espace) pile sur le battement, quand le cercle se referme : un tir parfait vaut bien plus qu’un tir à contretemps, et taper plusieurs fois par battement fait perdre l’élan. Amène le foulard rouge au-delà de ta ligne pour gagner la manche ; deux manches gagnées pour remporter la partie.', 'Your team (blue, on the left) pulls to the rhythm of “Dô ta!”. Press PULL! (or the space bar) right on the beat, when the circle closes: a perfect pull is worth far more than an off-beat one, and tapping several times per beat breaks your momentum. Bring the red scarf past your line to win the round; win two rounds to win the match.', 'Đội của bạn (áo xanh, bên trái) kéo theo nhịp hô “Dô ta!”. Bấm KÉO! (hoặc phím cách) đúng nhịp, lúc vòng tròn khép lại: kéo đúng nhịp mạnh hơn nhiều so với kéo lệch nhịp, còn bấm nhiều lần trong một nhịp sẽ mất đà. Kéo khăn đỏ qua vạch bên bạn để thắng một ván; thắng hai ván là thắng trận.'),
     icon: '<rect x="4" y="4" width="92" height="92" rx="14" fill="#ffe8c0"/><path d="M8 54h84" stroke="#a0703a" stroke-width="5"/><path d="M50 54l-6 16h12z" fill="#e8403a"/><path d="M50 30v48" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>' + [14, 26, 74, 86].map((cx, i) => `<circle cx="${cx}" cy="${40 + (i % 2) * 2}" r="6" fill="#f0c090"/><rect x="${cx - 5}" y="${46 + (i % 2) * 2}" width="10" height="14" rx="3" fill="${i < 2 ? '#3a6ae8' : '#e8403a'}"/>`).join(''),
     init(k) {
-      const lvl = k.level(), rec = tally('keoco'), P = 640;
+      const lvl = k.level(), rec = tally('keoco'), P = 640, duo = k.duo();
       const { x, W, H } = canvas(k, .46, 560);
-      const ui = k.add('div', 'kcui'); ui.innerHTML = `<div class="beat" id="kBeat"><i></i></div><button class="pullbtn" id="kPull">${esc(L('pull'))}</button><p class="kfb" id="kFb"></p>`;
-      let pos = 0, mom = 0, t0 = 0, started = false, resolved = -1, taps = {}, combo = 0, me = 0, cp = 0, state = 'count', cpuLast = 0, call = '', lastNow = 0;
-      const stat = () => { k.stat(`🔵 <b>${me}</b> – <b>${cp}</b> 🔴`); k.side(`${u('wins')} <b>${rec.w}</b> · ${u('losses')} <b>${rec.l}</b>`); };
-      const fb = (t, c) => { const e = $('#kFb'); e.textContent = t; e.className = 'kfb ' + (c || ''); };
-      const newRound = () => { pos = 0; mom = 0; taps = {}; combo = 0; resolved = -1; state = 'count'; fb(L('ready')); t0 = performance.now() + P * 3; started = true; };
+      const ui = k.add('div', 'kcui'); ui.innerHTML = duo ? `<div class="kside"><button class="pullbtn" id="kPull">🔵 ${esc(L('pull'))}</button><p class="kfb" id="kFb"></p><small>A</small></div><div class="beat" id="kBeat"><i></i></div><div class="kside"><button class="pullbtn red" id="kPull2">${esc(L('pull'))} 🔴</button><p class="kfb" id="kFb2"></p><small>L</small></div>`
+        : `<div class="beat" id="kBeat"><i></i></div><button class="pullbtn" id="kPull">${esc(L('pull'))}</button><p class="kfb" id="kFb"></p>`; if (duo) ui.classList.add('duo');
+      let pos = 0, mom = 0, t0 = 0, started = false, resolved = -1, taps = {}, taps2 = {}, combo2 = 0, combo = 0, me = 0, cp = 0, state = 'count', cpuLast = 0, call = '', lastNow = 0;
+      const stat = () => { k.stat(`🔵 <b>${me}</b> – <b>${cp}</b> 🔴`); k.side(duo ? '' : `${u('wins')} <b>${rec.w}</b> · ${u('losses')} <b>${rec.l}</b>`); };
+      const fb = (t, c, p = 1) => { const e = $(p === 2 ? '#kFb2' : '#kFb'); if (!e) return; e.textContent = t; e.className = 'kfb ' + (c || ''); if (duo && p === 1 && (t === L('ready') || t === '')) { const e2 = $('#kFb2'); if (e2) { e2.textContent = t; e2.className = 'kfb'; } } };
+      const newRound = () => { pos = 0; mom = 0; taps = {}; taps2 = {}; combo = 0; combo2 = 0; resolved = -1; state = 'count'; fb(L('ready')); t0 = performance.now() + P * 3; started = true; };
       const kid = (px, py, lean, col, flip) => { x.save(); x.translate(px, py); x.rotate(lean * flip); x.fillStyle = col; x.fillRect(-6, -30, 12, 20); x.fillStyle = '#f0c090'; x.beginPath(); x.arc(0, -37, 7, 0, 7); x.fill(); x.fillStyle = '#222'; x.beginPath(); x.arc(0, -39, 7, Math.PI, 0); x.fill();
         x.strokeStyle = '#3a2a1a'; x.lineWidth = 3; x.beginPath(); x.moveTo(-3, -10); x.lineTo(-8 * flip, 0); x.moveTo(3, -10); x.lineTo(-2 * flip, 0); x.stroke(); x.restore(); };
       const draw = () => {
@@ -513,20 +517,23 @@
         if (call) { x.fillStyle = '#fff'; x.font = `800 ${Math.round(H * .13)}px sans-serif`; x.textAlign = 'center'; x.strokeStyle = '#0006'; x.lineWidth = 4; x.strokeText(call, cx, H * .3); x.fillText(call, cx, H * .3); x.textAlign = 'left'; }
       };
       const resolve = n => {
-        const pw = taps[n] || 0, cpw = [0.42, .56, .7][lvl] + (Math.random() - .5) * .3 + (Math.random() < .12 ? .35 : 0);
-        mom = mom * .45 + (cpw - pw) * .085; pos += mom; delete taps[n];
-        if (pos <= -1 || pos >= 1) { const won = pos <= -1; if (won) me++; else cp++; stat(); state = 'pause'; fb(won ? u('win') : u('lose'), won ? 'ok' : 'no'); beep(won ? 880 : 160, .3, won ? 'triangle' : 'sawtooth', .06);
-          if (me === 2 || cp === 2) { if (me === 2) rec.w++; else rec.l++; store.set('mt-arc-keoco', rec); stat(); return k.later(() => k.end(me === 2, `${me} – ${cp}`), 800); }
+        const pw = taps[n] || 0, cpw = duo ? (taps2[n] || 0) : [0.42, .56, .7][lvl] + (Math.random() - .5) * .3 + (Math.random() < .12 ? .35 : 0);
+        mom = mom * .45 + (cpw - pw) * .085; pos += mom; delete taps[n]; delete taps2[n];
+        if (pos <= -1 || pos >= 1) { const won = pos <= -1; if (won) me++; else cp++; stat(); state = 'pause'; if (duo) { fb(won ? '🏆' : '', 'ok'); fb(won ? '' : '🏆', 'ok', 2); } else fb(won ? u('win') : u('lose'), won ? 'ok' : 'no'); beep(won ? 880 : 160, .3, won ? 'triangle' : 'sawtooth', .06);
+          if (me === 2 || cp === 2) { if (duo) return k.later(() => k.end(true, `${u('winsP', { x: me === 2 ? '🔵 ' + u('p1') : '🔴 ' + u('p2') })} · ${me} – ${cp}`), 800); if (me === 2) rec.w++; else rec.l++; store.set('mt-arc-keoco', rec); stat(); return k.later(() => k.end(me === 2, `${me} – ${cp}`), 800); }
           k.later(newRound, 1600); }
       };
-      const tap = () => {
-        if (!started) return; const now = performance.now(), ph = (now - t0) / P, n = Math.round(ph), d = Math.abs(ph - n) * P;
-        if (state !== 'run' || n <= resolved) { if (state === 'count') fb('…'); return; }
-        if (taps[n] != null) { taps[n] = Math.max(0, taps[n] - .35); combo = 0; fb(L('spam'), 'no'); beep(140, .04, 'square', .02); return; }
-        let v; if (d < P * .12) { combo = Math.min(6, combo + 1); v = 1 + combo * .1; fb(L('perfect') + (combo > 1 ? ' ×' + combo : ''), 'ok'); beep(660, .05, 'triangle', .05); }
-        else if (d < P * .25) { combo = 0; v = .6; fb(L('good'), 'mid'); beep(500, .05, 'triangle', .04); }
-        else { combo = 0; v = .15; fb(L('miss'), 'no'); beep(220, .05, 'square', .03); }
-        taps[n] = v; $('#kPull').classList.add('hit'); k.later(() => $('#kPull').classList.remove('hit'), 90);
+      // p = 1 (bleu, à gauche) ou 2 (rouge, à droite, seulement à deux)
+      const tap = (p = 1) => {
+        if (!started) return; const now = performance.now(), ph = (now - t0) / P, n = Math.round(ph), d = Math.abs(ph - n) * P, T2 = p === 2 ? taps2 : taps;
+        if (state !== 'run' || n <= resolved) { if (state === 'count') fb('…', '', p); return; }
+        let cb = p === 2 ? combo2 : combo;
+        if (T2[n] != null) { T2[n] = Math.max(0, T2[n] - .35); if (p === 2) combo2 = 0; else combo = 0; fb(L('spam'), 'no', p); beep(140, .04, 'square', .02); return; }
+        let v; if (d < P * .12) { cb = Math.min(6, cb + 1); v = 1 + cb * .1; fb(L('perfect') + (cb > 1 ? ' ×' + cb : ''), 'ok', p); beep(p === 2 ? 760 : 660, .05, 'triangle', .05); }
+        else if (d < P * .25) { cb = 0; v = .6; fb(L('good'), 'mid', p); beep(500, .05, 'triangle', .04); }
+        else { cb = 0; v = .15; fb(L('miss'), 'no', p); beep(220, .05, 'square', .03); }
+        if (p === 2) combo2 = cb; else combo = cb;
+        T2[n] = v; const btn = $(p === 2 ? '#kPull2' : '#kPull'); btn.classList.add('hit'); k.later(() => btn.classList.remove('hit'), 90);
       };
       k.frame(now => {
         lastNow = now;
@@ -541,8 +548,11 @@
         }
         draw();
       });
-      k.on($('#kPull'), 'pointerdown', e => { e.preventDefault(); tap(); });
-      k.key(e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) tap(); } });
+      k.on($('#kPull'), 'pointerdown', e => { e.preventDefault(); tap(1); });
+      if (duo) k.on($('#kPull2'), 'pointerdown', e => { e.preventDefault(); tap(2); });
+      k.key(e => { if (e.repeat) return; const kk = e.key.toLowerCase();
+        if (duo) { if (kk === 'a' || kk === 'q') tap(1); else if (kk === 'l' || kk === 'm') tap(2); return; }
+        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tap(); } });
       stat(); newRound();
     } });
   // ================= Briques (jeu de construction) =================
