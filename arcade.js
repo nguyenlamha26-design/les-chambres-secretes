@@ -395,11 +395,11 @@
 
   // ================= Memory =================
   const EMO = ['🍉', '🍓', '🥭', '🍍', '🥥', '🍒', '🐼', '🦊', '🐢', '🐙', '🦋', '🌸', '🏮', '🎐', '🪁', '⛵', '🌙', '⭐'];
-  add({ id: 'memory', c: ['#ff8ab0', '#d03a7a'], name: T('Paires', 'Pairs', 'Lật hình'), best: 'low', levels: true, duo: true,
+  add({ id: 'memory', c: ['#ff8ab0', '#d03a7a'], name: T('Paires', 'Pairs', 'Lật hình'), best: 'low', levels: true, duo: true, net: true, nets: ['🔵', '🔴'],
     help: T('Retourne deux cartes à la fois et retrouve toutes les paires avec le moins de coups possible.', 'Turn over two cards at a time and find all the pairs in as few moves as possible.', 'Lật hai lá mỗi lượt và tìm hết các cặp giống nhau với ít lượt nhất.'),
     icon: '<rect x="10" y="12" width="36" height="48" rx="6" fill="#fff"/><text x="28" y="44" font-size="22" text-anchor="middle">🍓</text><rect x="54" y="12" width="36" height="48" rx="6" fill="#fff"/><text x="72" y="44" font-size="22" text-anchor="middle">🍓</text><rect x="32" y="50" width="36" height="44" rx="6" fill="#7a2a5a" stroke="#fff" stroke-width="2"/><text x="50" y="79" font-size="18" text-anchor="middle" fill="#fff">?</text>',
     init(k) {
-      const P = [6, 8, 12][k.level()], cards = shuffle(shuffle(EMO.slice()).slice(0, P).flatMap(e => [e, e])); const st = cards.map(() => 0);
+      const P = [6, 8, 12][k.level()], cards = k.shuffle(k.shuffle(EMO.slice()).slice(0, P).flatMap(e => [e, e])); const st = cards.map(() => 0);
       let open = [], moves = 0, lock = false, turn = 1; const duo = k.duo(), sc = [0, 0, 0], PN = p => (p === 1 ? '🔵 ' : '🔴 ') + u(p === 1 ? 'p1' : 'p2');
       const box = k.add('div', 'memory'); box.style.setProperty('--n', P > 8 ? 6 : 4);
       const render = () => { box.innerHTML = cards.map((e, i) => `<button data-i="${i}" class="${st[i] ? 'up' : ''}${st[i] === 2 ? ' got' : ''}"><span>${e}</span></button>`).join(''); k.stat(duo ? `🔵 <b>${sc[1]}</b> – <b>${sc[2]}</b> 🔴 · ${u('turnOf', { x: PN(turn) })}` : `${u('moves')} <b>${moves}</b>`); };
@@ -409,7 +409,7 @@
           if (cards[a] === cards[c]) { st[a] = st[c] = 2; if (duo) sc[turn]++; beep(780, .08, 'triangle', .04); render();
             if (st.every(v => v === 2)) { if (duo) k.end(sc[1] !== sc[2] ? true : null, sc[1] !== sc[2] ? `${u('winsP', { x: PN(sc[1] > sc[2] ? 1 : 2) })} (${sc[1]}–${sc[2]})` : u('draw')); else k.end(true, `${u('moves')} : ${moves}`, false, moves); } }
           else { lock = true; k.later(() => { st[a] = st[c] = 0; lock = false; if (duo) turn = 3 - turn; render(); }, duo ? 1000 : 750); } } };
-      render();
+      render(); k.relay(() => turn, () => !lock);
     } });
 
   // ================= Reversi =================
@@ -419,7 +419,7 @@
     return out; };
   const rvMoves = (b, p) => { const m = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const f = rvFlips(b, r, c, p); if (f.length) m.push([r, c, f]); } return m; };
   const rvScore = (b, p) => { let s = 0; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (b[r][c]) s += (b[r][c] === p ? 1 : -1) * RW[r][c]; return s + 3 * (rvMoves(b, p).length - rvMoves(b, 3 - p).length); };
-  add({ id: 'reversi', c: ['#3ab87a', '#0e5a3a'], name: T('Othello', 'Reversi', 'Cờ lật'), levels: true, duo: true,
+  add({ id: 'reversi', c: ['#3ab87a', '#0e5a3a'], name: T('Othello', 'Reversi', 'Cờ lật'), levels: true, duo: true, net: true, nets: ['⚫', '⚪'],
     help: T('Toi : noirs. Pose un pion pour encadrer des pions blancs en ligne : ils deviennent noirs. Les points montrent où tu peux jouer. Celui qui a le plus de pions à la fin gagne.', 'You: black. Place a disc so that white discs are trapped in a line: they turn black. Dots show where you can play. Most discs at the end wins.', 'Bạn: quân đen. Đặt quân sao cho kẹp được quân trắng thành hàng: chúng sẽ lật thành đen. Dấu chấm cho biết nơi có thể đi. Cuối ván ai nhiều quân hơn sẽ thắng.'),
     icon: '<rect x="8" y="8" width="84" height="84" rx="8" fill="#1a8a5a"/><path d="M36 8v84M64 8v84M8 36h84M8 64h84" stroke="#0e5a3a" stroke-width="2"/><circle cx="36" cy="36" r="11" fill="#fff"/><circle cx="64" cy="36" r="11" fill="#111"/><circle cx="36" cy="64" r="11" fill="#111"/><circle cx="64" cy="64" r="11" fill="#fff"/>',
     init(k) {
@@ -446,7 +446,7 @@
           if (rvMoves(b, 3 - turn).length) turn = 3 - turn; else k.toast(u('pass', { x: PN(3 - turn) })); render(); return; }
         if (!bt || over || turn !== 1) return; const r = +bt.dataset.r, c = +bt.dataset.c, f = rvFlips(b, r, c, 1); if (!f.length) return;
         apply(r, c, f, 1); turn = 2; render(); if (endCheck()) return; k.later(cpu, 450); };
-      render();
+      render(); k.relay(() => turn);
     } });
 
   // ================= Blocs =================
@@ -709,6 +709,22 @@
       level: () => store.get('mt-arc-lv', {})[g.id] ?? 1,
       duo: () => !!g.duo && (modeOf(g) === 1 || (modeOf(g) === 2 && NET.live)),
       net: () => g.net && modeOf(g) === 2 && NET.live && NET.gid === g.id && cur === g ? { me: NET.role, rand: () => NET.rng(), send: d => netSend('mv', { d }), on: fn => { NET.fn = fn; setTimeout(netPump, 0); } } : null,
+      // Hasard commun aux deux appareils en ligne (cartes, dés) ; Math.random sinon
+      rand() { const n = this.net(); return n ? n.rand() : Math.random(); },
+      shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+      // Relais en ligne pour les jeux au tour par tour : pendant mon tour, chaque clic sur un élément marqué data-* (ou sur le canevas)
+      // est envoyé à l'autre appareil qui le rejoue tel quel ; hors de mon tour, les clics sont ignorés.
+      // who() = numéro du joueur dont c'est le tour (1 = hôte, 2 = invité) ; ready() facultatif : le jeu peut-il recevoir un clic maintenant ?
+      relay(who, ready) { const n = this.net(); if (!n) return; let replay = false; const root = body;
+        const tagged = t => { for (let e = t; e && e !== root; e = e.parentElement) if (e.dataset && Object.keys(e.dataset).length) return e; return null; };
+        const same = (a, b) => { const ka = Object.keys(a), kb = Object.keys(b); return ka.length === kb.length && ka.every(x => a[x] === b[x]); };
+        root.addEventListener('click', e => { if (replay) return; if (who() !== n.me) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+          const t = tagged(e.target); if (t) return n.send({ rl: { ...t.dataset } });
+          if (e.target.tagName === 'CANVAS') { const r = e.target.getBoundingClientRect(); n.send({ cv: [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height] }); } }, true);
+        n.on(m => { if (!m || (!m.rl && !m.cv)) return; if (who() === n.me || (ready && !ready())) return false;
+          if (m.rl) { const t = [...root.querySelectorAll('*')].find(x => x.dataset && same(x.dataset, m.rl)); if (!t || t.disabled) return false; replay = true; try { t.click(); } finally { replay = false; } return; }
+          const cv = root.querySelector('canvas'); if (!cv) return false; const r = cv.getBoundingClientRect(); replay = true;
+          try { cv.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + m.cv[0] * r.width, clientY: r.top + m.cv[1] * r.height })); } finally { replay = false; } }); },
       stat(h) { const s = $('#arcStat'); if (s) s.innerHTML = h; },
       side(h) { const s = $('#arcSide'); if (s) s.innerHTML = h; },
       key(fn) { L.keys.push(fn); },

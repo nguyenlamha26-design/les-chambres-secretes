@@ -39,7 +39,7 @@
   const ball3d = (x, cx, cy, r, col) => { const g = x.createRadialGradient(cx - r * .35, cy - r * .35, r * .1, cx, cy, r); g.addColorStop(0, '#fff'); g.addColorStop(.25, col); g.addColorStop(1, col); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.strokeStyle = '#0003'; x.lineWidth = 1.5; x.stroke(); };
 
   // ================= Morpion =================
-  add({ id: 'ttt', c: ['#6ad0ff', '#2a62d0'], name: T('Morpion', 'Tic-Tac-Toe', 'Cờ X-O'), levels: true, duo: true,
+  add({ id: 'ttt', c: ['#6ad0ff', '#2a62d0'], name: T('Morpion', 'Tic-Tac-Toe', 'Cờ X-O'), levels: true, duo: true, net: true, nets: ['✕', '◯'],
     help: T('Aligne trois ✕ (en ligne, en colonne ou en diagonale) avant que l’ordinateur aligne trois ◯. On commence chacun son tour d’une partie à l’autre. En difficile, l’ordinateur ne se trompe jamais : vise au moins le match nul !',
       'Line up three ✕ (across, down or diagonally) before the computer lines up three ◯. You take turns starting from one game to the next. On Hard the computer never makes a mistake: aim for at least a draw!',
       'Xếp ba dấu ✕ thẳng hàng (ngang, dọc hoặc chéo) trước khi máy xếp được ba dấu ◯. Hai bên luân phiên đi trước sau mỗi ván. Ở mức Khó máy không bao giờ sai: hãy cố ít nhất là hòa!'),
@@ -59,11 +59,11 @@
         if (!w) return false; if (duo) { over = true; render(w); k.later(() => k.end(w.p ? true : null, w.p ? u('winsP', { x: PN(w.p) }) : u('draw')), 700); return true; } over = true; const res = w.p === 1 ? true : w.p === 2 ? false : null; record('ttt', rec, res); render(w); k.later(() => k.end(res, tallyMsg(rec)), 700); return true; };
       const cpu = () => { cpuTurn = true; render(); k.later(() => { cpuTurn = false; if (!put(pick(), 2)) render(); }, 380); };
       k.on(box, 'click', e => { const t = e.target.closest('[data-i]'); if (!t || over || cpuTurn) return; const i = +t.dataset.i; if (b[i]) return; if (duo) { if (!put(i, turn)) { turn = 3 - turn; render(); } return; } if (!put(i, 1)) cpu(); });
-      const cpuFirst = !duo && rec.g % 2 === 1; render(); if (!duo) k.toast(L(cpuFirst ? 'cpuStarts' : 'youStart')); if (cpuFirst) cpu();
+      const cpuFirst = !duo && rec.g % 2 === 1; render(); if (!duo) k.toast(L(cpuFirst ? 'cpuStarts' : 'youStart')); if (cpuFirst) cpu(); k.relay(() => turn);
     } });
 
   // ================= Cinq en ligne =================
-  add({ id: 'five', c: ['#f0c27a', '#9a5a2a'], name: T('Cinq en ligne', 'Five in a Row', 'Cờ ca-rô'), levels: true, duo: true,
+  add({ id: 'five', c: ['#f0c27a', '#9a5a2a'], name: T('Cinq en ligne', 'Five in a Row', 'Cờ ca-rô'), levels: true, duo: true, net: true, nets: ['⚫', '⚪'],
     help: T('Pose tes pierres noires à tour de rôle avec l’ordinateur (pierres blanches). Le premier qui aligne cinq pierres (ou plus) en ligne, en colonne ou en diagonale gagne. Pense à bloquer les rangées de trois ouvertes de l’ordinateur !',
       'Take turns with the computer (white stones) placing your black stones. The first to line up five stones or more, across, down or diagonally, wins. Remember to block the computer’s open rows of three!',
       'Lần lượt cùng máy (quân trắng) đặt quân đen của bạn. Ai xếp được năm quân trở lên thẳng hàng ngang, dọc hoặc chéo trước sẽ thắng. Nhớ chặn các hàng ba quân hở hai đầu của máy!'),
@@ -92,11 +92,11 @@
         if (b.every(Boolean)) { over = true; record('five', rec, null); render(); k.later(() => k.end(null, tallyMsg(rec)), 600); return true; } return false; };
       const cpu = () => { busy = true; render(); k.later(() => { busy = false; if (!put(pick(), 2)) render(); }, 320); };
       k.on(box, 'click', e => { const t = e.target.closest('[data-i]'); if (!t || over || busy) return; const i = +t.dataset.i; if (b[i]) return; if (duo) { if (!put(i, turn)) { turn = 3 - turn; render(); } return; } if (!put(i, 1)) cpu(); });
-      const cpuFirst = !duo && rec.g % 2 === 1; render(); if (!duo) k.toast(L(cpuFirst ? 'cpuStarts' : 'youStart')); if (cpuFirst) cpu();
+      const cpuFirst = !duo && rec.g % 2 === 1; render(); if (!duo) k.toast(L(cpuFirst ? 'cpuStarts' : 'youStart')); if (cpuFirst) cpu(); k.relay(() => turn, () => !busy);
     } });
 
   // ================= Points et carrés =================
-  add({ id: 'dots', c: ['#ff9ad0', '#8a3ad0'], name: T('Points et carrés', 'Dots and Boxes', 'Nối điểm thành ô'), levels: true, duo: true,
+  add({ id: 'dots', c: ['#ff9ad0', '#8a3ad0'], name: T('Points et carrés', 'Dots and Boxes', 'Nối điểm thành ô'), levels: true, duo: true, net: true, nets: ['🔵', '🔴'],
     help: T('À tour de rôle, trace un trait entre deux points voisins. Celui qui ferme le quatrième côté d’un carré le gagne et rejoue. Quand tous les traits sont tracés, celui qui a le plus de carrés gagne. Attention à ne pas tracer le troisième côté d’un carré : l’autre le fermerait !',
       'Take turns drawing a line between two neighbouring dots. Whoever closes the fourth side of a box wins it and plays again. When every line is drawn, whoever has the most boxes wins. Be careful not to draw the third side of a box: the other player would close it!',
       'Lần lượt nối một đoạn giữa hai điểm cạnh nhau. Ai khép cạnh thứ tư của một ô thì được ô đó và đi tiếp. Khi đã nối hết, ai có nhiều ô hơn sẽ thắng. Cẩn thận đừng vẽ cạnh thứ ba của một ô: đối thủ sẽ khép nó!'),
@@ -139,11 +139,11 @@
       const nearest = ([px, py]) => { let best = null, bd = st * .38; edges.forEach(e => { if (e.by) return; const [x1, y1, x2, y2] = seg(e), t = clamp(((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / (st * st), 0, 1), d = Math.hypot(px - x1 - t * (x2 - x1), py - y1 - t * (y2 - y1)); if (d < bd) { bd = d; best = e; } }); return best; };
       k.on(cv, 'click', e => { if (over || (!duo && turn !== 1)) return; const ed = nearest(pt(e)); if (!ed) return; hover = null; after(take(ed, turn)); });
       k.on(cv, 'pointermove', e => { if (e.pointerType !== 'mouse') return; const h = (duo || turn === 1) && !over ? nearest(pt(e)) : null; if (h !== hover) { hover = h; draw(); } });
-      draw(); status(); if (!duo) { k.toast(L(turn === 2 ? 'cpuStarts' : 'youStart')); if (turn === 2) k.later(cpu, 600); }
+      draw(); status(); if (!duo) { k.toast(L(turn === 2 ? 'cpuStarts' : 'youStart')); if (turn === 2) k.later(cpu, 600); } k.relay(() => turn);
     } });
 
   // ================= Dames =================
-  add({ id: 'dames', c: ['#d8905a', '#6a2a1a'], name: T('Dames', 'Checkers', 'Cờ đam'), levels: true, duo: true,
+  add({ id: 'dames', c: ['#d8905a', '#6a2a1a'], name: T('Dames', 'Checkers', 'Cờ đam'), levels: true, duo: true, net: true, nets: ['⚪', '⚫'],
     help: T('Tes pions (clairs) avancent d’une case en diagonale vers le haut. Pour prendre, saute par-dessus un pion adverse vers une case libre ; la prise est obligatoire et on enchaîne les sauts tant que c’est possible. Un pion qui atteint la dernière rangée devient une dame (♛) qui se déplace aussi en arrière. Gagne en prenant tous les pions adverses ou en les bloquant. Touche un pion, puis la case d’arrivée.',
       'Your pieces (light) move one square diagonally upwards. To capture, jump over an opposing piece onto an empty square; capturing is compulsory and you keep jumping while you can. A piece that reaches the far row becomes a king (♛), which can also move backwards. Win by taking all the opposing pieces or blocking them. Tap a piece, then the square to move to.',
       'Quân của bạn (màu sáng) đi chéo một ô về phía trước. Muốn ăn, nhảy qua quân đối phương sang ô trống; bắt buộc phải ăn và được ăn liên tiếp nếu còn ăn được. Quân đến hàng cuối thành quân vua (♛), đi được cả về phía sau. Thắng khi ăn hết hoặc chặn hết quân đối phương. Chạm quân, rồi chạm ô muốn đến.'),
@@ -198,7 +198,7 @@
         const c2 = seqs.filter(m => m.path[0] === i);
         if (c2.length) { sel = i; cand = c2; click(); } else { sel = -1; cand = []; if (Math.sign(b[i]) === who && seqs.length && seqs[0].caps.length) k.toast(L('mustCap')); }
         render(); });
-      render();
+      render(); k.relay(() => (who === 1 ? 1 : 2), () => !busy);
     } });
 
   // ================= Tuyaux =================

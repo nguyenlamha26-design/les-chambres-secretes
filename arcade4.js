@@ -166,7 +166,7 @@
     if (cat === 'grande') return has([1, 2, 3, 4, 5]) || has([2, 3, 4, 5, 6]) ? 40 : 0; if (cat === 'yams') return c.includes(5) ? 50 : 0; return sum; };
   const PIPS = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[28, 28], [50, 50], [72, 72]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], 6: [[28, 26], [72, 26], [28, 50], [72, 50], [28, 74], [72, 74]] };
   const dieSvg = v => `<svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="18" fill="#fffaf0"/>${(PIPS[v] || []).map(([a, b]) => `<circle cx="${a}" cy="${b}" r="9" fill="${v === 1 ? '#d8303a' : '#2a2030'}"/>`).join('')}</svg>`;
-  add({ id: 'yams', c: ['#ff9a6a', '#8a2ad0'], name: T('Yams', 'Five Dice', 'Xúc xắc Yams'), best: 'high', duo: true,
+  add({ id: 'yams', c: ['#ff9a6a', '#8a2ad0'], name: T('Yams', 'Five Dice', 'Xúc xắc Yams'), best: 'high', duo: true, net: true, nets: ['🙂', '😀'],
     help: T('À chaque tour, lance les 5 dés jusqu’à trois fois ; entre deux lancers, touche les dés que tu veux garder. Puis choisis une case libre de ta colonne pour marquer : les 1 à 6 (somme des dés de cette valeur, +35 de bonus si tu atteins 63), brelan et carré (somme des 5 dés), full (25), petite suite de 4 (30), grande suite de 5 (40), yams = 5 dés pareils (50), chance (somme). Après 13 tours, le plus gros total gagne.',
       'Each turn, roll the 5 dice up to three times; between rolls, tap the dice you want to keep. Then pick a free box in your column to score: 1 to 6 (sum of dice showing that value, +35 bonus if you reach 63), three and four of a kind (sum of all 5 dice), full house (25), small straight of 4 (30), large straight of 5 (40), five of a kind (50), chance (sum). After 13 turns, the highest total wins.',
       'Mỗi lượt, gieo 5 xúc xắc tối đa ba lần; giữa các lần gieo, chạm vào những con muốn giữ. Rồi chọn một ô trống trong cột của mình để ghi điểm: 1 đến 6 (tổng các mặt có giá trị đó, thưởng +35 nếu đạt 63), bộ ba và tứ quý (tổng cả 5 con), cù lũ (25), sảnh nhỏ 4 con (30), sảnh lớn 5 con (40), ngũ quý = 5 con giống nhau (50), cơ hội (tổng). Sau 13 lượt, ai nhiều điểm hơn sẽ thắng.'),
@@ -188,7 +188,7 @@
           if (i === 5) h += `<tr class="kysub"><td>${esc(L('bonus'))}</td>${[0, 1].map(p => `<td>${bonus(p) || `${upper(p)}/63`}</td>`).join('')}</tr>`; });
         h += `<tr class="kysub"><td>${esc(L('total'))}</td>${[0, 1].map(p => `<td><b>${total(p)}</b></td>`).join('')}</tr></table>`; tab.innerHTML = h;
         k.stat(over ? '' : duo ? u('turnOf', { x: ICO[pl] + ' ' + names[pl] }) : pl === 0 ? (rolls ? L(rolls < 3 ? 'hold' : 'pick') : u('yourTurn')) : u('thinking')); };
-      const roll = () => { dice = dice.map((v, i) => held[i] && v ? v : 1 + rnd(6)); rolls++; [0, 60, 120].forEach(t => k.later(() => beep(300 + rnd(400), .03, 'square', .02), t)); render(); };
+      const roll = () => { dice = dice.map((v, i) => held[i] && v ? v : 1 + Math.floor(k.rand() * 6)); rolls++; [0, 60, 120].forEach(t => k.later(() => beep(300 + rnd(400), .03, 'square', .02), t)); render(); };
       const score = c => { sheet[pl][c] = yscore(c, dice); beep(660, .08, 'triangle', .05); dice = [0, 0, 0, 0, 0]; held = held.map(() => false); rolls = 0;
         if (YC.every(cc => sheet[0][cc] != null && sheet[1][cc] != null)) return finish();
         pl = 1 - pl; render(); if (!duo && pl === 1) cpu(); };
@@ -214,7 +214,7 @@
       k.on(top, 'click', e => { const b = e.target.closest('[data-d]'); if (!b || !human() || !rolls || rolls >= 3) return; held[+b.dataset.d] = !held[+b.dataset.d]; click(); render(); });
       k.on(btn, 'click', e => { if (e.target.closest('[data-roll]') && human() && rolls < 3) roll(); });
       k.on(tab, 'click', e => { const c = e.target.closest('[data-c]'); if (c && human() && rolls) score(c.dataset.c); });
-      render();
+      render(); k.relay(() => pl + 1, () => !busy);
     } });
 
   // ================= Billes alignées =================

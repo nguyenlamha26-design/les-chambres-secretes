@@ -54,7 +54,7 @@
   const millSearch = (s, d, p, al, be) => { if (millLost(s, p)) return p === 2 ? -1000 - d : 1000 + d; if (!d) return millEv(s); const ms = millGen(s, p);
     if (p === 2) { let v = -1e9; for (const m of ms) { v = Math.max(v, millSearch(millApply(s, m, 2), d - 1, 1, al, be)); al = Math.max(al, v); if (al >= be) break; } return v; }
     let v = 1e9; for (const m of ms) { v = Math.min(v, millSearch(millApply(s, m, 1), d - 1, 2, al, be)); be = Math.min(be, v); if (al >= be) break; } return v; };
-  add({ id: 'mill', c: ['#e8c88a', '#7a4a2a'], name: T('Jeu du moulin', 'Mill', 'Cờ cối xay'), levels: true, duo: true,
+  add({ id: 'mill', c: ['#e8c88a', '#7a4a2a'], name: T('Jeu du moulin', 'Mill', 'Cờ cối xay'), levels: true, duo: true, net: true,
     help: T('Chacun pose à tour de rôle ses 9 pions sur les points libres, puis les déplace le long des traits vers un point voisin libre. Aligne 3 pions sur un même trait (un « moulin ») pour retirer un pion adverse. À 3 pions, on peut sauter n’importe où. Celui qui n’a plus que 2 pions, ou qui ne peut plus bouger, a perdu.',
       'Take turns placing your 9 pieces on empty points, then move them along the lines to a free neighbouring point. Line up 3 pieces on one line (a “mill”) to remove an opposing piece. With 3 pieces left, you may jump anywhere. Whoever is down to 2 pieces, or cannot move, loses.',
       'Lần lượt đặt 9 quân của mình vào các điểm trống, rồi di chuyển chúng theo đường kẻ sang điểm bên cạnh còn trống. Xếp 3 quân trên cùng một đường (một “cối xay”) để nhấc một quân của đối phương. Khi chỉ còn 3 quân, được nhảy tới bất kỳ đâu. Ai còn 2 quân, hoặc hết đường đi, sẽ thua.'),
@@ -91,7 +91,7 @@
         if (s.hand[turn] > 0) { pick(-1); return; }
         if (s.b[i] === turn && ms.some(z => z.f === i)) { sel = i; click(); render(); return; }
         if (sel >= 0) pick(sel); });
-      ms = millGen(s, 1); render(); if (!duo) showTally(k, rec); else k.toast(u('turnOf', { x: who(1) }));
+      ms = millGen(s, 1); render(); if (!duo) showTally(k, rec); else k.toast(u('turnOf', { x: who(1) })); k.relay(() => turn, () => !busy);
     } });
 
   // ================= Hockey sur table =================

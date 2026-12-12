@@ -979,7 +979,7 @@
     took: T('Gánh ! +{n}', 'Gánh! +{n}', 'Gánh! +{n}'),
     red: T('Rouge', 'Red', 'Đỏ'), blue: T('Bleu', 'Blue', 'Xanh')
   };
-  add({ id: 'ganh', grp: 'kid', c: ['#ffd08a', '#2a6ad0'], levels: true, duo: true,
+  add({ id: 'ganh', grp: 'kid', c: ['#ffd08a', '#2a6ad0'], levels: true, duo: true, net: true, nets: ['🔴', '🔵'],
     name: T('Cờ gánh', 'Cờ gánh', 'Cờ gánh'), sub: T('le jeu du porteur', 'the carrying game', ''),
     help: T('Chacun a 8 pions. À ton tour, avance un pion d’un pas le long d’un trait vers un point libre (en diagonale seulement là où les traits se croisent en diagonale). « Gánh » : si ton pion arrive entre deux pions adverses alignés, comme une palanche sur l’épaule, les deux deviennent à toi. « Vây » : un groupe adverse encerclé, qui ne peut plus bouger, devient à toi aussi. Celui qui prend tous les pions gagne.',
       'Each player has 8 pieces. On your turn, move one piece one step along a line to a free point (diagonally only where diagonal lines cross). “Gánh”: if your piece lands between two opposing pieces in a line, like a carrying pole on the shoulder, both become yours. “Vây”: an opposing group that is surrounded and cannot move becomes yours too. Whoever takes every piece wins.',
@@ -1014,7 +1014,7 @@
       k.on(box, 'click', e => { const g = e.target.closest('[data-i]'); if (!g || over || busy || (!duo && turn !== 1)) return; const i = +g.dataset.i;
         if (b[i] === turn && GN[i].some(t => !b[t])) { sel = i; flash = []; click(); render(); return; }
         if (sel >= 0 && !b[i] && GN[sel].includes(i)) commit([sel, i]); });
-      render(); if (!duo) k.side(`${u('wins')} <b>${rec.w}</b> · ${u('losses')} <b>${rec.l}</b>`);
+      render(); if (!duo) k.side(`${u('wins')} <b>${rec.w}</b> · ${u('losses')} <b>${rec.l}</b>`); k.relay(() => turn, () => !busy);
     } });
 
 })();
