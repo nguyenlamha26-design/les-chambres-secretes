@@ -1301,8 +1301,10 @@ button.seal[data-f]{animation:sealpulse 2s infinite}@keyframes sealpulse{50%{box
 .kcndie.kcnpulse{animation:kcnp .7s infinite alternate}
 @keyframes kcnp{to{transform:scale(1.1) rotate(6deg)}}
 .arcbody.big{max-width:min(960px,100%)}
-.ktp{container-type:inline-size;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,auto);gap:clamp(2px,.5cqi,4px);width:min(100%,920px,max(520px,calc(100dvh - 130px)));margin:0 auto;padding:3px;background:#3a6a3a;border-radius:12px;box-shadow:0 6px 20px #0006}
-.ktpc{position:relative;aspect-ratio:1;background:#fffaf0;color:#2a2030;border-radius:4px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:clamp(7px,1.8cqi,16px);line-height:1.1;padding:1px}
+.ktp{container-type:inline-size;display:grid;grid-template-columns:1.6fr repeat(9,1fr) 1.6fr;grid-template-rows:1.6fr repeat(9,1fr) 1.6fr;aspect-ratio:1;gap:clamp(1px,.35cqi,3px);width:min(100%,1000px,max(560px,calc(100dvh - 120px)));margin:0 auto;padding:3px;background:#3a6a3a;border-radius:12px;box-shadow:0 6px 20px #0006}
+.ktpc{position:relative;min-width:0;min-height:0;background:#fffaf0;color:#2a2030;border-radius:3px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:clamp(6.5px,1.45cqi,15px);line-height:1.12;padding:1px;overflow-wrap:anywhere;hyphens:auto}
+.ktpc.vt{padding-left:14%}.ktpc.vt i{right:auto;bottom:0;width:12%;height:auto}.ktpc.vt b{margin-top:0}
+.ktpc u.sm{font-size:1.35em}.ktpc.vt:has(u.sm){padding-left:24%}.ktpc.vt u.sm{position:absolute;left:3%;top:50%;transform:translateY(-50%);font-size:1.1em;line-height:1}.ktpc.vt u{font-size:1.4em;line-height:1}
 .ktpc i{position:absolute;top:0;left:0;right:0;height:18%}
 .ktpc b{font-weight:700;margin-top:12%}
 .ktpc em{font-style:normal;font-size:.95em;opacity:.8}
@@ -1311,8 +1313,8 @@ button.seal[data-f]{animation:sealpulse 2s infinite}@keyframes sealpulse{50%{box
 .ktpc[data-own]{box-shadow:inset 0 0 0 3px var(--o)}
 .ktpc[data-own] em{color:var(--o);opacity:1}
 .ktpc span{position:absolute;bottom:2px;left:0;right:0;display:flex;justify-content:center;gap:1px}
-.ktpc span s{width:28%;max-width:clamp(10px,2.7cqi,22px);aspect-ratio:1;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 2px #0008}
-.ktpm{grid-area:2/2/7/7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;background:#c8e8b0;color:#2a2030;border-radius:6px;text-align:center}
+.ktpc span s{width:22%;max-width:clamp(7px,1.7cqi,15px);aspect-ratio:1;border-radius:50%;border:1px solid #fff;box-shadow:0 1px 2px #0008}
+.ktpm{grid-area:2/2/11/11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;background:#c8e8b0;color:#2a2030;border-radius:6px;text-align:center}
 .ktpp{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;font-size:clamp(11px,2.1cqi,18px)}
 .ktpp div{background:#fff8;border-radius:8px;padding:2px 4px;border:2px solid transparent;white-space:nowrap}
 .ktpp div.on{border-color:var(--k);background:#fff}

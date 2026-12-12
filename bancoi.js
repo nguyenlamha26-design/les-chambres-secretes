@@ -170,15 +170,23 @@
     } });
 
   // ================= Cờ tỷ phú =================
-  // 24 cases : 16 villes du Vietnam par paires de couleur, 3 cases Surprise, une taxe et 4 coins.
-  const TP = [['start'], ['Cà Mau', 0, 60], ['luck'], ['Cần Thơ', 0, 60], ['Phú Quốc', 1, 100], ['Vũng Tàu', 1, 100],
-    ['rest'], ['Đà Lạt', 2, 140], ['Nha Trang', 2, 140], ['tax'], ['Quy Nhơn', 3, 180], ['Hội An', 3, 180],
-    ['park'], ['Đà Nẵng', 4, 220], ['luck'], ['Huế', 4, 220], ['Vinh', 5, 260], ['Ninh Bình', 5, 260],
-    ['lost'], ['Hạ Long', 6, 300], ['Sa Pa', 6, 300], ['luck'], ['Hải Phòng', 7, 350], ['Hà Nội', 7, 400]];
+  // 40 cases (10 par côté) : 22 villes du Vietnam en 8 couleurs, 4 gares et lignes de métro, 2 compagnies,
+  // 6 cases Surprise, 2 taxes et 4 coins. Gare : ['st', nom, prix] ; compagnie : ['ut', nom, prix, emoji].
+  const ST = (n, e) => ['st', n, 200, e], UT = (n, e) => ['ut', n, 150, e];
+  const TP = [['start'], ['Cà Mau', 0, 60], ['luck'], ['Cần Thơ', 0, 60], ['tax'], ST(T('Gare de Sài Gòn', 'Sài Gòn Station', 'Ga Sài Gòn'), '🚆'),
+    ['Phú Quốc', 1, 100], ['luck'], ['Vũng Tàu', 1, 100], ['Côn Đảo', 1, 120],
+    ['rest'], ['Đà Lạt', 2, 140], UT(T('Électricité', 'Power company', 'Điện lực'), '⚡'), ['Nha Trang', 2, 140], ['Phan Thiết', 2, 160],
+    ST(T('Métro Bến Thành', 'Bến Thành Metro', 'Metro Bến Thành'), '🚇'), ['Quy Nhơn', 3, 180], ['luck'], ['Hội An', 3, 180], ['Buôn Ma Thuột', 3, 200],
+    ['park'], ['Đà Nẵng', 4, 220], ['luck'], ['Huế', 4, 220], ['Quảng Bình', 4, 240],
+    ST(T('Gare de Đà Nẵng', 'Đà Nẵng Station', 'Ga Đà Nẵng'), '🚆'), ['Vinh', 5, 260], ['Thanh Hóa', 5, 260], UT(T('Compagnie des eaux', 'Water works', 'Nhà máy nước'), '💧'), ['Ninh Bình', 5, 280],
+    ['lost'], ['Hạ Long', 6, 300], ['Sa Pa', 6, 300], ['luck'], ['Hải Phòng', 6, 320],
+    ST(T('Métro Cát Linh', 'Cát Linh Metro', 'Metro Cát Linh'), '🚇'), ['luck'], ['TP. Hồ Chí Minh', 7, 350], ['tax'], ['Hà Nội', 7, 400]];
+  const NSQ = TP.length, isBuy = sq => sq.length === 3 || sq[0] === 'st' || sq[0] === 'ut', isCity = sq => sq.length === 3;
+  const sqName = sq => isCity(sq) ? sq[0] : X(sq[1]);
   const GC = ['#9a6a4a', '#5ac0ea', '#e060a0', '#f09030', '#e8403a', '#e8c82a', '#3ab060', '#3a5ad0'];
   const SPEC = { start: ['🏁', 'start'], luck: ['🎁', 'luck'], tax: ['💸', 'taxN'], rest: ['🪑', 'rest'], park: ['🌳', 'park'], lost: ['🧭', 'lostN'] };
-  const tpRC = i => i <= 6 ? [6, 6 - i] : i <= 12 ? [12 - i, 0] : i <= 18 ? [0, i - 12] : [i - 18, 6];
-  const RENT = [.2, .8, 1.8, 3.2], ROUNDS = 25;
+  const tpRC = i => i <= 10 ? [10, 10 - i] : i <= 20 ? [20 - i, 0] : i <= 30 ? [0, i - 20] : [i - 30, 10];
+  const RENT = [.2, .8, 1.8, 3.2], ROUNDS = 30;
   const CARDS = [
     [T('Tu gagnes un concours de dessin : +100', 'You win a drawing contest: +100', 'Đạt giải vẽ tranh: +100'), 'gain', 100],
     [T('C’est ton anniversaire : chaque joueur t’offre 20', 'It’s your birthday: every player gives you 20', 'Sinh nhật bạn: mỗi người tặng 20'), 'bday', 20],
@@ -186,21 +194,22 @@
     [T('Frais de scolarité : −100', 'School fees: −100', 'Đóng học phí: −100'), 'gain', -100],
     [T('Retourne à la case Départ', 'Go to Start', 'Về ô Xuất phát'), 'go', 0],
     [T('Recule de 3 cases', 'Go back 3 squares', 'Lùi lại 3 ô'), 'back', 3],
-    [T('Excursion à Hà Nội', 'Trip to Hà Nội', 'Đi chơi Hà Nội'), 'go', 23],
+    [T('Excursion à Hà Nội', 'Trip to Hà Nội', 'Đi chơi Hà Nội'), 'go', 39],
     [T('Tu rapportes un porte-monnaie perdu : +50 de récompense', 'You hand in a lost purse: +50 reward', 'Nhặt được ví trả người đánh rơi: thưởng +50'), 'gain', 50],
-    [T('Vacances à Đà Lạt', 'Holiday in Đà Lạt', 'Nghỉ hè ở Đà Lạt'), 'go', 7],
+    [T('Vacances à Đà Lạt', 'Holiday in Đà Lạt', 'Nghỉ hè ở Đà Lạt'), 'go', 11],
     [T('Lì xì du Tết : +150', 'Tết lucky money: +150', 'Được lì xì Tết: +150'), 'gain', 150],
     [T('Avance de 3 cases', 'Move forward 3 squares', 'Tiến lên 3 ô'), 'fwd', 3],
     [T('Tu as oublié tes devoirs : passe un tour', 'You forgot your homework: miss a turn', 'Quên làm bài tập: mất một lượt'), 'skip', 1],
-    [T('Balade dans les ruelles de Hội An', 'A stroll through Hội An', 'Dạo phố cổ Hội An'), 'go', 11],
+    [T('Balade dans les ruelles de Hội An', 'A stroll through Hội An', 'Dạo phố cổ Hội An'), 'go', 18],
     [T('Tu offres le chè à tout le monde : donne 20 à chaque joueur', 'You treat everyone to chè: give 20 to each player', 'Bạn khao cả nhóm ăn chè: trả mỗi người 20'), 'give', 20],
-    [T('Plongée à Phú Quốc', 'Diving in Phú Quốc', 'Lặn biển Phú Quốc'), 'go', 4],
+    [T('Plongée à Phú Quốc', 'Diving in Phú Quốc', 'Lặn biển Phú Quốc'), 'go', 6],
+    [T('Tu prends le métro jusqu’à la gare la plus proche', 'Take the metro to the nearest station', 'Đi metro tới ga gần nhất'), 'st', 0],
     [T('Tu aides à réparer l’école : chaque maison te coûte 20', 'You help repair the school: 20 for each of your houses', 'Góp tiền sửa trường: mỗi căn nhà của bạn 20'), 'house', 20]
   ];
   add({ id: 'typhu', grp: 'kid', net: true, nets: [T('🔴 Rouge', '🔴 Red', '🔴 Đỏ'), T('🟢 Vert', '🟢 Green', '🟢 Xanh lá')], big: true, c: ['#7ad08a', '#e8b02a'], name: T('Cờ tỷ phú', 'Cờ tỷ phú', 'Cờ tỷ phú'), sub: T('le jeu des villes', 'the city game', 'du lịch Việt Nam'),
-    help: T('De 2 à 4 joueurs, chacun commence avec 1500. Lance les deux dés et avance. Sur une ville libre, tu peux l’acheter ; sur une ville d’un autre joueur, tu lui paies un loyer (doublé s’il a les deux villes de la même couleur). En retombant sur ta propre ville, tu peux y construire une maison (jusqu’à 3) : le loyer grimpe. Chaque passage au Départ rapporte 200. Un double permet de rejouer. Surprise : tire une carte ; Égaré : direction la halte et un tour de repos. Qui ne peut plus payer fait faillite. Après 25 tours, le plus riche gagne.',
-      'From 2 to 4 players, each starting with 1500. Roll both dice and move. On a free city you may buy it; on another player’s city you pay them rent (doubled if they own both cities of that colour). Landing on your own city again lets you build a house there (up to 3): the rent goes up. Every pass through Start pays 200. Doubles let you roll again. Surprise: draw a card; Lost: off to the rest stop and miss a turn. Whoever cannot pay goes bankrupt. After 25 rounds the richest wins.',
-      'Từ 2 đến 4 người, mỗi người có 1500. Gieo hai xúc xắc rồi đi. Gặp thành phố còn trống thì có thể mua; gặp thành phố của người khác thì trả tiền thuê (gấp đôi nếu người đó có cả hai thành phố cùng màu). Quay lại thành phố của mình thì được xây nhà (tối đa 3): tiền thuê tăng lên. Mỗi lần qua ô Xuất phát được 200. Đổ đôi thì gieo tiếp. Bất ngờ: rút một thẻ; Lạc đường: về ô Nghỉ chân và mất một lượt. Ai không trả nổi thì phá sản. Sau 25 vòng, ai giàu nhất sẽ thắng.'),
+    help: T('De 2 à 4 joueurs, chacun commence avec 1500. Lance les deux dés et avance sur les 40 cases. Sur une ville, une gare ou une compagnie libre, tu peux l’acheter ; chez un autre joueur, tu lui paies un loyer. Une ville rapporte deux fois plus quand son propriétaire a toutes les villes de la même couleur. Les gares et lignes de métro rapportent 25, 50, 100 ou 200 selon le nombre possédé ; les compagnies (électricité, eau) font payer 4 fois la somme des dés, 10 fois si on a les deux. En retombant sur ta propre ville, tu peux y construire une maison (jusqu’à 3) : le loyer grimpe. Chaque passage au Départ rapporte 200. Un double permet de rejouer. Surprise : tire une carte ; Égaré : direction la halte et un tour de repos. Qui ne peut plus payer fait faillite. Après 30 tours, le plus riche gagne.',
+      'From 2 to 4 players, each starting with 1500. Roll both dice and move around the 40 squares. On a free city, station or company you may buy it; on another player’s, you pay them rent. A city’s rent doubles when its owner has every city of that colour. Stations and metro lines earn 25, 50, 100 or 200 depending on how many you own; companies (power, water) charge 4 times the dice total, 10 times if you own both. Landing on your own city again lets you build a house there (up to 3): the rent goes up. Every pass through Start pays 200. Doubles let you roll again. Surprise: draw a card; Lost: off to the rest stop and miss a turn. Whoever cannot pay goes bankrupt. After 30 rounds the richest wins.',
+      'Từ 2 đến 4 người, mỗi người có 1500. Gieo hai xúc xắc rồi đi quanh 40 ô. Gặp thành phố, nhà ga hay công ty còn trống thì có thể mua; gặp của người khác thì trả tiền thuê. Tiền thuê thành phố gấp đôi khi chủ có đủ mọi thành phố cùng màu. Nhà ga và tuyến metro thu 25, 50, 100 hoặc 200 tùy số ga đang có; công ty (điện, nước) thu 4 lần tổng xúc xắc, 10 lần nếu có cả hai. Quay lại thành phố của mình thì được xây nhà (tối đa 3): tiền thuê tăng lên. Mỗi lần qua ô Xuất phát được 200. Đổ đôi thì gieo tiếp. Bất ngờ: rút một thẻ; Lạc đường: về ô Nghỉ chân và mất một lượt. Ai không trả nổi thì phá sản. Sau 30 vòng, ai giàu nhất sẽ thắng.'),
     icon: '<rect x="4" y="4" width="92" height="92" rx="10" fill="#e8f4d8"/><rect x="24" y="24" width="52" height="52" fill="#c8e8b0"/><g fill="#fffaf0" stroke="#3a6a3a" stroke-width="1.5"><path d="M4 4h20v20H4zM76 4h20v20H76zM4 76h20v20H4zM76 76h20v20H76z"/></g><rect x="24" y="4" width="13" height="5" fill="#e8403a"/><rect x="37" y="4" width="13" height="5" fill="#e8403a"/><rect x="63" y="4" width="13" height="5" fill="#3a5ad0"/><rect x="91" y="24" width="5" height="13" fill="#3ab060"/><rect x="91" y="50" width="5" height="13" fill="#f09030"/><rect x="4" y="37" width="5" height="13" fill="#5ac0ea"/><rect x="50" y="91" width="13" height="5" fill="#e060a0"/><path d="M38 62V44l12-9 12 9v18z" fill="#e8b02a"/><rect x="46" y="51" width="8" height="11" fill="#8a5a2a"/><text x="14" y="18" font-size="11" text-anchor="middle">🏁</text>',
     init(k) {
       const s = seatBar(k, 'typhu', ['h', 'c', 'c', '']), act = [0, 1, 2, 3].filter(i => s[i]);
@@ -215,13 +224,18 @@
       const board = k.add('div', 'ktp');
       const pn = i => pname(i, s), alive = () => act.filter(i => !P[i].out);
       const price = q => TP[q][2], hcost = q => price(q) / 2;
-      const rent = q => { const h = houses[q] || 0, g = TP[q][1], both = TP.every((z, j) => z[1] !== g || own[j] === own[q]); return Math.round(price(q) * RENT[h] * (!h && both ? 2 : 1) / 10) * 10; };
+      // Gares : 25 × 2^(n−1) ; compagnies : somme des dés × 4 (× 10 avec les deux) ; villes : prix × barème, doublé si toute la couleur
+      const rent = q => { const sq = TP[q], o = own[q], cnt = kind => TP.filter((z, j) => z[0] === kind && own[j] === o).length;
+        if (sq[0] === 'st') return 25 * 2 ** (cnt('st') - 1);
+        if (sq[0] === 'ut') return (dice[0] + dice[1]) * (cnt('ut') === 2 ? 10 : 4);
+        const h = houses[q] || 0, g = sq[1], both = TP.every((z, j) => !isCity(z) || z[1] !== g || own[j] === o); return Math.round(price(q) * RENT[h] * (!h && both ? 2 : 1) / 10) * 10; };
       const worth = i => P[i].money + Object.keys(own).filter(q => own[q] === i).reduce((a, q) => a + price(q) + (houses[q] || 0) * hcost(q), 0);
       const say = t => { note = t; };
       const render = () => { let h = '';
         TP.forEach((sq, q) => { const [r, c] = tpRC(q), o = own[q], here = act.filter(i => !P[i].out && P[i].pos === q);
-          const body = sq.length === 3 ? `<i style="background:${GC[sq[1]]}"></i><b>${esc(sq[0])}</b><em>${o != null ? '🏠'.repeat(houses[q] || 0) || '●' : sq[2]}</em>` : `<u>${SPEC[sq[0]][0]}</u><b>${esc(L(SPEC[sq[0]][1]))}</b>`;
-          h += `<div class="ktpc${q % 6 ? '' : ' ktpk'}" style="grid-area:${r + 1}/${c + 1};${o != null ? `--o:${SEAT[o][0]}` : ''}"${o != null ? ' data-own' : ''}>${body}<span>${here.map(i => `<s style="background:${SEAT[i][0]}"></s>`).join('')}</span></div>`; });
+          const body = isCity(sq) ? `<i style="background:${GC[sq[1]]}"></i><b>${esc(sq[0])}</b><em>${o != null ? '🏠'.repeat(houses[q] || 0) || '●' : sq[2]}</em>`
+            : isBuy(sq) ? `<u class="sm">${sq[3]}</u><b>${esc(X(sq[1]))}</b><em>${o != null ? '●' : sq[2]}</em>` : `<u>${SPEC[sq[0]][0]}</u><b>${esc(L(SPEC[sq[0]][1]))}</b>`;
+          h += `<div class="ktpc${q % 10 ? '' : ' ktpk'}${r === 0 || r === 10 ? ' hz' : ' vt'}" style="grid-area:${r + 1}/${c + 1};${o != null ? `--o:${SEAT[o][0]}` : ''}"${o != null ? ' data-own' : ''}>${body}<span>${here.map(i => `<s style="background:${SEAT[i][0]}"></s>`).join('')}</span></div>`; });
         const human = hum(turn) && !over;
         let act2 = '';
         if (phase === 'offer' && human && offer) act2 = `<p>${esc(offer.q)}</p><div class="arcrow"><button class="abtn gold" data-o="1">${esc(offer.yes)}</button><button class="abtn" data-o="0">${esc(L('pass'))}</button></div>`;
@@ -238,7 +252,7 @@
         if (p.money < 0) { p.out = true; p.money = 0; k.toast(L('broke', { x: pn(p.i) })); beep(140, .4, 'sawtooth', .05); } };
       const pay = (p, n) => { p.money -= n; sellOff(p); };
       const transfer = (a, b, n) => { a.money -= n; b.money += n; sellOff(a); };
-      const walk = (p, n, done) => { if (!n) return done(); p.pos = (p.pos + 1) % 24; if (!p.pos) { p.money += 200; k.toast(L('passStart')); beep(880, .08, 'triangle', .04); } else beep(480, .02, 'square', .015); render(); k.later(() => walk(p, n - 1, done), W(140)); };
+      const walk = (p, n, done) => { if (!n) return done(); p.pos = (p.pos + 1) % NSQ; if (!p.pos) { p.money += 200; k.toast(L('passStart')); beep(880, .08, 'triangle', .04); } else beep(480, .02, 'square', .015); render(); k.later(() => walk(p, n - 1, done), W(140)); };
       const endTurn = () => { if (over) return; const al = alive();
         if (al.length < 2) return finish(al[0]);
         const p = P[turn]; if (dbl && !p.out && !p.skip && dbl < 3) { say(L('dbl')); phase = 'roll'; render(); if (s[turn] === 'c') k.later(doRoll, W(900)); return; }
@@ -247,17 +261,17 @@
         if (round > ROUNDS) return finish(alive().sort((a, b) => worth(b) - worth(a))[0], true);
         turn = act[idx]; phase = 'roll'; render(); if (s[turn] === 'c') k.later(doRoll, W(900)); };
       const finish = (w, rich) => { over = true; phase = 'over'; render(); k.later(() => finishM(k, s, w, `${u('winsP', { x: pn(w) })}${rich ? ' · ' + L('worth') + ' ' + worth(w) : ''}`), W(600)); };
-      const ask = (kind, p, q) => { const n = kind === 'buy' ? price(q) : hcost(q), city = TP[q][0];
+      const ask = (kind, p, q) => { const n = kind === 'buy' ? price(q) : hcost(q), city = sqName(TP[q]);
         const doIt = () => { if (kind === 'buy') { own[q] = p.i; say(L('bought', { x: pn(p.i), y: city })); } else { houses[q] = (houses[q] || 0) + 1; say(L('built', { x: pn(p.i), y: city })); } p.money -= n; [660, 880].forEach((f, j) => k.later(() => beep(f, .07, 'triangle', .04), j * 80)); };
         if (s[p.i] === 'c') { const keep = kind === 'buy' ? 120 + rnd(120) : 300; if (p.money - n >= keep) doIt(); render(); return k.later(endTurn, W(800)); }
         offer = { q: L(kind === 'buy' ? 'buyQ' : 'buildQ', { x: city, n }), yes: L(kind) + ' ' + n, go: yes => { offer = null; if (yes) doIt(); render(); endTurn(); } }; phase = 'offer'; render(); };
       const land = p => { const q = p.pos, sq = TP[q];
-        if (sq.length === 3) { const o = own[q];
+        if (isBuy(sq)) { const o = own[q];
           if (o == null) return p.money >= price(q) ? ask('buy', p, q) : endTurn();
-          if (o === p.i) return (houses[q] || 0) < 3 && p.money >= hcost(q) ? ask('build', p, q) : endTurn();
+          if (o === p.i) return isCity(sq) && (houses[q] || 0) < 3 && p.money >= hcost(q) ? ask('build', p, q) : endTurn();
           const r = rent(q); transfer(p, P[o], r); say(L('paid', { x: pn(p.i), n: r, y: pn(o) })); beep(300, .1, 'triangle', .04); render(); return k.later(endTurn, W(700)); }
         if (sq[0] === 'tax') { pay(p, 100); say(L('tax')); render(); return k.later(endTurn, W(700)); }
-        if (sq[0] === 'lost') { say(L('lost')); dbl = 0; p.skip = 1; k.later(() => { p.pos = 6; render(); k.later(endTurn, W(500)); }, W(500)); return; }
+        if (sq[0] === 'lost') { say(L('lost')); dbl = 0; p.skip = 1; k.later(() => { p.pos = 10; render(); k.later(endTurn, W(500)); }, W(500)); return; }
         if (sq[0] === 'luck') { if (!deck.length) { deck = CARDS.map((_, j) => j); const r = net ? net.rand : Math.random; for (let a = deck.length - 1; a > 0; a--) { const b = Math.floor(r() * (a + 1)); [deck[a], deck[b]] = [deck[b], deck[a]]; } }
           draw = { c: CARDS[deck.pop()], open: false, pick: -1 }; phase = 'card'; say(s[p.i] === 'c' ? L('drawBot', { x: pn(p.i) }) : L('drawQ')); render(); beep(990, .1, 'triangle', .05);
           if (s[p.i] === 'c') k.later(() => reveal(rnd(5)), W(900)); return; }
@@ -271,9 +285,10 @@
         if (kind === 'give') { act.forEach(i => { if (i !== p.i && !P[i].out && !p.out) transfer(p, P[i], n); }); render(); return k.later(endTurn, W(600)); }
         if (kind === 'house') { pay(p, n * Object.keys(own).filter(z => own[z] === p.i).reduce((a, z) => a + (houses[z] || 0), 0)); render(); return k.later(endTurn, W(600)); }
         if (kind === 'skip') { p.skip = 1; dbl = 0; render(); return k.later(endTurn, W(600)); }
-        if (kind === 'back') { p.pos = (p.pos + 24 - n) % 24; render(); return k.later(() => land(p), W(400)); }
+        if (kind === 'back') { p.pos = (p.pos + NSQ - n) % NSQ; render(); return k.later(() => land(p), W(400)); }
         if (kind === 'fwd') return walk(p, n, () => land(p));
-        walk(p, (n - p.pos + 24) % 24, () => land(p)); };
+        if (kind === 'st') { let d = 1; while (TP[(p.pos + d) % NSQ][0] !== 'st') d++; return walk(p, d, () => land(p)); }
+        walk(p, (n - p.pos + NSQ) % NSQ, () => land(p)); };
       const doRoll = forced => { if (phase !== 'roll' || over) return; phase = 'anim'; note = ''; render(); const p = P[turn];
         rollAnim(k, board.querySelector('.ktpd'), 2, v => { dice = v; dbl = v[0] === v[1] ? dbl + 1 : 0; walk(p, v[0] + v[1], () => land(p)); }, forced); };
       const tell = m => { if (net) net.send(m); };
