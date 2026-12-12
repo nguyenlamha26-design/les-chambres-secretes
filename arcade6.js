@@ -9,7 +9,8 @@
     lead: T('Table vide : pose la combinaison que tu veux', 'Empty table: play any combination', 'Bàn trống: đánh bộ bài nào cũng được'), empty: T('Table vide', 'Empty table', 'Bàn trống'),
     bad: T('Ce n’est pas une combinaison valable', 'That is not a valid combination', 'Bộ bài không hợp lệ'), low: T('Ça ne bat pas les cartes sur la table', 'That does not beat the cards on the table', 'Không chặn được bài trên bàn'),
     noBeat: T('Rien ne bat cette combinaison : passe', 'Nothing beats this: pass', 'Không có gì chặn được: bỏ lượt'), chop: T('{x} coupe !', '{x} chops!', '{x} chặt!'),
-    place: T('Tu finis {n}ᵉ sur 4', 'You finish #{n} of 4', 'Bạn về thứ {n} trên 4'),
+    place: T('Tu finis {n}ᵉ sur 4', 'You finish #{n} of 4', 'Bạn về thứ {n} trên 4'), friend: T('Ton ami', 'Your friend', 'Bạn kia'),
+    placeOf: T('{x} finit 1ᵉʳ', '{x} finishes first', '{x} về nhất'), waitF: T('{x} réfléchit…', '{x} is thinking…', '{x} đang nghĩ…'),
     dealer: T('Croupier', 'Dealer', 'Nhà cái'), hit: T('Carte', 'Hit', 'Rút'), stand: T('Rester', 'Stand', 'Dừng'), dbl: T('Doubler', 'Double', 'Gấp đôi'), deal: T('Distribuer', 'Deal', 'Chia bài'), bet: T('Mise', 'Bet', 'Cược'),
     bust: T('Plus de 21 : perdu', 'Over 21: bust', 'Quá 21: thua'), bj: T('Vingt-et-un d’entrée !', 'Twenty-one off the deal!', 'Hai mốt ngay từ đầu!'), dbj: T('Le croupier fait vingt-et-un d’entrée', 'The dealer has twenty-one off the deal', 'Nhà cái có hai mốt ngay'),
     dbust: T('Le croupier dépasse 21 : gagné', 'The dealer busts: you win', 'Nhà cái quá 21: bạn thắng'), more: T('Gagné', 'You win', 'Bạn thắng'), push: T('Égalité', 'Push', 'Hòa'), less: T('Le croupier gagne', 'The dealer wins', 'Nhà cái thắng'),
@@ -61,49 +62,144 @@
     for (let s = 0; s < 12; s++) for (let e = s; e < 12 && by[e].length; e++) if (e - s >= 2) { const base = []; for (let r = s; r < e; r++) base.push(by[r][0]); by[e].forEach(t => out.push([...base, t])); }
     for (let s = 0; s < 12; s++) for (let e = s; e < 12 && by[e].length >= 2; e++) if (e - s >= 2) { const base = []; for (let r = s; r < e; r++) base.push(by[r][0], by[r][1]); const g = by[e]; out.push([...base, g[0], g[1]]); if (g.length > 2) out.push([...base, g[0], g[g.length - 1]]); }
     return out.map(cs => ({ cs, k: kind(cs) })).filter(o => o.k); };
-  const pick = (h, table, careful) => { const all = combos(h);
+  const pick = (h, table, careful, rr = Math.random) => { const all = combos(h);
     if (!table) { const cand = all.filter(o => o.cs.includes(h[0])).sort((a, b) => b.cs.length - a.cs.length || a.k.top - b.k.top);
       return (cand.find(o => o.k.t !== 'quad' || o.cs.length === h.length) || cand[0]).cs; }
     const cost = o => (o.k.t === 'quad' || o.k.t === 'pseq' ? 100 : 0) + o.cs.filter(c => rk(c) === 12).length * 30 + o.k.top / 4;
     const ok = all.filter(o => beats(o.k, table)).sort((a, b) => cost(a) - cost(b)); if (!ok.length) return null;
-    if (careful && cost(ok[0]) >= 30 && h.length > 6 && rk(table.top) < 9 && Math.random() < .6) return null;
+    if (careful && cost(ok[0]) >= 30 && h.length > 6 && rk(table.top) < 9 && rr() < .6) return null;
     return ok[0].cs; };
-  add({ id: 'tienlen', c: ['#e84a5a', '#7a1a3a'], name: T('Tiến lên', 'Tiến lên', 'Tiến lên'),
-    help: T('Le jeu de cartes préféré du Vietnam, contre trois joueurs de l’ordinateur. Le but : te débarrasser de toutes tes cartes le premier. Du plus faible au plus fort : 3, 4… K, A, 2 ; à rang égal, pique < trèfle < carreau < cœur. Celui qui a le 3♠ commence. Sur la table, on pose une carte seule, une paire, un brelan, un carré, une suite d’au moins 3 cartes (sans 2) ou une suite de paires (đôi thông). Les suivants doivent poser la même forme, plus forte, ou passer (et ils sont hors du tour). Quand tout le monde passe, le dernier à avoir joué repart avec ce qu’il veut. Pour « couper » un 2 : un carré ou 3 paires qui se suivent ; une paire de 2 : un carré ou 4 paires qui se suivent. Touche tes cartes pour les choisir, puis « Jouer ».',
-      'Vietnam’s favourite card game, against three computer players. Goal: be the first to get rid of all your cards. From weakest to strongest: 3, 4… K, A, 2; at equal rank, spades < clubs < diamonds < hearts. Whoever holds the 3♠ starts. You can play a single card, a pair, three of a kind, four of a kind, a run of at least 3 cards (no 2s) or a run of pairs (đôi thông). The next players must play the same shape, higher, or pass (and sit out the round). When everyone passes, the last player to play starts again with anything. To “chop” a 2: four of a kind or 3 pairs in a row; a pair of 2s: four of a kind or 4 pairs in a row. Tap your cards to pick them, then “Play”.',
-      'Trò bài quen thuộc của người Việt, chơi với ba người máy. Mục tiêu: đánh hết bài trước tiên. Từ nhỏ đến lớn: 3, 4… K, A, 2; cùng số thì bích < chuồn < rô < cơ. Ai có 3♠ đánh trước. Được đánh: rác (một lá), đôi, sám (ba lá), tứ quý, sảnh (từ 3 lá liên tiếp, không có 2) hoặc đôi thông. Người sau phải đánh cùng kiểu và lớn hơn, hoặc bỏ lượt (và đứng ngoài vòng đó). Khi mọi người đều bỏ, người đánh cuối cùng được đi tiếp bài gì cũng được. Chặt heo: tứ quý hoặc 3 đôi thông chặt một con 2; tứ quý hoặc 4 đôi thông chặt đôi 2. Chạm vào lá bài để chọn rồi bấm « Đánh ».'),
+  add({ id: 'tienlen', grp: 'kid', net: true, nets: [T('🃏 Joueur 1', '🃏 Player 1', '🃏 Người 1'), T('🃏 Joueur 2', '🃏 Player 2', '🃏 Người 2')], c: ['#e84a5a', '#7a1a3a'], name: T('Tiến lên', 'Tiến lên', 'Tiến lên'),
+    help: T('Le jeu de cartes préféré du Vietnam, contre trois joueurs de l’ordinateur, ou en ligne avec un ami sur un autre appareil (🌐 En ligne : l’un crée une salle, l’autre entre le code ; les deux autres places sont tenues par l’ordinateur). Le but : te débarrasser de toutes tes cartes le premier. Du plus faible au plus fort : 3, 4… K, A, 2 ; à rang égal, pique < trèfle < carreau < cœur. Celui qui a le 3♠ commence. Sur la table, on pose une carte seule, une paire, un brelan, un carré, une suite d’au moins 3 cartes (sans 2) ou une suite de paires (đôi thông). Les suivants doivent poser la même forme, plus forte, ou passer (et ils sont hors du tour). Quand tout le monde passe, le dernier à avoir joué repart avec ce qu’il veut. Pour « couper » un 2 : un carré ou 3 paires qui se suivent ; une paire de 2 : un carré ou 4 paires qui se suivent. Touche tes cartes pour les choisir, puis « Jouer ».',
+      'Vietnam’s favourite card game, against three computer players, or online with a friend on another device (🌐 Online: one creates a room, the other enters the code; the two other seats are played by the computer). Goal: be the first to get rid of all your cards. From weakest to strongest: 3, 4… K, A, 2; at equal rank, spades < clubs < diamonds < hearts. Whoever holds the 3♠ starts. You can play a single card, a pair, three of a kind, four of a kind, a run of at least 3 cards (no 2s) or a run of pairs (đôi thông). The next players must play the same shape, higher, or pass (and sit out the round). When everyone passes, the last player to play starts again with anything. To “chop” a 2: four of a kind or 3 pairs in a row; a pair of 2s: four of a kind or 4 pairs in a row. Tap your cards to pick them, then “Play”.',
+      'Trò bài quen thuộc của người Việt, chơi với ba người máy, hoặc chơi trực tuyến với bạn trên máy khác (🌐 Trực tuyến: một người tạo phòng, người kia nhập mã; hai chỗ còn lại do máy chơi). Mục tiêu: đánh hết bài trước tiên. Từ nhỏ đến lớn: 3, 4… K, A, 2; cùng số thì bích < chuồn < rô < cơ. Ai có 3♠ đánh trước. Được đánh: rác (một lá), đôi, sám (ba lá), tứ quý, sảnh (từ 3 lá liên tiếp, không có 2) hoặc đôi thông. Người sau phải đánh cùng kiểu và lớn hơn, hoặc bỏ lượt (và đứng ngoài vòng đó). Khi mọi người đều bỏ, người đánh cuối cùng được đi tiếp bài gì cũng được. Chặt heo: tứ quý hoặc 3 đôi thông chặt một con 2; tứ quý hoặc 4 đôi thông chặt đôi 2. Chạm vào lá bài để chọn rồi bấm « Đánh ».'),
     icon: '<rect x="6" y="6" width="88" height="88" rx="14" fill="#1a6a3a"/><g transform="rotate(-14 50 60)"><rect x="18" y="26" width="30" height="44" rx="5" fill="#fff"/><text x="33" y="52" font-size="16" font-weight="800" text-anchor="middle" fill="#d42a3a">2♥</text></g><rect x="36" y="22" width="30" height="44" rx="5" fill="#fff"/><text x="51" y="48" font-size="16" font-weight="800" text-anchor="middle" fill="#1a1a24">A♠</text><g transform="rotate(14 50 60)"><rect x="54" y="26" width="30" height="44" rx="5" fill="#fff"/><text x="69" y="52" font-size="16" font-weight="800" text-anchor="middle" fill="#d42a3a">3♦</text></g>',
     init(k) {
-      const NM = [u('you'), 'Lan', 'Minh', 'Tú'], deck = shuffle([...Array(52).keys()]);
+      // Hors ligne : tu es la place 0 contre 3 ordinateurs. En ligne : l'hôte est la place 0, l'invité la place 2 (en face), l'ordinateur tient 1 et 3.
+      // Les deux appareils mélangent avec le même tirage (net.rand) et font jouer les ordinateurs à l'identique ; chacun envoie seulement ses propres coups.
+      const net = k.net(), rr = net ? net.rand : Math.random, ME = net && net.me === 2 ? 2 : 0, FR = net ? 2 - ME : -1;
+      const hum = p => p === ME || p === FR, deck = [...Array(52).keys()];
+      for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(rr() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+      const NM = [0, 1, 2, 3].map(p => p === ME ? u('you') : p === FR ? X(S.friend) : ['Lan', 'Minh', 'Tú', 'Hoa'][p]);
       const hands = [0, 1, 2, 3].map(p => deck.slice(p * 13, p * 13 + 13).sort((a, b) => a - b));
       let turn = hands.findIndex(h => h.includes(0)), table = null, tableCs = [], tableBy = -1, sel = new Set(), over = false, note = '';
       const passed = new Set(), done = [], rec = store.get('mt-tl-rec', { w: 0, l: 0 }), box = k.add('div', 'xtl');
-      const render = () => { const mine = turn === 0 && !over;
-        const bots = [1, 2, 3].map(p => `<div class="xtlb${turn === p && !over ? ' on' : ''}${passed.has(p) ? ' pass' : ''}"><b>🤖 ${NM[p]}</b><span>${done.includes(p) ? '🏅 ' + (done.indexOf(p) + 1) : '🂠 ' + hands[p].length}</span><small>${passed.has(p) ? esc(X(S.passed)) : '&nbsp;'}</small></div>`).join('');
+      const others = [1, 2, 3].map(d => (ME + d) % 4);
+      const render = () => { const mine = turn === ME && !over;
+        const bots = others.map(p => `<div class="xtlb${turn === p && !over ? ' on' : ''}${passed.has(p) ? ' pass' : ''}"><b>${p === FR ? '👤' : '🤖'} ${esc(NM[p])}</b><span>${done.includes(p) ? '🏅 ' + (done.indexOf(p) + 1) : '🂠 ' + hands[p].length}</span><small>${passed.has(p) ? esc(X(S.passed)) : '&nbsp;'}</small></div>`).join('');
         const tb = tableCs.length ? `<div class="xtlc">${tableCs.map(cardH).join('')}</div><small>${esc(NM[tableBy])}</small>` : `<small>${esc(X(mine ? S.lead : S.empty))}</small>`;
-        box.innerHTML = `<div class="xtlbots">${bots}</div><div class="xtlt">${tb}</div><p class="xtln">${esc(note) || '&nbsp;'}</p><div class="xtlh">${hands[0].map(c => `<button data-c="${c}" class="${sel.has(c) ? 'on' : ''}">${cardH(c)}</button>`).join('')}</div>
+        box.innerHTML = `<div class="xtlbots">${bots}</div><div class="xtlt">${tb}</div><p class="xtln">${esc(note) || '&nbsp;'}</p><div class="xtlh">${hands[ME].map(c => `<button data-c="${c}" class="${sel.has(c) ? 'on' : ''}">${cardH(c)}</button>`).join('')}</div>
           <div class="xtlr"><button class="abtn" data-a="hint"${mine ? '' : ' disabled'}>💡 ${esc(X(S.hint))}</button><button class="abtn" data-a="pass"${mine && table ? '' : ' disabled'}>${esc(X(S.pass))}</button><button class="abtn gold" data-a="play"${mine && sel.size ? '' : ' disabled'}>${esc(X(S.play))}</button></div>`;
-        k.stat(over ? '' : mine ? u('yourTurn') : `🤖 ${NM[turn]}…`); k.side(`${u('wins')} <b>${rec.w}</b> · ${u('losses')} <b>${rec.l}</b>`); };
-      const finish = () => { over = true; const place = done.includes(0) ? done.indexOf(0) + 1 : 4, win = place === 1; if (win) rec.w++; else rec.l++; store.set('mt-tl-rec', rec); render();
-        k.later(() => k.end(win, L('place', { n: place })), 700); };
+        k.stat(over ? '' : mine ? u('yourTurn') : turn === FR ? L('waitF', { x: NM[FR] }) : `🤖 ${NM[turn]}…`); if (!net) k.side(`${u('wins')} <b>${rec.w}</b> · ${u('losses')} <b>${rec.l}</b>`); };
+      const finish = () => { over = true; const place = done.includes(ME) ? done.indexOf(ME) + 1 : 4, win = place === 1;
+        if (!net) { if (win) rec.w++; else rec.l++; store.set('mt-tl-rec', rec); } render();
+        k.later(() => k.end(win, net && !win && done.length ? L('placeOf', { x: NM[done[0]] }) : L('place', { n: place })), 700); };
       const newRound = p => { table = null; tableCs = []; tableBy = -1; passed.clear(); turn = p; go(); };
       const advance = () => { let p = turn;
         for (let i = 0; i < 4; i++) { p = (p + 1) % 4; if (p === tableBy && !done.includes(p)) return newRound(p); if (done.includes(p) || passed.has(p)) continue; turn = p; return go(); }
         let q = tableBy; do q = (q + 1) % 4; while (done.includes(q)); newRound(q); };
+      // La partie s'arrête quand une personne a fini (hors ligne : toi ; en ligne : l'un des deux amis) ou qu'il ne reste qu'un joueur
       const play = (p, cs) => { const kd = kind(cs), chop = table && kd.t !== table.t; hands[p] = hands[p].filter(c => !cs.includes(c)); table = kd; tableCs = cs; tableBy = p;
         note = chop ? L('chop', { x: NM[p] }) : ''; if (chop) beep(220, .25, 'sawtooth', .06); else beep(520 + kd.n * 30, .06, 'triangle', .04);
-        if (!hands[p].length) { done.push(p); if (p === 0 || done.length === 3) return finish(); } advance(); };
-      const bot = () => { if (over) return; if (k.busy()) return k.later(bot, 400); const cs = pick(hands[turn], table, true);
-        if (cs) play(turn, cs); else { passed.add(turn); click(); advance(); } };
-      function go() { render(); if (!over && turn !== 0) k.later(bot, 850); }
+        if (!hands[p].length) { done.push(p); if (hum(p) || done.length === 3) return finish(); } advance(); };
+      const doPass = p => { passed.add(p); if (p === ME) { note = ''; sel.clear(); } click(); advance(); };
+      const bot = () => { if (over || hum(turn)) return; if (k.busy()) return k.later(bot, 400); const cs = pick(hands[turn], table, true, rr);
+        if (cs) play(turn, cs); else doPass(turn); };
+      function go() { render(); if (!over && !hum(turn)) k.later(bot, 850); }
+      if (net) net.on(m => { if (over) return; if (turn !== FR) return false;
+        if (m.a === 'p') { const cs = m.cs.filter(c => hands[FR].includes(c)); const kd = kind(cs); if (!kd || !beats(kd, table)) return; play(FR, cs); }
+        else if (m.a === 's') doPass(FR); });
       k.on(box, 'click', e => { const b = e.target.closest('button'); if (!b || b.disabled || over) return;
         if (b.dataset.c) { const c = +b.dataset.c; if (sel.has(c)) sel.delete(c); else sel.add(c); click(); render(); return; }
-        if (turn !== 0) return; const a = b.dataset.a;
-        if (a === 'pass') { passed.add(0); note = ''; sel.clear(); advance(); }
-        else if (a === 'hint') { const cs = pick(hands[0], table, false); sel = new Set(cs || []); note = cs ? '' : X(S.noBeat); render(); }
+        if (turn !== ME) return; const a = b.dataset.a;
+        if (a === 'pass') { if (net) net.send({ a: 's' }); doPass(ME); }
+        else if (a === 'hint') { const cs = pick(hands[ME], table, false); sel = new Set(cs || []); note = cs ? '' : X(S.noBeat); render(); }
         else if (a === 'play') { const cs = [...sel].sort((x, y) => x - y), kd = kind(cs);
           if (!kd || !beats(kd, table)) { note = X(kd ? S.low : S.bad); beep(160, .1, 'square', .03); return render(); }
-          sel.clear(); play(0, cs); } });
+          sel.clear(); if (net) net.send({ a: 'p', cs }); play(ME, cs); } });
+      go();
+    } });
+
+  // ================= Bài đổi màu (jeu de défausse par couleurs) =================
+  // Règles de défausse classiques (même couleur ou même symbole), nom, cartes et dessins originaux.
+  // 108 cartes : 4 couleurs × (un 0, deux de 1 à 9, deux ⊘ passe, deux ⇄ sens, deux +2) et 8 cartes arc-en-ciel (4 🌈 et 4 🌈+4).
+  const UC = ['#e8403a', '#f6c22a', '#3ab060', '#3a7ae8'], UCN = [T('rouge', 'red', 'đỏ'), T('jaune', 'yellow', 'vàng'), T('vert', 'green', 'xanh lá'), T('bleu', 'blue', 'xanh dương')];
+  const UDECK = (() => { const d = []; for (let c = 0; c < 4; c++) { d.push({ c, v: 0 }); for (let v = 1; v <= 12; v++) d.push({ c, v }, { c, v }); } for (let i = 0; i < 4; i++) d.push({ c: 4, v: 13 }, { c: 4, v: 14 }); return d; })();
+  const US = {
+    draw: T('Piocher', 'Draw', 'Bốc bài'), keep: T('Garder', 'Keep', 'Giữ lại'), pick: T('Choisis la couleur', 'Pick the colour', 'Chọn màu'),
+    one: T('Une carte !', 'One card!', 'Một lá!'), drew: T('{x} pioche {n}', '{x} draws {n}', '{x} bốc {n} lá'), skip: T('{x} passe son tour', '{x} misses a turn', '{x} mất lượt'),
+    rev: T('Changement de sens', 'Direction reversed', 'Đổi chiều'), col: T('Couleur : {x}', 'Colour: {x}', 'Màu: {x}'), cant: T('Cette carte ne va pas', 'That card does not fit', 'Lá này không đánh được'),
+    win: T('{x} a posé toutes ses cartes', '{x} played all their cards', '{x} đã đánh hết bài'), you: T('Tu as posé toutes tes cartes !', 'You played all your cards!', 'Bạn đã đánh hết bài!'),
+    friend: T('Ton ami', 'Your friend', 'Bạn kia'), waitF: T('{x} réfléchit…', '{x} is thinking…', '{x} đang nghĩ…'), left: T('Pioche', 'Stock', 'Nọc')
+  };
+  const UL = (key, p) => { let t = X(US[key]); if (p) for (const n in p) t = t.split('{' + n + '}').join(p[n]); return t; };
+  const uSym = v => v <= 9 ? String(v) : ['⊘', '⇄', '+2', '🌈', '+4'][v - 10];
+  const uCard = (id, cls = '') => { const o = UDECK[id], w = o.c === 4; return `<span class="ucd${w ? ' w' : ''} ${cls}" style="--u:${w ? '#2a2030' : UC[o.c]}"><i>${uSym(o.v)}</i><b>${o.v === 13 ? '🌈' : uSym(o.v)}</b><i>${uSym(o.v)}</i></span>`; };
+  add({ id: 'uno', grp: 'kid', net: true, nets: [T('🎴 Joueur 1', '🎴 Player 1', '🎴 Người 1'), T('🎴 Joueur 2', '🎴 Player 2', '🎴 Người 2')], c: ['#e8403a', '#3a7ae8'],
+    name: T('Couleurs folles', 'Colour Clash', 'Bài đổi màu'), sub: T('pose toutes tes cartes', 'empty your hand', 'đánh hết bài trước'),
+    help: T('Chacun reçoit 7 cartes ; le premier à toutes les poser gagne. À ton tour, pose une carte de la même couleur ou du même chiffre/symbole que la carte du dessus. ⊘ : le suivant passe son tour ; ⇄ : le sens change ; +2 : le suivant pioche 2 cartes et passe. 🌈 se pose sur tout et te laisse choisir la couleur ; 🌈+4 aussi, et le suivant pioche 4 et passe. Si tu ne peux rien poser, pioche une carte : si elle va, tu peux la jouer, sinon garde-la. Contre trois joueurs de l’ordinateur, ou 🌐 en ligne avec un ami sur un autre appareil (l’ordinateur tient les deux autres places).',
+      'Everyone gets 7 cards; the first to play them all wins. On your turn, play a card with the same colour or the same number/symbol as the top card. ⊘: the next player misses a turn; ⇄: the direction reverses; +2: the next player draws 2 and misses a turn. 🌈 goes on anything and lets you pick the colour; 🌈+4 too, and the next player draws 4 and misses a turn. If you cannot play, draw a card: if it fits you may play it, otherwise keep it. Against three computer players, or 🌐 online with a friend on another device (the computer plays the two other seats).',
+      'Mỗi người 7 lá; ai đánh hết bài trước thì thắng. Đến lượt, đánh một lá cùng màu hoặc cùng số/ký hiệu với lá trên cùng. ⊘: người sau mất lượt; ⇄: đổi chiều; +2: người sau bốc 2 lá và mất lượt. 🌈 đánh lên lá nào cũng được và cho bạn chọn màu; 🌈+4 cũng vậy, và người sau bốc 4 lá rồi mất lượt. Không có lá đánh được thì bốc một lá: hợp thì đánh luôn, không thì giữ lại. Chơi với ba người máy, hoặc 🌐 trực tuyến với bạn ở máy khác (máy chơi hai chỗ còn lại).'),
+    icon: '<rect x="6" y="6" width="88" height="88" rx="14" fill="#2a2040"/><g transform="rotate(-16 50 56)"><rect x="16" y="22" width="32" height="48" rx="6" fill="#e8403a" stroke="#fff" stroke-width="3"/><text x="32" y="53" font-size="20" font-weight="900" text-anchor="middle" fill="#fff">7</text></g><g transform="rotate(4 50 56)"><rect x="36" y="20" width="32" height="48" rx="6" fill="#3a7ae8" stroke="#fff" stroke-width="3"/><text x="52" y="51" font-size="16" font-weight="900" text-anchor="middle" fill="#fff">+2</text></g><g transform="rotate(20 50 56)"><rect x="54" y="26" width="32" height="48" rx="6" fill="#1a1426" stroke="#fff" stroke-width="3"/><circle cx="64" cy="44" r="6" fill="#e8403a"/><circle cx="76" cy="44" r="6" fill="#f6c22a"/><circle cx="64" cy="56" r="6" fill="#3ab060"/><circle cx="76" cy="56" r="6" fill="#3a7ae8"/></g>',
+    init(k) {
+      const net = k.net(), rr = net ? net.rand : Math.random, ME = net && net.me === 2 ? 2 : 0, FR = net ? 2 - ME : -1, hum = p => p === ME || p === FR;
+      const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rr() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+      const NM = [0, 1, 2, 3].map(p => p === ME ? u('you') : p === FR ? UL('friend') : ['Lan', 'Minh', 'Tú', 'Hoa'][p]);
+      let pile = shuf([...UDECK.keys()]); const hands = [0, 1, 2, 3].map(() => pile.splice(0, 7)), disc = [];
+      // La première carte retournée est un chiffre
+      let f = pile.findIndex(id => UDECK[id].v <= 9); disc.push(pile.splice(f, 1)[0]);
+      let turn = 0, dir = 1, color = UDECK[disc[0]].c, drew = -1, choosing = -1, over = false, note = '';
+      const rec = store.get('mt-uno-rec', { w: 0, l: 0 }), box = k.add('div', 'xun');
+      const top = () => UDECK[disc[disc.length - 1]], fits = id => { const o = UDECK[id], t = top(); return o.c === 4 || o.c === color || o.v === t.v; };
+      const nextOf = (p, n = 1) => (p + dir * n + 400) % 4;
+      const take = (p, n) => { const got = []; for (let i = 0; i < n; i++) { if (!pile.length) { const keepTop = disc.pop(); pile = shuf(disc.splice(0)); disc.push(keepTop); } if (!pile.length) break; const c = pile.pop(); hands[p].push(c); got.push(c); } return got; };
+      const sortH = h => h.sort((a, b) => UDECK[a].c - UDECK[b].c || UDECK[a].v - UDECK[b].v);
+      const others = [1, 2, 3].map(d => (ME + d) % 4);
+      const render = () => { const mine = turn === ME && !over && choosing < 0; sortH(hands[ME]);
+        const opp = others.map(p => `<div class="xtlb${turn === p && !over ? ' on' : ''}"><b>${p === FR ? '👤' : '🤖'} ${esc(NM[p])}</b><span>🂠 ${hands[p].length}${hands[p].length === 1 ? ' · ' + esc(UL('one')) : ''}</span></div>`).join('');
+        const dirA = dir === 1 ? '↻' : '↺';
+        box.innerHTML = `<div class="xtlbots">${opp}</div>
+          <div class="xunt"><button class="ucd back${mine && drew < 0 ? ' can' : ''}" data-a="draw" title="${esc(UL('draw'))}"><b>🎴</b><small>${pile.length}</small></button>${uCard(disc[disc.length - 1], 'top')}<span class="xuncol" style="--u:${UC[color]}">${dirA}<small>${esc(X(UCN[color]))}</small></span></div>
+          <p class="xtln">${esc(note) || '&nbsp;'}</p>
+          ${choosing === ME ? `<div class="xunpick"><span>${esc(UL('pick'))}</span>${UC.map((c, i) => `<button data-col="${i}" style="--u:${c}" aria-label="${esc(X(UCN[i]))}"></button>`).join('')}</div>` : ''}
+          <div class="xunh">${hands[ME].map(id => `<button data-id="${id}" class="${mine && fits(id) && (drew < 0 || drew === id) ? 'ok' : ''}">${uCard(id)}</button>`).join('')}</div>
+          <div class="xtlr">${mine && drew >= 0 ? `<button class="abtn" data-a="keep">${esc(UL('keep'))}</button>` : mine ? `<button class="abtn gold" data-a="draw">🎴 ${esc(UL('draw'))}</button>` : ''}</div>`;
+        k.stat(over ? '' : turn === ME ? u('yourTurn') : turn === FR ? UL('waitF', { x: NM[FR] }) : `🤖 ${NM[turn]}…`); if (!net) k.side(`${u('wins')} <b>${rec.w}</b> · ${u('losses')} <b>${rec.l}</b>`); };
+      const finish = p => { over = true; const win = p === ME; if (!net) { if (win) rec.w++; else rec.l++; store.set('mt-uno-rec', rec); } render();
+        [660, 880, 1100].forEach((fq, j) => k.later(() => beep(fq, .1, 'triangle', .05), j * 110)); k.later(() => k.end(win, win ? UL('you') : UL('win', { x: NM[p] })), 700); };
+      const pass = () => { drew = -1; turn = nextOf(turn); go(); };
+      // Pose la carte id ; col = couleur choisie pour une carte arc-en-ciel
+      const play = (p, id, col) => { hands[p] = hands[p].filter(c => c !== id); disc.push(id); const o = UDECK[id]; drew = -1; note = '';
+        color = o.c === 4 ? col : o.c; beep(o.c === 4 ? 880 : 520 + o.v * 15, .06, 'triangle', .04);
+        if (o.c === 4) note = UL('col', { x: X(UCN[color]) });
+        if (!hands[p].length) return finish(p);
+        if (hands[p].length === 1) k.toast(NM[p] + ' : ' + UL('one'));
+        let n = 1;
+        if (o.v === 10) { note = UL('skip', { x: NM[nextOf(p)] }); n = 2; }
+        else if (o.v === 11) { dir = -dir; note = UL('rev'); }
+        else if (o.v === 12 || o.v === 14) { const q = nextOf(p), c = o.v === 12 ? 2 : 4; take(q, c); note = (o.c === 4 ? note + ' · ' : '') + UL('drew', { x: NM[q], n: c }); n = 2; beep(220, .15, 'sawtooth', .04); }
+        turn = nextOf(p, n); go(); };
+      const want = (p, id) => { if (UDECK[id].c === 4) { if (p === ME) { choosing = ME; render(); return 'wait'; } return null; } return 'ok'; };
+      const bestCol = p => { const n = [0, 0, 0, 0]; hands[p].forEach(c => { if (UDECK[c].c < 4) n[UDECK[c].c]++; }); return n.indexOf(Math.max(...n)); };
+      const bot = () => { if (over || hum(turn)) return; if (k.busy()) return k.later(bot, 400); const p = turn, h = hands[p];
+        const nx = hands[nextOf(p)].length, ok = h.filter(fits);
+        const score = id => { const o = UDECK[id]; return (o.c === 4 ? -20 : 0) + (o.v >= 10 && o.v <= 12 ? (nx <= 2 ? 30 : 5) : 0) + (o.c === color ? 3 : 0) + o.v * .2 + rr(); };
+        if (ok.length) { const id = ok.sort((a, b) => score(b) - score(a))[0]; return play(p, id, UDECK[id].c === 4 ? bestCol(p) : 0); }
+        const got = take(p, 1)[0]; note = UL('drew', { x: NM[p], n: 1 }); render();
+        k.later(() => { if (over) return; if (got != null && fits(got)) play(p, got, UDECK[got].c === 4 ? bestCol(p) : 0); else pass(); }, 600); };
+      function go() { render(); if (!over && !hum(turn)) k.later(bot, 800); }
+      const meDraw = () => { const got = take(ME, 1)[0]; click(); note = ''; if (got != null && fits(got)) { drew = got; render(); } else pass(); };
+      if (net) net.on(m => { if (over) return; if (turn !== FR) return false;
+        if (m.a === 'p') { if (!hands[FR].includes(m.id) || !fits(m.id) || (drew >= 0 && m.id !== drew)) return; play(FR, m.id, m.col | 0); }
+        else if (m.a === 'd') { if (drew >= 0) return; const got = take(FR, 1)[0]; note = UL('drew', { x: NM[FR], n: 1 }); if (got != null && fits(got)) { drew = got; render(); } else pass(); }
+        else if (m.a === 'k') { if (drew < 0) return; pass(); } });
+      k.on(box, 'click', e => { const b = e.target.closest('button'); if (!b || over || turn !== ME) return;
+        if (b.dataset.col != null && choosing === ME) { const col = +b.dataset.col, id = disc.pending; choosing = -1; delete disc.pending; click(); if (net) net.send({ a: 'p', id, col }); return play(ME, id, col); }
+        if (choosing === ME) return;
+        if (b.dataset.id != null) { const id = +b.dataset.id; if (!fits(id) || (drew >= 0 && id !== drew)) { note = UL('cant'); beep(160, .08, 'square', .03); return render(); }
+          click(); if (want(ME, id) === 'wait') { disc.pending = id; return; } if (net) net.send({ a: 'p', id }); return play(ME, id); }
+        if (b.dataset.a === 'draw' && drew < 0) { if (net) net.send({ a: 'd' }); return meDraw(); }
+        if (b.dataset.a === 'keep' && drew >= 0) { click(); if (net) net.send({ a: 'k' }); return pass(); } });
       go();
     } });
 
