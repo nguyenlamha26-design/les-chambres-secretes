@@ -95,7 +95,7 @@
     } });
 
   // ================= Hockey sur table =================
-  add({ id: 'hockey', c: ['#7ad8ff', '#e84a6a'], name: T('Hockey sur table', 'Air Hockey', 'Khúc côn cầu bàn'), levels: true, duo: true,
+  add({ id: 'hockey', c: ['#7ad8ff', '#e84a6a'], name: T('Hockey sur table', 'Air Hockey', 'Khúc côn cầu bàn'), levels: true, duo: true, net: true, nets: ['🟡', '🔴'],
     help: T('Ton poussoir est dans la moitié du bas : fais-le glisser avec le doigt ou la souris pour frapper le palet et l’envoyer dans le but d’en face. Plus tu frappes vite, plus le palet file. Le premier à 7 buts gagne. À deux, chacun joue avec son doigt dans sa moitié de table.',
       'Your mallet is in the bottom half: slide it with your finger or the mouse to hit the puck into the opposite goal. The faster you strike, the faster it flies. First to 7 goals wins. With two players, each plays with a finger in their own half.',
       'Cái đẩy của bạn ở nửa dưới: kéo bằng ngón tay hoặc chuột để đánh đĩa vào khung thành đối diện. Đánh càng nhanh đĩa càng bay nhanh. Ai ghi 7 bàn trước sẽ thắng. Chơi hai người thì mỗi người dùng ngón tay ở nửa bàn của mình.'),
@@ -106,9 +106,11 @@
       const mk = y => ({ x: W / 2, y, vx: 0, vy: 0, tx: W / 2, ty: y }), me = mk(H * .85), op = mk(H * .15);
       let pk, sc = [0, 0], pause = 0, over = false, last = 0, slow = 0; const anc = { x: 0, y: 0, t: 0 };
       const reset = top => { pk = { x: W / 2, y: top ? H * .3 : H * .7, vx: 0, vy: 0 }; pause = .7; slow = 0; };
-      const ptrs = new Map(), aim = (e, top) => { const [px, py] = pt(e), m = top ? op : me; m.tx = px; m.ty = py; };
-      k.on(cv, 'pointerdown', e => { e.preventDefault(); const top = duo && pt(e)[1] < H / 2; ptrs.set(e.pointerId, top); aim(e, top); });
-      k.on(window, 'pointermove', e => { if (ptrs.has(e.pointerId)) aim(e, ptrs.get(e.pointerId)); else if (e.pointerType === 'mouse' && !duo) aim(e, false); });
+      // En ligne : l'hôte a le maillet du bas, l'invité celui du haut et voit la table retournée
+      const net = k.net(), G = !!net && net.me === 2; let endMsg = '';
+      const ptrs = new Map(), aim = (e, top) => { let [px, py] = pt(e); if (G) { px = W - px; py = H - py; } const m = top ? op : me; m.tx = px; m.ty = py; };
+      k.on(cv, 'pointerdown', e => { e.preventDefault(); const top = net ? G : duo && pt(e)[1] < H / 2; ptrs.set(e.pointerId, top); aim(e, top); });
+      k.on(window, 'pointermove', e => { if (ptrs.has(e.pointerId)) aim(e, ptrs.get(e.pointerId)); else if (e.pointerType === 'mouse' && (!duo || net)) aim(e, G); });
       k.on(window, 'pointerup', e => { ptrs.delete(e.pointerId); }); k.on(window, 'pointercancel', e => { ptrs.delete(e.pointerId); });
       const moveM = (m, top, dt, vmax) => { const lo = top ? R + 4 : H / 2 + R, hi = top ? H / 2 - R : H - R - 4, tx = clamp(m.tx, R + 4, W - R - 4), ty = clamp(m.ty, lo, hi);
         let dx = tx - m.x, dy = ty - m.y; const d = Math.hypot(dx, dy), mx = vmax * dt; if (d > mx) { dx *= mx / d; dy *= mx / d; }
@@ -126,7 +128,7 @@
         const rvx = pk.vx - m.vx, rvy = pk.vy - m.vy, dot = rvx * nx + rvy * ny; if (dot < 0) { pk.vx -= 1.85 * dot * nx; pk.vy -= 1.85 * dot * ny; beep(300 + rnd(80), .03, 'triangle', .04); }
         const sp = Math.hypot(pk.vx, pk.vy), mx = H * 2.4; if (sp > mx) { pk.vx *= mx / sp; pk.vy *= mx / sp; } };
       const point = w => { sc[w]++; beep(w ? 180 : 760, .25, w ? 'sawtooth' : 'triangle', .05);
-        if (sc[w] >= 7) { over = true; if (duo) k.later(() => k.end(true, `${u('winsP', { x: w ? '🔴 ' + u('p2') : '🟡 ' + u('p1') })} (${sc[0]}–${sc[1]})`), 500);
+        if (sc[w] >= 7) { over = true; if (duo) { endMsg = `${u('winsP', { x: w ? '🔴 ' + u('p2') : '🟡 ' + u('p1') })} (${sc[0]}–${sc[1]})`; k.later(() => k.end(true, endMsg), 500); }
           else { const res = w === 0; record('hockey', rec, res); showTally(k, rec); k.later(() => k.end(res, `🙂 ${sc[0]} – ${sc[1]} 🤖`), 500); } }
         else reset(w === 0); };
       const step = dt => { moveM(me, false, dt, W * 14); if (duo) moveM(op, true, dt, W * 14); else { ai(); moveM(op, true, dt, CS); }
@@ -146,34 +148,45 @@
         x.strokeStyle = '#e84a6a88'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, H / 2); x.lineTo(W, H / 2); x.stroke(); x.beginPath(); x.arc(W / 2, H / 2, W * .16, 0, 7); x.stroke();
         x.strokeStyle = '#3a8ae855'; x.beginPath(); x.arc(W / 2, 0, GW * .6, 0, Math.PI); x.stroke(); x.beginPath(); x.arc(W / 2, H, GW * .6, Math.PI, 0); x.stroke();
         x.strokeStyle = '#3a8ae8'; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6); x.fillStyle = '#1a2a4a'; x.fillRect(W / 2 - GW / 2, 0, GW, 8); x.fillRect(W / 2 - GW / 2, H - 8, GW, 8);
-        x.font = `800 ${Math.round(H * .08)}px sans-serif`; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = '#3a8ae833'; x.fillText(sc[1], 16, H * .4); x.fillText(sc[0], 16, H * .6);
+        x.font = `800 ${Math.round(H * .08)}px sans-serif`; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = '#3a8ae833'; x.fillText(G ? sc[0] : sc[1], 16, H * .4); x.fillText(G ? sc[1] : sc[0], 16, H * .6);
+        x.save(); if (G) { x.translate(W, H); x.rotate(Math.PI); }
         x.fillStyle = '#0002'; x.beginPath(); x.arc(pk.x + 3, pk.y + 4, r, 0, 7); x.fill(); x.fillStyle = '#222a3a'; x.beginPath(); x.arc(pk.x, pk.y, r, 0, 7); x.fill(); x.strokeStyle = '#5a6a8a'; x.lineWidth = 2; x.beginPath(); x.arc(pk.x, pk.y, r * .6, 0, 7); x.stroke();
-        mallet(me, '#ffc83a'); mallet(op, '#ff5a6a'); };
-      k.frame(t => { const dt = Math.min(.033, last ? (t - last) / 1000 : 0); last = t; if (!over && !k.busy()) step(dt); draw();
+        mallet(me, '#ffc83a'); mallet(op, '#ff5a6a'); x.restore(); };
+      const q = v => Math.round(v * 1e4) / 1e4;
+      k.live({ hz: 15, snap: () => ({ m: [q(me.x / W), q(me.y / H)], k: [q(pk.x / W), q(pk.y / H), q(pk.vx / W), q(pk.vy / H)], sc, p: pause, o: over ? endMsg : '' }),
+        input: () => ({ t: [q(op.tx / W), q(op.ty / H)] }), apply: i => { op.tx = i.t[0] * W; op.ty = i.t[1] * H; },
+        load: v => { me.x = v.m[0] * W; me.y = v.m[1] * H; pk.x = v.k[0] * W; pk.y = v.k[1] * H; pk.vx = v.k[2] * W; pk.vy = v.k[3] * H; sc = v.sc; pause = v.p; if (v.o && !over) { over = true; k.end(true, v.o); } } });
+      // Invité : son maillet bouge tout de suite, le palet est prolongé entre deux images reçues
+      const gstep = dt => { moveM(op, true, dt, W * 14); if (pause <= 0) { pk.x = clamp(pk.x + pk.vx * dt, r, W - r); pk.y += pk.vy * dt; const f = Math.pow(.8, dt); pk.vx *= f; pk.vy *= f; } };
+      k.frame(t => { const dt = Math.min(.033, last ? (t - last) / 1000 : 0); last = t; if (G) { if (!over) gstep(dt); } else if (!over && !k.busy()) step(dt); draw();
         k.stat(duo ? `🟡 <b>${sc[0]}</b> – <b>${sc[1]}</b> 🔴` : `🙂 <b>${sc[0]}</b> – <b>${sc[1]}</b> 🤖`); });
-      if (!duo) showTally(k, rec); k.toast(L(duo ? 'duoHalf' : 'first7')); reset(rnd(2) === 0); draw();
+      if (!duo) showTally(k, rec); k.toast(L(duo && !net ? 'duoHalf' : 'first7')); reset(rnd(2) === 0); draw();
     } });
 
   // ================= Traînées lumineuses =================
-  add({ id: 'trails', c: ['#3ae0ff', '#ff8a3a'], name: T('Traînées lumineuses', 'Light Trails', 'Vệt sáng'), levels: true, duo: true,
+  add({ id: 'trails', c: ['#3ae0ff', '#ff8a3a'], name: T('Traînées lumineuses', 'Light Trails', 'Vệt sáng'), levels: true, duo: true, net: true, nets: ['🔵', '🟠'],
     help: T('Ta moto (bleue) avance toute seule et laisse un mur de lumière derrière elle. Tourne avec les boutons ↺ ↻, en glissant le doigt ou avec les flèches. Celui qui touche un mur ou une traînée perd la manche ; le premier à 3 manches gagne. À deux : le joueur 2 (orange) a ses boutons en haut, ou les touches Z Q S D / W A S D.',
       'Your bike (blue) moves on its own and leaves a wall of light behind. Turn with the ↺ ↻ buttons, by swiping or with the arrow keys. Whoever hits a wall or a trail loses the round; first to 3 rounds wins. With two players: player 2 (orange) has buttons at the top, or the W A S D keys.',
       'Xe của bạn (xanh) tự chạy và để lại một bức tường ánh sáng phía sau. Rẽ bằng nút ↺ ↻, vuốt màn hình hoặc phím mũi tên. Ai đâm vào tường hay vệt sáng sẽ thua ván đó; ai thắng 3 ván trước sẽ thắng. Chơi hai người: người 2 (cam) có nút ở phía trên, hoặc dùng phím W A S D.'),
     icon: '<rect x="6" y="6" width="88" height="88" rx="12" fill="#0a0e1e"/><path d="M20 86V40h30v-22" stroke="#3ae0ff" stroke-width="6" fill="none" stroke-linejoin="round"/><path d="M82 14v40H58v26" stroke="#ff8a3a" stroke-width="6" fill="none" stroke-linejoin="round"/><rect x="45" y="12" width="10" height="10" fill="#fff"/><rect x="53" y="76" width="10" height="10" fill="#fff"/>',
     init(k) {
       const lv = k.level(), duo = k.duo(), rec = tally('trails'), C = 32, RW = 44, DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0], COL = ['', '#3ae0ff', '#ff8a3a'], ICO = ['🔵', '🟠'];
-      const topBar = duo ? k.add('div', 'ktrb ktrtop') : null; const { cv, x, W, H } = canvas(k, RW / C, 420); const botBar = k.add('div', 'ktrb');
+      // En ligne : l'hôte pilote la moto bleue, l'invité l'orange et voit l'arène retournée (sa moto en bas) ; l'hôte fait avancer la partie
+      const net = k.net(), G = !!net && net.me === 2, ME = G ? 2 : 1; let endMsg = '', ro = 0, lk = null;
+      const topBar = duo && !net ? k.add('div', 'ktrb ktrtop') : null; const { cv, x, W, H } = canvas(k, RW / C, 420); const botBar = k.add('div', 'ktrb');
       const btns = p => `<button data-p="${p}" data-t="-1" aria-label="↺">↺</button><button data-p="${p}" data-t="1" aria-label="↻">↻</button>`;
-      botBar.innerHTML = btns(1); if (topBar) topBar.innerHTML = btns(2);
+      botBar.innerHTML = btns(net ? ME : 1); if (topBar) topBar.innerHTML = btns(2);
       const cs = W / C, sp = duo ? 10 : [8, 11, 14][lv];
       let grid, bikes, sc = [0, 0, 0], pause = 0, over = false, acc = 0, last = 0;
-      const round = () => { grid = new Uint8Array(C * RW); bikes = [{ x: 9, y: RW - 5, d: 0, q: [] }, { x: C - 10, y: 4, d: 2, q: [] }]; bikes.forEach((b, i) => { grid[b.y * C + b.x] = i + 1; }); pause = 1.1; acc = 0; };
+      const round = () => { ro++; grid = new Uint8Array(C * RW); bikes = [{ x: 9, y: RW - 5, d: 0, q: [] }, { x: C - 10, y: 4, d: 2, q: [] }]; bikes.forEach((b, i) => { grid[b.y * C + b.x] = i + 1; }); pause = 1.1; acc = 0; };
       const push = (p, m) => { const b = bikes[p - 1]; if (b.q.length < 3) b.q.push(m); };
-      const tap = e => { const bt = e.target.closest('[data-p]'); if (!bt || over) return; e.preventDefault(); const p = +bt.dataset.p; if (p === 2 && !duo) return; push(p, { rel: +bt.dataset.t }); };
+      // Commande d'un joueur : l'invité l'envoie à l'hôte (direction absolue retournée, puisque son arène est à l'envers)
+      const cmd = (p, m) => { if (G) { if (m.abs != null) m = { abs: (m.abs + 2) % 4 }; if (lk) lk.send({ m }); return; } push(p, m); };
+      const tap = e => { const bt = e.target.closest('[data-p]'); if (!bt || over) return; e.preventDefault(); const p = +bt.dataset.p; if (p === 2 && !duo) return; cmd(p, { rel: +bt.dataset.t }); };
       k.on(botBar, 'pointerdown', tap); if (topBar) k.on(topBar, 'pointerdown', tap);
-      if (!duo) k.swipe(cv, dir => push(1, { abs: [3, 0, 1, 2][dir] }));
+      if (!duo || net) k.swipe(cv, dir => cmd(ME, { abs: [3, 0, 1, 2][dir] }));
       const KM = { ArrowUp: [1, 0], ArrowRight: [1, 1], ArrowDown: [1, 2], ArrowLeft: [1, 3], w: [2, 0], z: [2, 0], d: [2, 1], s: [2, 2], a: [2, 3], q: [2, 3] };
-      k.key(e => { const m = KM[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!m) return; e.preventDefault(); const p = duo ? m[0] : 1; push(p, { abs: m[1] }); });
+      k.key(e => { const m = KM[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!m) return; e.preventDefault(); const p = net ? ME : duo ? m[0] : 1; cmd(p, { abs: m[1] }); });
       const free = (nx, ny) => nx >= 0 && ny >= 0 && nx < C && ny < RW && !grid[ny * C + nx];
       const flood = (sx, sy, cap) => { const seen = new Uint8Array(C * RW), st = [sy * C + sx]; seen[st[0]] = 1; let n = 0;
         while (st.length && n < cap) { const q = st.pop(); n++; const qx = q % C, qy = q / C | 0; for (let d = 0; d < 4; d++) { const nx = qx + DX[d], ny = qy + DY[d]; if (!free(nx, ny)) continue; const j = ny * C + nx; if (seen[j]) continue; seen[j] = 1; st.push(j); } } return n; };
@@ -184,25 +197,30 @@
         b.d = best; };
       const endRound = w => { beep(140, .35, 'sawtooth', .05); pause = 99; if (w) sc[w]++;
         const who = p => duo ? PN(p, ICO) : p === 1 ? u('you') : u('cpu');
-        if (w && sc[w] >= 3) { over = true; if (duo) k.later(() => k.end(true, `${u('winsP', { x: who(w) })} (${sc[1]}–${sc[2]})`), 700);
+        if (w && sc[w] >= 3) { over = true; if (duo) { endMsg = `${u('winsP', { x: who(w) })} (${sc[1]}–${sc[2]})`; k.later(() => k.end(true, endMsg), 700); }
           else { const res = w === 1; record('trails', rec, res); showTally(k, rec); k.later(() => k.end(res, `${ICO[0]} ${sc[1]} – ${sc[2]} ${ICO[1]}`), 700); } return; }
-        k.toast(w ? L('round', { x: who(w) }) : u('draw')); k.later(round, 1300); };
+        const tt = w ? L('round', { x: who(w) }) : u('draw'); k.toast(tt); if (lk && lk.host) lk.send({ ts: tt }); k.later(round, 1300); };
       const tick = () => {
         bikes.forEach((b, i) => { if (i === 1 && !duo) return cpuTurn(b); const m = b.q.shift(); if (!m) return; const nd = m.abs != null ? m.abs : (b.d + m.rel + 4) % 4; if (nd !== (b.d + 2) % 4) b.d = nd; });
         const nx = bikes.map(b => [b.x + DX[b.d], b.y + DY[b.d]]), dead = nx.map(([a, z]) => !free(a, z));
         if (nx[0][0] === nx[1][0] && nx[0][1] === nx[1][1]) dead[0] = dead[1] = true;
         if (dead[0] || dead[1]) return endRound(dead[0] && dead[1] ? 0 : dead[0] ? 2 : 1);
-        bikes.forEach((b, i) => { b.x = nx[i][0]; b.y = nx[i][1]; grid[b.y * C + b.x] = i + 1; }); };
-      const draw = () => { x.fillStyle = '#0a0e1e'; x.fillRect(0, 0, W, H); x.strokeStyle = '#ffffff0d'; x.lineWidth = 1; x.beginPath();
+        bikes.forEach((b, i) => { b.x = nx[i][0]; b.y = nx[i][1]; grid[b.y * C + b.x] = i + 1; });
+        if (lk && lk.host) lk.send({ t: bikes.map(b => [b.x, b.y, b.d]), r: ro }); };
+      const draw = () => { x.save(); if (G) { x.translate(W, H); x.rotate(Math.PI); } x.fillStyle = '#0a0e1e'; x.fillRect(0, 0, W, H); x.strokeStyle = '#ffffff0d'; x.lineWidth = 1; x.beginPath();
         for (let i = 0; i <= C; i++) { x.moveTo(i * cs, 0); x.lineTo(i * cs, H); } for (let j = 0; j <= RW; j++) { x.moveTo(0, j * cs); x.lineTo(W, j * cs); } x.stroke();
         for (let i = 0; i < grid.length; i++) if (grid[i]) { x.fillStyle = COL[grid[i]] + 'aa'; x.fillRect((i % C) * cs + 1, (i / C | 0) * cs + 1, cs - 2, cs - 2); }
         bikes.forEach((b, i) => { x.shadowColor = COL[i + 1]; x.shadowBlur = 14; x.fillStyle = '#fff'; x.fillRect(b.x * cs, b.y * cs, cs, cs); x.shadowBlur = 0; });
-        x.strokeStyle = '#3a8ae8'; x.lineWidth = 2; x.strokeRect(1, 1, W - 2, H - 2);
+        x.strokeStyle = '#3a8ae8'; x.lineWidth = 2; x.strokeRect(1, 1, W - 2, H - 2); x.restore();
         if (pause > 0 && pause < 9) { x.fillStyle = '#ffffffcc'; x.font = `800 ${Math.round(H * .1)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(Math.ceil(pause * 2.7), W / 2, H / 2); } };
+      const gotTick = v => { if (v.r !== ro) { ro = v.r - 1; round(); pause = 0; } v.t.forEach((t, i) => { const bk = bikes[i]; bk.x = t[0]; bk.y = t[1]; bk.d = t[2]; grid[bk.y * C + bk.x] = i + 1; }); };
+      lk = k.live({ hz: 6, snap: () => ({ sc, p: pause, o: over ? endMsg : '' }), input: () => null,
+        load: v => { sc = v.sc; if (!over) pause = v.p; if (v.o && !over) { over = true; k.end(true, v.o); } },
+        apply: () => {}, event: v => { if (v.t) { if (G) gotTick(v); } else if (v.m) { if (!G) push(2, v.m); } else if (v.ts) k.toast(v.ts); } });
       k.frame(t => { const dt = Math.min(.05, last ? (t - last) / 1000 : 0); last = t;
-        if (!over && !k.busy()) { if (pause > 0) { if (pause < 9) pause -= dt; } else { acc += dt; while (acc >= 1 / sp && pause <= 0) { acc -= 1 / sp; tick(); } } }
+        if (G) { if (pause > 0 && pause < 9) pause -= dt; } else if (!over && !k.busy()) { if (pause > 0) { if (pause < 9) pause -= dt; } else { acc += dt; while (acc >= 1 / sp && pause <= 0) { acc -= 1 / sp; tick(); } } }
         draw(); k.stat(`${ICO[0]} <b>${sc[1]}</b> – <b>${sc[2]}</b> ${ICO[1]}`); });
-      if (!duo) showTally(k, rec); k.toast(L(duo ? 'duoHalf' : 'first3')); round(); draw();
+      if (!duo) showTally(k, rec); k.toast(L(duo && !net ? 'duoHalf' : 'first3')); round(); draw();
     } });
 
   // ================= Inondation =================

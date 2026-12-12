@@ -48,7 +48,7 @@
     { s: [50, 126], c: [50, 22], par: 2, w: [[0, 70, 43, 6], [57, 70, 43, 6]] },
     { s: [50, 128], c: [50, 30], par: 3, w: [], water: [[18, 8, 64, 8], [18, 8, 8, 44], [74, 8, 8, 44]] }
   ];
-  add({ id: 'golf', c: ['#8ae07a', '#2a7a3a'], name: T('Mini-golf', 'Mini Golf', 'Golf mini'), best: 'low', duo: true,
+  add({ id: 'golf', c: ['#8ae07a', '#2a7a3a'], name: T('Mini-golf', 'Mini Golf', 'Golf mini'), best: 'low', duo: true, net: true,
     help: T('Pose le doigt n’importe où, tire vers l’arrière comme un lance-pierre, puis lâche : la balle part dans l’autre sens, d’autant plus fort que tu as tiré loin. Fais entrer la balle dans le trou en un minimum de coups sur les 9 trous. L’eau te ramène au coup précédent avec un coup de pénalité ; le sable freine. À deux, chacun joue le trou à son tour : le plus petit total gagne.',
       'Put your finger anywhere, pull back like a slingshot, then let go: the ball goes the other way, harder the further you pulled. Sink the ball in as few strokes as possible over 9 holes. Water sends you back to your previous spot with a penalty stroke; sand slows the ball down. With two players, each plays the hole in turn: the lowest total wins.',
       'Đặt ngón tay ở bất kỳ đâu, kéo ngược lại như cái ná rồi thả: bóng bay theo hướng ngược lại, kéo càng xa đánh càng mạnh. Đưa bóng vào lỗ với ít gậy nhất qua 9 lỗ. Rơi xuống nước thì quay lại chỗ cũ và bị phạt một gậy; cát làm bóng chậm lại. Chơi hai người thì lần lượt đánh từng lỗ: tổng gậy ít hơn sẽ thắng.'),
@@ -56,35 +56,38 @@
     init(k) {
       const duo = k.duo(), { cv, x, W, H, pt } = canvas(k, 1.4, 420), s = W / 100, BR = 1.7, CR = 2.8, NP = duo ? 2 : 1, ICO = ['⚪', '🔴'];
       const cards = [Array(9).fill(0), Array(9).fill(0)], tot = p => cards[p].reduce((a, b) => a + b, 0);
-      let hole = 0, pl = 0, strokes = 0, ball, lastPos, aim = null, over = false, sinking = 0;
+      let hole = 0, pl = 0, strokes = 0, ball, lastPos, aim = null, over = false, sinking = 0, endMsg = '', lk = null;
+      // En ligne : l'hôte fait rouler la balle ; l'invité (joueur 2) envoie ses tirs et affiche l'état reçu
+      const net = k.net(), G = !!net && net.me === 2, toast = t => { k.toast(t); if (lk && lk.host) lk.send({ ts: t }); };
       const status = () => { const h = HOLES[hole]; k.stat(`⛳ ${hole + 1}/9 · Par ${h.par} · ${L('strokes')} <b>${strokes}</b>`);
         k.side(duo ? `${ICO[0]} ${tot(0)} – ${tot(1)} ${ICO[1]} · ${u('turnOf', { x: PN(pl + 1, ICO) })}` : `${L('total')} <b>${tot(0)}</b>`); };
       const start = () => { const h = HOLES[hole]; ball = { x: h.s[0], y: h.s[1], vx: 0, vy: 0, in: false }; lastPos = [ball.x, ball.y]; strokes = 0; aim = null; status(); };
       const inR = (px, py, [rx, ry, rw, rh]) => px >= rx && px <= rx + rw && py >= ry && py <= ry + rh;
       const still = () => !ball.vx && !ball.vy && !ball.in;
-      k.on(cv, 'pointerdown', e => { if (over || !still() || k.busy()) return; e.preventDefault(); const [px, py] = pt(e); aim = { x0: px / s, y0: py / s, x: px / s, y: py / s }; });
+      k.on(cv, 'pointerdown', e => { if (over || !still() || k.busy() || (net && pl !== net.me - 1)) return; e.preventDefault(); const [px, py] = pt(e); aim = { x0: px / s, y0: py / s, x: px / s, y: py / s }; });
       k.on(window, 'pointermove', e => { if (aim) { const [px, py] = pt(e); aim.x = px / s; aim.y = py / s; } });
       k.on(window, 'pointerup', () => { if (!aim) return; const dx = aim.x0 - aim.x, dy = aim.y0 - aim.y, d = Math.hypot(dx, dy); aim = null; if (d < 3) return;
-        const p = Math.min(d, 40) / 40, sp = 25 + p * 150; ball.vx = dx / d * sp; ball.vy = dy / d * sp; lastPos = [ball.x, ball.y]; strokes++; beep(300 + p * 300, .05, 'triangle', .05); status(); });
+        const p = Math.min(d, 40) / 40, sp = 25 + p * 150; if (G) { lk.send({ sh: [dx / d * sp, dy / d * sp] }); beep(300 + p * 300, .05, 'triangle', .05); return; } shoot(dx / d * sp, dy / d * sp); });
+      function shoot(vx, vy) { const p = (Math.hypot(vx, vy) - 25) / 150; ball.vx = vx; ball.vy = vy; lastPos = [ball.x, ball.y]; strokes++; beep(300 + p * 300, .05, 'triangle', .05); status(); }
       const holeDone = () => { cards[pl][hole] = strokes; ball.in = false;
         if (pl + 1 < NP) { pl++; start(); return; } pl = 0;
         if (hole < 8) { hole++; start(); return; }
         over = true; const par = HOLES.reduce((a, h) => a + h.par, 0);
-        if (duo) { const a = tot(0), b = tot(1); k.end(a !== b ? true : null, a !== b ? `${u('winsP', { x: PN(a < b ? 1 : 2, ICO) })} (${a}–${b})` : u('draw')); }
+        if (duo) { const a = tot(0), b = tot(1); endMsg = a !== b ? `${u('winsP', { x: PN(a < b ? 1 : 2, ICO) })} (${a}–${b})` : u('draw'); if (lk) lk.send({ end: [a !== b, endMsg] }); k.end(a !== b ? true : null, endMsg); }
         else k.end(true, `${L('total')} ${tot(0)} · Par ${par}`, false, tot(0)); };
       const wallHit = ([rx, ry, rw, rh]) => { const cx = clamp(ball.x, rx, rx + rw), cy = clamp(ball.y, ry, ry + rh), dx = ball.x - cx, dy = ball.y - cy, d = Math.hypot(dx, dy); if (d >= BR || !d) return;
         const nx = dx / d, ny = dy / d; ball.x = cx + nx * BR; ball.y = cy + ny * BR; const dot = ball.vx * nx + ball.vy * ny; if (dot < 0) { ball.vx -= 1.8 * dot * nx; ball.vy -= 1.8 * dot * ny; beep(500, .02, 'square', .02); } };
       const step = dt => { const h = HOLES[hole];
-        if (ball.in) { sinking -= dt; if (sinking <= 0) { k.toast(L('inHole', { n: strokes })); holeDone(); } return; }
+        if (ball.in) { sinking -= dt; if (sinking <= 0) { toast(L('inHole', { n: strokes })); holeDone(); } return; }
         const sp = Math.hypot(ball.vx, ball.vy); if (!sp) return; const n = Math.max(1, Math.ceil(sp * dt / (BR * .5)));
         for (let i = 0; i < n; i++) { ball.x += ball.vx * dt / n; ball.y += ball.vy * dt / n;
           if (ball.x < BR) { ball.x = BR; ball.vx = Math.abs(ball.vx) * .8; } if (ball.x > 100 - BR) { ball.x = 100 - BR; ball.vx = -Math.abs(ball.vx) * .8; }
           if (ball.y < BR) { ball.y = BR; ball.vy = Math.abs(ball.vy) * .8; } if (ball.y > 140 - BR) { ball.y = 140 - BR; ball.vy = -Math.abs(ball.vy) * .8; }
           h.w.forEach(wallHit);
           if (Math.hypot(ball.x - h.c[0], ball.y - h.c[1]) < CR && Math.hypot(ball.vx, ball.vy) < 75) { ball.in = true; ball.x = h.c[0]; ball.y = h.c[1]; ball.vx = ball.vy = 0; sinking = .9; beep(880, .1, 'triangle', .05); k.later(() => beep(1320, .12, 'triangle', .05), 120); return; }
-          if ((h.water || []).some(r => inR(ball.x, ball.y, r))) { beep(200, .2, 'sine', .05); k.toast(L('water')); strokes++; ball.x = lastPos[0]; ball.y = lastPos[1]; ball.vx = ball.vy = 0; status(); return; } }
+          if ((h.water || []).some(r => inR(ball.x, ball.y, r))) { beep(200, .2, 'sine', .05); toast(L('water')); strokes++; ball.x = lastPos[0]; ball.y = lastPos[1]; ball.vx = ball.vy = 0; status(); return; } }
         const f = Math.pow((h.sand || []).some(r => inR(ball.x, ball.y, r)) ? .03 : .45, dt); ball.vx *= f; ball.vy *= f;
-        if (Math.hypot(ball.vx, ball.vy) < 2.5) { ball.vx = ball.vy = 0; if (strokes >= 10) { k.toast(L('maxStrokes')); holeDone(); } } };
+        if (Math.hypot(ball.vx, ball.vy) < 2.5) { ball.vx = ball.vy = 0; if (strokes >= 10) { toast(L('maxStrokes')); holeDone(); } } };
       const rect = (r, f) => { x.fillStyle = f; x.fillRect(r[0] * s, r[1] * s, r[2] * s, r[3] * s); };
       const draw = () => { const h = HOLES[hole]; x.fillStyle = '#3aa84a'; x.fillRect(0, 0, W, H); x.fillStyle = '#ffffff12'; for (let i = 0; i < 14; i += 2) x.fillRect(0, i * 10 * s, W, 10 * s);
         (h.sand || []).forEach(r => { rect(r, '#e8d49a'); x.fillStyle = '#c8b47a'; for (let i = 0; i < 30; i++) x.fillRect((r[0] + (i * 37 % r[2])) * s, (r[1] + (i * 53 % r[3])) * s, 2, 2); });
@@ -96,12 +99,18 @@
         if (aim) { const dx = aim.x0 - aim.x, dy = aim.y0 - aim.y, d = Math.hypot(dx, dy); if (d > 3) { const p = Math.min(d, 40) / 40, l = 8 + p * 40;
           x.strokeStyle = `hsl(${120 - p * 120},90%,60%)`; x.lineWidth = 3; x.setLineDash([5, 5]); x.beginPath(); x.moveTo(ball.x * s, ball.y * s); x.lineTo((ball.x + dx / d * l) * s, (ball.y + dy / d * l) * s); x.stroke(); x.setLineDash([]); } }
         if (!ball.in || sinking > .6) { x.fillStyle = '#0003'; x.beginPath(); x.arc(ball.x * s + 2, ball.y * s + 3, BR * s, 0, 7); x.fill(); ball3d(x, ball.x * s, ball.y * s, BR * s, duo && pl ? '#ff9a8a' : '#ffffff'); } };
-      loop(k, dt => { if (!over && !k.busy()) step(dt); draw(); });
+      const q = v => Math.round(v * 100) / 100;
+      lk = k.live({ hz: 12, snap: () => ({ h: hole, pl, st: strokes, c: cards, b: [q(ball.x), q(ball.y), q(ball.vx), q(ball.vy), ball.in ? 1 : 0], sk: sinking }),
+        load: v => { if (v.h !== hole) { hole = v.h; start(); } pl = v.pl; strokes = v.st; cards[0] = v.c[0]; cards[1] = v.c[1]; Object.assign(ball, { x: v.b[0], y: v.b[1], vx: v.b[2], vy: v.b[3], in: !!v.b[4] }); sinking = v.sk; status(); },
+        event: v => { if (v.sh) { if (!G && pl === 1 && still() && !over) shoot(v.sh[0], v.sh[1]); } else if (v.ts) k.toast(v.ts); else if (v.end && !over) { over = true; k.end(v.end[0] ? true : null, v.end[1]); } } });
+      // Invité : la balle avance entre deux images reçues, sans rebonds (l'hôte corrige aussitôt)
+      const gstep = dt => { if (ball.in) { sinking -= dt; return; } ball.x += ball.vx * dt; ball.y += ball.vy * dt; const f = Math.pow(.45, dt); ball.vx *= f; ball.vy *= f; };
+      loop(k, dt => { if (G) { if (!over) gstep(dt); } else if (!over && !k.busy()) step(dt); draw(); });
       start(); k.toast(L('pullBack'));
     } });
 
   // ================= Billard =================
-  add({ id: 'pool', c: ['#3ac87a', '#0e4a3a'], name: T('Billard', 'Pool', 'Bi-a'), best: 'low', duo: true,
+  add({ id: 'pool', c: ['#3ac87a', '#0e4a3a'], name: T('Billard', 'Pool', 'Bi-a'), best: 'low', duo: true, net: true,
     help: T('Pose le doigt sur la table, tire vers l’arrière puis lâche pour frapper la bille blanche : le trait montre où elle va et quelle bille elle touchera. Fais tomber les 10 billes de couleur dans les poches. Seul : en un minimum de coups. À deux : chaque bille rapporte un point et on rejoue tant qu’on en fait tomber ; si la blanche tombe, c’est au tour de l’autre.',
       'Put your finger on the table, pull back and let go to strike the white ball: the line shows where it goes and which ball it will hit. Pot all 10 coloured balls. Alone: in as few shots as possible. With two players: each ball is a point and you keep playing as long as you pot; if the white ball drops, it’s the other player’s turn.',
       'Đặt ngón tay lên bàn, kéo ngược lại rồi thả để đánh bi cái: đường kẻ cho thấy bi đi đâu và sẽ chạm bi nào. Đưa hết 10 bi màu xuống lỗ. Chơi một mình: càng ít cơ càng tốt. Chơi hai người: mỗi bi một điểm, vào bi thì được đánh tiếp; bi cái rơi xuống lỗ thì đến lượt người kia.'),
@@ -112,20 +121,22 @@
       const pockets = [[M, M], [W - M, M], [M - 3, H / 2], [W - M + 3, H / 2], [M, H - M], [W - M, H - M]];
       const cue = { x: W / 2, y: H * .76, vx: 0, vy: 0, n: 0, on: true }, balls = [];
       let num = 1; for (let row = 0; row < 4; row++) for (let i = 0; i <= row; i++) balls.push({ x: W / 2 + (i - row / 2) * r * 2.05, y: H * .32 - row * r * 1.8, vx: 0, vy: 0, n: num++, on: true });
-      let aim = null, rolling = false, potted = [], foul = false, shots = 0, pl = 0, over = false; const sc = [0, 0];
+      let aim = null, rolling = false, potted = [], foul = false, shots = 0, pl = 0, over = false, lk = null; const sc = [0, 0];
+      // En ligne : l'hôte fait rouler les billes ; l'invité (joueur 2) envoie ses coups et affiche l'état reçu
+      const net = k.net(), G = !!net && net.me === 2, toast = t => { k.toast(t); if (lk && lk.host) lk.send({ ts: t }); };
       const all = () => [cue, ...balls].filter(b => b.on);
       const status = () => { const left = balls.filter(b => b.on).length; k.stat(duo ? `${ICO[0]} <b>${sc[0]}</b> – <b>${sc[1]}</b> ${ICO[1]}${over ? '' : ' · ' + u('turnOf', { x: PN(pl + 1, ICO) })}` : `${L('shots')} <b>${shots}</b> · 🎱 ${left}`); };
       const pot = b => { b.on = false; b.vx = b.vy = 0; beep(220, .12, 'sine', .05); if (b === cue) foul = true; else potted.push(b.n); };
       const settle = () => { rolling = false;
-        if (foul) { k.toast(L('foul')); cue.on = true; cue.vx = cue.vy = 0; cue.x = W / 2; cue.y = H * .76; while (balls.some(b => b.on && Math.hypot(b.x - cue.x, b.y - cue.y) < 2.2 * r)) cue.y -= r; if (!duo) shots++; }
-        if (duo) { sc[pl] += potted.length; if (!potted.length || foul) pl = 1 - pl; else k.toast(L('again')); }
+        if (foul) { toast(L('foul')); cue.on = true; cue.vx = cue.vy = 0; cue.x = W / 2; cue.y = H * .76; while (balls.some(b => b.on && Math.hypot(b.x - cue.x, b.y - cue.y) < 2.2 * r)) cue.y -= r; if (!duo) shots++; }
+        if (duo) { sc[pl] += potted.length; if (!potted.length || foul) pl = 1 - pl; else toast(L('again')); }
         potted = []; foul = false; status();
-        if (!balls.some(b => b.on)) { over = true; if (duo) k.later(() => k.end(sc[0] !== sc[1] ? true : null, sc[0] !== sc[1] ? `${u('winsP', { x: PN(sc[0] > sc[1] ? 1 : 2, ICO) })} (${sc[0]}–${sc[1]})` : u('draw')), 500);
+        if (!balls.some(b => b.on)) { over = true; if (duo) { const em = sc[0] !== sc[1] ? `${u('winsP', { x: PN(sc[0] > sc[1] ? 1 : 2, ICO) })} (${sc[0]}–${sc[1]})` : u('draw'); if (lk) lk.send({ end: [sc[0] !== sc[1], em] }); k.later(() => k.end(sc[0] !== sc[1] ? true : null, em), 500); }
           else k.later(() => k.end(true, `${L('shots')} : ${shots}`, false, shots), 500); } };
-      k.on(cv, 'pointerdown', e => { if (over || rolling || k.busy()) return; e.preventDefault(); const [px, py] = pt(e); aim = { x0: px, y0: py, x: px, y: py }; });
+      k.on(cv, 'pointerdown', e => { if (over || rolling || k.busy() || (net && pl !== net.me - 1)) return; e.preventDefault(); const [px, py] = pt(e); aim = { x0: px, y0: py, x: px, y: py }; });
       k.on(window, 'pointermove', e => { if (aim) { const [px, py] = pt(e); aim.x = px; aim.y = py; } });
       k.on(window, 'pointerup', () => { if (!aim) return; const dx = aim.x0 - aim.x, dy = aim.y0 - aim.y, d = Math.hypot(dx, dy); aim = null; if (d < 8) return;
-        const p = Math.min(d, W * .45) / (W * .45), sp = H * (.3 + p * 2.6); cue.vx = dx / d * sp; cue.vy = dy / d * sp; rolling = true; if (!duo) shots++; beep(180 + p * 200, .05, 'triangle', .06); status(); });
+        const p = Math.min(d, W * .45) / (W * .45), sp = H * (.3 + p * 2.6); beep(180 + p * 200, .05, 'triangle', .06); if (G) { lk.send({ sh: [dx / d * sp / W, dy / d * sp / W] }); return; } cue.vx = dx / d * sp; cue.vy = dy / d * sp; rolling = true; if (!duo) shots++; status(); });
       const step = dt => { const bs = all(), maxv = Math.max(0, ...bs.map(b => Math.hypot(b.vx, b.vy))); if (!maxv) { if (rolling) settle(); return; }
         const n = Math.max(1, Math.ceil(maxv * dt / (r * .4)));
         for (let it = 0; it < n; it++) { const h = dt / n;
@@ -151,7 +162,13 @@
           x.strokeStyle = '#d8b070'; x.lineWidth = r * .55; x.lineCap = 'round'; const back = r * 1.4 + p * r * 5; x.beginPath(); x.moveTo(cue.x - ux * back, cue.y - uy * back); x.lineTo(cue.x - ux * (back + W * .45), cue.y - uy * (back + W * .45)); x.stroke(); x.lineCap = 'butt'; } }
         all().forEach(b => { x.fillStyle = '#0003'; x.beginPath(); x.arc(b.x + 2, b.y + 3, r, 0, 7); x.fill(); ball3d(x, b.x, b.y, r, b.n ? COLS[b.n - 1] : '#fffaf0');
           if (b.n) { x.fillStyle = '#fff'; x.beginPath(); x.arc(b.x, b.y, r * .48, 0, 7); x.fill(); x.fillStyle = '#222'; x.font = `700 ${Math.round(r * .75)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(b.n, b.x, b.y + 1); } }); };
-      loop(k, dt => { if (!over && !k.busy()) step(dt); draw(); });
+      const q = v => Math.round(v * 1e4) / 1e4, bl = [cue, ...balls];
+      lk = k.live({ hz: 12, snap: () => ({ b: bl.map(b => [q(b.x / W), q(b.y / W), q(b.vx / W), q(b.vy / W), b.on ? 1 : 0]), ro: rolling ? 1 : 0, pl, sc }),
+        load: v => { v.b.forEach((z, i) => Object.assign(bl[i], { x: z[0] * W, y: z[1] * W, vx: z[2] * W, vy: z[3] * W, on: !!z[4] })); rolling = !!v.ro; pl = v.pl; sc[0] = v.sc[0]; sc[1] = v.sc[1]; status(); },
+        event: v => { if (v.sh) { if (!G && pl === 1 && !rolling && !over) { cue.vx = v.sh[0] * W; cue.vy = v.sh[1] * W; rolling = true; status(); } } else if (v.ts) k.toast(v.ts); else if (v.end && !over) { over = true; k.later(() => k.end(v.end[0] ? true : null, v.end[1]), 500); } } });
+      // Invité : les billes avancent entre deux images reçues, sans chocs (l'hôte corrige aussitôt)
+      const gstep = dt => { const f = Math.pow(.5, dt); bl.forEach(b => { if (!b.on) return; b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= f; b.vy *= f; }); };
+      loop(k, dt => { if (G) { if (!over) gstep(dt); } else if (!over && !k.busy()) step(dt); draw(); });
       status(); k.toast(L('pullBack'));
     } });
 

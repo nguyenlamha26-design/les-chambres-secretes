@@ -715,6 +715,12 @@
       // Relais en ligne pour les jeux au tour par tour : pendant mon tour, chaque clic sur un élément marqué data-* (ou sur le canevas)
       // est envoyé à l'autre appareil qui le rejoue tel quel ; hors de mon tour, les clics sont ignorés.
       // who() = numéro du joueur dont c'est le tour (1 = hôte, 2 = invité) ; ready() facultatif : le jeu peut-il recevoir un clic maintenant ?
+      // Jeux d'action en ligne : l'hôte fait tourner la partie et envoie l'état (snap) plusieurs fois par seconde ;
+      // l'invité envoie ses commandes (input) et affiche l'état reçu (load). send(ev) transmet un événement ponctuel, reçu par event(ev).
+      live(o) { const n = this.net(); if (!n) return null; const host = n.me === 1; let lastIn = '', cnt = 0;
+        this.every(() => { if (this.busy()) return; if (host) { if (o.snap) n.send({ sy: o.snap() }); } else if (o.input) { const i = o.input(), js = JSON.stringify(i); if (i != null && (js !== lastIn || ++cnt % 8 === 0)) { lastIn = js; n.send({ in: i }); } } }, 1000 / (o.hz || 12));
+        n.on(m => { if (!m) return; if (m.sy) { if (!host && o.load) o.load(m.sy); } else if (m.in) { if (host && o.apply) o.apply(m.in); } else if (m.ev && o.event) o.event(m.ev); });
+        return { host, guest: !host, send: ev => n.send({ ev }) }; },
       relay(who, ready) { const n = this.net(); if (!n) return; let replay = false; const root = body;
         const tagged = t => { for (let e = t; e && e !== root; e = e.parentElement) if (e.dataset && Object.keys(e.dataset).length) return e; return null; };
         const same = (a, b) => { const ka = Object.keys(a), kb = Object.keys(b); return ka.length === kb.length && ka.every(x => a[x] === b[x]); };

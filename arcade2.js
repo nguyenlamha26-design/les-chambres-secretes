@@ -601,7 +601,7 @@
     } });
 
   // ================= Tennis de table =================
-  add({ id: 'paddle', c: ['#5ad0a0', '#1a5a8a'], name: T('Tennis de table', 'Table Tennis', 'Bóng bàn'), levels: true, duo: true,
+  add({ id: 'paddle', c: ['#5ad0a0', '#1a5a8a'], name: T('Tennis de table', 'Table Tennis', 'Bóng bàn'), levels: true, duo: true, net: true, nets: ['🟡', '🟠'],
     help: T('Ta raquette est en bas : déplace-la avec le doigt, la souris ou les flèches. Renvoie la balle ; frappée avec le bord de la raquette, elle part en biais. Chaque échange accélère la balle. Le premier à 7 points gagne.',
       'Your paddle is at the bottom: move it with your finger, the mouse or the arrow keys. Return the ball; hit with the edge of the paddle, it flies off at an angle. Each rally speeds the ball up. First to 7 points wins.',
       'Vợt của bạn ở phía dưới: di chuyển bằng ngón tay, chuột hoặc phím mũi tên. Đỡ bóng về; đánh bằng mép vợt bóng sẽ bay xiên. Mỗi pha đỡ bóng lại nhanh hơn. Ai được 7 điểm trước sẽ thắng.'),
@@ -614,15 +614,19 @@
       const setMe = e => { me = clamp(pt(e)[0], pw / 2, W - pw / 2); };
       // À deux : chaque doigt pilote la raquette de la moitié de table où il s'est posé.
       const duo = k.duo(), ptrs = new Map(), setP = (e, top) => { const v = clamp(pt(e)[0], pw / 2, W - pw / 2); if (top) ai = v; else me = v; };
-      k.on(cv, 'pointerdown', e => { e.preventDefault(); if (duo) { const top = pt(e)[1] < H / 2; ptrs.set(e.pointerId, top); setP(e, top); return; } drag = true; setMe(e); });
-      k.on(window, 'pointermove', e => { if (duo) { if (ptrs.has(e.pointerId)) setP(e, ptrs.get(e.pointerId)); return; } if (drag || e.pointerType === 'mouse') setMe(e); });
+      // En ligne : l'hôte a la raquette du bas, l'invité celle du haut, et l'invité voit la table retournée (sa raquette en bas)
+      const net = k.net(), G = !!net && net.me === 2, setN = e => { const px = pt(e)[0], v = clamp(G ? W - px : px, pw / 2, W - pw / 2); if (G) ai = v; else me = v; };
+      let endMsg = '';
+      k.on(cv, 'pointerdown', e => { e.preventDefault(); if (net) { drag = true; setN(e); return; } if (duo) { const top = pt(e)[1] < H / 2; ptrs.set(e.pointerId, top); setP(e, top); return; } drag = true; setMe(e); });
+      k.on(window, 'pointermove', e => { if (net) { if (drag || e.pointerType === 'mouse') setN(e); return; } if (duo) { if (ptrs.has(e.pointerId)) setP(e, ptrs.get(e.pointerId)); return; } if (drag || e.pointerType === 'mouse') setMe(e); });
       k.on(window, 'pointerup', e => { drag = false; ptrs.delete(e.pointerId); }); k.on(window, 'pointercancel', e => { ptrs.delete(e.pointerId); });
       k.key(e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || (duo && (e.key === 'a' || e.key === 'd'))) { keys[e.key] = 1; e.preventDefault(); } }); k.keyup(e => { keys[e.key] = 0; });
       const point = who => { sc[who]++; beep(who ? 180 : 760, .2, who ? 'sawtooth' : 'triangle', .05); serveTo = who ? 1 : 0;
-        if (sc[who] >= 7 && duo) { over = true; k.later(() => k.end(true, `${u('winsP', { x: who ? '🟠 ' + u('p2') : '🟡 ' + u('p1') })} (${sc[0]}–${sc[1]})`), 500); } else if (sc[who] >= 7) { over = true; const res = who === 0; record('paddle', rec, res); k.later(() => k.end(res, `🙂 ${sc[0]} – ${sc[1]} 🤖`), 500); } else serve(); };
+        if (sc[who] >= 7 && duo) { over = true; endMsg = `${u('winsP', { x: who ? '🟠 ' + u('p2') : '🟡 ' + u('p1') })} (${sc[0]}–${sc[1]})`; k.later(() => k.end(true, endMsg), 500); } else if (sc[who] >= 7) { over = true; const res = who === 0; record('paddle', rec, res); k.later(() => k.end(res, `🙂 ${sc[0]} – ${sc[1]} 🤖`), 500); } else serve(); };
       const step = dt => {
         me = clamp(me + ((keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0)) * W * 1.4 * dt, pw / 2, W - pw / 2);
-        if (duo) ai = clamp(ai + ((keys.d ? 1 : 0) - (keys.a ? 1 : 0)) * W * 1.4 * dt, pw / 2, W - pw / 2);
+        if (duo && !net) ai = clamp(ai + ((keys.d ? 1 : 0) - (keys.a ? 1 : 0)) * W * 1.4 * dt, pw / 2, W - pw / 2);
+        else if (net) { /* raquette du haut : commandée par l'invité */ }
         else { const target = ball && ball.vy < 0 ? ball.x + err : W / 2; ai += clamp(target - ai, -AIS * dt, AIS * dt); ai = clamp(ai, pw / 2, W - pw / 2); }
         if (pause > 0) { pause -= dt; return; }
         const n = Math.ceil(ball.s * dt / (br * .7));
@@ -636,11 +640,18 @@
       const draw = () => {
         x.fillStyle = '#1a6a8a'; x.fillRect(0, 0, W, H); x.strokeStyle = '#ffffffcc'; x.lineWidth = 3; x.strokeRect(6, 6, W - 12, H - 12);
         x.lineWidth = 1.5; x.beginPath(); x.moveTo(W / 2, 6); x.lineTo(W / 2, H - 6); x.stroke(); x.fillStyle = '#ffffffaa'; x.fillRect(0, H / 2 - 2, W, 4);
-        x.font = `800 ${Math.round(H * .09)}px sans-serif`; x.textAlign = 'right'; x.textBaseline = 'middle'; x.fillStyle = '#ffffff40'; x.fillText(sc[1], W - 18, H * .32); x.fillText(sc[0], W - 18, H * .68);
+        x.font = `800 ${Math.round(H * .09)}px sans-serif`; x.textAlign = 'right'; x.textBaseline = 'middle'; x.fillStyle = '#ffffff40'; x.fillText(G ? sc[0] : sc[1], W - 18, H * .32); x.fillText(G ? sc[1] : sc[0], W - 18, H * .68);
+        x.save(); if (G) { x.translate(W, H); x.rotate(Math.PI); }
         x.fillStyle = '#ff8a6a'; rrect(x, ai - pw / 2, yAi, pw, ph, 5); x.fill(); x.fillStyle = '#ffe46a'; rrect(x, me - pw / 2, yMe, pw, ph, 5); x.fill();
-        if (ball) { x.fillStyle = '#0003'; x.beginPath(); x.ellipse(ball.x + 4, ball.y + 5, br, br * .7, 0, 0, 7); x.fill(); ball3d(x, ball.x, ball.y, br, '#fffaf0'); } };
-      k.frame(t => { const dt = Math.min(.033, last ? (t - last) / 1000 : 0); last = t; if (!over && !k.busy()) step(dt); draw(); k.stat(duo ? `🟡 <b>${sc[0]}</b> – <b>${sc[1]}</b> 🟠` : `🙂 <b>${sc[0]}</b> – <b>${sc[1]}</b> 🤖`); });
-      if (!duo) showTally(k, rec); k.toast(L(duo ? 'duoPaddle' : 'first7')); serve(); draw();
+        if (ball) { x.fillStyle = '#0003'; x.beginPath(); x.ellipse(ball.x + 4, ball.y + 5, br, br * .7, 0, 0, 7); x.fill(); ball3d(x, ball.x, ball.y, br, '#fffaf0'); } x.restore(); };
+      const q = v => Math.round(v * 1e4) / 1e4;
+      k.live({ hz: 15, snap: () => ({ m: q(me / W), b: ball && [q(ball.x / W), q(ball.y / H), q(ball.vx / W), q(ball.vy / H)], sc, p: pause, o: over ? endMsg : '' }),
+        input: () => ({ a: q(ai / W) }), apply: i => { ai = clamp(i.a * W, pw / 2, W - pw / 2); },
+        load: v => { me = v.m * W; ball = v.b ? { x: v.b[0] * W, y: v.b[1] * H, vx: v.b[2] * W, vy: v.b[3] * H, s: 0 } : null; sc = v.sc; pause = v.p; if (v.o && !over) { over = true; k.end(true, v.o); } } });
+      // Invité : raquette au clavier (sens inversé, la table est retournée) et balle prolongée entre deux images reçues
+      const gstep = dt => { ai = clamp(ai + ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)) * W * 1.4 * dt, pw / 2, W - pw / 2); if (ball && pause <= 0) { ball.x = clamp(ball.x + ball.vx * dt, br, W - br); ball.y += ball.vy * dt; } };
+      k.frame(t => { const dt = Math.min(.033, last ? (t - last) / 1000 : 0); last = t; if (G) { if (!over) gstep(dt); } else if (!over && !k.busy()) step(dt); draw(); k.stat(duo ? `🟡 <b>${sc[0]}</b> – <b>${sc[1]}</b> 🟠` : `🙂 <b>${sc[0]}</b> – <b>${sc[1]}</b> 🤖`); });
+      if (!duo) showTally(k, rec); k.toast(L(duo && !net ? 'duoPaddle' : 'first7')); serve(); draw();
     } });
 
   // ================= Tape-taupe =================
