@@ -699,6 +699,66 @@
   window.addEventListener('hashchange', hashJoin); setTimeout(hashJoin, 300);
   window.addEventListener('pagehide', () => { if (NET.peer) netSend('bye'); });
 
+  // ================= Thi đấu : tous les jeux à un joueur deviennent un défi à plusieurs =================
+  // Même appareil : 2 à 4 joueurs jouent tour à tour exactement la même partie (même tirage), puis classement.
+  // En ligne : les deux appareils jouent la même partie en même temps, puis comparent leurs résultats.
+  const VT = {
+    name: T('Défi', 'Challenge', 'Thi đấu'),
+    intro: T('Chacun joue à son tour exactement la même partie. Le meilleur résultat gagne.', 'Each player in turn plays exactly the same game. The best result wins.', 'Mỗi người lần lượt chơi cùng một ván giống hệt nhau. Ai có kết quả tốt nhất sẽ thắng.'),
+    players: T('Joueurs', 'Players', 'Số người'), pn: T('Joueur {n}', 'Player {n}', 'Người {n}'),
+    go: T('▶ {x} commence', '▶ {x} starts', '▶ {x} bắt đầu'), pass: T('Passe l’appareil à {x}', 'Hand the device to {x}', 'Đưa máy cho {x}'),
+    got: T('{x} : {r}', '{x}: {r}', '{x}: {r}'), rank: T('Classement', 'Ranking', 'Bảng xếp hạng'), wins: T('{x} gagne !', '{x} wins!', '{x} thắng!'), tie: T('Égalité !', 'It’s a tie!', 'Hòa!'),
+    again: T('↺ Nouveau défi', '↺ New challenge', '↺ Ván thi đấu mới'), turn: T('Au tour de {x}', '{x}’s turn', 'Lượt của {x}'),
+    wait: T('Bravo ! On attend le résultat de ton ami…', 'Well done! Waiting for your friend’s result…', 'Xong rồi! Đang chờ kết quả của bạn kia…'),
+    friendDone: T('Ton ami a fini : {r}', 'Your friend finished: {r}', 'Bạn kia đã xong: {r}'), friend: T('Ton ami', 'Your friend', 'Bạn kia'),
+    done: T('réussi', 'done', 'xong'), fail: T('raté', 'failed', 'chưa xong')
+  };
+  const vt = (key, p) => { let t = X(VT[key]); if (p) for (const n in p) t = t.split('{' + n + '}').join(p[n]); return t; };
+  // Jeux exclus : créations libres sans gagnant, et jeux qui ont déjà leurs propres places de joueurs
+  const NOVS = new Set(['brick', 'totuong', 'tranhcat', 'sohoa', 'gom', 'baucua', 'loto', 'cangua', 'ranthang']);
+  const vsOK = g => !g.duo && !g.net && !NOVS.has(g.id) || g.vs;
+  const VS = { gid: '', n: 2, i: 0, res: [], seed: 1, t0: 0, hi: 0, mine: null, peer: null };
+  const RND = Math.random; let seeded = false;
+  const seedOn = sd => { Math.random = mulberry(sd); seeded = true; };
+  const seedOff = () => { if (seeded) { Math.random = RND; seeded = false; } };
+  const vsMode = g => g && g.vs && modeOf(g) === 3;
+  const vsOnline = g => g && g.vs && modeOf(g) === 2;
+  // Résultat d'un joueur : score (jeux à record), sinon réussite puis temps
+  const vsRes = (g, win, val) => { const t = Math.round((Date.now() - VS.t0) / 1000);
+    const v = g.best === 'high' ? Math.max(VS.hi || 0, val || 0) : g.best === 'low' ? (win && val != null ? val : null) : null; return { w: win === true ? 1 : win === null ? .5 : 0, v, t }; };
+  const vsCmp = g => (a, b) => { if (g.best === 'high') return (b.v - a.v) || (b.w - a.w) || (a.t - b.t);
+    if (g.best === 'low') { if (a.v == null || b.v == null) return (a.v == null) - (b.v == null) || (b.w - a.w) || (a.t - b.t); return (a.v - b.v) || (a.t - b.t); }
+    return (b.w - a.w) || (a.t - b.t); };
+  const vsTxt = (g, r) => { const tm = Math.floor(r.t / 60) + ':' + String(r.t % 60).padStart(2, '0');
+    if (g.best === 'high') return '⭐ ' + (g.fmt ? g.fmt(r.v) : r.v) + ' · ⏱ ' + tm;
+    if (g.best === 'low') return r.v == null ? '❌ ' + vt('fail') + ' · ⏱ ' + tm : '✅ ' + (g.fmt ? g.fmt(r.v) : r.v);
+    return (r.w === 1 ? '✅ ' + vt('done') : r.w ? '🤝' : '❌ ' + vt('fail')) + ' · ⏱ ' + tm; };
+  const vsName = i => vt('pn', { n: i + 1 });
+  // Panneau affiché à la place du jeu : départ, passage de l'appareil, classement
+  const vsPanel = (body, kind) => { const g = cur; let h = '<div class="netlobby vsbox"><p><b>⚔️ ' + esc(vt('name')) + '</b></p>';
+    if (VS.res.length) h += '<ol class="vsres">' + VS.res.map((r, i) => '<li><b>' + esc(vsName(i)) + '</b> ' + esc(vsTxt(g, r)) + '</li>').join('') + '</ol>';
+    if (kind === 'start') h += '<p class="dsubt">' + esc(vt('intro')) + '</p><div class="arcrow vsn"><span>' + esc(vt('players')) + '</span>' + [2, 3, 4].map(n => '<button class="abtn' + (n === VS.n ? ' gold' : '') + '" data-vn="' + n + '">' + n + '</button>').join('') + '</div><button class="abtn gold big" data-vgo>' + esc(vt('go', { x: vsName(0) })) + '</button>';
+    else if (kind === 'next') h += '<p>📱 ' + esc(vt('pass', { x: vsName(VS.i) })) + '</p><button class="abtn gold big" data-vgo>' + esc(vt('go', { x: vsName(VS.i) })) + '</button>';
+    else { const order = VS.res.map((r, i) => ({ r, i })).sort((a, b) => vsCmp(g)(a.r, b.r)), tie = order.length > 1 && !vsCmp(g)(order[0].r, order[1].r);
+      h = '<div class="netlobby vsbox"><h3>' + (tie ? '🤝 ' + esc(vt('tie')) : '🏆 ' + esc(vt('wins', { x: vsName(order[0].i) }))) + '</h3><p class="dsubt">' + esc(vt('rank')) + '</p><ol class="vsres">' + order.map(o => '<li><b>' + esc(vsName(o.i)) + '</b> ' + esc(vsTxt(g, o.r)) + '</li>').join('') + '</ol><button class="abtn gold big" data-vnew>' + esc(vt('again')) + '</button>';
+      beep(660, .2, 'triangle', .05); }
+    body.innerHTML = h + '</div>';
+    body.querySelectorAll('[data-vn]').forEach(b => { b.onclick = () => { click(); VS.n = +b.dataset.vn; store.set('mt-vs-n', VS.n); vsPanel(body, 'start'); }; });
+    const go = body.querySelector('[data-vgo]'); if (go) go.onclick = () => { click(); restart({ vsGo: true }); };
+    const nw = body.querySelector('[data-vnew]'); if (nw) nw.onclick = () => { click(); restart(); }; };
+  // Fin de partie d'un joueur en mode défi (appelée à la place de l'écran de fin habituel)
+  const vsEnd = (g, body, win, val) => { const r = vsRes(g, win, val); overlayOn = true; seedOff();
+    if (vsOnline(g)) { VS.mine = r; netSend('mv', { d: { vsr: r } }); vsOnlineShow(g, body); return; }
+    VS.res.push(r); VS.i++; const o = document.createElement('div'); o.className = 'arcover';
+    o.innerHTML = '<div><h3>' + esc(vt('got', { x: vsName(VS.i - 1), r: vsTxt(g, r) })) + '</h3><div class="arcrow"><button class="abtn gold" data-x="vs">▶</button></div></div>';
+    o.onclick = e => { if (!e.target.closest('[data-x]')) return; click(); o.remove(); overlayOn = false; if (kit) kit.dispose(); vsPanel(body, VS.i < VS.n ? 'next' : 'rank'); };
+    body.appendChild(o); };
+  const vsOnlineShow = (g, body) => { if (!VS.mine) return; let o = body.querySelector('.arcover.vsw'); if (!o) { o = document.createElement('div'); o.className = 'arcover vsw'; body.appendChild(o); }
+    if (!VS.peer) { o.innerHTML = '<div><h3>' + esc(vsTxt(g, VS.mine)) + '</h3><p>⏳ ' + esc(vt('wait')) + '</p></div>'; return; }
+    const c = vsCmp(g)(VS.mine, VS.peer), title = c < 0 ? '🎉 ' + u('win') : c > 0 ? '😵 ' + u('lose') : '🤝 ' + u('draw');
+    o.innerHTML = '<div><h3>' + title + '</h3><ol class="vsres"><li><b>' + esc(u('you')) + '</b> ' + esc(vsTxt(g, VS.mine)) + '</li><li><b>' + esc(vt('friend')) + '</b> ' + esc(vsTxt(g, VS.peer)) + '</li></ol><div class="arcrow"><button class="abtn gold" data-x="again">' + u('again') + '</button></div></div>';
+    o.querySelector('[data-x]').onclick = () => { click(); o.remove(); overlayOn = false; restart(); }; beep(c < 0 ? 880 : 200, .25, 'triangle', .05); };
+
   function makeKit(g, body) {
     const L = { keys: [], ups: [], timers: [], raf: 0, res: null, offs: [] };
     const sub = () => g.levels ? '-' + k.level() : '';
@@ -747,8 +807,9 @@
       frame(fn) { const loop = t => { fn(t); L.raf = requestAnimationFrame(loop); }; L.raf = requestAnimationFrame(loop); },
       onResize(fn) { L.res = fn; },
       toast(msg) { const t = $('#arcToast'); if (!t) return; t.textContent = msg; t.hidden = false; k.later(() => { t.hidden = true; }, 1800); },
-      high(v) { if (g.best !== 'high' || !v) return; const r = recs(), key = g.id + sub(); if (v > (r[key] || 0)) { r[key] = v; store.set('mt-arc', r); } showBest(); },
+      high(v) { if (v > (VS.hi || 0)) VS.hi = v; if (g.best !== 'high' || !v) return; const r = recs(), key = g.id + sub(); if (v > (r[key] || 0)) { r[key] = v; store.set('mt-arc', r); } showBest(); },
       end(win, msg, soft, val, nextLabel) {
+        if (vsMode(g) || (vsOnline(g) && NET.live)) { if (overlayOn) return; return vsEnd(g, body, win, val); }
         let rec = false;
         if (win && g.best === 'low' && val != null) { const r = recs(), key = g.id + sub(); if (r[key] == null || val < r[key]) { r[key] = val; store.set('mt-arc', r); rec = true; } showBest(); }
         if (win === true && !g.best && !k.duo()) { const w = store.get('mt-arc-win', {}), key = g.id + sub(); w[key] = (w[key] || 0) + 1; store.set('mt-arc-win', w); }
@@ -770,7 +831,7 @@
   }
 
   function header() {
-    const g = cur, lv = store.get('mt-arc-lv', {})[g.id] ?? 1, md = g.net || g.duo ? modeOf(g) : 0, duo = !!g.duo && md >= 1, modes = [...(g.duo ? [['0', '🤖 ' + u('solo')], ['1', '👥 ' + u('duo')]] : g.net ? [['0', nt('local')]] : []), ...(g.net ? [['2', nt('online')]] : [])];
+    const g = cur, lv = store.get('mt-arc-lv', {})[g.id] ?? 1, md = g.net || g.duo ? modeOf(g) : 0, duo = !!g.duo && md >= 1, modes = g.vs ? [['0', '🙂 ' + u('solo')], ['3', '⚔️ ' + vt('name')], ['2', nt('online')]] : [...(g.duo ? [['0', '🤖 ' + u('solo')], ['1', '👥 ' + u('duo')]] : g.net ? [['0', nt('local')]] : []), ...(g.net ? [['2', nt('online')]] : [])];
     return `<header class="arctop"><button class="abtn" id="arcBack">← ${u('back')}</button><b class="arcname"><span class="ai sm" style="--a:${g.c[0]};--b:${g.c[1]}">${icon(g)}</span>${esc(X(g.name))}</b>
       <span class="arcstat" id="arcStat"></span><span class="arcstat dim" id="arcSide"></span><span class="arcstat gold" id="arcBest"></span>
       <span class="arcsp"></span>${modes.length ? `<span class="arclv arcduo">${modes.map(([v, n]) => `<button class="${+v === md || (!g.net && +v === +duo) ? 'on' : ''}" data-duo="${v}">${esc(n)}</button>`).join('')}</span>` : ''}<span class="arcstat netchip" id="arcNet"></span>${g.levels && !duo ? `<span class="arclv">${u('lv').map((n, i) => `<button class="${i === lv ? 'on' : ''}" data-lv="${i}">${n}</button>`).join('')}</span>` : ''}
@@ -779,7 +840,7 @@
 
   function restart(opt) {
     if (cur && cur.net && modeOf(cur) === 2 && NET.live && !(opt && opt.net)) { if (NET.role === 2) { netSend('again'); if (kit) kit.toast(nt('waitHost')); return; } }
-    if (kit) kit.dispose(); NET.fn = null;
+    if (kit) kit.dispose(); NET.fn = null; seedOff();
     const onl = cur && cur.net && modeOf(cur) === 2, live = onl && NET.live && NET.gid === cur.id;
     if (onl && NET.live && NET.gid !== cur.id && NET.role === 1) NET.gid = cur.id;
     if (live || (onl && NET.live)) { if (NET.role === 1) { NET.seed = 1 + rnd(2e9); NET.q = []; netSend('go', { g: cur.id, seed: NET.seed, lv: store.get('mt-arc-lv', {})[cur.id] ?? 1 }); } else NET.q = []; NET.rng = mulberry(NET.seed); }
@@ -791,15 +852,20 @@
     if ($('#arcRank')) $('#arcRank').onclick = () => { click(); window.Ranks.open(window.Ranks.keyOf(g, g.levels ? '-' + (store.get('mt-arc-lv', {})[g.id] ?? 1) : '')); };
     el.querySelectorAll('[data-lv]').forEach(b => { b.onclick = () => { click(); const m = store.get('mt-arc-lv', {}); m[g.id] = +b.dataset.lv; store.set('mt-arc-lv', m); restart(); }; });
     el.querySelectorAll('[data-duo]').forEach(b => { b.onclick = () => { click(); const m = store.get('mt-arc-duo', {}); m[g.id] = +b.dataset.duo; store.set('mt-arc-duo', m); if (+b.dataset.duo !== 2 && NET.code) netClose(true); restart({ net: true }); }; });
+    const vsl = vsMode(g), vso = g.vs && onl && NET.live;
+    if (vsl && !(opt && opt.vsGo)) { Object.assign(VS, { gid: g.id, n: store.get('mt-vs-n', 2), i: 0, res: [], seed: 1 + rnd(2e9) }); vsPanel(body, 'start'); kit.showBest(); netChip(); return; }
+    if (vsl || vso) { VS.t0 = Date.now(); VS.hi = 0; if (vso) { VS.mine = null; VS.peer = null; } seedOn(vso ? NET.seed : VS.seed); if (vsl) kit.stat(esc(vt('turn', { x: vsName(VS.i) }))); }
     if (onl && !NET.live) lobby(body); else { try { g.init(kit); } catch (e) { body.innerHTML = `<p class="dwarn">${esc(e.message)}</p>`; } }
+    if (vsl) { const sb = document.createElement('div'); sb.className = 'vsturn'; sb.textContent = '⚔️ ' + vt('turn', { x: vsName(VS.i) }); body.prepend(sb); }
+    if (vso) { if (!NET.fn) NET.fn = m => { if (m && m.vsr) { VS.peer = m.vsr; if (VS.mine) vsOnlineShow(g, body); else kit.toast(vt('friendDone', { r: vsTxt(g, m.vsr) })); } }; setTimeout(netPump, 0); }
     kit.showBest(); netChip();
   }
   function open(id, opt) {
-    const g0 = GAMES.find(g => g.id === id); if (!g0) return; if (NET.code && !(opt && opt.net) && (!NET.live || NET.gid !== id)) { if (NET.live || NET.role === 1) netClose(true); } cur = g0;
+    const g0 = GAMES.find(g => g.id === id); if (!g0) return; if (vsOK(g0)) { g0.vs = true; g0.net = true; } if (NET.code && !(opt && opt.net) && (!NET.live || NET.gid !== id)) { if (NET.live || NET.role === 1) netClose(true); } cur = g0;
     $('#menu').hidden = true; ensureEl().hidden = false; document.body.classList.add('arcmode'); window.scrollTo(0, 0); restart(opt);
   }
   function close() {
-    if (NET.code) netClose(true);
+    seedOff(); if (NET.code) netClose(true);
     if (window.Ranks) window.Ranks.sync();
     if (kit) kit.dispose(); kit = null; cur = null; const el = ensureEl(); el.hidden = true; el.innerHTML = ''; document.body.classList.remove('arcmode');
     $('#menu').hidden = false; if (window.GameKit) window.GameKit.menu();
