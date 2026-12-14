@@ -197,125 +197,210 @@
       });
     } });
 
-  // ================= Patinage artistique (sauts) =================
-  // Programme libre de 7 sauts. Pour chaque saut : choix du type (T, S, Lo, F, Lz, A) et du nombre de tours.
-  // Un seul bouton : maintenu = élan (la jauge de force monte puis redescend), relâché = appel ;
-  // en l'air, maintenu = bras serrés (la rotation accélère), relâché = bras ouverts (la rotation freine).
-  // Les tours effectués doivent correspondre au saut annoncé ; la carre au moment de l'appel compte aussi.
-  const JUMPS = [
-    { c: 'T', n: T('Boucle piquée', 'Toe loop', 'Toe loop'), v: [.4, 1.3, 4.2, 9.5], edge: 0, w: 1 },
-    { c: 'S', n: T('Salchow', 'Salchow', 'Salchow'), v: [.4, 1.3, 4.3, 9.7], edge: -1, w: .1 },
-    { c: 'Lo', n: T('Boucle', 'Loop', 'Loop'), v: [.5, 1.7, 4.9, 10.5], edge: 1, w: .1 },
-    { c: 'F', n: T('Flip', 'Flip', 'Flip'), v: [.5, 1.8, 5.3, 11], edge: -1, w: .45 },
-    { c: 'Lz', n: T('Lutz', 'Lutz', 'Lutz'), v: [.6, 2.1, 5.9, 11.5], edge: 1, w: .55 },
-    { c: 'A', n: T('Axel', 'Axel', 'Axel'), v: [1.1, 3.3, 8, 12.5], edge: 1, w: .1, half: 1 }
-  ];
+  // ================= Patinage artistique =================
+  // Programme de 6 figures au choix : saut (1 à 4 tours) ou pirouette.
+  // Saut : ① appuyer quand le curseur passe dans la zone verte (appel), ② la patineuse tourne seule en l'air,
+  // appuyer quand le cercle se referme sur ses patins (réception). Pirouette : taper vite pour tourner vite.
+  // La patineuse est un petit modèle 3D (articulations en x, y, z) qui pivote réellement autour de son axe.
   const SK = {
-    skHelp: T('Choisis le saut et le nombre de tours, puis garde le bouton appuyé pour l’élan', 'Pick the jump and the number of turns, then hold the button to build up speed', 'Chọn kiểu nhảy và số vòng, rồi giữ nút để lấy đà'),
-    skAir: T('Garde appuyé pour tourner, lâche pour ouvrir les bras avant de retomber', 'Hold to spin, let go to open your arms before landing', 'Giữ để xoay, thả ra để mở tay trước khi tiếp băng'),
-    skBtn: T('Élan · Saut', 'Glide · Jump', 'Lấy đà · Nhảy'), skBtnAir: T('Tourner', 'Spin', 'Xoay'),
-    force: T('Force', 'Force', 'Lực bật'), edgeOut: T('carre extérieure', 'outside edge', 'cạnh ngoài'), edgeIn: T('carre intérieure', 'inside edge', 'cạnh trong'), edgeAny: T('toutes carres', 'any edge', 'cạnh nào cũng được'),
-    clean: T('Propre !', 'Clean!', 'Đẹp!'), under: T('Sous-rotation', 'Under-rotated', 'Thiếu vòng'), down: T('Saut déclassé', 'Downgraded', 'Bị hạ bậc'), fall: T('Chute', 'Fall', 'Ngã'), wrongEdge: T('Mauvaise carre', 'Wrong edge', 'Sai cạnh'),
-    still: T('Bras encore serrés : chute', 'Arms still in: fall', 'Chưa mở tay: ngã'), repeat: T('Répétition : saut non compté', 'Repeated jump: not counted', 'Lặp lại: không tính điểm'),
-    jumpN: T('Saut {n}/7', 'Jump {n}/7', 'Bước nhảy {n}/7'), tes: T('Note technique', 'Technical score', 'Điểm kỹ thuật'), turns: T('tours', 'turns', 'vòng')
+    skPick: T('Choisis ta figure n° {n} sur 6', 'Choose element {n} of 6', 'Chọn động tác thứ {n}/6'),
+    skJ1: T('Saut simple', 'Single jump', 'Nhảy 1 vòng'), skJ2: T('Saut double', 'Double jump', 'Nhảy 2 vòng'), skJ3: T('Saut triple', 'Triple jump', 'Nhảy 3 vòng'), skJ4: T('Saut quadruple', 'Quad jump', 'Nhảy 4 vòng'), skSp: T('Pirouette', 'Spin', 'Xoay tại chỗ'),
+    skTurn: T('{n} tour', '{n} turn', '{n} vòng'), skTurns: T('{n} tours', '{n} turns', '{n} vòng'), skPts: T('{n} pts', '{n} pts', '{n} điểm'),
+    skBtnPick: T('⬆️ Choisis une figure', '⬆️ Choose an element', '⬆️ Chọn một động tác'), skBtnJump: T('🦘 SAUTE !', '🦘 JUMP!', '🦘 NHẢY!'), skBtnLand: T('⛸️ ATTERRIS !', '⛸️ LAND!', '⛸️ TIẾP ĐẤT!'), skBtnSpin: T('🌀 TOURNE !', '🌀 SPIN!', '🌀 XOAY!'),
+    skStep1: T('① Appuie quand le curseur est dans le VERT', '① Press when the marker is in the GREEN', '① Bấm khi con trỏ ở vùng XANH'),
+    skStep2: T('② Appuie quand le cercle touche ses patins', '② Press when the ring reaches her skates', '② Bấm khi vòng tròn chạm giày trượt'),
+    skStepSpin: T('Tape très vite pour tourner vite !', 'Tap very fast to spin fast!', 'Bấm thật nhanh để xoay thật nhanh!'),
+    skPerfect: T('PARFAIT !', 'PERFECT!', 'HOÀN HẢO!'), skGood: T('Bien !', 'Good!', 'Tốt!'), skFall: T('Chute…', 'Fall…', 'Ngã rồi…'),
+    skShort: T('Pas assez d’élan : il manquait des tours', 'Not enough lift: turns missing', 'Bật chưa đủ: thiếu vòng'), skLate: T('Réception manquée', 'Missed landing', 'Tiếp đất hỏng'),
+    skPos: T('Debout|Arabesque|Assise', 'Upright|Camel|Sit', 'Đứng|Chim én|Ngồi'), skSpeed: T('Vitesse', 'Speed', 'Tốc độ'),
+    skFast: T('Tourbillon !', 'Whirlwind!', 'Xoay như lốc!'), skSlow: T('Un peu lente', 'A bit slow', 'Hơi chậm'),
+    skEl: T('Figure {n}/6', 'Element {n}/6', 'Động tác {n}/6'), skTes: T('Note du programme', 'Program score', 'Điểm bài thi')
   };
   for (const k2 in SK) S[k2] = SK[k2];
+  // Figures : tours, valeur de base, largeur de la zone verte (plus c'est dur, plus elle est étroite)
+  const SKEL = [{ n: 1, v: 1, z: .36, k: 'skJ1' }, { n: 2, v: 2.5, z: .26, k: 'skJ2' }, { n: 3, v: 5, z: .17, k: 'skJ3' }, { n: 4, v: 9, z: .1, k: 'skJ4' }, { spin: 1, v: 4, k: 'skSp' }];
+  // Poses : r = abaissement du bassin, puis articulations [avant, bas, côté] (pied d'appui au sol à y + r = 1)
+  const SKP = {
+    glide: { r: 0, nk: [.15, -.72, 0], hd: [.22, -.98, 0], eL: [.1, -.62, .45], hL: [.2, -.58, .82], eR: [-.1, -.62, -.45], hR: [-.25, -.6, -.8], kL: [.05, .5, .1], fL: [0, 1, .1], kR: [-.38, .42, -.08], fR: [-.82, .5, -.08] },
+    crouch: { r: .22, nk: [.25, -.66, 0], hd: [.34, -.9, 0], eL: [-.2, -.45, .3], hL: [-.45, -.25, .35], eR: [-.2, -.45, -.3], hR: [-.45, -.25, -.35], kL: [.38, .36, .1], fL: [0, .78, .1], kR: [.3, .38, -.1], fR: [-.05, .78, -.1] },
+    tuck: { r: 0, nk: [0, -.75, 0], hd: [0, -1, 0], eL: [.16, -.5, .2], hL: [.18, -.62, -.12], eR: [.16, -.5, -.2], hR: [.18, -.62, .12], kL: [0, .5, .04], fL: [0, 1, -.03], kR: [0, .5, -.04], fR: [0, 1, .03] },
+    open: { r: 0, nk: [0, -.75, 0], hd: [0, -1, 0], eL: [0, -.65, .45], hL: [0, -.6, .85], eR: [0, -.65, -.45], hR: [0, -.6, -.85], kL: [0, .5, .06], fL: [0, 1, .04], kR: [0, .5, -.06], fR: [0, 1, -.04] },
+    land: { r: .08, nk: [.12, -.68, 0], hd: [.18, -.93, 0], eL: [.05, -.7, .5], hL: [.1, -.78, .9], eR: [-.05, -.7, -.5], hR: [-.1, -.78, -.9], kL: [.12, .48, .1], fL: [0, .92, .1], kR: [-.42, .32, -.08], fR: [-.95, .28, -.08] },
+    up: { r: 0, nk: [0, -.75, 0], hd: [0, -1, 0], eL: [0, -1.02, .2], hL: [0, -1.32, .04], eR: [0, -1.02, -.2], hR: [0, -1.32, -.04], kL: [0, .5, .08], fL: [0, 1, .05], kR: [.25, .45, -.02], fR: [.02, .72, .04] },
+    camel: { r: .05, nk: [.75, -.02, 0], hd: [1, -.06, 0], eL: [.62, .02, .48], hL: [.6, .05, .88], eR: [.62, .02, -.48], hR: [.6, .05, -.88], kL: [0, .47, .08], fL: [0, .95, .06], kR: [-.5, -.08, -.04], fR: [-1, -.14, -.04] },
+    sit: { r: .42, nk: [.25, -.68, 0], hd: [.32, -.93, 0], eL: [.5, -.42, .22], hL: [.9, -.32, .14], eR: [.5, -.42, -.22], hR: [.9, -.32, -.14], kL: [.42, .22, .1], fL: [0, .58, .1], kR: [.5, .12, -.12], fR: [1, .14, -.12] }
+  };
+  const skCopy = p => { const o = { r: p.r }; for (const j in p) if (j !== 'r') o[j] = p[j].slice(); return o; };
+
   add({ id: 'skate', grp: 'sport', c: ['#bfe8ff', '#7a5ae8'], name: T('Patinage artistique', 'Figure Skating', 'Trượt băng nghệ thuật'), best: 'high', fmt: v => (v / 100).toFixed(2),
-    help: T('Programme libre de 7 sauts, noté comme en compétition. Avant chaque saut, choisis le type (T boucle piquée, S Salchow, Lo boucle, F flip, Lz Lutz, A Axel) et le nombre de tours (1 à 4 ; l’Axel compte un demi-tour de plus). Garde le gros bouton appuyé : la jauge de force monte puis redescend, lâche au sommet pour sauter haut. Au moment de lâcher, la carre doit être la bonne (extérieure pour Lo, Lz et A, intérieure pour S et F ; la boucle piquée accepte tout) : regarde l’indicateur de carre qui bascule. En l’air, garde appuyé pour serrer les bras et tourner vite, puis lâche pour ouvrir les bras et freiner avant de retomber, sinon c’est la chute. Il faut faire le bon nombre de tours : un quart de tour en moins = sous-rotation, un demi-tour en moins = saut déclassé, trop de tours = chute. Un même saut compte au plus deux fois.',
-      'Free skate of 7 jumps, scored like a competition. Before each jump, pick the type (T toe loop, S Salchow, Lo loop, F flip, Lz Lutz, A Axel) and the number of turns (1 to 4; the Axel has an extra half turn). Hold the big button: the force gauge rises then falls, let go at the top to jump high. When you let go, the edge must be right (outside for Lo, Lz and A, inside for S and F; the toe loop accepts any): watch the edge indicator rock back and forth. In the air, hold to pull your arms in and spin fast, then let go to open your arms and slow down before landing, otherwise you fall. You must do the right number of turns: a quarter short = under-rotated, half a turn short = downgraded, too many turns = fall. The same jump counts at most twice.',
-      'Bài tự do gồm 7 bước nhảy, chấm điểm như thi đấu. Trước mỗi lần nhảy, chọn kiểu (T toe loop, S Salchow, Lo loop, F flip, Lz Lutz, A Axel) và số vòng (1 đến 4; Axel có thêm nửa vòng). Giữ nút lớn: thanh lực bật tăng lên rồi giảm xuống, thả ra ở đỉnh để bật cao. Lúc thả, cạnh lưỡi giày phải đúng (cạnh ngoài cho Lo, Lz và A, cạnh trong cho S và F; toe loop cạnh nào cũng được): hãy nhìn chỉ báo cạnh đang nghiêng qua lại. Trên không, giữ nút để khép tay và xoay nhanh, rồi thả ra để mở tay và giảm tốc trước khi tiếp băng, nếu không sẽ ngã. Phải xoay đúng số vòng: thiếu một phần tư vòng = thiếu vòng, thiếu nửa vòng = bị hạ bậc, xoay quá = ngã. Mỗi bước nhảy chỉ được tính tối đa hai lần.'),
+    help: T('Enchaîne 6 figures. Avant chacune, choisis un saut (1 à 4 tours : plus il y a de tours, plus ça rapporte, mais plus la zone verte est petite) ou une pirouette. SAUT : ① appuie quand le curseur passe dans la zone verte pour sauter ; ② la patineuse tourne toute seule en l’air : appuie quand le cercle se referme sur ses patins pour bien atterrir. PIROUETTE : tape très vite pour la faire tourner vite pendant qu’elle change de position. Joue avec le gros bouton, la barre d’espace ou en touchant la piste.',
+      'Perform 6 elements. Before each one, choose a jump (1 to 4 turns: more turns score more, but the green zone gets smaller) or a spin. JUMP: ① press when the marker passes through the green zone to take off; ② the skater spins by herself in the air: press when the ring closes on her skates to land cleanly. SPIN: tap very fast to make her spin fast while she changes position. Play with the big button, the space bar or by touching the rink.',
+      'Thực hiện 6 động tác. Trước mỗi động tác, chọn một cú nhảy (1 đến 4 vòng: càng nhiều vòng càng nhiều điểm, nhưng vùng xanh càng hẹp) hoặc xoay tại chỗ. NHẢY: ① bấm khi con trỏ đi qua vùng xanh để bật nhảy; ② vận động viên tự xoay trên không: bấm khi vòng tròn khép lại đúng giày trượt để tiếp đất đẹp. XOAY: bấm thật nhanh để cô ấy xoay nhanh trong khi đổi tư thế. Chơi bằng nút lớn, phím cách hoặc chạm vào sân băng.'),
     icon: '<rect x="6" y="6" width="88" height="88" rx="14" fill="#dff2ff"/><ellipse cx="50" cy="84" rx="36" ry="6" fill="#a8d8f0"/><path d="M30 60q20 -50 40 0" stroke="#7a5ae8" stroke-width="2" stroke-dasharray="4 3" fill="none"/><circle cx="50" cy="20" r="6" fill="#7a5ae8"/><path d="M50 26v22M50 32l-7 6M50 32l7 6M50 48l-4 12M50 48l4 12" stroke="#7a5ae8" stroke-width="5" stroke-linecap="round"/><path d="M36 30a16 6 0 1 0 28 0" stroke="#c86ae8" stroke-width="3" fill="none"/><text x="50" y="77" font-size="13" text-anchor="middle" font-weight="800" fill="#7a5ae8">3A</text>',
     init(k) {
-      const { x, W, H } = canvas(k, .75, 560), IY = H * .78;
-      let ji = 4, rot = 3, phase = 'ready', charge = 0, holding = false, t = 0, sx = W * .2, dir = 1, air = null, done = [], over = false, msg = null, ang = 0, spray = [];
-      const edgeAt = tt => Math.sin(tt * TAU / 2.2); // > 0 : carre extérieure, < 0 : intérieure
-      const need = () => rot + (JUMPS[ji].half ? .5 : 0);
-      const ui = k.add('div', 'skui');
+      const { cv, x: c, W, H } = canvas(k, .78, 560), GY = H * .82, SZ = H * .14;
+      let phase = 'pick', el = null, t = 0, sx = W * .3, dir = 1, spd = W * .16, ang = 0, tilt = 0, h = 0, over = false;
+      let cur = skCopy(SKP.glide), tgt = SKP.glide, rate = 10, msg = null, done = [], spray = [], trail = [], flashes = [], pops = [];
+      let J = null, S2 = null; // état du saut / de la pirouette en cours
+      const tot = () => done.reduce((a, d) => a + d.pts, 0);
+      // --- choix de la figure ---
+      const ui = k.add('div', 'skpick');
+      const stars = n => '★'.repeat(n) + '☆'.repeat(4 - n);
       const paintUI = () => {
-        ui.innerHTML = `<div class="skrow">${JUMPS.map((j, i) => `<button class="abtn${i === ji ? ' gold' : ''}" data-j="${i}" title="${X(j.n)}">${j.c}</button>`).join('')}</div>
-          <div class="skrow">${[1, 2, 3, 4].map(r => `<button class="abtn${r === rot ? ' gold' : ''}" data-r="${r}">${r}${JUMPS[ji].half ? '½' : ''}</button>`).join('')}<b class="skname">${r2label()}</b></div>`;
-        ui.querySelectorAll('[data-j]').forEach(b => { b.onclick = () => { if (phase !== 'ready') return; ji = +b.dataset.j; paintUI(); }; });
-        ui.querySelectorAll('[data-r]').forEach(b => { b.onclick = () => { if (phase !== 'ready') return; rot = +b.dataset.r; paintUI(); }; });
+        ui.innerHTML = SKEL.map((e, i) => `<button class="abtn skel${e.spin ? ' spin' : ''}" data-e="${i}"${phase === 'pick' && !over ? '' : ' disabled'}><b>${e.spin ? '🌀' : '🦘'} ${esc(L(e.k))}</b><small>${e.spin ? esc(L('skPos').split('|').join(' → ')) : esc(L(e.n > 1 ? 'skTurns' : 'skTurn', { n: e.n }))} · ${esc(L('skPts', { n: e.v }))}</small><small class="st">${e.spin ? '⚡⚡' : stars(e.n)}</small></button>`).join('');
+        ui.querySelectorAll('[data-e]').forEach(b => { b.onclick = () => { if (phase !== 'pick' || over || k.busy()) return; start(SKEL[+b.dataset.e]); }; });
       };
-      const r2label = () => `${rot}${JUMPS[ji].c} · ${X(JUMPS[ji].n)} · ${JUMPS[ji].v[rot - 1].toFixed(2)}`;
-      paintUI();
-      const main = pad(k, [{ label: '⛸️ ' + L('skBtn'), hold: v => press(v), gold: true }]);
+      const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+      const main = pad(k, [{ label: L('skBtnPick'), tap: () => act(), gold: true }]);
       const btn = main.querySelector('button'); btn.classList.add('skbig');
-      k.key(e => { if (e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); if (!e.repeat) press(true); } });
-      k.keyup(e => { if (e.key === ' ' || e.key === 'ArrowUp') press(false); });
-      function press(v) {
+      const setBtn = () => { btn.textContent = L(phase === 'run' ? 'skBtnJump' : phase === 'air' ? 'skBtnLand' : phase === 'spin' ? 'skBtnSpin' : 'skBtnPick'); btn.disabled = !(phase === 'run' || phase === 'air' || phase === 'spin'); };
+      k.key(e => { if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) act(); } });
+      cv.addEventListener('pointerdown', e => { e.preventDefault(); act(); });
+      paintUI(); setBtn();
+      cv.skState = () => ({ phase, el, J, S2, t }); // lecture seule, pour les tests
+
+      function start(e) {
+        el = e; t = 0; msg = null; beep(520, .06, 'triangle', .04);
+        if (e.spin) { phase = 'spin'; S2 = { t: 0, v: 1.6, sum: 0, pos: -1 }; tgt = SKP.up; }
+        else { phase = 'run'; J = { p: 0, q: null, ct: 0, at: 0, dur: .8 + .24 * e.n, land: null, turns: 0, shown: 0 }; tgt = SKP.glide; }
+        paintUI(); setBtn();
+      }
+      function act() {
         if (over || k.busy()) return;
-        if (v && phase === 'ready') { phase = 'charge'; charge = 0; holding = true; }
-        else if (!v && phase === 'charge') { holding = false; takeoff(); }
-        else if (v && phase === 'air') holding = true;
-        else if (!v && phase === 'air') holding = false;
+        if (phase === 'run' && J.q == null) { // appel
+          const m = (1 - Math.cos(J.p)) / 2, d = Math.abs(m - .5) / (el.z / 2); J.q = 1 - d; J.ct = .2; J.m = m; tgt = SKP.crouch; rate = 16; beep(J.q >= 0 ? 600 : 260, .08, 'triangle', .05);
+          if (J.q < 0) pops.push({ s: '✗', x: W / 2, y: H * .3, t: .8, col: '#ff6a6a' });
+        } else if (phase === 'air' && J.land == null) { J.land = J.at; }
+        else if (phase === 'spin') { S2.v = Math.min(6.5, S2.v + 1); beep(300 + S2.v * 60, .03, 'sine', .025); for (let i = 0; i < 3; i++) spray.push({ x: sx + (Math.random() - .5) * SZ, y: GY, vx: (Math.random() - .5) * W * .5, vy: -Math.random() * H * .12, t: .5 }); }
       }
-      function takeoff() {
-        const f = 1 - Math.abs(1 - (charge % 2)), J = JUMPS[ji], e = edgeAt(t), okEdge = J.edge === 0 || (J.edge > 0 ? e > J.w : e < -J.w);
-        air = { f, dur: .38 + f * .55, t: 0, rev: 0, rate: 1.4, okEdge, openT: 0, c: `${rot}${J.c}` };
-        phase = 'air'; btn.innerHTML = '🌀 ' + L('skBtnAir'); beep(400 + f * 300, .08, 'triangle', .05);
+      function takeoff() { phase = 'air'; J.at = 0; J.turns = J.q >= 0 ? el.n : Math.max(.3, el.n - .5 - Math.min(.45, -J.q * .3)); J.hm = SZ * (1 + .28 * el.n) * (J.q >= 0 ? .82 + .18 * J.q : .6); tgt = SKP.tuck; rate = 18; setBtn(); beep(700, .07, 'triangle', .04); }
+      function finish(kind, pts, note) {
+        phase = 'out'; const ok = kind !== 'fall';
+        done.push({ e: el, ok, pts: Math.round(pts * 100) / 100 });
+        msg = { s: ok ? L(kind === 'perfect' ? 'skPerfect' : 'skGood') : L('skFall'), sub: note || '', pts: done[done.length - 1].pts, t: 1.8, bad: !ok };
+        if (ok) { tgt = SKP.land; rate = 14; for (let i = 0; i < 26; i++) spray.push({ x: sx, y: GY, vx: (Math.random() - .5) * W * .6, vy: -Math.random() * H * .25, t: .7 }); for (let i = 0; i < (kind === 'perfect' ? 14 : 6); i++) flashes.push({ x: Math.random() * W, y: H * (.08 + Math.random() * .3), t: Math.random() * .8 }); beep(kind === 'perfect' ? 880 : 700, .25, 'triangle', .06); k.later(() => beep(1100, .3, 'triangle', .05), 150); }
+        else { tgt = SKP.open; rate = 9; tilt = 0; beep(140, .45, 'sawtooth', .06); }
+        setBtn();
+        k.later(() => { if (done.length >= 6) { over = true; const sc = Math.max(0, Math.round(tot() * 100)); k.high(sc); k.end(true, `${L('skTes')} : ${(sc / 100).toFixed(2)}`); } else { phase = 'pick'; el = null; J = S2 = null; tilt = 0; tgt = SKP.glide; rate = 8; paintUI(); setBtn(); } }, 2000);
       }
-      function land() {
-        const J = JUMPS[ji], n = need(), r = air.rev, diff = r - n, base0 = J.v[rot - 1];
-        let code = air.c, val = base0, note = '', fell = false;
-        if (air.openT < .08) { fell = true; note = L('still'); }
-        else if (diff > .35) { fell = true; note = L('fall'); }
-        if (!fell && diff < -.5) { if (rot > 1) { val = J.v[rot - 2]; code += '<<'; note = L('down'); } else { val = 0; code += '<<'; note = L('down'); } }
-        else if (!fell && diff < -.25) { val *= .8; code += '<'; note = L('under'); }
-        if (!air.okEdge) { val *= .7; code += ' e'; note = (note ? note + ' · ' : '') + L('wrongEdge'); }
-        const same = done.filter(d => d.key === `${rot}${J.c}`).length;
-        let goe = 0;
-        if (fell) { val *= .5; goe = -1; code += ' F'; }
-        else if (code === air.c) { goe = val * (.1 + air.f * .15 + (1 - Math.min(1, Math.abs(diff) * 4)) * .1); note = L('clean'); }
-        if (same >= 2) { val = 0; goe = 0; note = L('repeat'); }
-        const pts = Math.round((val + goe) * 100) / 100;
-        done.push({ key: `${rot}${J.c}`, code, pts }); msg = { s: `${code}  ${pts >= 0 ? '+' : ''}${pts.toFixed(2)}`, sub: note, t: 1.8, bad: fell };
-        beep(fell ? 140 : 660 + Math.min(4, rot) * 80, fell ? .4 : .25, fell ? 'sawtooth' : 'triangle', .06); if (!fell) for (let i = 0; i < 14; i++) spray.push({ x: sx, y: IY, vx: (Math.random() - .5) * W * .4, vy: -Math.random() * H * .3, t: .6 });
-        phase = 'land'; btn.innerHTML = '⛸️ ' + L('skBtn'); holding = false;
-        k.later(() => { if (done.length >= 7) { over = true; const tot = done.reduce((a, d) => a + d.pts, 0), sc = Math.max(0, Math.round(tot * 100)); k.high(sc); k.end(true, `${L('tes')} : ${(sc / 100).toFixed(2)}`); } else { phase = 'ready'; air = null; paintUI(); } }, 1900);
+
+      // --- dessin de la patineuse (modèle 3D projeté) ---
+      const proj = (p, gx, gy, mirror) => {
+        let px = p[0], py = p[1] + cur.r, pz = p[2];
+        if (tilt) { const cs = Math.cos(tilt), sn = Math.sin(tilt), yy = py - 1; const nx = px * cs - yy * sn; py = 1 + px * sn + yy * cs; px = nx; }
+        const ca = Math.cos(ang), sa = Math.sin(ang), X2 = px * ca - pz * sa, D = px * sa + pz * ca;
+        const yy = (py - 1) * SZ - h; return [gx + X2 * SZ * dir, mirror ? gy - yy * .55 : gy + yy, D];
+      };
+      const add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+      function drawSkater(mirror) {
+        const P = q => proj(q, sx, GY, mirror), hip = [0, 0, 0], nk = cur.nk;
+        const shL = add3(nk, [0, .05, .18]), shR = add3(nk, [0, .05, -.18]), hpL = [0, 0, .1], hpR = [0, 0, -.1];
+        const segs = [[hpL, cur.kL, 'leg', .13], [cur.kL, cur.fL, 'leg', .11], [hpR, cur.kR, 'leg', .13], [cur.kR, cur.fR, 'leg', .11],
+          [shL, cur.eL, 'arm', .09], [cur.eL, cur.hL, 'arm', .08], [shR, cur.eR, 'arm', .09], [cur.eR, cur.hR, 'arm', .08]]
+          .map(([a, b, kind, w]) => { const A2 = P(a), B2 = P(b); return { A2, B2, kind, w, d: (A2[2] + B2[2]) / 2 }; });
+        const boots = [cur.fL, cur.fR].map(f => { const a = P(f), b = P(add3(f, [.3, .02, 0])); return { a, b, d: a[2] }; });
+        const skin = '#f2c9a6', tights = '#f6d6c4';
+        const seg = (s, back) => { c.strokeStyle = s.kind === 'arm' ? (back ? '#d9a888' : skin) : (back ? '#e0b8a6' : tights); c.lineWidth = s.w * SZ; c.lineCap = 'round'; c.beginPath(); c.moveTo(s.A2[0], s.A2[1]); c.lineTo(s.B2[0], s.B2[1]); c.stroke(); };
+        const boot = (b) => { c.strokeStyle = '#d8e2f0'; c.lineWidth = SZ * .035; c.beginPath(); c.moveTo(b.a[0], b.a[1] + SZ * .07); c.lineTo(b.b[0], b.b[1] + SZ * .07); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.arc(b.a[0], b.a[1] + SZ * .01, SZ * .075, 0, TAU); c.fill(); };
+        segs.filter(s => s.d < 0).forEach(s => seg(s, true)); boots.filter(b => b.d < 0).forEach(boot);
+        // corps et robe (la jupe s'évase avec la vitesse de rotation)
+        const H0 = P(hip), N0 = P(nk), flare = Math.min(1, spinRate / 4);
+        const grad = c.createLinearGradient(N0[0], N0[1], H0[0], H0[1] + SZ * .3); grad.addColorStop(0, '#9a3ae8'); grad.addColorStop(1, '#e84aa8');
+        c.strokeStyle = grad; c.lineWidth = SZ * .3; c.lineCap = 'round'; c.beginPath(); c.moveTo(N0[0], N0[1]); c.lineTo(H0[0], H0[1]); c.stroke();
+        let mn = 1e9, mx = -1e9, by = 0; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, rr = .26 + flare * .3, q = P([Math.cos(a) * rr, .3 - flare * .16, Math.sin(a) * rr]); mn = Math.min(mn, q[0]); mx = Math.max(mx, q[0]); by += q[1] / 10; }
+        const wst = P([nk[0] * .3, nk[1] * .3, 0]); c.fillStyle = grad; c.beginPath(); c.moveTo(wst[0] - SZ * .12, wst[1]); c.lineTo(mn, by); c.quadraticCurveTo((mn + mx) / 2, by + SZ * .08, mx, by); c.lineTo(wst[0] + SZ * .12, wst[1]); c.closePath(); c.fill();
+        if (!mirror) { c.fillStyle = '#fff8'; for (let i = 0; i < 5; i++) { const q = P([Math.cos(ang * 3 + i) * .15, -.2 - i * .08, Math.sin(i * 2) * .1]); c.fillRect(q[0], q[1], 2, 2); } }
+        // tête et chignon
+        const hd = P(cur.hd), bun = P(add3(cur.hd, [-.16, -.06, 0]));
+        const head = () => { c.fillStyle = skin; c.beginPath(); c.arc(hd[0], hd[1], SZ * .17, 0, TAU); c.fill(); c.fillStyle = '#3a2414'; c.beginPath(); c.arc(hd[0], hd[1] - SZ * .03, SZ * .17, Math.PI * 1.05, TAU * .99); c.fill(); };
+        const bn = () => { c.fillStyle = '#3a2414'; c.beginPath(); c.arc(bun[0], bun[1], SZ * .1, 0, TAU); c.fill(); };
+        if (bun[2] < hd[2]) { bn(); head(); } else { head(); bn(); }
+        segs.filter(s => s.d >= 0).forEach(s => seg(s, false)); boots.filter(b => b.d >= 0).forEach(boot);
       }
-      loop(k, dt => {
-        if (!k.busy() && !over) { t += dt; if (msg) { msg.t -= dt; if (msg.t <= 0) msg = null; }
-          const speed = W * (phase === 'charge' ? .12 + Math.min(1, charge) * .25 : .14); sx += dir * speed * dt; if (sx > W * .88) dir = -1; if (sx < W * .12) dir = 1;
-          if (phase === 'charge') charge += dt * 1.25;
-          if (phase === 'air') { air.t += dt; air.rate = holding ? Math.min(5.6, air.rate + 15 * dt) : Math.max(.3, air.rate - 14 * dt); if (!holding) air.openT += dt; air.rev += air.rate * dt; ang += air.rate * TAU * dt; if (air.t >= air.dur) land(); }
-          else ang *= Math.exp(-6 * dt);
-          spray.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += H * dt; p.t -= dt; }); spray = spray.filter(p => p.t > 0); }
-        const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a1a4a'); g.addColorStop(.55, '#4a5aa8'); g.addColorStop(.56, '#2a3060'); g.addColorStop(.6, '#dff2ff'); g.addColorStop(1, '#bfe2f8'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-        for (let i = 0; i < 9; i++) { x.fillStyle = ['#e84a6a', '#4ac8ff', '#ffd84a'][i % 3] + '88'; x.fillRect(i * W / 9 + 3, H * .5, W / 9 - 6, H * .05); }
-        x.fillStyle = '#fff3'; for (let i = 0; i < 40; i++) { x.beginPath(); x.arc((i * 73) % W, H * .1 + (i * 37) % (H * .35), 1.5, 0, TAU); x.fill(); }
-        x.strokeStyle = '#a8d0ec'; x.lineWidth = 1; for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(0, IY + i * H * .05); x.lineTo(W, IY + i * H * .05 - H * .02); x.stroke(); }
-        // patineuse
-        const h = air ? Math.sin(Math.min(1, air.t / air.dur) * Math.PI) * H * (.1 + air.f * .17) : 0, cy = IY - h, s = H * .1, tight = phase === 'air' && holding;
-        x.fillStyle = '#0002'; x.beginPath(); x.ellipse(sx, IY + 2, s * (1 - h / H), s * .2, 0, 0, TAU); x.fill();
-        x.save(); x.translate(sx, cy); const sc2 = Math.cos(ang); x.scale((Math.abs(sc2) < .3 ? .3 * Math.sign(sc2 || 1) : sc2) * dir, 1);
-        x.strokeStyle = '#7a3ad8'; x.lineWidth = s * .22; x.lineCap = 'round'; x.beginPath();
-        if (phase === 'air') { x.moveTo(0, -s * .2); x.lineTo(s * .08, s * .9); x.moveTo(0, -s * .2); x.lineTo(-s * .08, s * .9); }
-        else { x.moveTo(0, -s * .2); x.lineTo(s * .3, s * .9); x.moveTo(0, -s * .2); x.lineTo(-s * .5, s * .7); }
-        x.moveTo(0, -s * .2); x.lineTo(0, -s * 1.1);
-        if (tight) { x.moveTo(0, -s * .9); x.lineTo(s * .25, -s * .6); x.moveTo(0, -s * .9); x.lineTo(-s * .25, -s * .6); }
-        else { x.moveTo(0, -s * .9); x.lineTo(s * .9, -s * 1.2); x.moveTo(0, -s * .9); x.lineTo(-s * .9, -s * .7); }
-        x.stroke(); x.fillStyle = '#c86ae8'; x.beginPath(); x.moveTo(-s * .3, -s * .3); x.lineTo(s * .3, -s * .3); x.lineTo(s * .45, s * .15); x.lineTo(-s * .45, s * .15); x.fill();
-        x.fillStyle = '#f0c8a0'; x.beginPath(); x.arc(0, -s * 1.4, s * .28, 0, TAU); x.fill(); x.fillStyle = '#3a2a1a'; x.beginPath(); x.arc(-s * .05, -s * 1.5, s * .28, Math.PI * .9, TAU * .98); x.fill(); x.restore();
-        spray.forEach(p => { x.fillStyle = `rgba(255,255,255,${p.t / .6})`; x.fillRect(p.x, p.y, 3, 3); });
-        // jauge de force et indicateur de carre
-        const J = JUMPS[ji], f = phase === 'charge' ? 1 - Math.abs(1 - (charge % 2)) : air ? air.f : 0;
-        x.fillStyle = '#0006'; x.fillRect(W * .04, H * .06, W * .3, H * .05); x.fillStyle = f > .85 ? '#3ae86a' : f > .6 ? '#ffd84a' : '#ff8a4a'; x.fillRect(W * .04, H * .06, W * .3 * f, H * .05);
-        txt(x, L('force'), W * .19, H * .085, W * .026, '#fff', 'center', 700);
-        const e = edgeAt(t), ok = J.edge === 0 || (J.edge > 0 ? e > J.w : e < -J.w), ex = W * .82, ey = H * .085;
-        x.fillStyle = '#0006'; x.fillRect(ex - W * .14, ey - H * .025, W * .28, H * .05);
-        if (J.edge) { x.fillStyle = '#3ae86a55'; const z0 = J.edge > 0 ? J.w : -1, z1 = J.edge > 0 ? 1 : -J.w; x.fillRect(ex + z0 * W * .14, ey - H * .025, (z1 - z0) * W * .14, H * .05); }
-        x.fillStyle = ok ? '#3ae86a' : '#ff6a6a'; x.beginPath(); x.arc(ex + e * W * .13, ey, H * .02, 0, TAU); x.fill();
-        txt(x, `${L('edgeIn')}   ${L('edgeOut')}`, ex, ey + H * .05, W * .022, '#fff', 'center', 600);
-        txt(x, `${J.c}: ${J.edge === 0 ? L('edgeAny') : J.edge > 0 ? L('edgeOut') : L('edgeIn')}`, ex, ey - H * .05, W * .024, '#ffd84a', 'center', 700);
-        if (phase === 'air') txt(x, `${air.rev.toFixed(1)} / ${need()} ${L('turns')}`, W / 2, H * .2, W * .05, air.rev > need() + .35 ? '#ff6a6a' : air.rev >= need() - .25 ? '#3ae86a' : '#fff');
-        if (msg) { txt(x, msg.s, W / 2, H * .28, W * .06, msg.bad ? '#ff6a6a' : '#ffd84a'); if (msg.sub) txt(x, msg.sub, W / 2, H * .36, W * .032, '#fff', 'center', 700); }
-        else if (phase === 'ready' || phase === 'charge') txt(x, L('skHelp'), W / 2, H * .3, W * .028, '#fff', 'center', 700);
-        else if (phase === 'air') txt(x, L('skAir'), W / 2, H * .3, W * .028, '#fff', 'center', 700);
+      let spinRate = 0;
+
+      loop(k, rdt => {
+        let dt = rdt;
+        if (!k.busy() && !over) {
+          // ralenti pendant la réception pour qu'on la voie bien
+          if (phase === 'air' && J.at > J.dur * .5) dt *= .6;
+          t += dt;
+          // pose : interpolation douce vers la pose voulue
+          const f = 1 - Math.exp(-rate * dt); for (const j in tgt) { if (j === 'r') cur.r += (tgt.r - cur.r) * f; else for (let i = 0; i < 3; i++) cur[j][i] += (tgt[j][i] - cur[j][i]) * f; }
+          // déplacement sur la piste
+          let v = spd; if (phase === 'run') v = W * (.2 + Math.min(1, t * .5) * .14); if (phase === 'spin') v = W * .015; if (phase === 'out' && msg && msg.bad) v = W * .05;
+          sx += dir * v * dt; if (sx > W * .86) { sx = W * .86; dir = -1; } if (sx < W * .14) { sx = W * .14; dir = 1; }
+          if (phase === 'run') { if (J.q == null) J.p += dt * TAU / 1.7; else if ((J.ct -= dt) <= 0) takeoff(); spinRate = 0; }
+          else if (phase === 'air') {
+            J.at += dt; const u2 = Math.min(1, J.at / J.dur); h = Math.sin(u2 * Math.PI) * J.hm;
+            const rotU = Math.min(1, J.at / (J.dur * .86)), e2 = rotU < .5 ? 2 * rotU * rotU : 1 - 2 * (1 - rotU) * (1 - rotU);
+            const prev = ang; ang = e2 * J.turns * TAU; spinRate = (ang - prev) / Math.max(dt, .001) / TAU;
+            const whole = Math.floor(ang / TAU + .02); if (whole > J.shown) { J.shown = whole; pops.push({ s: String(whole), x: sx + dir * SZ * 1.1, y: GY - h - SZ * 1.6, t: .7, col: '#ffd84a' }); beep(500 + whole * 120, .05, 'sine', .03); }
+            if (rotU >= 1 && tgt !== SKP.open) { tgt = SKP.open; rate = 20; }
+            if (J.land != null || J.at >= J.dur + .17) {
+              const err = J.land == null ? 1 : Math.abs(J.land - J.dur); h = 0; ang = Math.round(ang / TAU) * TAU;
+              if (J.q < 0) finish('fall', el.v * .25, L('skShort'));
+              else if (err < .075) finish('perfect', el.v * (1.25 + .1 * J.q));
+              else if (err < .17) finish('good', el.v * (1.05 + .1 * J.q));
+              else finish('fall', el.v * .35, L('skLate'));
+              if (!done[done.length - 1].ok) { ang = J.turns * TAU; }
+            }
+          } else if (phase === 'spin') {
+            S2.t += dt; S2.v = Math.max(.4, S2.v - dt * (S2.v * .55 + .35)); S2.sum += S2.v * dt; ang += S2.v * TAU * dt; spinRate = S2.v;
+            const pi = Math.min(2, Math.floor(S2.t / 1.6)); if (pi !== S2.pos) { S2.pos = pi; tgt = [SKP.up, SKP.camel, SKP.sit][pi]; rate = 6; pops.push({ s: L('skPos').split('|')[pi], x: W / 2, y: H * .34, t: 1.1, col: '#bfe8ff' }); }
+            if (Math.random() < S2.v * dt * 2) spray.push({ x: sx + (Math.random() - .5) * SZ * .6, y: GY, vx: (Math.random() - .5) * W * .3, vy: -Math.random() * H * .06, t: .4 });
+            if (S2.t >= 4.8) { const avg = S2.sum / S2.t, r = Math.min(1.3, avg / 3.6); ang = Math.round(ang / TAU) * TAU; finish(r > .45 ? (r >= 1 ? 'perfect' : 'good') : 'fall', el.v * Math.max(.3, r), r >= 1 ? L('skFast') : r < .7 ? L('skSlow') : ''); if (r <= .45) { tgt = SKP.land; } }
+          } else { spinRate *= Math.exp(-4 * dt); if (phase === 'pick') { ang *= Math.exp(-5 * dt); } }
+          // chute : la patineuse bascule sur la glace puis se relève
+          if (phase === 'out' && msg && msg.bad) { const lt = 1.8 - msg.t; tilt = lt < .9 ? -1.45 * Math.min(1, lt * 4) : -1.45 * Math.max(0, 1 - (lt - .9) * 2); }
+          if (msg) { msg.t -= rdt; if (msg.t <= 0) msg = null; }
+          if (h < 2 && phase !== 'spin' && Math.random() < .5) trail.push({ x: sx, t: 1.6 });
+          trail.forEach(p => { p.t -= dt; }); trail = trail.filter(p => p.t > 0);
+          spray.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += H * 1.2 * dt; p.t -= dt; }); spray = spray.filter(p => p.t > 0 && p.y <= GY + 4);
+          flashes.forEach(p => { p.t -= dt; }); flashes = flashes.filter(p => p.t > -.15); if (Math.random() < dt * .6) flashes.push({ x: Math.random() * W, y: H * (.08 + Math.random() * .3), t: 0 });
+          pops.forEach(p => { p.t -= rdt; p.y -= H * .05 * rdt; }); pops = pops.filter(p => p.t > 0);
+        }
+        // --- décor : patinoire, public, projecteur ---
+        const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#120c34'); g.addColorStop(.5, '#2a2a6a'); g.addColorStop(.56, '#1a1a40'); g.addColorStop(.6, '#e6f5ff'); g.addColorStop(1, '#b8dcf4'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+        for (let i = 0; i < 90; i++) { const px = (i * 53.3) % W, py = H * .1 + ((i * 29) % 38) / 38 * H * .38; c.fillStyle = ['#e84a6a55', '#4ac8ff55', '#ffd84a55', '#ffffff33'][i % 4]; c.beginPath(); c.arc(px, py + Math.sin(t * 3 + i) * (phase === 'out' && msg && !msg.bad ? 3 : .6), 3, 0, TAU); c.fill(); }
+        flashes.forEach(p => { if (p.t <= 0) { c.fillStyle = `rgba(255,255,255,${.9 + p.t * 6})`; c.beginPath(); c.arc(p.x, p.y, 3.5, 0, TAU); c.fill(); } });
+        c.fillStyle = '#ffffffcc'; c.fillRect(0, H * .555, W, H * .03); for (let i = 0; i < 8; i++) { c.fillStyle = ['#e84a6a', '#4ac8ff', '#7a5ae8'][i % 3]; c.fillRect(i * W / 8 + 6, H * .56, W / 8 - 12, H * .02); }
+        const sp = c.createRadialGradient(sx, GY, 4, sx, GY, W * .32); sp.addColorStop(0, '#ffffffaa'); sp.addColorStop(1, '#ffffff00'); c.fillStyle = sp; c.beginPath(); c.ellipse(sx, GY, W * .32, H * .09, 0, 0, TAU); c.fill();
+        c.fillStyle = '#ffffff10'; c.beginPath(); c.moveTo(sx - W * .05, 0); c.lineTo(sx + W * .05, 0); c.lineTo(sx + W * .3, GY); c.lineTo(sx - W * .3, GY); c.fill();
+        trail.forEach(p => { c.fillStyle = `rgba(120,170,210,${p.t * .25})`; c.fillRect(p.x - 2, GY + 2, 4, 1.5); });
+        // reflet sur la glace puis ombre et patineuse
+        c.save(); c.globalAlpha = .16; drawSkater(true); c.restore();
+        c.fillStyle = '#0003'; c.beginPath(); c.ellipse(sx, GY + 2, SZ * .6 * (1 - Math.min(.7, h / H * 3)), SZ * .1, 0, 0, TAU); c.fill();
+        drawSkater(false);
+        spray.forEach(p => { c.fillStyle = `rgba(255,255,255,${Math.min(1, p.t * 2)})`; c.fillRect(p.x, p.y, 3, 3); });
+        // cercle de réception : il se referme sur les patins au moment où elle touche la glace
+        if (phase === 'air' && J.at > J.dur * .45) {
+          const rem = Math.max(0, J.dur - J.at), rr = SZ * .35 + rem / (J.dur * .55) * SZ * 2.4, okZone = Math.abs(rem) < .075;
+          c.lineWidth = 3; c.strokeStyle = '#ffffff99'; c.beginPath(); c.ellipse(sx, GY, SZ * .35, SZ * .12, 0, 0, TAU); c.stroke();
+          c.strokeStyle = okZone ? '#3ae86a' : '#ffd84a'; c.lineWidth = 4; c.beginPath(); c.ellipse(sx, GY, rr, rr * .34, 0, 0, TAU); c.stroke();
+        }
+        // barre d'appel avec zone verte
+        if (phase === 'run') {
+          const bx = W * .1, bw = W * .8, by = H * .14, bh = H * .045, m = J.q == null ? (1 - Math.cos(J.p)) / 2 : J.m;
+          c.fillStyle = '#0008'; c.fillRect(bx - 4, by - 4, bw + 8, bh + 8); c.fillStyle = '#ff6a6a66'; c.fillRect(bx, by, bw, bh);
+          c.fillStyle = '#3ae86a'; c.fillRect(bx + bw * (.5 - el.z / 2), by, bw * el.z, bh); c.fillStyle = '#ffd84a'; c.fillRect(bx + bw * (.5 - el.z / 8), by, bw * el.z / 4, bh);
+          c.fillStyle = '#fff'; c.fillRect(bx + bw * m - 3, by - 8, 6, bh + 16);
+        }
+        if (phase === 'spin') {
+          const bx = W * .2, bw = W * .6, by = H * .14, bh = H * .04, r = Math.min(1, S2.v / 6);
+          c.fillStyle = '#0008'; c.fillRect(bx - 4, by - 4, bw + 8, bh + 8); c.fillStyle = r > .6 ? '#3ae86a' : r > .35 ? '#ffd84a' : '#ff8a4a'; c.fillRect(bx, by, bw * r, bh);
+          txt(c, L('skSpeed'), W / 2, by + bh / 2, W * .03, '#fff', 'center', 700);
+          for (let i = 0; i < 3; i++) { c.fillStyle = i <= S2.pos ? '#ffd84a' : '#ffffff44'; c.beginPath(); c.arc(W / 2 + (i - 1) * W * .05, by + bh + H * .03, 5, 0, TAU); c.fill(); }
+        }
+        // consignes
+        const tip = phase === 'pick' && !over ? L('skPick', { n: done.length + 1 }) : phase === 'run' ? L('skStep1') : phase === 'air' ? L('skStep2') : phase === 'spin' ? L('skStepSpin') : '';
+        if (tip && !msg) { c.fillStyle = '#0007'; c.fillRect(0, H * .03, W, H * .07); txt(c, tip, W / 2, H * .065, W * .036, '#fff', 'center', 800); }
+        if (phase === 'pick' && !over) txt(c, '⬇️', W / 2, H * .93, W * .05);
+        pops.forEach(p => txt(c, p.s, p.x, p.y, W * .07, p.col));
+        if (msg) { c.fillStyle = '#0008'; c.fillRect(0, H * .03, W, H * .2); txt(c, msg.s, W / 2, H * .09, W * .075, msg.bad ? '#ff8a8a' : '#ffd84a'); txt(c, `${msg.pts >= 0 ? '+' : ''}${msg.pts.toFixed(2)}`, W / 2, H * .16, W * .05, '#fff'); if (msg.sub) txt(c, msg.sub, W / 2, H * .21, W * .03, '#fff', 'center', 700); }
         // feuille de notes
-        done.forEach((d, i) => txt(x, `${d.code} ${d.pts.toFixed(2)}`, W * .02, H * .2 + i * H * .045, W * .026, d.pts > 0 ? '#fff' : '#ff9a9a', 'left', 700));
-        const tot = done.reduce((a, d) => a + d.pts, 0);
-        k.stat(`${L('jumpN', { n: Math.min(7, done.length + (phase === 'land' ? 0 : 1)) })} · <b>${tot.toFixed(2)}</b>`);
+        done.forEach((d, i) => txt(c, `${d.ok ? '✓' : '✗'} ${d.e.spin ? L('skSp') : L(d.e.n > 1 ? 'skTurns' : 'skTurn', { n: d.e.n })} ${d.pts.toFixed(2)}`, W * .02, H * .62 + i * H * .045, W * .03, d.ok ? '#1a2a5a' : '#c03a3a', 'left', 800));
+        k.stat(`${L('skEl', { n: Math.min(6, done.length + (phase === 'pick' ? 1 : phase === 'out' ? 0 : 1)) })} · <b>${tot().toFixed(2)}</b>`);
       });
     } });
 
@@ -619,7 +704,7 @@
     } });
 
   // Anciennes versions du bowling et du patinage (records non comparables) : on efface leurs records locaux.
-  try { const r = JSON.parse(localStorage.getItem('mt-arc') || '{}'); let ch = false; for (const key in r) if (key === 'bowling' || /^patinage(-d)?$/.test(key)) { delete r[key]; ch = true; } if (ch) localStorage.setItem('mt-arc', JSON.stringify(r)); } catch { /* stockage indisponible */ }
+  try { const r = JSON.parse(localStorage.getItem('mt-arc') || '{}'); let ch = false; for (const key in r) if (key === 'bowling' || /^patinage(-d)?$/.test(key) || (key === 'skate' && !localStorage.getItem('mt-skate-v2'))) { delete r[key]; ch = true; } if (ch) localStorage.setItem('mt-arc', JSON.stringify(r)); localStorage.setItem('mt-skate-v2', '1'); } catch { /* stockage indisponible */ }
 
   // Les jeux de sport déjà présents rejoignent la section Sport.
   ['paddle', 'hockey', 'golf', 'pool', 'basket', 'archery'].forEach(id => { const g = A.games.find(o => o.id === id); if (g && !g.grp) g.grp = 'sport'; });
