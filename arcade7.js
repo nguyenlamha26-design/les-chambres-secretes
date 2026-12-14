@@ -232,13 +232,13 @@
   };
   const skCopy = p => { const o = { r: p.r }; for (const j in p) if (j !== 'r') o[j] = p[j].slice(); return o; };
 
-  add({ id: 'skate', grp: 'sport', c: ['#bfe8ff', '#7a5ae8'], name: T('Patinage artistique', 'Figure Skating', 'Trượt băng nghệ thuật'), best: 'high', fmt: v => (v / 100).toFixed(2),
+  add({ id: 'skate', grp: 'sport', big: true, c: ['#bfe8ff', '#7a5ae8'], name: T('Patinage artistique', 'Figure Skating', 'Trượt băng nghệ thuật'), best: 'high', fmt: v => (v / 100).toFixed(2),
     help: T('Enchaîne 6 figures. Avant chacune, choisis un saut (1 à 4 tours : plus il y a de tours, plus ça rapporte, mais plus la zone verte est petite) ou une pirouette. SAUT : ① appuie quand le curseur passe dans la zone verte pour sauter ; ② la patineuse tourne toute seule en l’air : appuie quand le cercle se referme sur ses patins pour bien atterrir. PIROUETTE : tape très vite pour la faire tourner vite pendant qu’elle change de position. Joue avec le gros bouton, la barre d’espace ou en touchant la piste.',
       'Perform 6 elements. Before each one, choose a jump (1 to 4 turns: more turns score more, but the green zone gets smaller) or a spin. JUMP: ① press when the marker passes through the green zone to take off; ② the skater spins by herself in the air: press when the ring closes on her skates to land cleanly. SPIN: tap very fast to make her spin fast while she changes position. Play with the big button, the space bar or by touching the rink.',
       'Thực hiện 6 động tác. Trước mỗi động tác, chọn một cú nhảy (1 đến 4 vòng: càng nhiều vòng càng nhiều điểm, nhưng vùng xanh càng hẹp) hoặc xoay tại chỗ. NHẢY: ① bấm khi con trỏ đi qua vùng xanh để bật nhảy; ② vận động viên tự xoay trên không: bấm khi vòng tròn khép lại đúng giày trượt để tiếp đất đẹp. XOAY: bấm thật nhanh để cô ấy xoay nhanh trong khi đổi tư thế. Chơi bằng nút lớn, phím cách hoặc chạm vào sân băng.'),
     icon: '<rect x="6" y="6" width="88" height="88" rx="14" fill="#dff2ff"/><ellipse cx="50" cy="84" rx="36" ry="6" fill="#a8d8f0"/><path d="M30 60q20 -50 40 0" stroke="#7a5ae8" stroke-width="2" stroke-dasharray="4 3" fill="none"/><circle cx="50" cy="20" r="6" fill="#7a5ae8"/><path d="M50 26v22M50 32l-7 6M50 32l7 6M50 48l-4 12M50 48l4 12" stroke="#7a5ae8" stroke-width="5" stroke-linecap="round"/><path d="M36 30a16 6 0 1 0 28 0" stroke="#c86ae8" stroke-width="3" fill="none"/><text x="50" y="77" font-size="13" text-anchor="middle" font-weight="800" fill="#7a5ae8">3A</text>',
     init(k) {
-      const { cv, x: c, W, H } = canvas(k, .78, 560), GY = H * .82, SZ = H * .14;
+      const { cv, x: c, W, H } = canvas(k, (window.innerWidth || 800) < 600 ? .95 : .62, 940), GY = H * .82, SZ = H * .14;
       let phase = 'pick', el = null, t = 0, sx = W * .3, dir = 1, spd = W * .16, ang = 0, tilt = 0, h = 0, over = false;
       let cur = skCopy(SKP.glide), tgt = SKP.glide, rate = 10, msg = null, done = [], spray = [], trail = [], flashes = [], pops = [];
       let J = null, S2 = null; // état du saut / de la pirouette en cours
