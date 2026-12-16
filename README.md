@@ -4,7 +4,7 @@ Trois modes dans le navigateur : **jeu d'évasion** (explore, fouille, déduis),
 
 Three modes in the browser: **escape game** (explore, search, deduce), **investigation game** (criminal case files solved document by document) and **offline games** (56 classics playable without a connection). Escape mode: 20 scenarios (2 of them tough, 2 story-driven, 2 deeply cultural, 2 evidence-based investigations), sorted into categories, 3 difficulty levels, 143 puzzles of 116 different kinds, a comments section. Investigation mode: 3 present-day case files and 2 legends of old Vietnam. In French, English and Vietnamese.
 
-Ba chế độ trên trình duyệt: **thoát phòng** (khám phá, lục tìm, suy luận), **phá án** (hồ sơ vụ án giải từng tài liệu một) và **trò chơi ngoại tuyến** (58 trò kinh điển và 14 trò thể thao chơi được khi không có mạng). Chế độ thoát phòng: 20 kịch bản (2 kịch bản khó, 2 kịch bản thiên về cốt truyện, 2 kịch bản đậm chất văn hóa, 2 vụ điều tra dựa trên bằng chứng), xếp theo thể loại, 3 cấp độ, 143 câu đố thuộc 116 loại khác nhau, có mục bình luận. Chế độ phá án: 3 hồ sơ thời nay và 2 truyền thuyết Việt Nam ngày xưa. Bằng tiếng Pháp, tiếng Anh và tiếng Việt.
+Ba chế độ trên trình duyệt: **thoát phòng** (khám phá, lục tìm, suy luận), **phá án** (hồ sơ vụ án giải từng tài liệu một) và **trò chơi ngoại tuyến** (58 trò kinh điển và 18 trò thể thao chơi được khi không có mạng). Chế độ thoát phòng: 20 kịch bản (2 kịch bản khó, 2 kịch bản thiên về cốt truyện, 2 kịch bản đậm chất văn hóa, 2 vụ điều tra dựa trên bằng chứng), xếp theo thể loại, 3 cấp độ, 143 câu đố thuộc 116 loại khác nhau, có mục bình luận. Chế độ phá án: 3 hồ sơ thời nay và 2 truyền thuyết Việt Nam ngày xưa. Bằng tiếng Pháp, tiếng Anh và tiếng Việt.
 
 ## Scénarios
 
@@ -62,7 +62,7 @@ Après une première visite avec internet, un service worker (`sw.js`) garde une
 
 ## Sport (dans les jeux hors ligne)
 
-Une section de 14 jeux de sport : 8 nouveaux (`arcade7.js`) — Escrime (duel à l’épée en 5 touches, fente et parade, 3 niveaux), Tirs au but (5 tirs chacun puis mort subite, on tire et on garde, 3 niveaux), Patinage artistique (programme de 7 sauts notés comme en compétition : T, S, Lo, F, Lz, A de 1 à 4 tours ; force de l’appel, carre, rotation bras serrés, sous-rotations et chutes), Slalom à ski (contre la montre, portes ratées +3 s), Bowling (10 jeux : on place la boule et on la lance d’un geste — puissance, direction, effet ; vrai calcul des strikes et spares), Natation (50 m en alternant gauche et droite), Saut en longueur (élan, angle, planche, 3 essais) et Đá cầu (jongles au volant) — plus Tennis de table, Hockey sur table, Mini-golf, Billard, Paniers et Tir à l’arc, rangés ici.
+Une section de 18 jeux de sport : 8 nouveaux (`arcade7.js`) — Escrime (duel à l’épée en 5 touches, fente et parade, 3 niveaux), Tirs au but (5 tirs chacun puis mort subite, on tire et on garde, 3 niveaux), Patinage artistique (programme de 7 sauts notés comme en compétition : T, S, Lo, F, Lz, A de 1 à 4 tours ; force de l’appel, carre, rotation bras serrés, sous-rotations et chutes), Slalom à ski (contre la montre, portes ratées +3 s), Bowling (10 jeux : on place la boule et on la lance d’un geste — puissance, direction, effet ; vrai calcul des strikes et spares), Natation (50 m en alternant gauche et droite), Saut en longueur (élan, angle, planche, 3 essais) et Đá cầu (jongles au volant) — plus Tennis de table, Hockey sur table, Mini-golf, Billard, Paniers et Tir à l’arc, rangés ici.
 
 ## Beauté et maison (dans les jeux hors ligne)
 
@@ -130,6 +130,7 @@ Ouvre `index.html` dans un navigateur, ou joue en ligne via GitHub Pages. Aucune
 | `arcade5.js` | Les 8 jeux hors ligne de la cinquième série |
 | `arcade6.js` | Jeux hors ligne de la sixième série, plus deux jeux de cartes de la section tuổi thơ : Tiến lên et Bài đổi màu (jeu de défausse par couleurs), jouables aussi en ligne à deux appareils (les places restantes sont tenues par l’ordinateur) |
 | `arcade7.js` | Les 8 jeux de sport (section Sport) |
+| `arcade9.js` | 4 autres jeux de sport : Curling (6 pierres, viser, force, balayer), Haltérophilie (soulever puis garder la barre droite), Badminton / cầu lông contre l’ordinateur (3 niveaux) et 110 m haies contre trois coureurs (3 niveaux) |
 | `arcade8.js` | Les 4 jeux de beauté et de maison (section Beauté et maison) |
 | `enfance.js` | 14 jeux d’enfance (dont les briques, la poterie, les statuettes, le sable et la peinture par numéros) |
 | `bancoi.js` | Les jeux de plateau d’enfance : Cờ tỷ phú, Cá ngựa, Cờ rắn leo thang, Bầu cua cá cọp et Lô tô (2 à 4 joueurs) |
