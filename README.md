@@ -130,7 +130,7 @@ Ouvre `index.html` dans un navigateur, ou joue en ligne via GitHub Pages. Aucune
 | `arcade5.js` | Les 8 jeux hors ligne de la cinquième série |
 | `arcade6.js` | Jeux hors ligne de la sixième série, plus deux jeux de cartes de la section tuổi thơ : Tiến lên et Bài đổi màu (jeu de défausse par couleurs), jouables aussi en ligne à deux appareils (les places restantes sont tenues par l’ordinateur) |
 | `arcade7.js` | Les 8 jeux de sport (section Sport) |
-| `arcade10.js` | Section Cuisine : Quán phở (servir les bols commandés), Bánh xèo (cuire et retourner au bon moment), Découpe des légumes et Gâteau à étages (de mémoire) |
+| `arcade10.js` | Section Cuisine : quatre restaurants à stations (Quán phở, Bánh xèo, Bánh mì, Pâtisserie) — comptoir et tickets, cuisson en parallèle avec cible, dosage, montage au centre, note du client, pourboires, journées, rangs, boutique, fêtes et critique |
 | `arcade9.js` | 4 autres jeux de sport : Curling (6 pierres, viser, force, balayer), Haltérophilie (soulever puis garder la barre droite), Badminton / cầu lông contre l’ordinateur (3 niveaux) et 110 m haies contre trois coureurs (3 niveaux) |
 | `arcade8.js` | Les 4 jeux de beauté et de maison (section Beauté et maison) |
 | `enfance.js` | 14 jeux d’enfance (dont les briques, la poterie, les statuettes, le sable et la peinture par numéros) |
