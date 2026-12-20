@@ -848,7 +848,7 @@
     if (onl && NET.live && NET.gid !== cur.id && NET.role === 1) NET.gid = cur.id;
     if (live || (onl && NET.live)) { if (NET.role === 1) { NET.seed = 1 + rnd(2e9); NET.q = []; netSend('go', { g: cur.id, seed: NET.seed, lv: store.get('mt-arc-lv', {})[cur.id] ?? 1 }); } else NET.q = []; NET.rng = mulberry(NET.seed); }
     const el = ensureEl(), g = cur;
-    el.innerHTML = `<div class="arcscr" style="--a:${g.c[0]};--b:${g.c[1]}">${header()}<div class="arcbody${g.wide ? ' wide' : ''}${g.big ? ' big' : ''}" id="arcBody"></div><p class="archelp"><b>${u('how')} :</b> ${esc(X(g.help))}</p><div class="arctoast" id="arcToast" hidden></div></div>`;
+    el.innerHTML = `<div class="arcscr" style="--a:${g.c[0]};--b:${g.c[1]}">${header()}<div class="arcbody${g.wide ? ' wide' : ''}${g.big ? ' big' : ''}${g.full ? ' full' : ''}" id="arcBody"></div><p class="archelp"><b>${u('how')} :</b> ${esc(X(g.help))}</p><div class="arctoast" id="arcToast" hidden></div></div>`;
     const body = $('#arcBody'); kit = makeKit(g, body); overlayOn = false;
     $('#arcBack').onclick = () => { click(); close(); };
     $('#arcNew').onclick = () => { click(); restart(); };
