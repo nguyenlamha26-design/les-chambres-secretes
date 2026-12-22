@@ -119,7 +119,7 @@
   const api = {
     X, L, tr, lang: () => lang,
     has: i => G.inv.includes(i),
-    take(i) { if (G.inv.includes(i)) return; G.inv.push(i); sfx.item(); toast(tr('took', { x: X(G.S.items[i].n) })); renderInv(true); },
+    take(i) { if (G.inv.includes(i)) return; G.inv.push(i); sfx.item(); toast(tr('took', { x: X(G.S.items[i].n) })); renderInv(true); flyItem(i); },
     drop(i) { G.inv = G.inv.filter(x => x !== i); if (G.held === i) G.held = null; renderInv(); },
     set(f) { G.f[f] = 1; buildHS(); updateNav(); },
     say: t => say(X(t)),
@@ -244,7 +244,8 @@
       b.innerHTML = `<span class="lbl">${h.hid && !seen ? '?' : esc(X(h.n))}</span>`;
       b.setAttribute('aria-label', h.hid && !seen ? '?' : X(h.n));
       b.onclick = e => {
-        e.stopPropagation(); sfx.click(); G.f['seen_' + k] = 1;
+        e.stopPropagation(); sfx.click(); G.f['seen_' + k] = 1; G.from = { r: h.r, at: performance.now() };
+        { const rc = $('#hs').getBoundingClientRect(); G.rip = { x: (e.clientX ? (e.clientX - rc.left) / rc.width * 1600 : h.r[0] + h.r[2] / 2), y: (e.clientY ? (e.clientY - rc.top) / rc.height * 900 : h.r[1] + h.r[3] / 2), t0: performance.now() }; }
         if (h.fin) openLock(); else h.click(G);
         buildHS(); renderInv();
       };
@@ -258,21 +259,46 @@
     $('#navL').innerHTML = `◀<span>${esc(lab(l))}</span>`; $('#navR').innerHTML = `<span>${esc(lab(r))}</span>▶`;
     $('#vname').textContent = X(G.S.views[G.view].n);
   }
-  function goView(to) {
+  const snap = document.createElement('canvas'); snap.width = 1600; snap.height = 900; const snapX = snap.getContext('2d');
+  const live = document.createElement('canvas'); live.width = 1600; live.height = 900; const liveX = live.getContext('2d');
+  function goView(to, dir = 0) {
     const vw = G.S.views[to];
-    if (vw.lock && vw.lock(G) && !(vw.unlock && vw.unlock(G))) { sfx.bad(); say(X(vw.lockMsg)); return; }
+    if (vw.lock && vw.lock(G) && !(vw.unlock && vw.unlock(G))) { sfx.bad(); say(X(vw.lockMsg)); if (dir) G.nudge = { dir, t0: performance.now() }; return; }
+    if (to === G.view) return;
+    snapX.globalCompositeOperation = 'copy'; snapX.drawImage($('#cv'), 0, 0); G.slide = { dir, t0: performance.now() };
     sfx.step(); G.view = to; G.fade = performance.now(); buildHS(); updateNav();
+    const hb = $('#hs'); hb.classList.remove('hsin'); void hb.offsetWidth; hb.classList.add('hsin');
     if (!canSee()) say(tr('tooDark'));
     else if (vw.enter && !G.f['seen_' + to]) { G.f['seen_' + to] = 1; say(X(vw.enter)); }
   }
-  $('#navL').onclick = () => goView(neighbours()[0]);
-  $('#navR').onclick = () => goView(neighbours()[1]);
+  $('#navL').onclick = () => goView(neighbours()[0], -1);
+  $('#navR').onclick = () => goView(neighbours()[1], 1);
   const hsBox = $('#hs');
   hsBox.addEventListener('pointermove', e => { if (!G) return; const r = hsBox.getBoundingClientRect(); G.mx = (e.clientX - r.left) / r.width * 1600; G.my = (e.clientY - r.top) / r.height * 900; });
   hsBox.addEventListener('pointerleave', () => { if (G) { G.mx = null; G.my = null; } });
   hsBox.addEventListener('click', () => { if (G && G.held) { G.held = null; renderInv(); } });
   let scanT = 0;
   $('#scanBtn').onclick = () => { hsBox.classList.add('scan'); clearTimeout(scanT); scanT = setTimeout(() => hsBox.classList.remove('scan'), 2600); };
+
+  // ---------------- Objet qui vole vers l'inventaire ----------------
+  function flyItem(i) {
+    const fr = G.from, st = $('#stage'), dest = $('#inv') && $('#inv').lastElementChild;
+    if (!fr || performance.now() - fr.at > 1500 || !dest || !st.animate) return;
+    const sr = st.getBoundingClientRect(), dr = dest.getBoundingClientRect();
+    const x0 = sr.left + (fr.r[0] + fr.r[2] / 2) / 1600 * sr.width, y0 = sr.top + (fr.r[1] + fr.r[3] / 2) / 900 * sr.height;
+    const x1 = dr.left + dr.width / 2, y1 = dr.top + dr.height / 2, el = document.createElement('div');
+    el.className = 'flyit'; el.textContent = G.S.items[i].i; el.style.left = x0 + 'px'; el.style.top = y0 + 'px'; document.body.appendChild(el);
+    const dx = x1 - x0, dy = y1 - y0, up = Math.min(-60, dy * -.35 - 80);
+    dest.style.opacity = '0';
+    const an = el.animate([
+      { transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 },
+      { transform: 'translate(-50%,-50%) scale(1.6)', opacity: 1, offset: .18 },
+      { transform: `translate(calc(-50% + ${dx * .5}px), calc(-50% + ${dy * .5 + up}px)) scale(1.3) rotate(-8deg)`, offset: .55 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.9)`, opacity: 1 }
+    ], { duration: 850, easing: 'cubic-bezier(.45,.05,.4,1)' });
+    let done = false; const end = () => { if (done) return; done = true; el.remove(); dest.style.opacity = ''; dest.classList.remove('new'); void dest.offsetWidth; dest.classList.add('pop'); };
+    an.onfinish = end; setTimeout(end, 1300);
+  }
 
   // ---------------- Inventaire ----------------
   function renderInv(flash) {
@@ -310,7 +336,7 @@
   document.addEventListener('keydown', e => {
     if (!G || G.state !== 'play') return;
     if (e.key === 'Escape') { if (!$('#modal').hidden) closeModal(); else if (G.held) { G.held = null; renderInv(); } return; }
-    if ($('#modal').hidden) { if (e.key === 'ArrowLeft') goView(neighbours()[0]); if (e.key === 'ArrowRight') goView(neighbours()[1]); return; }
+    if ($('#modal').hidden) { if (e.key === 'ArrowLeft') goView(neighbours()[0], -1); if (e.key === 'ArrowRight') goView(neighbours()[1], 1); return; }
     const m = G.modal;
     if (m && m.kind === 'lock' && W.keypad && /^[0-9]$/.test(e.key) && G.S.id === 'station') { W.keypad.key(e.key); return; }
     if (!m || m.kind !== 'pz' || document.activeElement.tagName === 'INPUT') return;
@@ -835,10 +861,18 @@
           const h = G.S.hs.find((h, k) => h.v === G.view && (!h.show || h.show(G)) && (!h.hid || G.f['seen_' + k]) && G.mx >= h.r[0] && G.mx <= h.r[0] + h.r[2] && G.my >= h.r[1] && G.my <= h.r[1] + h.r[3]);
           window.FX.hover(ctx, t, h && h.r);
         }
+        if (G.rip) { const age = (now - G.rip.t0) / 1000; if (age < .7) window.FX.ripple(ctx, G.rip.x, G.rip.y, age); else G.rip = null; }
         window.FX.particles(ctx, t, G.S.id); window.FX.grain(ctx);
       }
       // Fondu au changement de vue
-      const fa = 1 - (now - G.fade) / 450; if (fa > 0) { ctx.fillStyle = `rgba(0,0,0,${fa})`; ctx.fillRect(0, 0, 1600, 900); }
+      if (G.slide) { const p = Math.min(1, (now - G.slide.t0) / 560), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, d = G.slide.dir;
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+        if (d) { liveX.globalCompositeOperation = 'copy'; liveX.drawImage(cv, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 1600, 900);
+          ctx.globalAlpha = 1 - e * .6; ctx.drawImage(snap, -e * 1600 * d * .35, 0); ctx.globalAlpha = 1;
+          const nx = (1 - e) * 1600 * d; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 50; ctx.drawImage(live, nx, 0); ctx.restore(); }
+        else { ctx.globalAlpha = 1 - e; ctx.drawImage(snap, 0, 0); ctx.globalAlpha = 1; }
+        if (p >= 1) G.slide = null; }
+      if (G.nudge) { const p = (now - G.nudge.t0) / 380; if (p < 1) { const off = Math.sin(p * Math.PI * 3) * (1 - p) * 18 * G.nudge.dir; liveX.globalCompositeOperation = 'copy'; liveX.drawImage(cv, 0, 0); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 1600, 900); ctx.drawImage(live, off, 0); } else G.nudge = null; }
       if (G.state === 'play') {
         const dt = Math.min(1, (now - G.last) / 1000); G.last = now; G.left -= dt;
         if (Math.ceil(G.left) !== G.shown) { G.shown = Math.ceil(G.left); showTime(); if (G.left < 10 && G.left > 0) beep(880, .05, 'square', .04); }

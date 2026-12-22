@@ -528,6 +528,24 @@ body.nohud #stage{border-radius:0;box-shadow:none}
 .btn{border-radius:999px;border:2px solid #4a3e66;background:linear-gradient(#3a3050,#241c34);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 #120e1c;font-weight:700}
 .btn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .btn.gold{background:linear-gradient(#ffe39a,#e8a830);color:#3a2204;border-color:#fff0c0;box-shadow:0 4px 0 #9a6a10,0 8px 24px rgba(255,190,80,.35)}
+/* style épuré : verre dépoli, bordures fines, mouvements à ressort */
+.nav{width:58px;height:58px;border:1px solid rgba(255,255,255,.18);background:rgba(14,12,22,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:22px;color:#fff;animation:none;transition:transform .28s cubic-bezier(.3,1.6,.5,1),background .2s}
+.nav:hover{transform:translateY(-50%) scale(1.1);background:rgba(14,12,22,.68)}.nav:active{transform:translateY(-50%) scale(.92)}
+.nav span{border:0;background:rgba(14,12,22,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transform:translateY(-4px);transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1)}.nav:hover span{transform:none}
+#vname{border:1px solid rgba(255,255,255,.14);background:rgba(14,12,22,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.3);letter-spacing:.04em}
+#inv{border:1px solid rgba(255,255,255,.14);background:rgba(14,12,22,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.it{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);box-shadow:none;transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .2s,border-color .2s,box-shadow .2s,opacity .15s}
+.it:hover{background:rgba(255,255,255,.14);transform:translateY(-4px) scale(1.06)}.it:active{transform:scale(.92)}
+.it.held{background:rgba(255,210,122,.18);border-color:rgba(255,210,122,.9);box-shadow:0 0 0 3px rgba(255,210,122,.25),0 0 22px rgba(255,210,122,.45)}
+.it.pop{animation:itpop .45s cubic-bezier(.3,1.8,.5,1)}@keyframes itpop{0%{transform:scale(1.5)}100%{transform:none}}
+.flyit{position:fixed;z-index:9999;pointer-events:none;font-size:42px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5)) drop-shadow(0 0 12px rgba(255,220,150,.6))}
+#msg{border:1px solid rgba(255,255,255,.14);background:rgba(16,13,26,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,0,.45);animation:msgin .35s cubic-bezier(.3,1.4,.5,1)}
+@keyframes msgin{from{opacity:0;transform:translate(-50%,14px) scale(.97)}}
+.msgx{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08)}.msgx:hover{background:rgba(255,255,255,.18)}
+.hs .lbl{border:1px solid rgba(255,255,255,.16);background:rgba(14,12,22,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#hs.hsin .hs{animation:hsin .6s ease-out}@keyframes hsin{from{opacity:0}}
+.panel{border:1px solid rgba(255,255,255,.12);animation:panelin .35s cubic-bezier(.3,1.4,.5,1)}@keyframes panelin{from{opacity:0;transform:translateY(16px) scale(.97)}}
+
 .btn.gold:active{box-shadow:0 1px 0 #9a6a10}
 .toast{border-radius:999px;border:2px solid var(--gold);background:linear-gradient(rgba(46,36,64,.96),rgba(20,16,30,.96));box-shadow:0 8px 24px #000a}
 /* menu */

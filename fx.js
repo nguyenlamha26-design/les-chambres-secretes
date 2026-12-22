@@ -32,12 +32,13 @@
   const theme = id => THEME[id] || THEME.class;
 
   // ---------- Caméra ----------
-  const cam = { x: 0, y: 0, s: 1.03 };
+  const cam = { x: 0, y: 0, s: 1.03, lt: 0 };
   function camera(ctx, t, mx, my, fade) {
-    const tx = mx == null ? 0 : -(mx / W - .5) * 16, ty = my == null ? 0 : -(my / H - .5) * 9;
-    cam.x += (tx - cam.x) * .06; cam.y += (ty - cam.y) * .06;
-    const enter = Math.max(0, 1 - fade / 650);
-    cam.s = 1.03 + .004 * Math.sin(t * .35) + .045 * enter * enter;
+    const dt = Math.min(.1, Math.max(0, t - (cam.lt || t))); cam.lt = t; const k = 1 - Math.exp(-dt * 4);
+    const tx = mx == null ? 0 : -(mx / W - .5) * 18, ty = my == null ? 0 : -(my / H - .5) * 10;
+    cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
+    const enter = Math.max(0, 1 - fade / 900), ee = enter * enter * enter;
+    cam.s = 1.03 + .004 * Math.sin(t * .35) + .035 * ee;
     const dx = cam.x + Math.sin(t * .23) * 2, dy = cam.y + Math.cos(t * .19) * 1.5;
     ctx.setTransform(cam.s, 0, 0, cam.s, W / 2 + dx - W / 2 * cam.s, H / 2 + dy - H / 2 * cam.s);
     const hs = document.getElementById('hs');
@@ -103,18 +104,27 @@
   }
 
   // ---------- Lueur sur la zone survolée ----------
+  const hv = { a: 0, r: null, lt: 0 };
   function hover(ctx, t, rect) {
-    if (!rect) return;
-    const [x, y, w, h] = rect, cx = x + w / 2, cy = y + h / 2, pulse = .6 + .4 * Math.sin(t * 4);
+    const dt = Math.min(.1, Math.max(0, t - (hv.lt || t))); hv.lt = t;
+    if (rect) { if (!hv.r || hv.a < .05) hv.r = rect.slice(); else { const k = 1 - Math.exp(-dt * 14); hv.r = hv.r.map((v, i) => v + (rect[i] - v) * k); } }
+    hv.a += ((rect ? 1 : 0) - hv.a) * (1 - Math.exp(-dt * 10)); if (hv.a < .02 || !hv.r) return;
+    const [x, y, w, h] = hv.r, cx = x + w / 2, cy = y + h / 2, A = hv.a, pulse = .75 + .25 * Math.sin(t * 3);
     ctx.save(); ctx.setTransform(cam.s, 0, 0, cam.s, W / 2 + cam.x - W / 2 * cam.s, H / 2 + cam.y - H / 2 * cam.s);
     ctx.globalCompositeOperation = 'lighter';
-    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * .75); g.addColorStop(0, `rgba(255,220,140,${.16 * pulse})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * .7); g.addColorStop(0, `rgba(255,226,160,${.14 * pulse * A})`); g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g; ctx.fillRect(x - w * .3, y - h * .3, w * 1.6, h * 1.6);
-    ctx.strokeStyle = `rgba(255,226,150,${.55 * pulse})`; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.lineDashOffset = -t * 30;
-    ctx.beginPath(); ctx.roundRect(x, y, w, h, 18); ctx.stroke(); ctx.setLineDash([]);
-    for (let k = 0; k < 4; k++) { const a = t * 1.5 + k * TAU / 4, sx = cx + Math.cos(a) * w * .52, sy = cy + Math.sin(a) * h * .52, s = 6 + 3 * Math.sin(t * 5 + k); ctx.strokeStyle = 'rgba(255,240,190,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx - s, sy); ctx.lineTo(sx + s, sy); ctx.moveTo(sx, sy - s); ctx.lineTo(sx, sy + s); ctx.stroke(); }
+    ctx.globalCompositeOperation = 'source-over'; const c = Math.min(34, w * .25, h * .25), o = 6 * (1 - A) + 2 * Math.sin(t * 3);
+    ctx.strokeStyle = `rgba(255,240,205,${.85 * A})`; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 8;
+    [[x - o, y - o, 1, 1], [x + w + o, y - o, -1, 1], [x - o, y + h + o, 1, -1], [x + w + o, y + h + o, -1, -1]].forEach(([px, py, sx, sy]) => { ctx.beginPath(); ctx.moveTo(px, py + sy * c); ctx.lineTo(px, py); ctx.lineTo(px + sx * c, py); ctx.stroke(); });
     ctx.restore();
   }
-
-  window.FX = { camera, grade, bloom, particles, grain, hover, theme, reset() { const hs = document.getElementById('hs'); if (hs) hs.style.transform = ''; } };
+  function ripple(ctx, x, y, age) {
+    const p = age / .7, e = 1 - Math.pow(1 - p, 3);
+    ctx.save(); ctx.setTransform(cam.s, 0, 0, cam.s, W / 2 + cam.x - W / 2 * cam.s, H / 2 + cam.y - H / 2 * cam.s);
+    ctx.strokeStyle = `rgba(255,240,205,${.7 * (1 - p)})`; ctx.lineWidth = 4 * (1 - p) + 1; ctx.beginPath(); ctx.arc(x, y, 12 + e * 70, 0, TAU); ctx.stroke();
+    ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 0, x, y, 60); g.addColorStop(0, `rgba(255,230,170,${.35 * (1 - p)})`); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(x - 60, y - 60, 120, 120);
+    ctx.restore();
+  }
+  window.FX = { camera, grade, bloom, particles, grain, hover, ripple, theme, reset() { const hs = document.getElementById('hs'); if (hs) hs.style.transform = ''; } };
 })();
