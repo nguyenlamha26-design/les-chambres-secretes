@@ -825,6 +825,7 @@
   let menuMx = null, menuMy = null;
   document.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); menuMx = (e.clientX - r.left) / r.width * 1600; menuMy = (e.clientY - r.top) / r.height * 900; });
   function frame(now) {
+    requestAnimationFrame(frame); // relancée d'abord : une erreur de dessin ne fige plus le jeu
     const t = now / 1000;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     if (G) {
@@ -879,7 +880,7 @@
         if (G.left <= 0) finish(false);
       }
       if (G.state === 'opening' || G.state === 'won') {
-        const p = Math.min(1, (now - G.openAt) / 2400), r = G.winRect, cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2;
+        const p = Math.min(1, (now - G.openAt) / 2400), r = G.winRect || [700, 300, 200, 300], cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2;
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = G.state === 'won' ? .55 : Math.min(1, p * 1.4);
         const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 60 + p * 1700); g.addColorStop(0, '#fffbe6'); g.addColorStop(.35, 'rgba(255,214,120,.8)'); g.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = g; ctx.fillRect(0, 0, 1600, 900);
@@ -898,7 +899,6 @@
       try { window.Scenes[SC[menuSc].views.a.scene](ctx, t, { f: {}, v: {}, code: {}, inv: [], morse: 0 }); } catch (e) { if (!frame.err) { frame.err = 1; console.error(e); } }
       if (window.FX) { window.FX.grade(ctx, SC[menuSc].id); window.FX.bloom(ctx, cv, window.FX.theme(SC[menuSc].id).bloom); window.FX.particles(ctx, t, SC[menuSc].id); }
     }
-    requestAnimationFrame(frame);
   }
 
   makeThumbs(); document.documentElement.lang = lang; refresh(); requestAnimationFrame(frame);

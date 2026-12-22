@@ -256,6 +256,8 @@
     const x = cv.getContext('2d'); let dpr = 1;
     const fitStage = () => { const hd = document.querySelector('.arctop'), avH = (window.innerHeight || 800) - (hd ? hd.offsetHeight : 60) - 20, avW = Math.max(280, (k.el.clientWidth || 360) - 30);
       const w = Math.max(280, Math.min(avW, avH * 16 / 9)); stage.style.width = w + 'px'; stage.style.height = (w * 9 / 16) + 'px'; stage.style.setProperty('--u', (w / W).toFixed(4));
+      // petit écran : consigne et boutons passent sous la scène pour ne pas cacher la cuisine
+      const narrow = w < 640 && (window.innerHeight || 0) > (window.innerWidth || 0) * .9; [tipE, ctlE].forEach(e => { e.classList.toggle('out', narrow); if (narrow && e.parentNode === stage) k.el.appendChild(e); if (!narrow && e.parentNode !== stage) stage.appendChild(e); });
       dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * dpr); cv.height = Math.round(w * 9 / 16 * dpr); x.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); };
     fitStage(); k.on(window, 'resize', fitStage);
     const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
