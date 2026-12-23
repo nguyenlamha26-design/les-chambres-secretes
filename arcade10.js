@@ -209,7 +209,7 @@
   };
   Object.assign(FOOD, {
     tomate: (g, s) => { circ(g, 0, 0, s * .4, '#d8301e'); circ(g, 0, 0, s * .34, '#f0503a'); for (let j = 0; j < 6; j++) { const a = j * TAU / 6; ell(g, Math.cos(a) * s * .18, Math.sin(a) * s * .18, s * .07, s * .04, '#ffd0a0', a); } circ(g, 0, 0, s * .06, '#ff8a6a'); gloss(g, -s * .16, -s * .18, s * .08, s * .04); },
-    mozza: (g, s) => { [[-.16, -.06, .2], [.16, -.1, .17], [0, .15, .19]].forEach(([a, b, r]) => { ell(g, a * s, b * s + s * .02, r * s, r * s * .8, '#e8e0cc'); ell(g, a * s, b * s, r * s * .95, r * s * .75, '#fffaf0'); }); },
+    mozza: (g, s) => { [[-.16, -.06, .2], [.16, -.1, .17], [0, .15, .19]].forEach(([a, b, r]) => { ell(g, a * s, b * s + s * .03, r * s, r * s * .82, '#cfc2a2'); ell(g, a * s, b * s, r * s * .95, r * s * .75, '#fffaf0'); }); },
     basilic: (g, s) => { leaf(g, -s * .05, s * .25, s * .46, s * .2, -1.9, '#2a8a3a'); leaf(g, s * .05, s * .25, s * .42, s * .18, -1.2, '#3aa84a'); },
     peperoni: (g, s) => { circ(g, 0, 0, s * .38, '#9a1e1e'); circ(g, 0, 0, s * .33, '#c8322a'); [[-.12, -.1], [.14, -.04], [-.02, .16], [.12, .14], [-.16, .08]].forEach(([a, b]) => circ(g, a * s, b * s, s * .035, '#f0b0a0')); gloss(g, -s * .14, -s * .16, s * .08, s * .035); },
     olive: (g, s) => { [[-.16, -.08], [.16, -.04], [0, .16]].forEach(([a, b]) => { g.strokeStyle = '#2a2a26'; g.lineWidth = s * .09; g.beginPath(); g.arc(a * s, b * s, s * .12, 0, TAU); g.stroke(); circ(g, a * s - s * .04, b * s - s * .05, s * .02, '#ffffff66'); }); },
@@ -338,6 +338,8 @@
       const narrow = w < 640 && (window.innerHeight || 0) > (window.innerWidth || 0) * .9; [tipE, ctlE].forEach(e => { e.classList.toggle('out', narrow); if (narrow && e.parentNode === stage) k.el.appendChild(e); if (!narrow && e.parentNode !== stage) stage.appendChild(e); });
       dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * dpr); cv.height = Math.round(w * 9 / 16 * dpr); x.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); };
     fitStage(); k.on(window, 'resize', fitStage);
+    // couche WebGL : lumière chaude, halo doux, chaleur qui ondule au-dessus des feux
+    let glfx = window.GLFX ? window.GLFX.attach(cv, { onOff: () => { glfx = null; } }) : null;
     const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
     // --- état de la journée
     let phase = vs ? 'play' : 'intro', t = 0, spawned = 0, nextIn = 1.5, queue = [], taking = null, tickets = [], sel = null, cur = 'order', num = 0, pan = null, leaving = [], doorO = 0;
@@ -690,6 +692,9 @@
       if (!rating) drawParts(x); pops.forEach(p => { const age = 1.5 - p.t, sc = .5 + .5 * easeBack(Math.min(1, age / .3)); x.save(); x.globalAlpha = Math.min(1, p.t / .35); x.translate(p.x, p.y); x.scale(sc, sc); x.font = `900 30px system-ui, 'Segoe UI', sans-serif`; const pw = x.measureText(p.s).width + 40; box(x, -pw / 2, -25, pw, 50, 25, '#14110ecc'); txt(x, p.s, 0, 1, 30, p.col, 'center', 900, false); x.restore(); });
       if (rating) { drawRating(x); drawParts(x); }
       { const vg = x.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, W * .75); vg.addColorStop(0, '#0000'); vg.addColorStop(1, '#00000038'); x.fillStyle = vg; x.fillRect(0, 0, W, H); }
+      if (glfx) { const hot = phase === 'play' && cur === 'cook' && !pan && C.cook.kind !== 'blender' ? slots.filter(Boolean).length : 0;
+        glfx.render({ t, bloom: .38, threshold: .66, colorOnly: 1, rays: 0, light: [.42, .05], lightK: .06, lightCol: '#ffd8a0', vignette: .2, grain: .015, sat: 1.08, contrast: .08, ca: .003,
+          haze: hot ? [SX0 / W, 140 / H, SX1 / W, 360 / H] : null, hazeK: Math.min(.9, .45 + hot * .2) }); }
     });
     const finish = () => { if (phase !== 'play') return; phase = 'over';
       const pts = Math.round(sumPct), avg = served ? Math.round(sumPct / served) : 0, r0 = rankOf(car.xp);

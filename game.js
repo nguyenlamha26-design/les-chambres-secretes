@@ -821,6 +821,11 @@
 
   // ---------------- Boucle d'animation ----------------
   const cv = $('#cv'), ctx = cv.getContext('2d');
+  // couche WebGL (lumière, halo, rayons) ; sans elle, le halo et le grain restent dessinés en 2D
+  let glfx = window.GLFX ? window.GLFX.attach(cv, { onOff: () => { glfx = null; } }) : null;
+  const glDraw = (t, id) => { if (!glfx) return; const th = window.FX ? window.FX.theme(id) : {}, dark = G && isDark(), see = !G || canSee();
+    glfx.render({ t, bloom: (th.bloom || .5) * 1.7, threshold: .55, rays: dark ? .15 : .5, lightK: dark && see ? .4 : .2, lightCol: th.pc || '#ffe6c0',
+      light: dark && see && G.mx != null ? [G.mx / 1600, G.my / 900] : null, vignette: .38, grain: .032, sat: 1.07, contrast: .14, ca: .014 }); };
   const R = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
   let menuMx = null, menuMy = null;
   document.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); menuMx = (e.clientX - r.left) / r.width * 1600; menuMy = (e.clientY - r.top) / r.height * 900; });
@@ -857,13 +862,13 @@
       });
       // Rendu final : halo, particules, lueur de survol, grain
       if (window.FX) {
-        window.FX.bloom(ctx, cv, window.FX.theme(G.S.id).bloom);
+        if (!glfx) window.FX.bloom(ctx, cv, window.FX.theme(G.S.id).bloom);
         if (G.state === 'play' && canSee() && G.mx != null && $('#modal').hidden) {
           const h = G.S.hs.find((h, k) => h.v === G.view && (!h.show || h.show(G)) && (!h.hid || G.f['seen_' + k]) && G.mx >= h.r[0] && G.mx <= h.r[0] + h.r[2] && G.my >= h.r[1] && G.my <= h.r[1] + h.r[3]);
           window.FX.hover(ctx, t, h && h.r);
         }
         if (G.rip) { const age = (now - G.rip.t0) / 1000; if (age < .7) window.FX.ripple(ctx, G.rip.x, G.rip.y, age); else G.rip = null; }
-        window.FX.particles(ctx, t, G.S.id); window.FX.grain(ctx);
+        window.FX.particles(ctx, t, G.S.id); if (!glfx) window.FX.grain(ctx);
       }
       // Fondu au changement de vue
       if (G.slide) { const p = Math.min(1, (now - G.slide.t0) / 560), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, d = G.slide.dir;
@@ -893,15 +898,16 @@
           ctx.fillStyle = ['#e8c468', '#62d48a', '#5ad1ff', '#ff7a7a', '#fff'][i % 5]; ctx.fillRect(-7, -4, 14, 8); ctx.restore();
         }
       }
-      lampTick(now);
+      lampTick(now); glDraw(t, G.S.id);
     } else {
       if (window.FX) window.FX.camera(ctx, t, menuMx, menuMy, 1e9);
       try { window.Scenes[SC[menuSc].views.a.scene](ctx, t, { f: {}, v: {}, code: {}, inv: [], morse: 0 }); } catch (e) { if (!frame.err) { frame.err = 1; console.error(e); } }
-      if (window.FX) { window.FX.grade(ctx, SC[menuSc].id); window.FX.bloom(ctx, cv, window.FX.theme(SC[menuSc].id).bloom); window.FX.particles(ctx, t, SC[menuSc].id); }
+      if (window.FX) { window.FX.grade(ctx, SC[menuSc].id); if (!glfx) window.FX.bloom(ctx, cv, window.FX.theme(SC[menuSc].id).bloom); window.FX.particles(ctx, t, SC[menuSc].id); }
+      glDraw(t, SC[menuSc].id);
     }
   }
 
   makeThumbs(); document.documentElement.lang = lang; refresh(); requestAnimationFrame(frame);
   // Accès de débogage pour les tests automatisés
-  window.__game = { finish, get G() { return G; }, startGame, solve: id => solve(ps(id)), ps, goView, api };
+  window.__game = { finish, get G() { return G; }, get glfx() { return glfx; }, startGame, solve: id => solve(ps(id)), ps, goView, api };
 })();
