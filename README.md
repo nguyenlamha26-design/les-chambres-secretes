@@ -133,6 +133,7 @@ La commande recompile le moteur (`atelier/moteur/`) puis écrit `app.js` à la r
 | `game.js` | Moteur : exploration, inventaire, carnet, chrono, verrou final |
 | `app.js` | Accueil compilé (Svelte + moteur Rust) : à régénérer depuis `atelier/` |
 | `gl.js` | Rendu WebGL : halo, rayons, chaleur des feux ; retour au dessin 2D si l’appareil est trop lent |
+| `photos.js`, `decors/` | Décors réalistes (images créées par IA) et leurs animations |
 | `fx.js` | Rendu commun : caméra, lumière, particules |
 | `enquete.js` | Moteur du mode enquête : archives, scellés, documents, rapports, score |
 | `dossiers1.js` … `dossiers3.js` | Affaires du mode enquête |

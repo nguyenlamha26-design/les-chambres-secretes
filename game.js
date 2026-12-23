@@ -147,7 +147,9 @@
   }
 
   // ---------------- Menu ----------------
-  const thumbs = [];
+  const thumbs = [], estPhoto = id => !!(window.Photos && window.Photos.est(id));
+  // une image réaliste vient d'arriver : on refait la vignette de son scénario
+  if (window.Photos) window.Photos.pret = id => { if (SC.some(s => s.views.a.scene === id)) { makeThumbs(); dispatchEvent(new Event('vignettes')); } };
   function makeThumbs() {
     const off = document.createElement('canvas'); off.width = 1600; off.height = 900; const oc = off.getContext('2d');
     SC.forEach((s, i) => {
@@ -195,11 +197,23 @@
       <div class="row"><button class="btn" id="back">← ${L().menu}</button><button class="btn gold big" id="begin">${L().begin}</button></div></div>`;
     $('#back').onclick = toMenu;
     $('#begin').onclick = () => {
-      sfx.click(); $('#intro').hidden = true; $('#hud').hidden = false; $('#gameui').hidden = false; document.body.classList.remove('nohud');
+      sfx.click(); $('#intro').hidden = true; $('#hud').hidden = false; $('#gameui').hidden = false; document.body.classList.remove('nohud'); poser();
       $('#hs').classList.toggle('easy', G.lvl === 0);
       G.state = 'play'; G.last = performance.now(); G.fade = performance.now(); updateHUD(); buildHS(); renderInv(); updateNav(); startAmb();
     };
   }
+  // Flèches, nom de la pièce et inventaire restent HORS de l'image, pour ne jamais cacher un objet :
+  // à côté (« cote ») ou dessous (« bas »), selon ce qui laisse la plus grande scène. Téléphone debout : géré en CSS.
+  function poser() {
+    const w = $('#wrap'), W = innerWidth, H = innerHeight - w.getBoundingClientRect().top, cl = document.body.classList;
+    const debout = matchMedia('(orientation:portrait) and (max-width:900px)').matches;
+    const marge = H < 500 ? 60 : 76, barre = 104;
+    const sCote = Math.min(H * 16 / 9, W - 2 * marge), sBas = Math.min((H - barre) * 16 / 9, W);
+    const cote = !debout && sCote >= sBas, sw = Math.floor(Math.max(sCote, sBas));
+    cl.toggle('cote', cote); cl.toggle('bas', !debout && !cote);
+    w.style.setProperty('--sw', sw + 'px'); w.style.setProperty('--g', Math.floor((W - sw) / 2) + 'px');
+  }
+  addEventListener('resize', poser);
   function updateHUD() {
     if (!G) return;
     $('#scname').textContent = G.S.icon + ' ' + X(G.S.name);
@@ -808,7 +822,10 @@
   const cv = $('#cv'), ctx = cv.getContext('2d');
   // couche WebGL (lumière, halo, rayons) ; sans elle, le halo et le grain restent dessinés en 2D
   let glfx = window.GLFX ? window.GLFX.attach(cv, { onOff: () => { glfx = null; } }) : null;
-  const glDraw = (t, id) => { if (!glfx) return; const th = window.FX ? window.FX.theme(id) : {}, dark = G && isDark(), see = !G || canSee();
+  const glDraw = (t, id, photo) => { if (!glfx) return;
+    // une image réaliste a déjà sa lumière : juste un léger halo et un peu de grain
+    if (photo) { glfx.render({ t, bloom: .22, threshold: .72, rays: 0, lightK: 0, light: null, vignette: .12, grain: .02, sat: 1, contrast: .02, ca: 0 }); return; }
+    const th = window.FX ? window.FX.theme(id) : {}, dark = G && isDark(), see = !G || canSee();
     glfx.render({ t, bloom: (th.bloom || .5) * 1.7, threshold: .55, rays: dark ? .15 : .5, lightK: dark && see ? .4 : .2, lightCol: th.pc || '#ffe6c0',
       light: dark && see && G.mx != null ? [G.mx / 1600, G.my / 900] : null, vignette: .38, grain: .032, sat: 1.07, contrast: .14, ca: .014 }); };
   const R = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -826,7 +843,8 @@
       if (window.FX) window.FX.camera(ctx, t, G.mx, G.my, now - G.fade);
       try { window.Scenes[G.S.views[G.view].scene](ctx, t, st); } catch (e) { if (!frame.err) { frame.err = 1; console.error(e); } }
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-      if (window.FX) window.FX.grade(ctx, G.S.id);
+      const photo = estPhoto(G.S.views[G.view].scene);
+      if (window.FX && !photo) window.FX.grade(ctx, G.S.id);
       // Obscurité et lumière portée
       if (isDark()) {
         if (!canSee()) { ctx.fillStyle = 'rgba(0,0,0,.965)'; ctx.fillRect(0, 0, 1600, 900); }
@@ -847,7 +865,7 @@
       });
       // Rendu final : halo, particules, lueur de survol, grain
       if (window.FX) {
-        if (!glfx) window.FX.bloom(ctx, cv, window.FX.theme(G.S.id).bloom);
+        if (!glfx && !photo) window.FX.bloom(ctx, cv, window.FX.theme(G.S.id).bloom);
         if (G.state === 'play' && canSee() && G.mx != null && $('#modal').hidden) {
           const h = G.S.hs.find((h, k) => h.v === G.view && (!h.show || h.show(G)) && (!h.hid || G.f['seen_' + k]) && G.mx >= h.r[0] && G.mx <= h.r[0] + h.r[2] && G.my >= h.r[1] && G.my <= h.r[1] + h.r[3]);
           window.FX.hover(ctx, t, h && h.r);
@@ -883,12 +901,13 @@
           ctx.fillStyle = ['#e8c468', '#62d48a', '#5ad1ff', '#ff7a7a', '#fff'][i % 5]; ctx.fillRect(-7, -4, 14, 8); ctx.restore();
         }
       }
-      lampTick(now); glDraw(t, G.S.id);
+      lampTick(now); glDraw(t, G.S.id, photo);
     } else {
       if (window.FX) window.FX.camera(ctx, t, menuMx, menuMy, 1e9);
       try { window.Scenes[SC[menuSc].views.a.scene](ctx, t, { f: {}, v: {}, code: {}, inv: [], morse: 0 }); } catch (e) { if (!frame.err) { frame.err = 1; console.error(e); } }
-      if (window.FX) { window.FX.grade(ctx, SC[menuSc].id); if (!glfx) window.FX.bloom(ctx, cv, window.FX.theme(SC[menuSc].id).bloom); window.FX.particles(ctx, t, SC[menuSc].id); }
-      glDraw(t, SC[menuSc].id);
+      const mPhoto = estPhoto(SC[menuSc].views.a.scene);
+      if (window.FX) { if (!mPhoto) window.FX.grade(ctx, SC[menuSc].id); if (!glfx && !mPhoto) window.FX.bloom(ctx, cv, window.FX.theme(SC[menuSc].id).bloom); window.FX.particles(ctx, t, SC[menuSc].id); }
+      glDraw(t, SC[menuSc].id, mPhoto);
     }
   }
 

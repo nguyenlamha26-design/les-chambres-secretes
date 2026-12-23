@@ -5,7 +5,11 @@
   const record = $derived((pont.tour, A.record(pont.sc)));
   const nom = id => (pont.lang, A.catName(id));
   const choisir = i => { A.regler('sc', i); document.getElementById('menu').scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
-  const vignette = (cv, i) => { const v = A.vignettes[i]; cv.width = v.width; cv.height = v.height; cv.getContext('2d').drawImage(v, 0, 0); };
+  const vignette = (cv, i) => {
+    const peindre = () => { const v = A.vignettes[i]; cv.width = v.width; cv.height = v.height; cv.getContext('2d').drawImage(v, 0, 0); };
+    peindre(); addEventListener('vignettes', peindre);
+    return { destroy() { removeEventListener('vignettes', peindre); } };
+  };
 </script>
 
 <section class="seuil">

@@ -24,7 +24,7 @@ void main(){
   if(hk>0.){vec2 q=(uv-hz.xy)/(hz.zw-hz.xy);
     if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){float m=sin(q.x*3.1416)*smoothstep(0.,.35,q.y)*smoothstep(1.,.55,q.y);
       uv.x+=sin(uv.y*95.-t*7.+sin(uv.x*41.+t*2.3)*2.)*.0024*hk*m;uv.y+=sin(uv.x*70.+t*5.)*.0016*hk*m;}}
-  vec2 dd=uv-.5;float e=dot(dd,dd)*ca;
+  vec2 dd=uv-.5;float e=dot(dd,dd)*min(ca,2.5/res.x);
   vec3 col=vec3(texture2D(s,uv+dd*e).r,texture2D(s,uv).g,texture2D(s,uv-dd*e).b);
   vec3 bloom=texture2D(bl,uv).rgb;
   vec3 ry=vec3(0.);
@@ -32,7 +32,9 @@ void main(){
   float ld=length((uv-L)*vec2(res.x/res.y,1.));float lf=exp(-ld*ld*2.4);
   // la lumière s'efface sur les zones déjà claires : papiers, grilles et indices restent lisibles
   vec3 add=col*lc*lk*lf+bloom*bk+ry*rk*lc;float pk=max(col.r,max(col.g,col.b));
-  add*=1.-smoothstep(.3,.85,pk);col=1.-(1.-col)*(1.-clamp(add,0.,.85));
+  // scène claire dans son ensemble (murs blancs, plein jour) : presque pas de halo, sinon tout se voile
+  float br=0.;for(int i=0;i<4;i++){float fx=.125+.25*float(i);br+=dot(texture2D(bl,vec2(fx,.3)).rgb+texture2D(bl,vec2(fx,.7)).rgb,vec3(.333));}br/=8.;
+  add*=(1.-smoothstep(.3,.85,pk))*(1.-.92*smoothstep(.1,.32,br));col=1.-(1.-col)*(1.-clamp(add,0.,.85));
   col=clamp(col,0.,1.);
   float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,sat);col=clamp(col,0.,1.);
   col=mix(col,col*col*(3.-2.*col),ct);

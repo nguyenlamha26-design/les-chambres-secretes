@@ -1201,8 +1201,34 @@ canvas.xcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
   #gameui #invbar{grid-area:i;position:static;transform:none;max-width:100%;justify-self:center}
   #gameui #msg{grid-area:m;position:relative;left:auto;bottom:auto;transform:none;width:auto;justify-self:stretch}
 }
-/* Écran bas (téléphone couché) : flèches plus petites et plus discrètes. */
-@media (max-height:500px) and (orientation:landscape){.nav{width:44px;height:44px;font-size:18px;opacity:.85}#navL{left:4px}#navR{right:4px}}
+/* Autres écrans : les commandes sont hors de l'image (classes posées par poser(), dans game.js). */
+body.cote:not(.nohud) #stage,body.bas:not(.nohud) #stage{width:var(--sw);overflow:visible}
+body.cote:not(.nohud) #hs,body.bas:not(.nohud) #hs{overflow:hidden;border-radius:inherit}
+body.cote:not(.nohud) #stage>canvas,body.bas:not(.nohud) #stage>canvas{border-radius:inherit}
+body.cote:not(.nohud) #wrap,body.bas:not(.nohud) #wrap{overflow:hidden}
+body.cote #gameui .nav,body.bas #gameui .nav{width:56px;height:56px;font-size:22px}
+body.cote #gameui .nav{top:auto;bottom:22%;transform:none}
+body.cote #gameui .nav:hover,body.bas #gameui .nav:hover{transform:scale(1.06)}
+body.cote #gameui .nav span,body.bas #gameui .nav span{display:none}
+body.cote #gameui #navL{left:calc((var(--g) + 56px)/-2)}body.cote #gameui #navR{right:calc((var(--g) + 56px)/-2)}
+body.cote #gameui #vname{left:100%;top:12px;transform:none;width:var(--g);padding:0 6px;border:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0;text-align:center;font-size:13px;line-height:1.3;overflow-wrap:break-word}
+body.cote #gameui #invbar{left:auto;right:100%;top:10px;bottom:calc(22% + 66px);transform:none;width:var(--g);max-width:none;justify-content:flex-start}
+body.cote #gameui #inv{max-width:calc(var(--g) - 10px);max-height:100%;box-sizing:border-box;overflow-y:auto;padding:6px;gap:6px;align-content:flex-start;scrollbar-width:none}
+body.cote #gameui #inv .empty{padding:0 4px}
+body.cote #gameui #heldLbl{position:absolute;left:100%;top:4px;margin-left:10px;white-space:nowrap}
+body.cote #gameui #msg{bottom:14px}
+body.bas:not(.nohud) #wrap{padding-bottom:104px}
+body.bas #gameui:not([hidden]){position:absolute;top:100%;left:0;right:0;display:grid;grid-template-columns:64px 1fr 64px;grid-template-areas:"l n r" "l i r";align-items:center;gap:4px 8px;padding:6px 10px}
+body.bas #gameui #vname{grid-area:n;position:static;transform:none;justify-self:center;padding:0 14px;font-size:14px;border:0;background:none;box-shadow:none}
+body.bas #gameui .nav{position:static;transform:none}
+body.bas #gameui #navL{grid-area:l}body.bas #gameui #navR{grid-area:r;justify-self:end}
+body.bas #gameui #invbar{grid-area:i;position:static;transform:none;justify-self:center;max-width:100%;min-width:0}
+body.bas #gameui #inv{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;max-width:100%;justify-content:safe center;min-height:0;height:62px;box-sizing:border-box}
+body.bas #gameui #inv .it{flex:none}
+body.bas #gameui #heldLbl{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap}
+body.bas #gameui #msg{bottom:calc(100% + 14px)}
+@media (max-height:500px){body.cote #gameui .nav{width:50px;height:50px;font-size:18px;bottom:8px}body.cote #gameui #navL{left:calc((var(--g) + 50px)/-2)}body.cote #gameui #navR{right:calc((var(--g) + 50px)/-2)}body.cote #gameui #invbar{bottom:66px}body.cote #gameui #vname{font-size:11px;padding:0 2px;hyphens:auto}}
+@media (max-width:780px) and (orientation:landscape){#hud#hud{gap:4px;padding:0 6px}#hud#hud .ib{padding:4px 7px;font-size:12px}#hud#hud #slots span{padding:1px 3px;font-size:10px}#hud#hud #slots b{font-size:12px}#hud#hud #timer{font-size:15px;padding:3px 8px}#hud#hud .lg{padding:2px 4px;font-size:11px}}
 /* Enquêtes : scellés à ouvrir bien visibles */
 .dconf{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:8px 0}.dconf p{flex-basis:100%;margin:0;text-align:center;font-weight:600}
 .trayn{font-style:normal;font-size:12px;background:#d8452a;color:#fff;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
@@ -1640,6 +1666,7 @@ canvas.kcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 <script src="scenes9.js"></script>
 <script src="scenes10.js"></script>
 <script src="scenes11.js"></script>
+<script src="photos.js"></script>
 <script src="gl.js"></script>
 <script src="fx.js"></script>
 <script src="game.js"></script>
