@@ -48,7 +48,6 @@
   const L = (key, p) => { let s = X(S[key]); if (p) for (const n in p) s = s.split('{' + n + '}').join(p[n]); return s; };
   const TAU = Math.PI * 2, LV = [.35, .6, .85], PL = [.4, .62, .84], RANKS = [0, 250, 700, 1400, 2400, 3800];
   const rankOf = xp => { let r = 0; RANKS.forEach((v, i) => { if (xp >= v) r = i; }); return r; };
-  const NAMES = ['Lan', 'Minh', 'Hoa', 'Tuấn', 'Mai', 'Khoa', 'Linh', 'Bảo', 'Chloé', 'Hugo', 'Léa', 'Sam', 'Nina', 'Tom', 'Vy', 'Phúc', 'Yên', 'Jade', 'Quân', 'Thảo'];
   const FACES = ['👩', '👨', '👵', '👴', '👧', '🧑', '👱‍♀️', '👦', '🧕', '👨‍🦳', '👩‍🦱', '🧔'], SHIRTS = ['#e8604a', '#4a8ae8', '#3ab87a', '#e8b83a', '#a05ae8', '#e85a9a', '#5ac8d8', '#8a6a4a'];
   const mix = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * Math.max(0, Math.min(1, f))));
   const cookArr = (it, p) => p < LV[2] ? mix(it.raw, it.mid, p / LV[2]) : mix(it.mid, it.burnt, (p - LV[2]) / .35);
@@ -255,8 +254,10 @@
   // ---- personnages : visage expressif, cheveux, vêtements
   const SKINS = ['#fadcc0', '#f2c8a2', '#e2b08a', '#c8906a', '#a8704a', '#7c5236'], HAIRS = ['#2a1a10', '#4a2a18', '#7a4a20', '#c89040', '#141414', '#8a3a2a'];
   const PANTS = ['#2a3a5a', '#3a3a3a', '#5a4a3a', '#2a4a3a', '#4a3a6a', '#6a6a7a'], CAPS = ['#e84a3a', '#3a6ae8', '#2a9a5a', '#f0b020'];
+  const PS = window.Persos; let ordre = [];
   const newLook = (i, crit) => { const r = () => Math.random(), pk = a => a[Math.floor(r() * a.length)], elder = r() < .18;
-    return { id: 'c' + i + '-' + Math.floor(r() * 1e6), skin: pk(SKINS), hc: elder ? '#d8d8d8' : pk(HAIRS), hs: elder ? (r() < .5 ? 5 : 1) : Math.floor(r() * 7), sh: pk(SHIRTS), pa: pk(PANTS), cap: pk(CAPS), glasses: elder || r() < .2, seed: r() * 10, nm: pk(NAMES), crit, elder }; };
+    if (i % PS.QUI.length === 0 || !ordre.length) ordre = PS.QUI.map(q => [Math.random(), q]).sort((a, b) => a[0] - b[0]).map(z => z[1]); const qui = crit ? 'critique' : ordre[i % ordre.length];
+    return { id: 'c' + i + '-' + Math.floor(r() * 1e6), skin: pk(SKINS), hc: elder ? '#d8d8d8' : pk(HAIRS), hs: elder ? (r() < .5 ? 5 : 1) : Math.floor(r() * 7), sh: pk(SHIRTS), pa: pk(PANTS), cap: pk(CAPS), glasses: elder || r() < .2, seed: r() * 10, nm: pk(PS.noms(qui)), qui, crit, elder }; };
   const drawHead = (g, c, hx, hy, mood, o = {}) => {
     const tt = o.t || 0, hc = c.hc, st = c.crit ? 0 : c.hs; g.save(); g.translate(hx, hy);
     if (st === 1) { box(g, -50, -40, 100, 50, 30, hc); box(g, -50, -10, 24, 46, 10, hc); box(g, 26, -10, 24, 46, 10, hc); } if (st === 2) { box(g, -52, -38, 104, 56, 32, hc); box(g, -54, -10, 26, 96, 12, hc); box(g, 28, -10, 26, 96, 12, hc); } if (st === 4) ell(g, 50, 14, 15, 36, hc, .4);
@@ -293,6 +294,7 @@
     const tt = o.t || 0; g.save(); g.translate(px, py); g.scale(s, s);
     const wk = typeof o.walk === 'number' ? o.walk : o.walk ? 1 : 0, ph = o.ph != null ? o.ph : tt * 9 + c.seed, bob = Math.abs(Math.sin(ph)) * 7 * wk + (Math.sin(tt * 2.2 + c.seed) * 1.6 + 1.6) * (1 - wk), sw = Math.sin(ph) * .38 * wk, shirt = c.crit ? '#2a2a3a' : c.sh;
     ell(g, 0, 0, 52 - bob, 11, '#00000026'); ell(g, 0, 0, 34, 7, '#00000020');
+    if (PS.debout(g, c, mood, o, 335)) { g.restore(); return; }
     if (o.lean) g.rotate(o.lean);
     [[-1, sw], [1, -sw]].forEach(([sd, a]) => { g.save(); g.translate(sd * 17, -86); g.rotate(a); box(g, -12, 0, 24, 82, 10, c.crit ? '#1a1a22' : c.pa); ell(g, sd * 5, 82, 17, 8, '#2a2020'); g.restore(); });
     g.translate(0, -bob);
@@ -313,10 +315,11 @@
   const toURL = (key, size, fn) => { if (urls.has(key)) return urls.get(key); const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); fn(g, size); const u = c.toDataURL(); urls.set(key, u); return u; };
   const foodURL = id => toURL('f' + id, 96, (g, z) => drawFood(g, id, z / 2, z / 2, z * .9, 0));
   const cookURL = (it, p) => toURL('k' + it.d + it.id + Math.round(p * 10), 96, (g, z) => drawCooked(g, it, z / 2, z / 2, z * .9, p));
-  const faceURL = (c, mood) => toURL('h' + c.id + mood, 72, (g, z) => { g.translate(z / 2, z * .56); g.scale(z / 120, z / 120); drawHead(g, c, 0, 0, mood, { t: 1 }); });
+  const faceURL = (c, mood) => toURL('h' + c.id + mood + (PS.sprite(c, mood) ? 'i' : ''), 144, (g, z) => { if (PS.tete(g, c, mood, z)) return; g.translate(z / 2, z * .56); g.scale(z / 120, z / 120); drawHead(g, c, 0, 0, mood, { t: 1 }); });
 
   // ================= Moteur commun =================
   function shopGame(k, id) {
+    PS.charge();
     const C = R[id], vs = k.vs ? k.vs() : false, KEY = 'mt-cook-' + id;
     const car = vs ? { day: 3, xp: RANKS[2], coins: 0, up: [0, 0, 0, 0] } : Object.assign({ day: 1, xp: 0, coins: 0, up: [0, 0, 0, 0] }, store.get(KEY, {}));
     const rank = rankOf(car.xp), day = car.day;
@@ -487,7 +490,7 @@
       // clients assis en salle (par rangées) puis leurs tables
       const seated = tickets.map((tk, i) => ({ c: tk.c, tk, i }));
       [0, 1, 2].forEach(row => { seated.filter(z => Math.floor((z.i % 9) / 3) === row).forEach(z => { const c = z.c; drawPerson(g, c, c.x, c.y, c.s, mood(c), { t, walk: c.wk || 0, ph: c.ph, lean: c.lean });
-          if (!c.walk) { const sz = 30 * c.s / .6; box(g, c.x - sz * .7, c.y - 300 * c.s - sz * .4, sz * 1.4, sz * .8, 4, '#fffdf2'); txt(g, '#' + z.tk.n, c.x, c.y - 300 * c.s, sz * .5, '#3a2a1a', 'center', 900, false); } });
+          if (!c.walk) { const sz = 30 * c.s / .6; box(g, c.x - sz * .7, c.y - 336 * c.s - sz * .4, sz * 1.4, sz * .8, 4, '#fffdf2'); txt(g, '#' + z.tk.n, c.x, c.y - 336 * c.s, sz * .5, '#3a2a1a', 'center', 900, false); } });
         const ry = SEATS[row * 3][1], rs = SEATS[row * 3][2]; box(g, 918, ry - 100 * rs, 340, 100 * rs + 14, 6, '#6a4022'); box(g, 912, ry - 108 * rs, 352, 16, 6, '#c89a62'); for (let j = 0; j < 4; j++) box(g, 930 + j * 82, ry - 82 * rs, 70, 80 * rs, 5, '#7a4a26'); });
       // file d'attente et personnes qui marchent
       const walkers = queue.concat(leaving, taking ? [taking.c] : []).sort((a, b) => a.y - b.y);
@@ -523,7 +526,7 @@
       list.forEach((it, i) => { const j = ord ? list.length - 1 - i : i, cy = y + stp * (j + .5), p = tk.placed[i], ok = p && (ord ? p.id === it.id : true);
         drawItem(g, it, x0 + 58, cy, Math.min(stp * 1.05, 52)); const d = it.id === 'CK' ? tk.cook.it : ingOf(it.id); if (d) fit(g, X(d.n), x0 + 92, cy, 16, w - 130, '#3a2a1a');
         if (ord && p) txt(g, ok ? '✓' : '✗', x0 + w - 22, cy, 22, ok ? '#2a8a3a' : '#c83a2a', 'center', 900, false); }); };
-    const faceImgs = new Map(); const faceImg = c => { const m = mood(c), key = c.id + m; let im = faceImgs.get(key); if (!im) { im = new Image(); im.src = faceURL(c, m); faceImgs.set(key, im); } return im; };
+    const faceImgs = new Map(); const faceImg = c => { const m = mood(c), key = c.id + m + (PS.sprite(c, m) ? 'i' : ''); let im = faceImgs.get(key); if (!im) { im = new Image(); im.src = faceURL(c, m); faceImgs.set(key, im); } return im; };
     const dress = (g, tk, S2) => { if (tk.pl > 0) circ(g, 0, 0, S2 * .38 * Math.min(1, sauceR(tk.pl)), pourCol(tk)); tk.placed.forEach((p, j) => { const a = j * 2.39 + p.off, r = S2 * (.06 + (j % 3) * .1); drawFood(g, p.id, Math.cos(a) * r, Math.sin(a) * r, S2 * .26, t); }); };
     // ---- cuisson
     const drawCook = g => { kitchen(g, false);

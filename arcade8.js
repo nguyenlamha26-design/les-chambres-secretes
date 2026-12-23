@@ -319,8 +319,9 @@
     icon: '<ellipse cx="50" cy="54" rx="34" ry="40" fill="#ffe0c8"/><path d="M16 44q2-32 34-32t34 32q-14-14-34-14t-34 14z" fill="#3a2418"/><circle cx="38" cy="50" r="4" fill="#2a2030"/><circle cx="62" cy="50" r="4" fill="#2a2030"/><path d="M40 72q10 7 20 0" stroke="#c0505a" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="30" cy="62" r="5" fill="#f07a7a"/><circle cx="30" cy="62" r="2.2" fill="#fffbe8"/><circle cx="68" cy="36" r="4" fill="#f07a7a"/><circle cx="68" cy="36" r="1.8" fill="#fffbe8"/><circle cx="60" cy="64" r="3.5" fill="#e85a5a"/>',
     init(k) {
       const lv = k.level(), { cv, x, W, H, pt } = canvas(k, 1.1, 480);
-      const cx = W / 2, cy = H * .43, rx = W * .27, ry = H * .29, skin = SKIN[rnd(4)], hs = [0, 3][rnd(2)], hair = ['#2a1a14', '#3a2418', '#5a3420'][rnd(3)], shirt = ['#d81e4a', '#c8962a', '#e83aa0', '#2a3a8a', '#8a3ad0'][rnd(5)];
-      const EYE = [[cx - rx * .4, cy - ry * .04], [cx + rx * .4, cy - ry * .04]], MOUTH = [cx, cy + ry * .55];
+      const PS = window.Persos, iz = H / 768, ix = W / 2 - 355 * iz; PS.image('peau-a'); // repères mesurés sur l'image du visage (704 × 768)
+      const cx = W / 2, cy = 405 * iz, rx = 185 * iz, ry = 235 * iz, skin = SKIN[rnd(4)], hs = [0, 3][rnd(2)], hair = ['#2a1a14', '#3a2418', '#5a3420'][rnd(3)], shirt = ['#d81e4a', '#c8962a', '#e83aa0', '#2a3a8a', '#8a3ad0'][rnd(5)];
+      const EYE = [[cx - rx * .5, cy - ry * .31], [cx + rx * .5, cy - ry * .31]], MOUTH = [cx, cy + ry * .53];
       // Décor : loge violette tamisée, bokeh doux (les boutons restent bien lisibles sur la peau)
       const bgc = document.createElement('canvas'), dpr2 = Math.min(2, window.devicePixelRatio || 1); bgc.width = W * dpr2; bgc.height = H * dpr2; { const b = bgc.getContext('2d'); b.setTransform(dpr2, 0, 0, dpr2, 0, 0);
         const g = b.createRadialGradient(W / 2, H * .35, W * .05, W / 2, H * .45, W * .9); g.addColorStop(0, '#b070d8'); g.addColorStop(.5, '#6a2a9a'); g.addColorStop(1, '#260840'); b.fillStyle = g; b.fillRect(0, 0, W, H);
@@ -333,7 +334,7 @@
       let t = 0, score = 0, combo = 0, popped = 0, press = null, started = false, over = false, spawnT = 0, blink = 3, msg = '', msgT = 0;
       const say = s => { msg = s; msgT = 1.3; };
       const spot = () => { for (let i = 0; i < 60; i++) { const a = rnd(628) / 100, d = Math.sqrt(rnd(1000) / 1000) * .86, px = cx + Math.cos(a) * rx * d, py = cy + Math.sin(a) * ry * d;
-        if (py < cy - ry * .62) continue; if (EYE.some(([ex, ey]) => Math.hypot(px - ex, (py - ey) * 1.3) < rx * .3)) continue; if (Math.hypot(px - MOUTH[0], (py - MOUTH[1]) * 1.6) < rx * .34) continue;
+        if (py < cy - ry * .84) continue; if (EYE.some(([ex, ey]) => Math.hypot(px - ex, (py - ey) * 1.3) < rx * .3)) continue; if (Math.hypot(px - MOUTH[0], (py - MOUTH[1]) * 1.6) < rx * .34) continue;
         if (pimples.some(p => Math.hypot(p.x - px, p.y - py) < rx * .2)) continue; return [px, py]; } return null; };
       const spawn = ready => { const s = spot(); if (!s) return; const z0 = .32 + rnd(Math.round((.84 - ZONE - .32) * 100)) / 100;
         pimples.push({ x: s[0], y: s[1], r: rx * (.058 + rnd(25) / 1000), st: ready ? 'ready' : 'red', ripe: ready ? 0 : 2.2 + rnd(25) / 10, age: 0, z0, p: 0, grow: 0 }); };
@@ -350,7 +351,7 @@
       const release = () => { if (!press) return; const p = press; press = null; if (!pimples.includes(p)) return;
         if (p.p < p.z0) { p.p = 0; say(L('soft')); beep(300, .05, 'sine', .03); } else if (p.p <= p.z0 + ZONE) pop(p); else scar(p); };
       k.on(cv, 'pointerup', release); k.on(cv, 'pointercancel', release);
-      const face = (happy, tt, dt) => { x.drawImage(bgc, 0, 0, W, H); drawGlitter(x, sparkle, tt, dt, H, W); portrait(x, { cx, fy: cy, fw: rx, fh: ry, skin, hair, hs, mood: happy, blink: blink < .12, shirt, tt, eye: '#4a3020' }); };
+      const face = (happy, tt, dt) => { x.drawImage(bgc, 0, 0, W, H); drawGlitter(x, sparkle, tt, dt, H, W); const im = PS.image('peau-a'); if (im) { x.imageSmoothingQuality = 'high'; x.drawImage(im, ix, 0, 704 * iz, 768 * iz); return; } portrait(x, { cx, fy: cy, fw: rx, fh: ry, skin, hair, hs, mood: happy, blink: blink < .12, shirt, tt, eye: '#4a3020' }); };
       loop(k, (dt, tt) => {
         if (started && !over) { t += dt; spawnT -= dt; if (spawnT <= 0 && pimples.length < MAXP) { spawn(rnd(3) === 0); spawnT = SPAWN * (.7 + rnd(60) / 100); }
           if (t >= DUR) { over = true; press = null; k.high(Math.max(0, score)); const s = Math.max(0, score); k.later(() => k.end(s > 0, L('pimpleEnd', { n: popped, s })), 500); } }
@@ -398,7 +399,7 @@
     init(k) {
       const lv = k.level(), NW = [2, 3, 4][lv], NC = 5;
       const wishEl = k.add('div', 'mkwish'), { cv, x, W, H } = canvas(k, .95, 420, 400), tabs = bar(k, 'mktabs'), opts = bar(k, 'mkopts'), act = bar(k);
-      let ci = 0, cur, wish, cl, tab = 'hs', score = 0, mood = 0, moodT = 0, busy = false;
+      let ci = 0, cur, wish, cl, tab = 'hs', score = 0, mood = 0, moodT = 0, busy = false; const PS = window.Persos; PS.preparer('a');
       const names = shuffle(NAMES.slice());
       const newClient = () => { cl = { name: names[ci % names.length], skin: SKIN[rnd(4)], shirt: ['#d81e3a', '#d8a030', '#e8309a', '#1e2a6a', '#8a2ad0', '#e85a2a'][rnd(6)], eye: ['#5a3420', '#3a2a1a', '#6a4a2a', '#3a6a8a'][rnd(4)] };
         cur = { hs: rnd(5), hc: rnd(2), es: 0, lp: 0, bl: 0, ac: 0 }; wish = {};
@@ -422,17 +423,17 @@
         score += n; mood = st >= 2 ? 1 : st === 1 ? 0 : -1; moodT = 1.6; k.toast(`${stars(st)} ${L('happy' + st)}`);
         (st >= 2 ? [660, 880, 1175] : [300, 220]).forEach((f, i) => k.later(() => beep(f, .1, 'triangle', .05), i * 110));
         k.later(() => { busy = false; ci++; if (ci >= NC) { k.high(score); k.end(score > 0, L('salonEnd', { n: score, m: NC * NW })); return; } newClient(); }, 1700); });
-      const cx = W / 2, fy = H * .36, fw = W * .175, fh = H * .215, dpr2 = Math.min(2, window.devicePixelRatio || 1);
+      let cx, fy, fw, fh, ey, edx; const place = img => { const q = W / 640; [cx, fy, fw, fh] = img ? [W / 2 + q, 241 * q, 118 * q, 170 * q] : [W / 2, H * .36, W * .175, H * .215]; ey = fy - fh * .02; edx = fw * (img ? .435 : .4); }; place(false); const dpr2 = Math.min(2, window.devicePixelRatio || 1);
       // Décor : scène de défilé violette, projecteurs, sol brillant (dessiné une fois)
       const bgc = document.createElement('canvas'); bgc.width = W * dpr2; bgc.height = H * dpr2; { const b = bgc.getContext('2d'); b.setTransform(dpr2, 0, 0, dpr2, 0, 0); stageBg(b, W, H, .74); }
       const sparkle = glitter(W, H, 46);
-      const ey = fy - fh * .02, edx = fw * .4;
       const draw = (tt, dt) => {
         x.drawImage(bgc, 0, 0, W, H); beams(x, W, H, tt);
-        const hc = HC[cur.hc];
+        const hc = HC[cur.hc], photo = PS.cliente({ qui: 'a', coupe: cur.hs, cheveux: hc, robe: cl.shirt, fard: MK.es[3][cur.es], levres: cur.lp ? MK.lp[3][cur.lp] : null, blush: MK.bl[3][cur.bl] }); place(photo);
         const earrings = () => { if (cur.ac !== 5) return; [-1, 1].forEach(sg => { const ex = cx + sg * fw * .98, ey2 = fy + fh * .24; x.lineWidth = Math.max(2, fw * .035); x.strokeStyle = '#d8a83a'; x.beginPath(); x.arc(ex, ey2 + fw * .12, fw * .11, 0, TAU); x.stroke();
           ell(x, ex, ey2 + fw * .23, fw * .06, fw * .06, radial(x, ex - fw * .02, ey2 + fw * .21, fw * .07, [[0, '#ffffff'], [.4, '#9ad8ff'], [1, '#3a7ad0']])); }); };
-        portrait(x, { cx, fy, fw, fh, skin: cl.skin, hair: hc, hs: cur.hs, es: MK.es[3][cur.es], lp: cur.lp ? MK.lp[3][cur.lp] : null, bl: MK.bl[3][cur.bl], mood: moodT > 0 ? mood : .35, blink: (tt % 4) < .12, shirt: cl.shirt, eye: cl.eye, tt, brow: cur.hc >= 2 ? '#6a4a2a' : null, ear: earrings });
+        if (photo) { const so = 1 + Math.sin(tt * 1.6) * .003; x.imageSmoothingQuality = 'high'; x.drawImage(photo, 0, W * (1 - so), W, W * so); earrings(); }
+        else portrait(x, { cx, fy, fw, fh, skin: cl.skin, hair: hc, hs: cur.hs, es: MK.es[3][cur.es], lp: cur.lp ? MK.lp[3][cur.lp] : null, bl: MK.bl[3][cur.bl], mood: moodT > 0 ? mood : .35, blink: (tt % 4) < .12, shirt: cl.shirt, eye: cl.eye, tt, brow: cur.hc >= 2 ? '#6a4a2a' : null, ear: earrings });
         // Accessoires
         if (cur.ac === 1) { x.lineWidth = Math.max(2.5, fw * .04); x.strokeStyle = '#2a2030'; [-1, 1].forEach(sg => { rr(x, cx + sg * edx - fw * .27, ey - fh * .12, fw * .54, fh * .26, fw * .1); x.fillStyle = 'rgba(200,230,255,.22)'; x.fill(); x.stroke();
             x.beginPath(); x.moveTo(cx + sg * (edx + fw * .27), ey - fh * .05); x.lineTo(cx + sg * fw * .98, ey - fh * .02); x.stroke(); });
