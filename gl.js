@@ -30,7 +30,9 @@ void main(){
   vec3 ry=vec3(0.);
   if(rk>0.){vec2 st=(uv-L)/20.;vec2 sp=uv;float w=1.;for(int i=0;i<20;i++){sp-=st;ry+=texture2D(bl,sp).rgb*w;w*=.9;}ry/=9.;}
   float ld=length((uv-L)*vec2(res.x/res.y,1.));float lf=exp(-ld*ld*2.4);
-  col+=col*lc*lk*lf+bloom*bk+ry*rk*lc;
+  // la lumière s'efface sur les zones déjà claires : papiers, grilles et indices restent lisibles
+  vec3 add=col*lc*lk*lf+bloom*bk+ry*rk*lc;float pk=max(col.r,max(col.g,col.b));
+  add*=1.-smoothstep(.3,.85,pk);col=1.-(1.-col)*(1.-clamp(add,0.,.85));
   col=clamp(col,0.,1.);
   float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,sat);col=clamp(col,0.,1.);
   col=mix(col,col*col*(3.-2.*col),ct);
