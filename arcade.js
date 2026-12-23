@@ -588,27 +588,6 @@
   const ensureEl = () => { let el = $('#arcade'); if (!el) { el = document.createElement('section'); el.id = 'arcade'; el.className = 'screen'; el.hidden = true; document.body.appendChild(el); } return el; };
   const icon = g => `<svg viewBox="0 0 100 100" aria-hidden="true">${g.icon}</svg>`;
 
-  function list(el) {
-    const r = recs();
-    const tile = g => {
-      const keys = Object.keys(r).filter(x => x === g.id || x.startsWith(g.id + '-')), b = keys.length ? r[keys.sort((a, z) => (g.best === 'low' ? r[a] - r[z] : r[z] - r[a]))[0]] : null, sb = X(g.sub);
-      return `<button class="arct" data-g="${g.id}" style="--a:${g.c[0]};--b:${g.c[1]}"><span class="ai">${icon(g)}</span><b>${esc(X(g.name))}</b>${sb ? `<i class="asub">${esc(sb)}</i>` : ''}${b != null ? `<small>🏆 ${esc(g.fmt ? g.fmt(b) : b)}</small>` : ''}</button>`; };
-    const kids = GAMES.filter(g => g.grp === 'kid'), sports = GAMES.filter(g => g.grp === 'sport'), cares = GAMES.filter(g => g.grp === 'care'), cooks = GAMES.filter(g => g.grp === 'cook');
-    el.innerHTML = `<div class="arcl"><h3>🎮 ${u('title')}</h3><p class="dsubt">${u('sub')}</p><div class="arcgrid">${GAMES.filter(g => !g.grp).map(tile).join('')}</div></div>`
-      + (sports.length ? `<div class="arcl sport" id="arcSport"><h3>🏅 ${u('sportTitle')}</h3><p class="dsubt">${u('sportSub')}</p><div class="arcgrid">${sports.map(tile).join('')}</div></div>` : '')
-      + (cooks.length ? `<div class="arcl cook" id="arcCook"><h3>🍳 ${u('cookTitle')}</h3><p class="dsubt">${u('cookSub')}</p><div class="arcgrid">${cooks.map(tile).join('')}</div></div>` : '')
-      + (cares.length ? `<div class="arcl care" id="arcCare"><h3>💅 ${u('careTitle')}</h3><p class="dsubt">${u('careSub')}</p><div class="arcgrid">${cares.map(tile).join('')}</div></div>` : '')
-      + (kids.length ? `<div class="arcl kid" id="arcKid"><h3>🪁 ${u('kidTitle')}</h3><p class="dsubt">${u('kidSub')}</p><div class="arcgrid">${kids.map(tile).join('')}</div></div>` : '')
-      + `<form class="netform netlist"><span>${esc(nt('enter'))}</span><input maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(nt('ph'))}"><button class="abtn gold">${esc(nt('join'))}</button></form>`
-      + (window.Ranks ? `<div class="row"><button class="btn big" id="arcRanks">🏆 ${esc(window.Ranks.t('title'))}</button></div>` : '');
-    el.querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { click(); open(b.dataset.g); }; });
-    const nf = el.querySelector('.netlist'); if (nf) nf.onsubmit = e => { e.preventDefault(); click(); netJoin(nf.querySelector('input').value); };
-    if ($('#arcRanks')) $('#arcRanks').onclick = () => { click(); const f = GAMES.find(g => g.best); window.Ranks.open(window.Ranks.keyOf(f, f.levels ? '-1' : '')); };
-    if (/sport|thethao/.test(location.hash) && $('#arcSport')) setTimeout(() => { const s = $('#arcSport'); if (s) s.scrollIntoView({ block: 'start' }); }, 60);
-    if (/beaute|lamdep|beauty/.test(location.hash) && $('#arcCare')) setTimeout(() => { const c = $('#arcCare'); if (c) c.scrollIntoView({ block: 'start' }); }, 60);
-    if (/cuisine|nauan|cooking/.test(location.hash) && $('#arcCook')) setTimeout(() => { const c = $('#arcCook'); if (c) c.scrollIntoView({ block: 'start' }); }, 60);
-    if (/enfance|tuoitho|childhood/.test(location.hash) && $('#arcKid')) setTimeout(() => { const k = $('#arcKid'); if (k) k.scrollIntoView({ block: 'start' }); }, 60);
-  }
 
 
   // ================= Jeu en ligne : deux appareils reliés par un code de salle =================
@@ -886,5 +865,5 @@
   document.addEventListener('click', e => { if (cur && e.target.closest('#arcade .lg[data-l]')) setTimeout(() => { if (!NET.live) restart({ net: true }); }, 0); });
   let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (kit && kit._L.res) kit._L.res(); }, 120); });
 
-  window.Arcade = { list, open, u, games: GAMES, kit: { add, T, X, u, esc, store, click, beep, rnd, shuffle, fmtT, norm, lang } };
+  window.Arcade = { open, u, nt, record: g => { const r = recs(), ks = Object.keys(r).filter(x => x === g.id || x.startsWith(g.id + '-')); if (!ks.length) return ''; const v = r[ks.sort((a, z) => (g.best === 'low' ? r[a] - r[z] : r[z] - r[a]))[0]]; return String(g.fmt ? g.fmt(v) : v); }, rejoindre: c => netJoin(c), games: GAMES, kit: { add, T, X, u, esc, store, click, beep, rnd, shuffle, fmtT, norm, lang } };
 })();

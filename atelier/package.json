@@ -1,0 +1,15 @@
+{
+  "name": "chambres-secretes-atelier",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "moteur": "cargo build --release --manifest-path moteur/Cargo.toml --target wasm32-unknown-unknown",
+    "site": "vite build",
+    "build": "npm run moteur && npm run site"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "svelte": "^5.63.0",
+    "vite": "^8.4.5"
+  }
+}

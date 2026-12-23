@@ -1,0 +1,61 @@
+/* Laque vietnamienne (sơn mài) : fond noir brun, cinabre, feuille d'or, coquille d'œuf.
+   Ce fichier habille l'accueil et les éléments communs à tous les jeux. */
+:root {
+  --laque: #160b09; --laque-2: #23120e; --cinabre: #b5361f; --or: #d9a94a; --or-clair: #f3d48c; --coquille: #f4ead6; --cendre: #a8937c; --cendre-claire: #cbb89e;
+  --titre: "Yeseva One", "Noto Serif", Georgia, serif; --texte: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif; --marge: clamp(16px, 4.5vw, 72px);
+  --gold: var(--or-clair); --ink: var(--coquille); --dim: var(--cendre-claire); --bg: var(--laque); --panel: rgba(28, 14, 11, .94);
+}
+body { font-family: var(--texte); background: var(--laque); }
+h1, h2, h3, .ph h2, .story h2, #hud .name, .arcname { font-family: var(--titre); font-weight: 400; letter-spacing: 0; }
+#vname { font-family: var(--texte); }
+:focus-visible { outline: 2px solid var(--or-clair); outline-offset: 3px; }
+
+/* ---- accueil ---- */
+#menu:not([hidden]) { display: block !important; padding: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none !important; scrollbar-color: #6a4a2a var(--laque); }
+#menu h1, #menu h2, #menu h3 { background: none; -webkit-text-fill-color: currentColor; filter: none; animation: none; text-transform: none; letter-spacing: 0; opacity: 1; }
+#menu h1 { font-weight: 400; margin: 0; color: var(--or-clair); font-size: 25px; }
+/* les feuilles d'or volent au-dessus des fonds, derrière les textes et les boutons */
+#menu .feuillet > header { position: absolute; z-index: 3; }
+#menu main > * > *, #menu .rayons .rayon > *, #menu footer > * { position: relative; z-index: 2; }
+#menu .rayons > .rayon { z-index: auto; }
+body.accueil #stage { width: max(100vw, calc(100dvh * 16 / 9)); }
+body.accueil #wrap { overflow: hidden; justify-content: center; }
+#menu .langs { margin: 0; gap: 4px; flex-wrap: nowrap; }
+#menu .langs .lg { border: 0; border-radius: 4px; padding: 9px 8px; font-size: 14px; font-weight: 500; color: var(--cendre-claire); }
+#menu .langs .lg:hover { color: var(--coquille); }
+#menu .langs .lg.on[data-l] { color: var(--or-clair); font-weight: 700; }
+#menu .langs .accb, #menu .langs .giftb { color: var(--coquille); flex-basis: auto; }
+.jouer { background: linear-gradient(100deg, #c98f2e, #f3d48c 48%, #d9a94a); color: #2a1206; border: 0; border-radius: 6px; padding: 0 34px; min-height: 52px; font: 700 18px var(--texte); transition: filter .2s, transform .12s; }
+.jouer:hover { filter: brightness(1.1); } .jouer:active { transform: scale(.98); }
+.cmts { background: none; border: 0; border-top: 1px solid rgba(217, 169, 74, .2); border-radius: 0; padding: 34px 0 0; }
+#menu .darch h3 { font-size: 30px; color: var(--or-clair); text-align: left; margin: 0 0 6px; }
+#menu .darch { max-width: none; } #menu .darch .dsubt { text-align: left; margin: 0 0 22px; max-width: 60ch; color: var(--cendre-claire); }
+
+/* ---- éléments communs ---- */
+.btn { border-radius: 6px; border: 1px solid rgba(217, 169, 74, .38); background: #2a1510; box-shadow: none; font-weight: 600; font-family: var(--texte); }
+.btn:hover { border-color: var(--or-clair); } .btn:active { box-shadow: none; }
+.btn.gold, .abtn.gold { background: linear-gradient(100deg, #c98f2e, #f3d48c 48%, #d9a94a); color: #2a1206; border-color: transparent; box-shadow: none; }
+.btn.big { border-radius: 6px; font-size: 18px; }
+.panel { border: 1px solid rgba(217, 169, 74, .45); border-radius: 10px; background: linear-gradient(#26130f, #180c0a); }
+.screen { background: rgba(14, 6, 5, .78); }
+.toast { border-radius: 6px; border: 1px solid var(--or); background: #26130f; }
+#hud { background: linear-gradient(#26130f, #1a0d0a); border-bottom: 1px solid rgba(217, 169, 74, .35); }
+#hud .ib { border-radius: 6px; border: 1px solid rgba(217, 169, 74, .32); background: #2f1812; box-shadow: none; }
+#msg { font-family: var(--texte); border-radius: 10px; border-color: rgba(217, 169, 74, .4); background: rgba(28, 14, 11, .92); }
+#arcade.screen { background: var(--laque); }
+.arcscr { background: radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--b) 34%, var(--laque)), var(--laque) 62%); }
+.arctop { background: rgba(26, 13, 10, .94); border-bottom: 1px solid rgba(217, 169, 74, .3); }
+.arcname { font-size: 20px; }
+.abtn { font-family: var(--texte); border-radius: 6px; }
+.arclv, .arclv button { border-radius: 6px; }
+.arclv button.on { background: var(--coquille); color: #2a1206; }
+.arcover { background: rgba(18, 9, 7, .8); } .arcover > div { background: linear-gradient(#2c1612, #1c0e0b); border: 1px solid rgba(217, 169, 74, .45); border-radius: 10px; }
+.archelp { color: var(--cendre-claire); }
+.arctoast { background: #26130f; border-color: rgba(217, 169, 74, .4); border-radius: 8px; }
+#menu .rayon h3 { font-size: 27px; line-height: 1.15; margin: 0; color: var(--or-clair); }
+@media (max-width: 860px) { #menu .rayon h3 { font-size: 25px; } }
+.cm { background: var(--laque-2); border-radius: 8px; padding: 14px 18px; }
+.cm header .sc2 { background: rgba(217, 169, 74, .14); border-radius: 4px; color: var(--or-clair); }
+.cmform input, .cmform textarea, .cmform select { background: #100706; border: 1px solid rgba(217, 169, 74, .35); border-radius: 6px; font-family: var(--texte); }
+.cmstars button { color: #6b5138; }
+#slots span { border: 1px solid rgba(217, 169, 74, .3); background: #130907; }

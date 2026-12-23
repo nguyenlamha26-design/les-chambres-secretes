@@ -153,34 +153,19 @@
     SC.forEach((s, i) => {
       oc.setTransform(1, 0, 0, 1, 0, 0);
       window.Scenes[s.views.a.scene](oc, 2.4, { f: {}, v: {}, code: {}, inv: [], morse: 1 });
-      const th = document.createElement('canvas'); th.width = 400; th.height = 225; th.getContext('2d').drawImage(off, 0, 0, 400, 225); thumbs[i] = th;
+      const th = document.createElement('canvas'); th.width = 800; th.height = 450; th.getContext('2d').drawImage(off, 0, 0, 800, 450); thumbs[i] = th;
     });
   }
-  function renderMenu() {
-    const l = L(), best = store.get('mt-best2', {});
-    $('#menu').innerHTML = `<div class="mwrap">
-      <div class="langs">${LANGS.map(([c, n]) => `<button class="lg${c === lang ? ' on' : ''}" data-l="${c}">${n}</button>`).join('')}</div>
-      <h1>${l.title}</h1><p class="tagline">${l.tag}</p>
-      ${window.Dossier ? `<div class="modes">${[['esc', '🔓', 'modeEsc'], ['enq', '🔍', 'modeEnq']].concat(window.Arcade ? [['arc', '🎮', 'mode']] : []).map(([m, ic, k]) => { const U = m === 'arc' ? window.Arcade.u : window.Dossier.u; return `<button class="mode${m === menuMode ? ' on' : ''}" data-m="${m}"><span>${ic}</span><b>${U(k)}</b><small>${U(k + 'D')}</small></button>`; }).join('')}</div>` : ''}
-      ${menuMode === 'arc' && window.Arcade ? '<div id="arcList"></div>' : menuMode === 'enq' && window.Dossier ? '<div id="dosList"></div>' : `<h3>${l.pickSc}</h3>
-      <div class="cats">${CATS.map(([id, ic]) => `<button class="cat${id === menuCat ? ' on' : ''}" data-c="${id}">${ic} ${catName(id)} <i>${id === 'all' ? SC.length : SC.filter(s => tagsOf(s).includes(id)).length}</i></button>`).join('')}</div>
-      <div class="scs">${SC.map((s, i) => `<button class="sc${i === menuSc ? ' on' : ''}"${menuCat !== 'all' && !tagsOf(s).includes(menuCat) ? ' hidden' : ''}><canvas width="400" height="225"></canvas>
-        <div class="sct">${s.hard ? `<span class="hardtag">💀 ${l.hard || ''}</span>` : ''}<b>${s.icon} ${X(s.name)}</b><small>${X(s.desc)}</small><span class="ctags">${(TAGS[s.id] || []).map(c => `<i>${CATS.find(x => x[0] === c)[1]} ${catName(c)}</i>`).join('')}</span><em>${best[i + '-' + menuLv] ? '🏆 ' + l.best + ' : ' + fmt(best[i + '-' + menuLv]) : ''}</em></div></button>`).join('')}</div>
-      <h3>${l.pickLv}</h3>
-      <div class="lvs">${[0, 1, 2].map(i => `<button class="lv${i === menuLv ? ' on' : ''}"><b>${'★'.repeat(i + 1)} ${l.lv[i]}</b><small>${l.lvd[i]}</small></button>`).join('')}</div>
-      <div class="row"><button class="btn big" id="lbBtn">🏆 ${l.lbTitle || ""}</button><button class="btn gold big" id="go">${l.play} →</button></div>`}
-      <section id="cmts" class="cmts"></section>
-      <p class="credit">${{ fr: 'Créatrice : ', en: 'Created by ', vi: 'Tác giả: ' }[lang] || 'Créatrice : '}<b>Lam Ha Nguyen</b></p></div>`;
-    document.querySelectorAll('.mode').forEach(b => { b.onclick = () => { sfx.click(); menuMode = b.dataset.m; store.set('mt-mode', menuMode); renderMenu(); }; });
-    if ($('#arcList')) { window.Arcade.list($('#arcList')); if (window.Comments) window.Comments.mount($('#cmts')); return; }
-    if ($('#dosList')) { window.Dossier.list($('#dosList')); if (window.Comments) window.Comments.mount($('#cmts')); return; }
-    document.querySelectorAll('.sc').forEach((b, i) => { b.querySelector('canvas').getContext('2d').drawImage(thumbs[i], 0, 0); b.onclick = () => { sfx.click(); menuSc = i; renderMenu(); }; });
-    document.querySelectorAll('.lv').forEach((b, i) => { b.onclick = () => { sfx.click(); menuLv = i; renderMenu(); }; });
-    document.querySelectorAll('.cat').forEach(b => { b.onclick = () => { sfx.click(); menuCat = b.dataset.c; renderMenu(); }; });
-    if (window.Comments) window.Comments.mount($('#cmts'));
-    $('#go').onclick = () => { sfx.click(); startGame(menuSc, menuLv); };
-    $('#lbBtn').onclick = () => { sfx.click(); if (window.Leaderboard) window.Leaderboard.open(menuSc, menuLv); };
-  }
+  // L'accueil est une application Svelte (dossier atelier/, compilée dans app.js) : le moteur lui donne son état et ses actions.
+  const accueil = {
+    get etat() { return { lang, mode: menuMode, sc: menuSc, lv: menuLv, cat: menuCat }; },
+    regler(k, v) { if (k === 'mode') { menuMode = v; store.set('mt-mode', v); } else if (k === 'sc') menuSc = v; else if (k === 'lv') menuLv = v; else if (k === 'cat') menuCat = v; sfx.click(); renderMenu(); },
+    jouer() { sfx.click(); startGame(menuSc, menuLv); },
+    classement() { sfx.click(); if (window.Leaderboard) window.Leaderboard.open(menuSc, menuLv); },
+    record: i => store.get('mt-best2', {})[i + '-' + menuLv],
+    scenarios: SC, vignettes: thumbs, cats: CATS, langues: LANGS, tagsOf, catName
+  };
+  function renderMenu() { if (window.Accueil) window.Accueil.sync(); }
   function toMenu() {
     stopAmb(); stopMorse(); G = null;
     ['#intro', '#modal', '#end'].forEach(s => { $(s).hidden = true; });
@@ -729,7 +714,7 @@
     return cv.toDataURL('image/jpeg', .85);
   }
 
-  window.GameKit = { menu: () => { if (!$('#menu').hidden) renderMenu(); }, fmt, get lang() { return lang; }, get G() { return G; }, W, tr, L, X, solve, fail, beep, sfx, esc, norm, inputRow, bindInput, slideImage, api, ps, renderPz, $ };
+  window.GameKit = { accueil, menu: () => { if (!$('#menu').hidden) renderMenu(); }, fmt, get lang() { return lang; }, get G() { return G; }, W, tr, L, X, solve, fail, beep, sfx, esc, norm, inputRow, bindInput, slideImage, api, ps, renderPz, $ };
 
   // Signal Morse joué dans la fenêtre (lampe + son)
   let M = null, mOsc = [];

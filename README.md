@@ -111,7 +111,19 @@ Les textes du mode enquête utilisent des polices web (IBM Plex Mono, Noto Serif
 
 ## Jouer
 
-Ouvre `index.html` dans un navigateur, ou joue en ligne via GitHub Pages. Aucune installation, aucune dépendance : tout est en HTML, CSS et JavaScript.
+Ouvre `index.html` dans un navigateur, ou joue en ligne via GitHub Pages. Rien à installer pour jouer : `app.js`, l’accueil compilé, est dans le dépôt.
+
+## Modifier l’accueil
+
+L’accueil est écrit en Svelte et ses feuilles d’or sont simulées en Rust (WebAssembly). Les sources sont dans `atelier/`. Il faut Node et Rust, avec la cible `wasm32-unknown-unknown` :
+
+```
+cd atelier
+npm install
+npm run build
+```
+
+La commande recompile le moteur (`atelier/moteur/`) puis écrit `app.js` à la racine. Ne modifie pas `app.js` à la main. Test du moteur : `cargo test --release` dans `atelier/moteur/`.
 
 ## Fichiers
 
@@ -119,6 +131,8 @@ Ouvre `index.html` dans un navigateur, ou joue en ligne via GitHub Pages. Aucune
 |---|---|
 | `index.html` | Page, styles |
 | `game.js` | Moteur : exploration, inventaire, carnet, chrono, verrou final |
+| `app.js` | Accueil compilé (Svelte + moteur Rust) : à régénérer depuis `atelier/` |
+| `gl.js` | Rendu WebGL : halo, rayons, chaleur des feux ; retour au dessin 2D si l’appareil est trop lent |
 | `fx.js` | Rendu commun : caméra, lumière, particules |
 | `enquete.js` | Moteur du mode enquête : archives, scellés, documents, rapports, score |
 | `dossiers1.js` … `dossiers3.js` | Affaires du mode enquête |
