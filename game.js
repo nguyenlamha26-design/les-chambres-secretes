@@ -889,7 +889,7 @@
         if (G.left <= 0) finish(false);
       }
       if (G.state === 'opening' || G.state === 'won') {
-        const p = Math.min(1, (now - G.openAt) / 2400), r = G.winRect || [700, 300, 200, 300], cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2;
+        const p = Math.min(1, Math.max(0, now - G.openAt) / 2400), r = G.winRect || [700, 300, 200, 300], cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2;
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = G.state === 'won' ? .55 : Math.min(1, p * 1.4);
         const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 60 + p * 1700); g.addColorStop(0, '#fffbe6'); g.addColorStop(.35, 'rgba(255,214,120,.8)'); g.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = g; ctx.fillRect(0, 0, 1600, 900);

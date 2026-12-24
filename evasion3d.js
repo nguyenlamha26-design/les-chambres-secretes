@@ -606,10 +606,10 @@
   const P2 = n => [n, n + '-joie'].map(k => 'philoS-' + k);
   const colombe = (c, t, x, y, k) => { const b = Math.sin(t * 7 + x); c.save(); c.translate(x, y); c.scale(k, k); c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(0, 0, 17, 7, -.12, 0, TAU); c.fill(); c.beginPath(); c.arc(16, -6, 6, 0, TAU); c.fill(); c.fillStyle = '#f0e6e0'; c.beginPath(); c.moveTo(-6, -2); c.quadraticCurveTo(-12, -26 * b, -24, -30 * b); c.quadraticCurveTo(-2, -20 * b, 9, -2); c.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(-14, 0); c.lineTo(-32, -4); c.lineTo(-30, 7); c.fill(); c.fillStyle = '#f0a040'; c.beginPath(); c.moveTo(21, -7); c.lineTo(28, -5); c.lineTo(21, -3); c.fill(); c.fillStyle = '#3a2a30'; c.beginPath(); c.arc(18, -8, 1.5, 0, TAU); c.fill(); c.restore(); };
   Object.assign(D, {
-    philoA: { img: ['philoA', 'philoA-lampe', ...P2('socrate'), ...P2('platon'), 'philoS-solide0', 'philoS-solide1', 'philoS-solide2'], vie(c, t, st, I) {
+    philoA: { img: ['philoA', 'philoA-feu', ...P2('socrate'), ...P2('platon'), 'philoS-solide0', 'philoS-solide1', 'philoS-solide2'], vie(c, t, st, I) {
       c.fillStyle = lg(c, 0, 0, 0, 560, 0, '#6fb4e8', .45, '#ffd9a8', 1, '#fff0d0'); c.fillRect(0, 0, W, 600); glow(c, 1130, 150, 420, '#fff2c0', .7); c.fillStyle = '#fffbe4'; c.beginPath(); c.arc(1130, 150, 42, 0, TAU); c.fill(); nues(c, t, 60, 6, 1.1, 'rgba(255,255,255,.75)');
       plein(c, I['philoA']); for (let i = 0; i < 4; i++) { const u = mod(t * .035 + i * .26, 1); colombe(c, t + i, -60 + u * 1740, 210 + i * 26 + Math.sin(u * 14 + i) * 34, .7 + (i % 2) * .22); }
-      if (!st.f.lant) { zone(c, I['philoA-lampe'], [1360, 560, 100, 200]); glow(c, 1409, 698, 90, '#ffb850', .5 * flick(t, 4)); }
+      if (!st.f.lant) { zone(c, I['philoA-feu'], [1360, 560, 100, 200]); glow(c, 1409, 698, 90, '#ffb850', .5 * flick(t, 4)); }
       penseur(c, t, I, 'socrate', 400, 782, .95, st.f.pz_socrates); penseur(c, t, I, 'platon', 1100, 800, .95, st.f.pz_plato);
       [[1226, 500, 0, '#8adcff'], [1290, 440, 1, '#ffd27a'], [1354, 508, 2, '#d8b8ff']].forEach(([x, y, k, col]) => { const i = I['philoS-solide' + k], q = y + Math.sin(t * 1.5 + k * 1.4) * 11, z = st.f.pz_plato ? .3 : .26; glow(c, x, q, 86, col, .42); c.save(); c.translate(x, q); c.rotate(t * .5 + k); c.scale(z * (1 + .1 * Math.sin(t * 1.3 + k)), z); c.drawImage(i, -210, -182, 420, 400); c.restore(); });
       glow(c, 790, 640, 130, '#fff6d8', st.f.doc_scroll ? .1 : .25 + .1 * Math.sin(t * 2.4)); dust(c, t, 18, 0, 0, W, 700, '#fff8dc'); ombre(c, .2);
@@ -690,6 +690,35 @@
       plein(c, I['otherC']); if (st.f.pz_letter) zone(c, I['otherC-vide'], [1280, 590, 180, 90]); else glow(c, 1366, 640, 80, '#e8d0ff', .2 + .14 * Math.sin(t * 2.4));
       for (let k = 0; k < 33; k++) { const x = -20 + k * 50, y = 72 + 34 * Math.sin((mod(x, 200) / 200) * Math.PI), w = .5 + .5 * Math.sin(t * 2.2 + k * 1.1); glow(c, x, y, 34, ['#ffd860', '#ff9ad8', '#9ad8ff'][k % 3], .25 + .55 * w); }
       glow(c, 790, 302, 250, '#fff0a8', .34 + .05 * Math.sin(t * 1.3)); etinc(c, t, 800, 300, 110, 9, '#fff6c8'); vapeur(c, t, 1180, 462, 90, .09, 3); vapeur(c, t + 2, 1270, 490, 60, .06, 2); doudou(c, t, I, 690, 838, .72, st.f.pz_letter); dust(c, t, 18, 0, 0, W, 700, '#ffe0ff'); ombre(c, .32);
+    } }
+  });
+
+  // La Recette de Bà Hạnh : la chatte du restaurant, et la grand-mère qui revient dans la vapeur
+  const PHO = ['chat', 'chat-joie', 'ba', 'ba-joie'].map(k => 'phoS-' + k);
+  const minou = (c, t, I, x, y, k, gai) => { const i = I['phoS-chat' + (gai || mod(t + x, 9) > 7.4 ? '-joie' : '')]; if (!i) return; const sa = gai ? Math.abs(Math.sin(t * 3.4)) * 18 * k : 0; c.fillStyle = 'rgba(50,20,10,.28)'; c.beginPath(); c.ellipse(x, y, 84 * k, 12 * k, 0, 0, TAU); c.fill(); c.save(); c.translate(x, y - sa); c.rotate(Math.sin(t * 1.3) * .025); c.scale(k, k * (1 + Math.sin(t * 2.1) * .012)); c.drawImage(i, -210, -390, 420, 400); c.restore(); };
+  const nuit = (c, t, x, y, w, h) => { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.fillStyle = lg(c, 0, y, 0, y + h, 0, '#2a3a78', 1, '#8a90c8'); c.fillRect(x, y, w, h); [[0, .42, .3, '#5a5a98'], [.26, .3, .28, '#6a5a90'], [.5, .46, .26, '#4a5a90'], [.74, .34, .3, '#625a9c']].forEach(([u, v, l, k], i) => { const bx = x + u * w, by = y + v * h, bw = l * w; c.fillStyle = k; c.fillRect(bx, by, bw, h); c.fillStyle = '#eef2ff'; c.fillRect(bx - 4, by - 8, bw + 8, 12); for (let j = 0; j < 8; j++) { c.fillStyle = (i * 3 + j) % 3 ? '#ffd88a' : '#3a3a70'; rr(c, bx + 14 + j % 2 * (bw / 2 - 4), by + 24 + (j >> 1) * 44, 20, 26, 3); c.fill(); } }); c.fillStyle = '#eef2ff'; c.beginPath(); c.ellipse(x + w / 2, y + h, w * .62, 34, 0, 0, TAU); c.fill(); flocons(c, t, 60, x, y, w, h); c.restore(); };
+  Object.assign(D, {
+    phoA: { img: ['phoA', 'phoA-carnet', ...PHO], vie(c, t, st, I) {
+      nuit(c, t, 66, 106, 330, 330); plein(c, I['phoA']); if (st.f.pz_log) zone(c, I['phoA-carnet'], [1170, 515, 130, 60]); else glow(c, 1222, 552, 64, '#ffe9b0', .16 + .12 * Math.sin(t * 2.6));
+      c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = 'bold 13px "Segoe UI",sans-serif'; c.fillText('THÁNG 12', 492, 159); c.fillStyle = '#c0282a'; c.font = 'bold 48px Georgia'; c.fillText('28', 492, 222); c.fillStyle = '#5a4a3a'; c.font = '13px "Segoe UI",sans-serif'; c.fillText('Thứ Bảy', 492, 247); c.textAlign = 'left';
+      for (const x of [1208, 1254]) { c.fillStyle = '#f4e8d0'; c.beginPath(); c.arc(x, 225, 14, 0, TAU); c.fill(); c.strokeStyle = '#20323c'; c.lineWidth = 3; for (let k = 0; k < 3; k++) { const a = t * 2 + k * TAU / 3; c.beginPath(); c.moveTo(x + Math.cos(a) * 4, 225 + Math.sin(a) * 4); c.lineTo(x + Math.cos(a) * 10, 225 + Math.sin(a) * 10); c.stroke(); } }
+      c.fillStyle = '#fff2c0'; for (let k = 0; k < 3; k++) { const u = mod(t * .22 + k / 3, 1); c.globalAlpha = Math.sin(u * Math.PI) * .8; c.font = '24px Georgia'; c.fillText(k % 2 ? '♪' : '♫', 1270 + u * 90 + Math.sin(t + k) * 8, 176 - u * 80); } c.globalAlpha = 1;
+      flame(c, t, 614, 332, 1); flame(c, t + 2, 992, 332, 1); for (let k = 0; k < 3; k++) glow(c, 772 + k * 13, 320, 9, '#ff7a30', .7 + .2 * Math.sin(t * 3 + k)); fumee(c, t, 785, 312); glow(c, 1309, 470, 230, '#ffdca0', .28); glow(c, 785, 300, 300, '#ffc070', .16);
+      minou(c, t, I, 1090, 846, .62, st.f.pz_log); dust(c, t, 14, 0, 0, W, 700, '#ffe8c0'); ombre(c, .32);
+    } },
+    phoB: { img: ['phoB', 'phoB-herbes', 'phoB-bol', ...PHO], vie(c, t, st, I) {
+      nuit(c, t + 3, 66, 86, 340, 340); plein(c, I['phoB']); if (st.f.pz_herbs) zone(c, I['phoB-herbes'], [230, 545, 210, 75]); else glow(c, 340, 590, 80, '#d8ffb0', .14 + .12 * Math.sin(t * 2.6)); if (st.f.pz_bowl) { zone(c, I['phoB-bol'], [1045, 385, 210, 95]); vapeur(c, t, 1144, 418, 110, .1, 3); } else glow(c, 1144, 440, 80, '#fff0c8', .12 + .1 * Math.sin(t * 2.2));
+      c.save(); c.translate(235, 170); c.scale(-1, 1); c.textAlign = 'center'; c.shadowColor = '#ff5a4a'; c.shadowBlur = 14; c.fillStyle = `rgba(255,120,100,${Math.sin(t * 13) > .97 ? .4 : .95})`; c.font = 'bold 40px Georgia'; c.fillText('Phở Hạnh', 0, 0); c.shadowBlur = 6; c.fillStyle = 'rgba(255,226,190,.95)'; c.font = 'italic 18px Georgia'; c.fillText('depuis 1982', 0, 30); c.restore();
+      c.textAlign = 'center'; c.fillStyle = '#ffd27a'; c.font = 'bold 26px Georgia'; c.fillText('THỰC ĐƠN', 800, 154); c.font = '20px "Segoe UI",sans-serif'; [['Phở tái', '14,50'], ['Phở chín', '14,50'], ['Phở nạm', '15,00'], ['Phở gầu', '15,50'], ['Phở đặc biệt', '16,50'], ['Cà phê sữa đá', '4,50']].forEach(([a, b], k) => { const x = k < 3 ? 550 : 820, y = 194 + (k % 3) * 38; c.textAlign = 'left'; c.fillStyle = '#fff6e4'; c.fillText(a, x, y); c.textAlign = 'right'; c.fillStyle = '#ffd27a'; c.fillText(b + ' $', x + 230, y); }); c.textAlign = 'center'; c.fillStyle = '#9affb8'; c.font = 'bold 16px Consolas,monospace'; c.fillText('0,00', 1409, 376); c.textAlign = 'left';
+      for (const [x, y] of [[470, 74], [1110, 74], [1520, 60]]) glow(c, x, y, 170, '#ff8a50', .26 + .04 * Math.sin(t * 1.6 + x)); minou(c, t, I, 760, 850, .74, st.f.pz_bowl && st.f.pz_herbs); dust(c, t, 12, 0, 0, W, 700, '#fff4d8'); ombre(c, .3);
+    } },
+    phoC: { img: ['phoC', ...PHO], vie(c, t, st, I) {
+      const feu = st.f.spiced || st.f.pz_spice, bon = st.f.tasted || st.f.pz_taste; plein(c, I['phoC']);
+      c.save(); c.translate(770, 150); c.rotate(.01); c.textAlign = 'left'; c.font = 'italic 19px "Segoe Print","Comic Sans MS",cursive'; c.fillStyle = '#3a3a6a'; c.fillText('Mặn · Ngọt · Thơm', -122, -16); c.fillText('Nếm trước, nêm sau', -122, 12); c.fillStyle = '#c02a2a'; c.fillText('Ít thôi !', -122, 40); c.restore();
+      if (feu) { for (let k = 0; k < 15; k++) { const x = 612 + k * 21, f = flick(t, k); c.fillStyle = 'rgba(90,160,255,.75)'; c.beginPath(); c.ellipse(x, 692, 6, 13 * f, 0, 0, TAU); c.fill(); c.fillStyle = 'rgba(210,240,255,.8)'; c.beginPath(); c.ellipse(x, 696, 3, 6 * f, 0, 0, TAU); c.fill(); } glow(c, 760, 690, 220, '#6ab0ff', .2); for (const x of [660, 760, 860]) vapeur(c, t + x, x, 420, 230, .11, 3); }
+      if (bon && I['phoS-ba']) { const e = I['phoS-ba' + (mod(t, 7) > 3.5 ? '-joie' : '')]; glow(c, 1010, 250, 230, '#ffe0a8', .5); c.save(); c.globalAlpha = .84 + .06 * Math.sin(t * 1.7); c.translate(1010, 262 + Math.sin(t * 1.2) * 7); c.scale(.62, .62); c.drawImage(e, -210, -200, 420, 400); c.restore(); etinc(c, t, 1010, 250, 150, 12, '#fff0c0'); }
+      for (let k = 0; k < 6; k++) glow(c, 1072 + k * 15, 560, 20, '#ff7a30', .4 + .3 * Math.sin(t * 3 + k)); fumee(c, t, 1106, 528); glow(c, 780, 70, 420, '#fff0c0', .2);
+      minou(c, t, I, 1040, 858, .72, bon); dust(c, t, 12, 0, 0, W, 700, '#fff4d8'); ombre(c, .3);
     } }
   });
 
