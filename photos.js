@@ -22,20 +22,9 @@
     c.drawImage(img, x * k, y * k, w * k, h * k, x, y - 2.2 * a, w, h + 2.2 * a);
   };
 
-  const D = {
-    muA: { src: 'decors/musee-a.jpg', vie(c, t, img) {
-      neige(c, t, 1370, 196, 63, 380, 46);
-      glow(c, 1446, 85, 120, '#2dff86', .1 + .03 * Math.sin(t * 2.1));
-      glow(c, 865, 215, 230, '#ff9a3c', .06 + .025 * Math.sin(t * .8));
-      respire(c, img, t, [318, 235, 182, 190]);
-      glow(c, 52, 24, 8, '#40e060', .9);
-    } },
-    muB: { src: 'decors/musee-b.jpg', vie(c, t, img) {
-      neige(c, t, 47, 270, 128, 275, 40); neige(c, t, 187, 270, 126, 275, 40);
-      glow(c, 455, 170, 190, '#7a4cff', .16 + .03 * Math.sin(t * 9) * Math.sin(t * 1.3));
-      respire(c, img, t, [1328, 170, 205, 165]);
-    } }
-  };
+  // aucune pièce en image pour le moment : le musée a repris son décor dessiné (choix du 23 décembre 2026).
+  // Pour en ajouter une : idDeScene: { src: "decors/….jpg", vie(c, t, img) { … } }
+  const D = {};
   const etat = {};
   for (const [id, d] of Object.entries(D)) {
     const vieux = window.Scenes[id]; let img = null;

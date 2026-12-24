@@ -1,7 +1,7 @@
-// Jeux hors ligne, dixième série : la cuisine. Quatre petits restaurants qui partagent le même moteur « à stations » :
+// Jeux hors ligne, dixième série : la cuisine. Huit petits restaurants qui partagent le même moteur « à stations » :
 // comptoir (prise de commande et ticket), cuisson en parallèle avec jauge et cible, dosage (verser jusqu'au trait),
-// montage (lâcher les ingrédients au centre, dans l'ordre du ticket), puis le client note chaque étape et laisse un pourboire.
-// Journées successives, rangs qui débloquent de nouveaux ingrédients, boutique d'améliorations, fêtes et critique gastronomique.
+// montage avec de vrais gestes (voir cuisine.js), toujours sur deux plans de travail pour préparer deux commandes à la fois.
+// Journées successives, rangs, recettes signature, objectifs, heures de pointe, meubles, fêtes et critique gastronomique.
 // Dessins, personnages, noms et code écrits de zéro.
 (() => {
   'use strict';
@@ -25,8 +25,15 @@
     tCooking: T('Ça cuit ! Pendant ce temps, prends d’autres commandes ou avance un autre ticket', 'It’s cooking! Meanwhile take other orders or work on another ticket', 'Đang nấu! Trong lúc chờ, hãy nhận khách khác hoặc làm phiếu khác'),
     tDone: T('Étape faite pour le ticket #{n} : passe à l’onglet suivant', 'Step done for ticket #{n}: go to the next tab', 'Phiếu #{n} xong bước này: sang thẻ tiếp theo'),
     tPour: T('Maintiens le bouton et relâche quand le niveau touche la ligne ⭐', 'Hold the button and let go when the level reaches the ⭐ line', 'Giữ nút và thả ra khi mực chạm vạch ⭐'),
-    tBuild: T('Choisis en bas l’ingrédient suivant du ticket', 'Pick the next ingredient on the ticket below', 'Chọn nguyên liệu tiếp theo của phiếu ở bên dưới'),
-    tDrop: T('Touche l’écran (ou espace) quand il est au-dessus du trait du centre', 'Tap the screen (or space) when it is over the centre line', 'Chạm màn hình (hoặc phím cách) khi nó ở ngay vạch giữa'),
+    tBuild: T('Prends un ingrédient : il sert aux deux plats', 'Pick an ingredient: use it on both dishes', 'Cầm nguyên liệu: dùng cho cả hai món'),
+    tAlready: T('Cet ingrédient est déjà mis pour le ticket #{n}', 'That ingredient is already on ticket #{n}', 'Phiếu #{n} đã có nguyên liệu này rồi'),
+    tOpt: T('Choisis d’abord pour le ticket #{n} : {o}', 'First choose for ticket #{n}: {o}', 'Hãy chọn trước cho phiếu #{n}: {o}'),
+    tFree: T('Place libre : prends une 2e commande', 'Free spot: take a 2nd order', 'Còn chỗ: nhận thêm phiếu thứ hai'), undo: T('↶ Enlever', '↶ Remove', '↶ Bỏ ra'),
+    vip: T('👑 Client pressé : pourboire double !', '👑 Customer in a hurry: double tip!', '👑 Khách vội: tiền boa gấp đôi!'), rush: T('Heure de pointe ! Pourboires +20 %', 'Rush hour! Tips +20%', 'Giờ cao điểm! Tiền boa +20%'),
+    rushDay: T('⚡ Aujourd’hui : heure de pointe, les clients arrivent par groupes', '⚡ Today: rush hour, customers come in groups', '⚡ Hôm nay có giờ cao điểm, khách đến theo nhóm'),
+    combo: T('Série ×{n} : pourboire +{p} %', 'Streak ×{n}: tip +{p}%', 'Chuỗi ×{n}: tiền boa +{p}%'), goals: T('Objectifs du jour', 'Today’s goals', 'Mục tiêu hôm nay'), goalOk: T('🎯 Objectif réussi ! +{c} 🪙', '🎯 Goal reached! +{c} 🪙', '🎯 Đạt mục tiêu! +{c} 🪙'),
+    gA: T('{n} plats à 85 % ou plus', '{n} dishes at 85% or more', '{n} món đạt từ 85%'), gB: T('Gagner {n} pièces', 'Earn {n} coins', 'Kiếm {n} xu'), gC: T('Série de {n} plats réussis', 'Streak of {n} great dishes', 'Chuỗi {n} món liên tiếp thật ngon'), gD: T('{n} clients servis sans attendre', '{n} customers served without waiting', '{n} khách không phải chờ lâu'),
+    deco: T('Meubles et décoration', 'Furniture and decoration', 'Nội thất và trang trí'), walls: T('Couleur des murs', 'Wall colour', 'Màu tường'), sig: T('Recette signature', 'Signature dish', 'Món đặc trưng'),
     tReady: T('Le ticket #{n} est prêt : touche 🛎️ Servir', 'Ticket #{n} is ready: tap 🛎️ Serve', 'Phiếu #{n} đã xong: chạm 🛎️ Mang ra'),
     wait: T('Attente', 'Waiting', 'Thời gian chờ'), total: T('Note', 'Score', 'Điểm'),
     day: T('Jour {n}', 'Day {n}', 'Ngày {n}'), rank: T('Rang {n}', 'Rank {n}', 'Hạng {n}'), coins: T('pièces', 'coins', 'xu'),
@@ -46,7 +53,7 @@
     u3: T('Musique', 'Music', 'Âm nhạc'), u3d: T('pourboires +15 %', 'tips +15%', 'tiền boa +15%')
   };
   const L = (key, p) => { let s = X(S[key]); if (p) for (const n in p) s = s.split('{' + n + '}').join(p[n]); return s; };
-  const TAU = Math.PI * 2, LV = [.35, .6, .85], PL = [.4, .62, .84], RANKS = [0, 250, 700, 1400, 2400, 3800];
+  const TAU = Math.PI * 2, LV = [.35, .6, .85], PL = [.4, .62, .84], RANKS = [0, 250, 700, 1400, 2400, 3800, 5600, 8000];
   const rankOf = xp => { let r = 0; RANKS.forEach((v, i) => { if (xp >= v) r = i; }); return r; };
   const FACES = ['👩', '👨', '👵', '👴', '👧', '🧑', '👱‍♀️', '👦', '🧕', '👨‍🦳', '👩‍🦱', '🧔'], SHIRTS = ['#e8604a', '#4a8ae8', '#3ab87a', '#e8b83a', '#a05ae8', '#e85a9a', '#5ac8d8', '#8a6a4a'];
   const mix = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * Math.max(0, Math.min(1, f))));
@@ -231,8 +238,8 @@
     mit: (g, s) => { [[-.16, 0, -.4], [.12, -.08, .3], [.02, .16, 1.2]].forEach(([a, b, r]) => { ell(g, a * s, b * s, s * .2, s * .11, '#f0b020', r); ell(g, a * s, b * s, s * .16, s * .08, '#ffcc40', r); }); }
   });
   // les crèmes du gâteau : une noisette de crème
-  [['kvani', '#fff6dc'], ['kdau', '#ffb0c8'], ['kcho', '#6a3a22'], ['kxoai', '#ffc84a']].forEach(([id, c]) => { FOOD[id] = (g, s) => { ell(g, 0, s * .25, s * .4, s * .13, shade(c, -.12)); ell(g, 0, s * .16, s * .36, s * .12, c); ell(g, 0, s * .02, s * .26, s * .11, c); ell(g, 0, -s * .1, s * .16, s * .09, shade(c, .2)); g.fillStyle = c; g.beginPath(); g.moveTo(-s * .08, -s * .14); g.quadraticCurveTo(0, -s * .42, s * .08, -s * .14); g.fill(); gloss(g, -s * .12, s * .0, s * .07, s * .03); }; });
-  const SPREAD = { dauxanh: '#f2d060', da: '#e6f4ff', bo: '#fff0a0', pate: '#a8683a', kvani: '#fff6dc', kdau: '#ffb0c8', kcho: '#6a3a22', kxoai: '#ffc84a' };
+  [['kvani', '#fff6dc'], ['kdau', '#ffb0c8'], ['kcho', '#6a3a22'], ['kxoai', '#ffc84a'], ['ktra', '#b5cf7c']].forEach(([id, c]) => { FOOD[id] = (g, s) => { ell(g, 0, s * .25, s * .4, s * .13, shade(c, -.12)); ell(g, 0, s * .16, s * .36, s * .12, c); ell(g, 0, s * .02, s * .26, s * .11, c); ell(g, 0, -s * .1, s * .16, s * .09, shade(c, .2)); g.fillStyle = c; g.beginPath(); g.moveTo(-s * .08, -s * .14); g.quadraticCurveTo(0, -s * .42, s * .08, -s * .14); g.fill(); gloss(g, -s * .12, s * .0, s * .07, s * .03); }; });
+
   // aliment cuit : sa couleur change avec la cuisson
   const COOK = {
     pbo: (g, s, col) => { [[-.2, .05, -.3], [.15, -.05, .25], [0, .15, .05]].forEach(([a, b, r]) => { ell(g, a * s, b * s, s * .26, s * .12, col, r); g.save(); g.translate(a * s, b * s); g.rotate(r); line(g, [[-s * .15, -s * .02], [s * .05, s * .03], [s * .16, -s * .03]], '#ffffff66', s * .025); g.restore(); }); },
@@ -249,6 +256,9 @@
   const cookCol = (it, p) => `rgb(${p < LV[2] ? mix(it.raw, it.mid, p / LV[2]) : mix(it.mid, it.burnt, (p - LV[2]) / .35)})`;
   const drawFood = (g, id, cx, cy, s, t) => { const f = FOOD[id]; if (!f) return; g.save(); g.translate(cx, cy); f(g, s, t); g.restore(); };
   const drawCooked = (g, it, cx, cy, s, p) => { g.save(); g.translate(cx, cy); COOK[it.d](g, s, cookCol(it, p), p); g.restore(); };
+  const mixHex = (l, f) => { const z = Math.max(0, Math.min(.999, f)) * (l.length - 1), i = Math.floor(z), h = c => [0, 2, 4].map(j => parseInt(c.slice(j, j + 2), 16)); return '#' + mix(h(l[i]), h(l[i + 1]), z - i).map(v => v.toString(16).padStart(2, '0')).join(''); };
+  const K = window.Cuisine({ T, ell, circ, box, line, shade, leaf, gloss, drawFood, drawCooked, cookHex, FOOD, R, LV, mix: mixHex, verse: tk => tk.ck && R.sinhto.pour.colOf ? cookHex(tk.cook.it, tk.ck[0]) : '#ffc84a' });
+  const optURL = (game, i) => toURL('o' + game + i, 96, (g, z) => { g.translate(z / 2, z / 2); K.optIcon(g, game, i, z * .9); });
 
   const easeOut = a => 1 - Math.pow(1 - a, 3), easeBack = a => 1 + 2.4 * Math.pow(a - 1, 3) + 1.4 * Math.pow(a - 1, 2), easeIO = a => a < .5 ? 4 * a * a * a : 1 - Math.pow(-2 * a + 2, 3) / 2;
   // ---- personnages : visage expressif, cheveux, vêtements
@@ -322,23 +332,25 @@
     PS.charge();
     const C = R[id], vs = k.vs ? k.vs() : false, KEY = 'mt-cook-' + id;
     const car = vs ? { day: 3, xp: RANKS[2], coins: 0, up: [0, 0, 0, 0] } : Object.assign({ day: 1, xp: 0, coins: 0, up: [0, 0, 0, 0] }, store.get(KEY, {}));
+    car.deco = car.deco || {}; car.murs = car.murs || [0]; car.mur = car.mur || 0; let bon = K.bonus(car.deco);
+    const wall = () => K.MURS[car.mur] || C.wall, OP = K.OPT[id];
     const rank = rankOf(car.xp), day = car.day;
     const festI = day % 5 === 0 ? (day % 10 === 0 ? 0 : 1) : -1, fest = festI >= 0 ? C.build.fest[festI] : null;
     const pool = C.build.ing.filter(i => i.r <= rank), cookPool = C.cook.items.filter(i => i.r <= rank);
     const allIng = C.build.ing.concat(C.build.fest), ingOf = id2 => allIng.find(i => i.id === id2);
-    const nCust = vs ? 5 : Math.min(9, 3 + Math.floor((day + 1) / 2)), critIdx = !vs && day >= 3 && day % 4 === 3 ? 1 + Math.floor(Math.random() * (nCust - 1)) : -1;
-    const slotsN = 2 + car.up[0], STN = C.seq.filter(s => s !== 'order');
+    const nCust = vs ? 5 : Math.min(9, 3 + Math.floor((day + 1) / 2)) + bon.cu, critIdx = !vs && day >= 3 && day % 4 === 3 ? 1 + Math.floor(Math.random() * (nCust - 1)) : -1;
+    const slotsN = 2 + car.up[0], STN = C.seq.filter(s => s !== 'order'), rushDay = !vs && day >= 2 && day % 3 === 2;
     // --- la scène en 16:9, comme les jeux d'évasion : canevas + commandes posées dessus
     k.el.classList.add('full');
     const stage = k.add('div', 'qstage'), cv = document.createElement('canvas'); stage.appendChild(cv);
     const mk = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; stage.appendChild(e); return e; };
     const top = mk('div', 'qtop'), railE = document.createElement('div'), tabsE = document.createElement('div'); railE.className = 'qrail'; tabsE.className = 'qtabs'; top.append(railE, tabsE);
     const tipE = mk('div', 'qtip'), navL = mk('button', 'qnav l'), navR = mk('button', 'qnav r'), ctlE = mk('div', 'qctl');
-    const x = cv.getContext('2d'); let dpr = 1;
+    const x = cv.getContext('2d'); let dpr = 1, narrow = false;
     const fitStage = () => { const hd = document.querySelector('.arctop'), avH = (window.innerHeight || 800) - (hd ? hd.offsetHeight : 60) - 20, avW = Math.max(280, (k.el.clientWidth || 360) - 30);
-      const w = Math.max(280, Math.min(avW, avH * 16 / 9)); stage.style.width = w + 'px'; stage.style.height = (w * 9 / 16) + 'px'; stage.style.setProperty('--u', (w / W).toFixed(4));
+      const w = Math.max(280, Math.min(avW, avH * 16 / 9)); stage.style.width = w + 'px'; stage.style.height = (w * 9 / 16) + 'px'; stage.style.setProperty('--u', (w / W).toFixed(4)); ctlE.style.setProperty('--u', (w / W).toFixed(4));
       // petit écran : consigne et boutons passent sous la scène pour ne pas cacher la cuisine
-      const narrow = w < 640 && (window.innerHeight || 0) > (window.innerWidth || 0) * .9; [tipE, ctlE].forEach(e => { e.classList.toggle('out', narrow); if (narrow && e.parentNode === stage) k.el.appendChild(e); if (!narrow && e.parentNode !== stage) stage.appendChild(e); });
+      narrow = w < 640 && (window.innerHeight || 0) > (window.innerWidth || 0) * .9; [tipE, ctlE].forEach(e => { e.classList.toggle('out', narrow); if (narrow && e.parentNode === stage) k.el.appendChild(e); if (!narrow && e.parentNode !== stage) stage.appendChild(e); });
       dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * dpr); cv.height = Math.round(w * 9 / 16 * dpr); x.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); };
     fitStage(); k.on(window, 'resize', fitStage);
     // couche WebGL : lumière chaude, halo doux, chaleur qui ondule au-dessus des feux
@@ -346,8 +358,8 @@
     const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
     // --- état de la journée
     let phase = vs ? 'play' : 'intro', t = 0, spawned = 0, nextIn = 1.5, queue = [], taking = null, tickets = [], sel = null, cur = 'order', num = 0, pan = null, leaving = [], doorO = 0;
-    let slots = Array(slotsN).fill(null), hold = false, hov = null, falls = [], pops = [], rating = null, served = 0, sumPct = 0, coinsDay = 0, crit = null, steam = [];
-    const gap = Math.max(13, 30 - day * 1.6);
+    let slots = Array(slotsN).fill(null), hold = false, held = null, bench = [null, null], ptrs = new Map(), mouse = null, streak = 0, rush = 0, vu = {}, pops = [], rating = null, served = 0, sumPct = 0, coinsDay = 0, crit = null, steam = [];
+    const gap = Math.max(17, 34 - day * 1.5);
     let pr = 7, parts = [], tkSl = { tk: null, f: 1 };
     const rnd = () => (pr = pr * 16807 % 2147483647) / 2147483647;
     const burst = (px, py, n, cols, sp = 260, up = 1, r = 7, kind = 'dot') => { for (let i = 0; i < n; i++) { const a = up ? -Math.PI / 2 + (rnd() - .5) * 2.4 : rnd() * TAU, v = sp * (.35 + rnd() * .65);
@@ -358,103 +370,133 @@
       else if (p.k === 'coin') { g.scale(Math.cos(p.a), 1); circ(g, 0, 0, p.r, '#e8a818'); circ(g, 0, 0, p.r * .72, p.c); }
       else circ(g, 0, 0, p.r * (.4 + p.l * .6), p.c); g.restore(); });
     const pourCol = tk => C.pour.colOf && tk && tk.ck ? C.pour.colOf(tk) : C.pour.col;
-    const done = (tk, s) => s === 'cook' ? !!tk.ck : s === 'pour' ? tk.pl > .06 : s === 'build' ? tk.placed.length >= tk.build.length : true;
+    const done = (tk, s) => (s !== STN[0] || tk.optv != null) && doneIn(tk, s), doneIn = (tk, s) => s === 'cook' ? !!tk.ck : s === 'pour' ? tk.pl > .06 : s === 'build' ? K.fait(tk) : true;
     const before = s => STN.slice(0, STN.indexOf(s));
     const missing = (tk, s) => before(s).filter(z => !done(tk, z));
     const cooking = tk => slots.some(z => z && z.tk === tk);
     const started = (tk, s) => { const i = STN.indexOf(s); return STN.slice(i + 1).some(z => z === 'cook' ? (tk.ck || cooking(tk)) : z === 'pour' ? tk.pl > 0 : z === 'build' ? tk.placed.length > 0 : false); };
     const ready = tk => STN.every(s => done(tk, s));
     const stName = s => X(C.st[s][1]);
-    const grace = c => (c.crit ? 30 : 42) + car.up[2] * 15;
+    const grace = c => (c.crit ? 48 : c.vip ? 44 : 66) + car.up[2] * 15 + bon.gr;
     const waitPct = c => Math.max(0, Math.min(100, 100 - Math.max(0, t - c.arrive - grace(c)) * (c.crit ? 1.6 : 1)));
     const mood = c => { const p = waitPct(c); return p > 85 ? 'happy' : p > 60 ? 'neutral' : p > 30 ? 'annoyed' : 'angry'; };
     const newTicket = c => { const n = Math.min(7, 3 + Math.floor(day / 3) + (Math.random() < .4 ? 1 : 0) + (c.crit ? 1 : 0)), ci = cookPool[Math.floor(Math.random() * cookPool.length)];
-      return { n: 0, c, cook: { it: ci, lvl: Math.floor(Math.random() * 3) }, pour: Math.floor(Math.random() * 3), build: C.build.gen(n, pool, fest), ck: null, pl: 0, placed: [] }; };
+      const co = K.commande(id, n, rank, pool, fest); return { n: 0, c, cook: { it: ci, lvl: Math.floor(Math.random() * 3) }, pour: Math.floor(Math.random() * 3), opt: co.opt, sig: co.sig, optv: null, build: co.build, ck: null, pl: 0, placed: [], pli: 0 }; };
     const DOOR = [115, 478, .62];
-    const plan = Array.from({ length: nCust }, (_, i) => { const c = Object.assign(newLook(i, i === critIdx), { arrive: 0, x: DOOR[0], y: DOOR[1], s: DOOR[2] }); return { c, tk: newTicket(c), gap: gap * (.75 + Math.random() * .5) }; });
+    const plan = Array.from({ length: nCust }, (_, i) => { const c = Object.assign(newLook(i, i === critIdx), { arrive: 0, x: DOOR[0], y: DOOR[1], s: DOOR[2] }), hp = rushDay && i >= 2 && i < 2 + Math.ceil(nCust / 2); c.vip = !vs && !c.crit && day >= 2 && Math.random() < .16; c.rush = hp;
+      return { c, tk: newTicket(c), gap: i === 0 || (hp ? i % 2 === 0 : Math.random() < .35) ? 2.2 : gap * (.75 + Math.random() * .5) }; });
+    // objectifs du jour : deux au hasard, avec une prime
+    const goals = vs ? [] : pick([['gA', Math.max(2, Math.round(nCust * .55))], ['gB', Math.round(nCust * (5 + day * .3))], ['gC', Math.min(5, 2 + Math.floor(day / 4))], ['gD', Math.max(2, Math.round(nCust * .6))]], 2).map(([g, n]) => ({ g, n, v: 0, ok: false, c: 12 + day * 2 }));
+    const goalUp = (g, v, max) => { const o = goals.find(z => z.g === g); if (!o || o.ok) return; o.v = max ? Math.max(o.v, v) : o.v + v; if (o.v >= o.n) { o.ok = true; coinsDay += o.c; k.later(() => { say(L('goalOk', { c: o.c }), '#ffe08a'); beep(1320, .2, 'triangle', .05); }, 600); } };
     // --- notes
     const cookPct = tk => tk.ck ? Math.round(tk.ck.reduce((s, p) => s + Math.max(0, 100 - Math.abs(p - LV[tk.cook.lvl]) * 350), 0) / tk.ck.length) : 0;
     const pourPct = tk => Math.round(Math.max(0, 100 - Math.abs(tk.pl - PL[tk.pour]) * 400));
-    const acc = off => Math.max(35, 100 - Math.abs(off) * 130);
     const buildPct = tk => { const exp = tk.build, pl = tk.placed, n = Math.max(exp.length, pl.length); if (!n) return 0; let s = 0;
-      if (C.build.ordered) pl.forEach((p, i) => { if (exp[i] === p.id) s += acc(p.off); });
-      else { const left = exp.slice(); pl.forEach(p => { const j = left.indexOf(p.id); if (j >= 0) { left.splice(j, 1); s += acc(p.off); } }); }
+      if (C.build.ordered) pl.forEach((p, i) => { if (exp[i] === p.id) s += p.q; });
+      else { const left = exp.slice(); pl.forEach(p => { const j = left.indexOf(p.id); if (j >= 0) { left.splice(j, 1); s += p.q; } }); }
       return Math.round(s / n); };
-    const scoreOf = tk => { const parts = [['⏱️', X(S.wait), Math.round(waitPct(tk.c))]]; STN.forEach(s => parts.push([C.st[s][0], stName(s), s === 'cook' ? cookPct(tk) : s === 'pour' ? pourPct(tk) : buildPct(tk)])); return parts; };
+    // où en est chaque ligne du ticket : ok, faux, en cours ou à faire
+    const lignes = tk => { if (C.build.ordered) return tk.build.map((id2, i) => { const p = tk.placed[i]; return { id: id2, ok: p ? p.id === id2 : null, am: p && !p.fin ? p.am : null }; }); const left = tk.placed.slice(); return tk.build.map(id2 => { const j = left.findIndex(p => p.id === id2), p = j >= 0 ? left.splice(j, 1)[0] : null; return { id: id2, ok: p ? true : null, am: p && !p.fin ? p.am : null }; }); };
+    const scoreOf = tk => { const parts = [['⏱️', X(S.wait), Math.round(waitPct(tk.c))], ['📌', X(OP.n), tk.optv === tk.opt ? 100 : 30]]; STN.forEach(s => parts.push([C.st[s][0], stName(s), s === 'cook' ? cookPct(tk) : s === 'pour' ? pourPct(tk) : buildPct(tk)])); return parts; };
+    // deux plans de travail : chacun garde un ticket, on passe de l'un à l'autre en touchant le plat
+    const setSel = tk => { if (tk && !bench.includes(tk)) { let i = bench.indexOf(null); if (i < 0) i = bench[0] === sel ? 1 : 0; bench[i] = tk; } sel = tk; };
+    const garnir = () => { bench = bench.map(z => z && tickets.includes(z) ? z : null); bench.forEach((z, i) => { if (!z) bench[i] = tickets.find(q => !bench.includes(q)) || null; }); if (!sel || !tickets.includes(sel)) sel = bench[0] || bench[1] || null; };
     const say = (s, col = '#fff') => pops.push({ s, x: cur === 'order' ? W / 2 : SC, y: 250, t: 1.5, col });
     const bad = s => { say(s, '#ffb0a0'); beep(200, .08, 'square', .03); };
     // --- actions
-    const go = s => { if (s === cur || rating || phase !== 'play') return; const i0 = C.seq.indexOf(cur), i1 = C.seq.indexOf(s); pan = { from: cur, dir: i1 > i0 ? 1 : -1, f: 0 }; cur = s; hov = null; hold = false; beep(440, .03, 'triangle', .02); paint(); };
+    const go = s => { if (s === cur || rating || phase !== 'play') return; const i0 = C.seq.indexOf(cur), i1 = C.seq.indexOf(s); pan = { from: cur, dir: i1 > i0 ? 1 : -1, f: 0 }; cur = s; hold = false; ptrs.clear(); beep(440, .03, 'triangle', .02); paint(); };
     const step = d => { const i = C.seq.indexOf(cur); go(C.seq[(i + d + C.seq.length) % C.seq.length]); };
-    const takeOrder = () => { if (phase !== 'play' || rating || taking || !queue.length) return; const c = queue.shift(); taking = { c, tk: c.tk, p: 0 }; c.tk.n = ++num; beep(660, .06, 'triangle', .04); paint(); };
-    const serve = () => { const tk = sel && ready(sel) ? sel : cur === 'order' ? tickets.find(ready) : null; if (!tk || rating) return;
+    const takeOrder = () => { if (phase !== 'play' || rating || taking || !queue.length) return; const c = queue.shift(); taking = { c, tk: c.tk, p: 0 }; c.tk.n = ++num; if (c.vip) say(L('vip'), '#ffe08a'); beep(660, .06, 'triangle', .04); paint(); };
+    const serve = () => { const tk = sel && ready(sel) ? sel : tickets.find(z => ready(z) && (cur === 'order' || bench.includes(z))); if (!tk || rating) return;
       const parts = scoreOf(tk), pct = Math.round(parts.reduce((s, p) => s + p[2], 0) / parts.length);
-      let mult = (1 + .15 * car.up[3]) * (fest ? 1.5 : 1); if (tk.c.crit) { crit = pct >= 85; if (crit) mult *= 3; }
+      let mult = (1 + .15 * car.up[3]) * (fest ? 1.5 : 1) * (1 + bon.tp) * (tk.c.vip ? 2 : 1) * (tk.c.rush ? 1.2 : 1) * (tk.sig ? 1.25 : 1); streak = pct >= 85 ? streak + 1 : 0; const cb = Math.min(50, Math.max(0, streak - 1) * 10); mult *= 1 + cb / 100; if (tk.c.crit) { crit = pct >= 85; if (crit) mult *= 3; }
       const coins = Math.round(Math.pow(pct / 100, 1.5) * (5 + tk.build.length) * mult);
-      served++; sumPct += pct; coinsDay += coins; tickets = tickets.filter(z => z !== tk); tk.c.out = true; tk.c.outMood = moodOf(pct); leaving.push(tk.c); sel = tickets[0] || null;
-      rating = { tk, parts, pct, coins, t: 0, crit: tk.c.crit ? crit : null }; hov = null; if (cur !== 'order') { pan = { from: cur, dir: -1, f: 0 }; cur = 'order'; }
+      served++; sumPct += pct; coinsDay += coins; tickets = tickets.filter(z => z !== tk); tk.c.out = true; tk.c.outMood = moodOf(pct); leaving.push(tk.c); garnir(); if (pct >= 85) goalUp('gA', 1); goalUp('gB', coins); goalUp('gC', streak, true); if (waitPct(tk.c) >= 95) goalUp('gD', 1);
+      rating = { tk, parts, pct, coins, t: 0, cb: cb ? [streak, cb] : null, crit: tk.c.crit ? crit : null }; held = null; ptrs.clear(); if (cur !== 'order') { pan = { from: cur, dir: -1, f: 0 }; cur = 'order'; }
       beep(pct >= 70 ? 880 : 400, .15, 'triangle', .05); if (pct >= 70) k.later(() => beep(1180, .2, 'triangle', .05), 140); paint(); };
     const tapSlot = i => { const s = slots[i];
-      if (!s) { const tk = sel; if (!tk) return bad(L('tNoTicket')); const m = missing(tk, 'cook'); if (m.length) return bad(L('tNeed', { n: tk.n, s: m.map(stName).join(', ') }));
-        if (tk.ck || cooking(tk)) return bad(L('tDone', { n: tk.n })); slots[i] = { tk, p: 0, side: 0, fx: 0, ps: [], rang: false }; beep(240, .15, 'sawtooth', .02); paint(); return; }
+      if (!s) { const libre = z => z && !z.ck && !cooking(z) && !missing(z, 'cook').length, tk = libre(sel) ? sel : bench.find(libre) || sel; if (!tk) return bad(L('tNoTicket')); const m = missing(tk, 'cook'); if (m.length) return bad(L('tNeed', { n: tk.n, s: m.map(stName).join(', ') }));
+        if (tk.ck || cooking(tk)) return bad(L('tDone', { n: tk.n })); if (STN[0] === 'cook' && tk.optv == null) { setSel(tk); paint(); return bad(L('tOpt', { n: tk.n, o: X(OP.n) })); } slots[i] = { tk, p: 0, side: 0, fx: 0, ps: [], rang: false }; beep(240, .15, 'sawtooth', .02); { const nx = bench.find(z => z !== tk && libre(z)); if (nx) sel = nx; } paint(); return; }
       if (C.cook.flip && s.side === 0) { const gq = slotGeo(i); burst(gq.cx, gq.cy - 20, 8, ['#ffe6a0', '#fff'], 220, 1, 5); s.ps.push(s.p); s.side = 1; s.p = 0; s.fx = .45; s.rang = false; beep(620, .08, 'triangle', .04); return; }
       s.ps.push(s.p); s.tk.ck = s.ps; slots[i] = null; const pc = cookPct(s.tk); { const gq = slotGeo(i); if (pc >= 90) burst(gq.cx, gq.cy - 40, 16, ['#ffd84a', '#fff', '#9fffb0'], 320, 1, 12, 'star'); } say(`#${s.tk.n} · ${pc}%`, pc >= 80 ? '#9fffb0' : pc >= 50 ? '#ffe08a' : '#ffb0a0'); beep(760, .1, 'triangle', .05); paint(); };
-    const pickIng = id2 => { const tk = sel; if (!tk || cur !== 'build') return; const m = missing(tk, 'build'); if (m.length) return bad(L('tNeed', { n: tk.n, s: m.map(stName).join(', ') }));
-      if (tk.placed.length >= tk.build.length || started(tk, 'build')) return; hov = { id: id2, ph: -Math.PI / 2 }; beep(500, .04, 'triangle', .03); paint(); };
-    const drop = () => { if (!hov || !sel) return; const off = Math.sin(hov.ph); falls.push({ f: 0, tk: sel, idx: sel.placed.length }); sel.placed.push({ id: hov.id, off }); hov = null; beep(700, .05, 'triangle', .04); paint(); };
+    // --- gestes : l'ingrédient pris reste en main, on l'applique sur l'un ou l'autre des deux plats
+    const pickIng = id2 => { if (cur !== 'build') return; held = held === id2 ? null : id2; ptrs.clear(); beep(500, .04, 'triangle', .03); paint(); };
+    const nb = (l, id2) => l.filter(z => (z.id || z) === id2).length;
+    const peut = (tk, id2, dire) => { if (!tk) { if (dire) go('order'); return false; } const m = missing(tk, 'build'), l = tk.placed[tk.placed.length - 1], suite = l && !l.fin && l.id === id2; if (m.length) { if (dire) bad(L('tNeed', { n: tk.n, s: m.map(stName).join(', ') })); return false; }
+      if (id2 === 'CK' && !tk.ck || started(tk, 'build')) return false; if (suite) return true; if (tk.placed.length >= tk.build.length) { if (dire) bad(L('tDone', { n: tk.n })); return false; }
+      if (nb(tk.build, id2) && nb(tk.placed, id2) >= nb(tk.build, id2)) { if (dire) bad(L('tAlready', { n: tk.n })); return false; } return true; };
+    let son = 0;
+    const agir = (b, lx, ly, ph, dt) => { const tk = bench[b]; if (!held || !peut(tk, held, ph === 'down')) return 'stop'; const n0 = tk.placed.length, r = K.geste(id, tk, held, lx, ly, ph, dt); if (tk.placed.length !== n0) paint(); if (!r) return null;
+      if (r === 'oui' && t - son > .07) { son = t; const e = tk.placed[tk.placed.length - 1]; beep({ s: 900 + Math.random() * 500, e: 260, r: 520, d: 340, l: 300 + e.am * 300, p: 640 }[e.m] || 600, .035, e.m === 's' ? 'triangle' : 'sine', .022); }
+      if (r === 'fin') { const e = tk.placed[tk.placed.length - 1], G = benchGeo(b, 'build'), q = Math.round(e.q); burst(G.cx + lx * G.s, G.y + ly * G.s, q >= 85 ? 16 : 7, q >= 85 ? ['#ffd84a', '#fff', '#9fffb0'] : ['#ffffffcc'], q >= 85 ? 320 : 180, 1, q >= 85 ? 11 : 5, q >= 85 ? 'star' : 'dot'); pops.push({ s: q + '%', x: G.cx, y: 300, t: 1.1, col: q >= 85 ? '#9fffb0' : q >= 60 ? '#ffe08a' : '#ffb0a0' }); beep(q >= 85 ? 980 : 520, .1, 'triangle', .05); if (!bench.some(z => z && peut(z, held))) held = null; paint(); return 'stop'; } return r; };
+    const pose = () => { const b = bench.indexOf(sel); if (b < 0 || !held) return; for (let i = 0; i < 4; i++) { const p = K.auto(id, sel, held); if (K.mode(id, held)[0] === 'l') { if (!i) agir(b, p[0], p[1], 'down', 0); if (agir(b, p[0], p[1], 'hold', .1) === 'stop') return; } else if (agir(b, p[0], p[1], 'down', .1) === 'stop') return; if (K.mode(id, held)[0] === 'p' || K.mode(id, held)[0] === 't') return; } };
     // --- DOM : tickets, onglets, flèches, consigne, commandes
     const setH = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
-    const chip = tk => `<button class="qtk${tk === sel ? ' on' : ''}${ready(tk) ? ' ok' : ''}" data-tk="${tk.n}"><b>#${tk.n}</b><img src="${faceURL(tk.c, mood(tk.c))}" alt=""><i>${STN.map(s => `<s class="${done(tk, s) ? 'd' : s === 'cook' && cooking(tk) ? 'h' : ''}"></s>`).join('')}</i></button>`;
+    const chip = tk => `<button class="qtk${tk === sel ? ' on' : ''}${ready(tk) ? ' ok' : ''}${bench.includes(tk) ? ' bn' : ''}" data-tk="${tk.n}"><b>${tk.c.vip ? '👑' : tk.sig ? '★' : '#'}${tk.n}</b><img src="${faceURL(tk.c, mood(tk.c))}" alt=""><i>${STN.map(s => `<s class="${done(tk, s) ? 'd' : s === 'cook' && cooking(tk) ? 'h' : ''}"></s>`).join('')}</i></button>`;
     const paintTop = () => { setH(railE, tickets.map(chip).join(''));
       const alarm = slots.some(z => z && (z.p > 1 || (car.up[1] && Math.abs(z.p - LV[z.tk.cook.lvl]) < .05)));
       setH(tabsE, C.seq.map(s => `<button class="qtab${s === cur ? ' on' : ''}" data-st="${s}" title="${esc(stName(s))}">${C.st[s][0]}${s === 'order' && queue.length ? `<em>${queue.length}</em>` : s === 'cook' && slots.some(z => z) ? `<em class="${alarm ? 'hot' : ''}">${slots.filter(z => z).length}</em>` : ''}</button>`).join(''));
       const i = C.seq.indexOf(cur), pv = C.seq[(i - 1 + C.seq.length) % C.seq.length], nx = C.seq[(i + 1) % C.seq.length];
       setH(navL, `<b>‹</b><span>${C.st[pv][0]} ${esc(stName(pv))}</span>`); setH(navR, `<span>${C.st[nx][0]} ${esc(stName(nx))}</span><b>›</b>`);
       navL.hidden = navR.hidden = phase !== 'play'; };
-    const paintCtl = () => { const tk = sel, r2 = tk && ready(tk), sv = `<button class="abtn gold qserve" data-sv="1"${r2 ? '' : ' disabled'}>${esc(L('serve'))}</button>`;
+    const paintCtl = () => { const tk = sel, r2 = tickets.some(z => ready(z) && bench.includes(z)), choix = cur === STN[0] && tk && !started(tk, cur) && !cooking(tk) ? `<div class="qopts"><span>#${tk.n} · ${esc(X(OP.n))}</span>${OP.l.map((o, i) => o.r <= rank ? `<button class="qopt${tk.optv === i ? ' on' : ''}" data-opt="${i}"><img src="${optURL(id, i)}" alt="">${esc(X(o.n))}</button>` : '').join('')}</div>` : '', sv = `<button class="abtn gold qserve" data-sv="1"${r2 ? '' : ' disabled'}>${esc(L('serve'))}</button>`;
       let h = ''; if (phase !== 'play') { setH(ctlE, ''); return; }
       if (cur === 'order') h = `<button class="abtn gold" data-take="1"${queue.length && !taking && !rating ? '' : ' disabled'}>${esc(L('take'))}${queue.length ? ` (${queue.length})` : ''}</button>${tickets.some(ready) ? sv.replace(' disabled', '') : ''}`;
-      else if (cur === 'cook') h = `${tk && tk.ck && !started(tk, 'cook') ? `<button class="abtn" data-toss="1">${esc(L('toss'))}</button>` : ''}${sv}`;
-      else if (cur === 'pour') h = `<button class="abtn qpour" data-pour="1"${tk && !missing(tk, 'pour').length && !started(tk, 'pour') ? '' : ' disabled'}>💧 ${esc(L('pourBtn'))}</button><button class="abtn" data-empty="1"${tk && tk.pl > 0 && !started(tk, 'pour') ? '' : ' disabled'}>${esc(L('empty'))}</button>${sv}`;
-      else { const can = tk && !missing(tk, 'build').length && tk.placed.length < tk.build.length;
+      else if (cur === 'cook') h = `${choix}${tk && tk.ck && !started(tk, 'cook') ? `<button class="abtn" data-toss="1">${esc(L('toss'))}</button>` : ''}${sv}`;
+      else if (cur === 'pour') h = `${choix}<button class="abtn qpour" data-pour="1"${pourOK(tk) ? '' : ' disabled'}>💧 ${esc(L('pourBtn'))}</button><button class="abtn" data-empty="1"${tk && tk.pl > 0 && !started(tk, 'pour') ? '' : ' disabled'}>${esc(L('empty'))}</button>${sv}`;
+      else { const vide = bench.some(z => z && K.fait(z) === false && !missing(z, 'build').length && !started(z, 'build')), nx = day <= 2 && tk && !missing(tk, 'build').length ? (lignes(tk).find(z => z.ok == null || z.am != null) || {}).id : null;
         const bins = (C.build.cookAs === 'item' ? [{ id: 'CK', n: tk ? tk.cook.it.n : '' }] : []).concat(pool, fest ? [fest] : []);
-        h = `<div class="qbins">${bins.map(b => `<button class="qbin${hov && hov.id === b.id ? ' on' : ''}" data-ing="${b.id}"${can && !(b.id === 'CK' && !tk.ck) ? '' : ' disabled'}><img src="${b.id === 'CK' ? (tk ? cookURL(tk.cook.it, LV[tk.cook.lvl]) : '') : foodURL(b.id)}" alt=""><small>${esc(X(b.n))}</small></button>`).join('')}</div><div class="qrow"><button class="abtn" data-trash="1"${tk && tk.placed.length && !started(tk, 'build') ? '' : ' disabled'}>${esc(L('trash'))}</button>${sv}</div>`; }
+        h = `<div class="qbins">${bins.map(b => `<button class="qbin${held === b.id ? ' on' : ''}${nx === b.id ? ' nx' : ''}" data-ing="${b.id}"${vide ? '' : ' disabled'}><img src="${b.id === 'CK' ? (tk ? cookURL(tk.cook.it, LV[tk.cook.lvl]) : '') : foodURL(b.id)}" alt=""><small>${esc(X(b.n))}</small></button>`).join('')}</div><div class="qrow"><button class="abtn" data-undo="1"${tk && tk.placed.length && !started(tk, 'build') ? '' : ' disabled'}>${esc(L('undo'))}</button><button class="abtn" data-trash="1"${tk && tk.placed.length && !started(tk, 'build') ? '' : ' disabled'}>${esc(L('trash'))}</button>${sv}</div>`; }
+      ctlE.classList.toggle('bld', cur === 'build');
       setH(ctlE, h); };
     const paintTip = () => { const tk = sel; let s = '';
-      if (phase !== 'play' || rating) s = ''; else if (cur === 'order') s = taking ? L('tTaking') : queue.length ? L('tOrder') : L('tNoCust');
-      else if (!tk) s = L('tNoTicket'); else if (cur === 'pour' && hold) s = L('tPour'); else if (ready(tk)) s = L('tReady', { n: tk.n });
+      if (phase !== 'play' || rating) s = ''; else if (cur === 'order') s = rush > 0 ? L('rush') : taking ? L('tTaking') : queue.length ? L('tOrder') : L('tNoCust');
+      else if (!tk) s = L('tNoTicket'); else if (cur === STN[0] && tk.optv == null && !started(tk, cur)) s = L('tOpt', { n: tk.n, o: X(OP.n) }); else if (ready(tk)) s = L('tReady', { n: tk.n });
       else if (missing(tk, cur).length) s = L('tNeed', { n: tk.n, s: missing(tk, cur).map(stName).join(', ') });
       else if (cur === 'cook') s = cooking(tk) ? (C.cook.flip ? L('tCookF') : L('tCookS')) : tk.ck ? L('tDone', { n: tk.n }) : L('tCook0', { n: tk.n });
       else if (cur === 'pour') s = L('tPour');
-      else s = hov ? L('tDrop') : tk.placed.length >= tk.build.length ? L('tDone', { n: tk.n }) : L('tBuild');
-      const h = s ? `<b>${C.st[cur][0]} ${esc(stName(cur))}</b> ${esc(s)}` : `<b>${C.st[cur][0]} ${esc(stName(cur))}</b>`; setH(tipE, h); tipE.style.opacity = rating ? 0 : 1; };
-    const paint = () => { paintTop(); paintCtl(); paintTip(); k.stat(`${esc(L('day', { n: day }))} · 👥 ${served}/${nCust} · 🪙 <b>${car.coins + coinsDay}</b>`); };
-    railE.onclick = e => { const b = e.target.closest('[data-tk]'); if (!b) return; sel = tickets.find(z => z.n === +b.dataset.tk) || sel; hov = null; beep(520, .03, 'triangle', .02); paint(); };
+      else s = done(tk, 'build') ? L('tDone', { n: tk.n }) : held ? X(K.VERBE[K.mode(id, held)[0]]) : L('tBuild');
+      const h = s ? `<b>${C.st[cur][0]} ${esc(stName(cur))}</b> ${esc(s)}` : `<b>${C.st[cur][0]} ${esc(stName(cur))}</b>`; setH(tipE, h); tipE.style.opacity = top.style.opacity = rating ? 0 : 1; };
+    const paint = () => { paintTop(); paintCtl(); paintTip(); k.stat(`${esc(L('day', { n: day }))} · 👥 ${served}/${nCust} · 🪙 <b>${car.coins + coinsDay}</b>${goals.length ? ` · 🎯 ${goals.filter(z => z.ok).length}/${goals.length}` : ''}`); };
+    railE.onclick = e => { const b = e.target.closest('[data-tk]'); if (!b) return; { const q = tickets.find(z => z.n === +b.dataset.tk); if (q) setSel(q); } beep(520, .03, 'triangle', .02); paint(); };
     tabsE.onclick = e => { const b = e.target.closest('[data-st]'); if (b) go(b.dataset.st); };
     navL.onclick = () => step(-1); navR.onclick = () => step(1);
     ctlE.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled || phase !== 'play') return; const tk = sel;
       if (b.dataset.take) takeOrder(); else if (b.dataset.sv) serve();
-      else if (b.dataset.toss && tk) { tk.ck = null; beep(250, .06, 'square', .03); paint(); }
-      else if (b.dataset.empty && tk) { tk.pl = 0; beep(250, .06, 'square', .03); paint(); }
-      else if (b.dataset.trash && tk) { tk.placed = []; falls = falls.filter(f => f.tk !== tk); hov = null; beep(250, .06, 'square', .03); paint(); }
-      else if (b.dataset.ing) { if (hov && hov.id === b.dataset.ing) drop(); else pickIng(b.dataset.ing); } };
-    const pourOK = () => phase === 'play' && cur === 'pour' && !pan && sel && !missing(sel, 'pour').length && !started(sel, 'pour') && !rating;
-    ctlE.addEventListener('pointerdown', e => { if (e.target.closest('[data-pour]') && pourOK()) { e.preventDefault(); hold = true; } });
-    k.on(window, 'pointerup', () => { if (hold) { hold = false; paint(); } }); k.on(window, 'pointercancel', () => { hold = false; });
+      else if (b.dataset.toss && tk) { tk.ck = null; tk.optv = STN[0] === 'cook' ? null : tk.optv; beep(250, .06, 'square', .03); paint(); }
+      else if (b.dataset.empty && tk) { tk.pl = 0;  beep(250, .06, 'square', .03); paint(); }
+      else if (b.dataset.opt && tk) { tk.optv = +b.dataset.opt; beep(620, .06, 'triangle', .04); paint(); }
+      else if (b.dataset.undo && tk) { tk.placed.pop(); ptrs.clear(); beep(250, .06, 'square', .03); paint(); }
+      else if (b.dataset.trash && tk) { tk.placed = []; ptrs.clear(); beep(250, .06, 'square', .03); paint(); }
+      else if (b.dataset.ing) pickIng(b.dataset.ing); };
+    const pourOK = tk => !!tk && phase === 'play' && cur === 'pour' && !pan && !missing(tk, 'pour').length && !started(tk, 'pour') && !rating && !(STN[0] === 'pour' && tk.optv == null);
+    const verseB = b => bench[b] && pourOK(bench[b]) && ((hold && sel === bench[b]) || [...ptrs.values()].some(p => p.pour && p.b === b));
+    ctlE.addEventListener('pointerdown', e => { if (e.target.closest('[data-pour]') && pourOK(sel)) { e.preventDefault(); hold = true; } });
+    const lache = e => { if (hold) { hold = false; paint(); } if (ptrs.delete(e.pointerId)) paint(); }; k.on(window, 'pointerup', lache); k.on(window, 'pointercancel', lache);
     k.key(e => { if (phase !== 'play') return;
-      if (e.key === ' ') { e.preventDefault(); if (cur === 'pour' && pourOK()) hold = true; else if (cur === 'build' && hov && !e.repeat) drop(); else if (cur === 'order' && !e.repeat) takeOrder(); }
+      if (e.key === ' ') { e.preventDefault(); if (cur === 'pour' && pourOK(sel)) hold = true; else if (cur === 'build') pose(); else if (cur === 'order' && !e.repeat) takeOrder(); }
       if (e.key === 'ArrowLeft' && !e.repeat) step(-1); if (e.key === 'ArrowRight' && !e.repeat) step(1);
-      const n = +e.key; if (n >= 1 && n <= C.seq.length) go(C.seq[n - 1]); });
+      const n = +e.key; if (n >= 1 && n <= C.seq.length) go(C.seq[n - 1]); if (e.key.toLowerCase() === 'x' && !e.repeat) { const o = bench.find(z => z && z !== sel); if (o) { sel = o; paint(); } } });
     k.keyup(e => { if (e.key === ' ' && hold) { hold = false; paint(); } });
     cv.addEventListener('pointerdown', e => { if (phase !== 'play' || k.busy()) return; e.preventDefault(); const [px, py] = pt(e);
       if (rating) { if (rating.t > .6 && rating.out == null) rating.out = 0; return; }
       if (pan) return;
       if (cur === 'order') { takeOrder(); return; }
-      if (cur === 'build' && hov) { drop(); return; }
-      if (cur === 'pour' && pourOK()) { hold = true; return; }
+      const b = benchAt(px, py); if (cur === 'build' || cur === 'pour') { if (b < 0) return; const tk = bench[b]; if (!tk) { go('order'); return; } const autre = tk !== sel; if (autre) { sel = tk; paint(); if (narrow) { beep(520, .03, 'triangle', .02); return; } }
+        try { cv.setPointerCapture(e.pointerId); } catch (e2) { /* pointeur simulé */ }
+        if (cur === 'pour') { if (pourOK(tk)) ptrs.set(e.pointerId, { b, pour: true }); else { const m = missing(tk, 'pour'); if (m.length) bad(L('tNeed', { n: tk.n, s: m.map(stName).join(', ') })); else if (STN[0] === 'pour' && tk.optv == null) bad(L('tOpt', { n: tk.n, o: X(OP.n) })); } return; }
+        if (!held) { if (!autre && !done(tk, 'build')) bad(L('tBuild')); return; } const p = { b, x: px, y: py }; ptrs.set(e.pointerId, p); const q = loc(p); p.stop = agir(b, q[0], q[1], 'down', 0) === 'stop'; return; }
       if (cur === 'cook') { const i = slotAt(px, py); if (i >= 0) tapSlot(i); } });
+    cv.addEventListener('pointermove', e => { const [px, py] = pt(e); mouse = e.pointerType === 'mouse' ? [px, py] : null; const p = ptrs.get(e.pointerId); if (!p || p.pour) return; p.x = px; p.y = py; if (p.stop || cur !== 'build' || pan || rating) return; const q = loc(p); if (agir(p.b, q[0], q[1], 'move', 0) === 'stop') p.stop = true; });
+    cv.addEventListener('pointerleave', () => { mouse = null; });
 
     // --- géométrie
+    const EXT = { quanpho: [192, -100, 128], banhxeo: [216, -118, 146], banhmi: [216, -138, 76], gateau: [198, -250, 56], sinhto: [112, -385, 8], pizza: [224, -128, 156], tanghulu: [70, -350, 24], che: [84, -312, 8], cup: [190, -160, 14], mold: [200, -210, 14] };
+    const vueP = () => C.pour.kind === 'mold' ? 'mold' : id === 'banhxeo' || id === 'tanghulu' ? 'cup' : id;
+    const benchGeo = (b, s) => { const E = EXT[s === 'pour' ? vueP() : id], act = !narrow || bench[b] === sel || (!sel && b === 0), y0 = s === 'pour' ? (narrow ? 400 : 330) : narrow ? 275 : 208, y1 = narrow ? 700 : s === 'pour' ? 610 : 530;
+      const cx = narrow ? (act ? 400 : 850) : s === 'pour' ? [262, 706][b] : [282, 734][b], hw = narrow ? (act ? 300 : 96) : s === 'pour' ? 160 : 212, sc = Math.min(narrow && act ? 1.5 : 1.12, hw / E[0], (y1 - y0) / (E[2] - E[1])); return { cx, s: sc, y: (y0 + y1) / 2 - (E[1] + E[2]) / 2 * sc, hw, y0, y1, act }; };
+    const benchAt = (px, py) => { if (px > TX - 8 || py < 140) return -1; if (narrow) { const a = bench.indexOf(sel) < 0 ? 0 : bench.indexOf(sel); return px < 730 ? a : 1 - a; } return px < 508 ? 0 : 1; };
+    const loc = p => { const G = benchGeo(p.b, 'build'); return [(p.x - G.cx) / G.s, (p.y - G.y) / G.s]; };
     const SX0 = 90, SX1 = TX - 20;
     const slotGeo = i => { const cw = (SX1 - SX0) / slotsN, cx = SX0 + cw * (i + .42), R2 = Math.min(cw * .3, 120); return { cx, cy: 455, R2, gx: SX0 + cw * (i + .87), x0: SX0 + cw * i, w: cw }; };
     const slotAt = (px, py) => { for (let i = 0; i < slotsN; i++) { const b = slotGeo(i); if (px >= b.x0 && px <= b.x0 + b.w && py > 180 && py < 660) return i; } return -1; };
@@ -465,12 +507,12 @@
     const tiles = (g, x0, y0, w, h, sz, a, b) => { g.fillStyle = b; g.fillRect(x0, y0, w, h); g.fillStyle = a; for (let i = 0; i * sz < w; i++) for (let j = 0; j * sz < h; j++) g.fillRect(x0 + i * sz + 2, y0 + j * sz + 2, sz - 4, sz - 4); };
     const kitchen = (g, wood) => { const gw0 = g.createLinearGradient(0, 0, 0, 470); gw0.addColorStop(0, '#f6f3ec'); gw0.addColorStop(1, '#e6e0d4'); g.fillStyle = gw0; g.fillRect(0, 0, W, 470);
       g.strokeStyle = '#0000000c'; g.lineWidth = 2; g.beginPath(); for (let i = 1; i * 96 < W; i++) { g.moveTo(i * 96, 0); g.lineTo(i * 96, 296); } for (let j = 1; j * 96 < 296; j++) { g.moveTo(0, j * 96); g.lineTo(W, j * 96); } g.stroke();
-      g.fillStyle = C.wall[1]; g.fillRect(0, 296, W, 10); g.fillStyle = '#ddd6c8'; g.fillRect(0, 306, W, 164);
+      g.fillStyle = wall()[1]; g.fillRect(0, 296, W, 10); g.fillStyle = '#ddd6c8'; g.fillRect(0, 306, W, 164);
       if (wood) { const gw = g.createLinearGradient(0, 470, 0, H); gw.addColorStop(0, '#d9b384'); gw.addColorStop(1, '#b48654'); g.fillStyle = gw; g.fillRect(0, 470, W, 250); g.fillStyle = '#efd5ad'; g.fillRect(0, 466, W, 10); g.fillStyle = '#00000012'; g.fillRect(0, 476, W, 6); }
       else { const gs = g.createLinearGradient(0, 470, 0, H); gs.addColorStop(0, '#a4abb4'); gs.addColorStop(1, '#737a84'); g.fillStyle = gs; g.fillRect(0, 470, W, 250); g.fillStyle = '#d6dae0'; g.fillRect(0, 466, W, 10); g.fillStyle = '#00000014'; g.fillRect(0, 476, W, 6); } };
     // ---- comptoir et salle
     const drawLobby = g => {
-      const gw = g.createLinearGradient(0, 0, 0, 470); gw.addColorStop(0, C.wall[0]); gw.addColorStop(1, C.wall[1]); g.fillStyle = gw; g.fillRect(0, 0, W, 470);
+      const gw = g.createLinearGradient(0, 0, 0, 470); gw.addColorStop(0, wall()[0]); gw.addColorStop(1, wall()[1]); g.fillStyle = gw; g.fillRect(0, 0, W, 470);
       const lt = g.createRadialGradient(640, 80, 20, 640, 80, 700); lt.addColorStop(0, '#ffffff22'); lt.addColorStop(1, '#ffffff00'); g.fillStyle = lt; g.fillRect(0, 0, W, 470);
       g.fillStyle = '#5a3820'; g.fillRect(0, 378, W, 92); g.fillStyle = '#7a5434'; g.fillRect(0, 374, W, 8); g.fillStyle = '#00000018'; g.fillRect(0, 382, W, 4);
       { const fl = g.createLinearGradient(0, 470, 0, H); fl.addColorStop(0, '#e4d8c2'); fl.addColorStop(1, '#cdbd9f'); g.fillStyle = fl; g.fillRect(0, 470, W, 250); g.strokeStyle = '#00000010'; g.lineWidth = 2; g.beginPath(); for (let r = 1; r < 6; r++) { const yy = 470 + r * r * 9 + r * 18; g.moveTo(0, yy); g.lineTo(W, yy); } g.stroke(); g.fillStyle = '#00000018'; g.fillRect(0, 470, W, 6); }
@@ -487,10 +529,11 @@
       if (fest) for (let i = 0; i < 8; i++) { const lx = 60 + i * 165, ly = 30 + Math.sin(i * 1.3) * 8; line(g, [[lx, 0], [lx, ly]], '#3a2a10', 2);
         if (festI === 1) { ell(g, lx, ly + 34, 26, 32, '#e8302a'); box(g, lx - 14, ly + 2, 28, 8, 2, '#e8b030'); box(g, lx - 14, ly + 62, 28, 8, 2, '#e8b030'); line(g, [[lx, ly + 70], [lx, ly + 96]], '#e8b030', 3); for (let j = -1; j <= 1; j++) line(g, [[lx + j * 12, ly + 8], [lx + j * 16, ly + 60]], '#b81a1a', 2); }
         else { g.save(); g.translate(lx, ly + 34); g.rotate(Math.PI / 4); box(g, -22, -22, 44, 44, 4, '#d81a1a'); g.restore(); circ(g, lx, ly + 34, 12, '#f0c030'); } }
+      K.meubles(g, car.deco, t, 'mur');
       // clients assis en salle (par rangées) puis leurs tables
       const seated = tickets.map((tk, i) => ({ c: tk.c, tk, i }));
       [0, 1, 2].forEach(row => { seated.filter(z => Math.floor((z.i % 9) / 3) === row).forEach(z => { const c = z.c; drawPerson(g, c, c.x, c.y, c.s, mood(c), { t, walk: c.wk || 0, ph: c.ph, lean: c.lean });
-          if (!c.walk) { const sz = 30 * c.s / .6; box(g, c.x - sz * .7, c.y - 336 * c.s - sz * .4, sz * 1.4, sz * .8, 4, '#fffdf2'); txt(g, '#' + z.tk.n, c.x, c.y - 336 * c.s, sz * .5, '#3a2a1a', 'center', 900, false); } });
+          if (!c.walk) { const sz = 30 * c.s / .6; box(g, c.x - sz * .7, c.y - 336 * c.s - sz * .4, sz * 1.4, sz * .8, 4, '#fffdf2'); txt(g, (c.vip ? '👑' : '#') + z.tk.n, c.x, c.y - 336 * c.s, sz * .5, '#3a2a1a', 'center', 900, false); } });
         const ry = SEATS[row * 3][1], rs = SEATS[row * 3][2]; box(g, 918, ry - 100 * rs, 340, 100 * rs + 14, 6, '#6a4022'); box(g, 912, ry - 108 * rs, 352, 16, 6, '#c89a62'); for (let j = 0; j < 4; j++) box(g, 930 + j * 82, ry - 82 * rs, 70, 80 * rs, 5, '#7a4a26'); });
       // file d'attente et personnes qui marchent
       const walkers = queue.concat(leaving, taking ? [taking.c] : []).sort((a, b) => a.y - b.y);
@@ -499,7 +542,7 @@
       ell(g, 580, 712, 360, 18, '#00000022'); const gc = g.createLinearGradient(0, 560, 0, H); gc.addColorStop(0, '#7a5232'); gc.addColorStop(1, '#5a3a20'); g.fillStyle = gc; g.fillRect(250, 572, 660, 148);
       g.fillStyle = '#ffffff10'; g.fillRect(250, 640, 660, 3); box(g, 236, 556, 690, 22, 8, '#d4ac78'); g.fillStyle = '#00000020'; g.fillRect(250, 578, 660, 8);
       box(g, 760, 512, 96, 48, 8, '#4a4e5a'); box(g, 768, 520, 80, 20, 4, '#9ae0a8'); txt(g, `${car.coins + coinsDay}`, 808, 530, 15, '#1a4a2a', 'center', 900, false);
-      ell(g, 470, 556, 30, 8, '#c8a040'); g.fillStyle = '#e8c050'; g.beginPath(); g.arc(470, 554, 24, Math.PI, 0); g.fill(); circ(g, 470, 526, 6, '#e8c050');
+      ell(g, 470, 556, 30, 8, '#c8a040'); g.fillStyle = '#e8c050'; g.beginPath(); g.arc(470, 554, 24, Math.PI, 0); g.fill(); circ(g, 470, 526, 6, '#e8c050'); K.meubles(g, car.deco, t, 'comptoir');
       // bulle de commande avec les éléments dessinés
       if (taking) { const tk = taking.tk, items = orderItems(tk), shown = Math.min(items.length, Math.floor(taking.p)), cols = Math.min(4, items.length), rows = Math.ceil(items.length / 4), bw = 30 + cols * 62, bh = 24 + rows * 62, bx = 638, by = 400 - bh;
         box(g, bx, by, bw, bh, 22, '#fff'); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(bx + 6, by + bh - 40); g.lineTo(bx - 36, by + bh + 6); g.lineTo(bx + 30, by + bh - 6); g.fill();
@@ -507,8 +550,9 @@
         if (shown < items.length) for (let j = 0; j < 3; j++) circ(g, bx + 32 + (shown % 4) * 62 + j * 14, by + 43 + Math.floor(shown / 4) * 62, 4 + (Math.floor(t * 4) % 3 === j ? 2 : 0), '#bbb'); }
       if (!queue.length && !taking && !tickets.length && spawned >= nCust) txt(g, '✨', W / 2, 330, 60);
     };
-    const orderItems = tk => [{ t: 'cook', tk }, { t: 'pour', tk }, ...tk.build.map(id2 => ({ t: 'ing', id: id2, tk }))];
+    const orderItems = tk => [{ t: 'cook', tk }, { t: 'opt', tk }, { t: 'pour', tk }, ...tk.build.map(id2 => ({ t: 'ing', id: id2, tk }))];
     const drawItem = (g, it, cx, cy, s) => {
+      if (it.t === 'opt') { g.save(); g.translate(cx, cy); K.optIcon(g, id, it.tk.opt, s * .85); g.restore(); return; }
       if (it.t === 'cook' || it.id === 'CK') { drawCooked(g, it.tk.cook.it, cx, cy, s * .9, LV[it.tk.cook.lvl]); return; }
       if (it.t === 'pour') { const v = PL[it.tk.pour]; g.save(); g.beginPath(); g.moveTo(cx - s * .34, cy - s * .3); g.quadraticCurveTo(cx - s * .34, cy + s * .34, cx, cy + s * .34); g.quadraticCurveTo(cx + s * .34, cy + s * .34, cx + s * .34, cy - s * .3); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.clip(); g.fillStyle = pourCol(it.tk); g.fillRect(cx - s * .4, cy + s * .34 - s * .64 * v, s * .8, s); g.restore(); g.strokeStyle = '#c8402a'; g.lineWidth = s * .05; g.beginPath(); g.moveTo(cx - s * .34, cy - s * .3); g.quadraticCurveTo(cx - s * .34, cy + s * .34, cx, cy + s * .34); g.quadraticCurveTo(cx + s * .34, cy + s * .34, cx + s * .34, cy - s * .3); g.stroke(); return; }
       drawFood(g, it.id, cx, cy, s * .85, t); };
@@ -518,16 +562,19 @@
       g.fillStyle = '#fffdf2'; g.beginPath(); g.moveTo(x0, y0 + h); for (let i = 0; i <= 12; i++) g.lineTo(x0 + i * w / 12, y0 + h + (i % 2 ? 8 : 0)); g.lineTo(x0 + w, y0 + h - 2); g.fill();
       box(g, x0 + w / 2 - 34, y0 - 12, 68, 22, 4, '#a8acb4'); box(g, x0, y0 + 10, w, 5, 0, '#e8402a');
       if (!tk) { txt(g, '🧾', x0 + w / 2, y0 + h / 2, 50, '#000', 'center', 400, false); return; }
-      g.drawImage(faceImg(tk.c), x0 + 14, y0 + 22, 54, 54); txt(g, `#${tk.n}`, x0 + 80, y0 + 50, 30, '#3a2a1a', 'left', 900, false); fit(g, tk.c.nm, x0 + 140, y0 + 50, 18, w - 150, '#8a7a6a');
-      let y = y0 + 88; const row = (label, ok, draw) => { box(g, x0 + 8, y, w - 16, 58, 8, ok ? '#d8f6d8' : '#f4ecd8'); draw(x0 + 38, y + 29); fit(g, label, x0 + 72, y + 29, 18, w - 110, '#3a2a1a', 'left', 800); if (ok) txt(g, '✓', x0 + w - 24, y + 29, 24, '#2a8a3a', 'center', 900, false); y += 64; };
-      STN.forEach(s => { if (s === 'cook') row(X(C.cook.levels[tk.cook.lvl]), done(tk, 'cook'), (cx, cy) => drawItem(g, { t: 'cook', tk }, cx, cy, 52)); if (s === 'pour') row(X(C.pour.levels[tk.pour]), done(tk, 'pour'), (cx, cy) => drawItem(g, { t: 'pour', tk }, cx, cy, 50)); });
-      const list = tk.build.map(id2 => ({ t: 'ing', id: id2, tk })), avail = y0 + h - y - 8, stp = Math.min(54, avail / Math.max(1, list.length)), ord = C.build.ordered;
+      g.drawImage(faceImg(tk.c), x0 + 14, y0 + 22, 54, 54); txt(g, `#${tk.n}`, x0 + 80, y0 + 50, 30, '#3a2a1a', 'left', 900, false); fit(g, tk.c.nm, x0 + 140, y0 + 50, 18, w - 150, '#8a7a6a'); if (tk.sig) fit(g, '★ ' + X(tk.sig), x0 + w / 2, y0 + 88, 16, w - 20, '#a8602a', 'center', 900);
+      let y = y0 + (tk.sig ? 102 : 86); const row = (label, ok, draw) => { box(g, x0 + 8, y, w - 16, 46, 8, ok ? '#d8f6d8' : '#f4ecd8'); draw(x0 + 36, y + 23); fit(g, label, x0 + 68, y + 23, 17, w - 110, '#3a2a1a', 'left', 800); if (ok) txt(g, '✓', x0 + w - 24, y + 23, 22, '#2a8a3a', 'center', 900, false); y += 50; };
+      row(X(OP.l[tk.opt].n), tk.optv === tk.opt, (cx, cy) => drawItem(g, { t: 'opt', tk }, cx, cy, 46)); STN.forEach(s => { if (s === 'cook') row(X(C.cook.levels[tk.cook.lvl]), done(tk, 'cook'), (cx, cy) => drawItem(g, { t: 'cook', tk }, cx, cy, 44)); if (s === 'pour') row(X(C.pour.levels[tk.pour]), done(tk, 'pour'), (cx, cy) => drawItem(g, { t: 'pour', tk }, cx, cy, 42)); });
+      const lg = lignes(tk), list = tk.build.map(id2 => ({ t: 'ing', id: id2, tk })), avail = y0 + h - y - 8, stp = Math.min(54, avail / Math.max(1, list.length)), ord = C.build.ordered;
       if (ord) txt(g, '⬆', x0 + 16, y + avail / 2, 18, '#b0a080', 'center', 900, false);
-      list.forEach((it, i) => { const j = ord ? list.length - 1 - i : i, cy = y + stp * (j + .5), p = tk.placed[i], ok = p && (ord ? p.id === it.id : true);
+      list.forEach((it, i) => { const j = ord ? list.length - 1 - i : i, cy = y + stp * (j + .5), ok = lg[i].ok;
         drawItem(g, it, x0 + 58, cy, Math.min(stp * 1.05, 52)); const d = it.id === 'CK' ? tk.cook.it : ingOf(it.id); if (d) fit(g, X(d.n), x0 + 92, cy, 16, w - 130, '#3a2a1a');
-        if (ord && p) txt(g, ok ? '✓' : '✗', x0 + w - 22, cy, 22, ok ? '#2a8a3a' : '#c83a2a', 'center', 900, false); }); };
+        if (ok != null && lg[i].am == null) txt(g, ok ? '✓' : '✗', x0 + w - 22, cy, 22, ok ? '#2a8a3a' : '#c83a2a', 'center', 900, false); }); };
     const faceImgs = new Map(); const faceImg = c => { const m = mood(c), key = c.id + m + (PS.sprite(c, m) ? 'i' : ''); let im = faceImgs.get(key); if (!im) { im = new Image(); im.src = faceURL(c, m); faceImgs.set(key, im); } return im; };
-    const dress = (g, tk, S2) => { if (tk.pl > 0) circ(g, 0, 0, S2 * .38 * Math.min(1, sauceR(tk.pl)), pourCol(tk)); tk.placed.forEach((p, j) => { const a = j * 2.39 + p.off, r = S2 * (.06 + (j % 3) * .1); drawFood(g, p.id, Math.cos(a) * r, Math.sin(a) * r, S2 * .26, t); }); };
+    // au four : la vraie pizza garnie, ou le moule dont la pâte gonfle
+    const auFour = (g, tk, p, R2) => { if (id === 'pizza') { const q = R2 * 1.75 / 384; g.scale(q, q); K.plat(g, id, tk, t, { cuit: p, four: true }); return; } const h = R2 * (.3 + .3 * Math.min(1, tk.pl)), w = R2 * .72, c = cookHex(tk.cook.it, p), up = R2 * .34 * Math.min(1, p / .7); g.translate(0, R2 * .27);
+      g.fillStyle = shade(c, -.15); g.beginPath(); g.moveTo(-w * .98, -h + 4); g.bezierCurveTo(-w, -h - up * 1.2, w, -h - up * 1.2, w * .98, -h + 4); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(-w * .93, -h + 2); g.bezierCurveTo(-w * .95, -h - up * 1.08, w * .95, -h - up * 1.08, w * .93, -h + 2); g.fill(); ell(g, -w * .3, -h - up * .5, w * .24, up * .14, '#ffffff44', -.15); if (p > .5) line(g, [[-w * .3, -h - up * .62], [0, -h - up * .5], [w * .25, -h - up * .64]], shade(c, -.25), 3);
+      const m = g.createLinearGradient(-w, 0, w, 0); m.addColorStop(0, '#7d838d'); m.addColorStop(.35, '#dfe4ea'); m.addColorStop(1, '#6d737d'); g.fillStyle = m; g.beginPath(); g.moveTo(-w * 1.04, -h); g.lineTo(-w * .94, 0); g.lineTo(w * .94, 0); g.lineTo(w * 1.04, -h); g.fill(); box(g, -w * 1.1, -h - 4, w * 2.2, 8, 4, '#c3c9d1'); };
     // ---- cuisson
     const drawCook = g => { kitchen(g, false);
       // hotte
@@ -557,7 +604,7 @@
           const gw = g.createLinearGradient(0, cy - R2 * .6, 0, cy + R2 * .8); gw.addColorStop(0, on ? '#ff9a3a' : '#2a2a2e'); gw.addColorStop(1, on ? '#a83a10' : '#141416'); box(g, cx - R2, cy - R2 * .6, R2 * 2, R2 * 1.4, 10, gw); line(g, [[cx - R2 * .9, cy + R2 * .3], [cx + R2 * .9, cy + R2 * .3]], '#8a8e96', 3); box(g, cx - R2 * .7, cy - R2 * .85, R2 * 1.4, R2 * .12, 6, '#6a6e78'); }
         if (!s) { if (sel && !sel.ck && !cooking(sel) && !missing(sel, 'cook').length) { const pu = (t * 2) % 1; g.strokeStyle = `rgba(255,210,122,${1 - pu})`; g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, R2 * (.5 + pu * .5), 0, TAU); g.stroke(); txt(g, '+', cx, cy, R2 * .6, '#ffd27a'); } continue; }
         const it = s.tk.cook.it, jump = s.fx > 0 ? Math.sin(s.fx / .45 * Math.PI) * R2 * .9 : 0, sq = s.fx > 0 ? Math.max(.08, Math.abs(Math.cos(s.fx / .45 * Math.PI))) : 1;
-        if (kind !== 'blender') { g.save(); const fy = kind === 'pot' ? cy - R2 * .6 : kind === 'oven' ? cy + R2 * .05 : cy; g.translate(cx, fy - jump); g.scale(1, sq * (kind === 'pot' ? .5 : kind === 'pan' ? .72 : kind === 'grill' ? .8 : C.cook.flat ? .42 : 1)); drawCooked(g, it, 0, 0, R2 * (kind === 'oven' ? 1.5 : 1.6), s.p); if (C.cook.dressed) dress(g, s.tk, R2 * 1.5); g.restore();
+        if (kind !== 'blender') { g.save(); const fy = kind === 'pot' ? cy - R2 * .6 : kind === 'oven' ? cy + R2 * .05 : cy; g.translate(cx, fy - jump); g.scale(1, sq * (kind === 'pot' ? .5 : kind === 'pan' ? .72 : kind === 'grill' ? .8 : 1)); if (kind === 'oven') auFour(g, s.tk, s.p, R2); else drawCooked(g, it, 0, 0, R2 * 1.6, s.p); g.restore();
         if (s.p > 1) { for (let j = 0; j < 3; j++) { const f = (t * 1.5 + j / 3) % 1; circ(g, cx + (j - 1) * R2 * .4, cy - R2 * .6 - f * R2, R2 * (.12 + f * .15), `rgba(60,50,50,${.6 - f * .5})`); } }
         if ((t * 60 + i) % 3 < 1) steam.push({ x: cx + Math.sin(t * 77 + i) * R2 * .5, y: cy - R2 * .7, t: 1 }); }
         // jauge : trois cuissons et la cible ⭐ du ticket
@@ -568,89 +615,60 @@
         const ny = yOf(s.p); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(gx + gw2 * .6, ny); g.lineTo(gx + gw2 * 1.8, ny - 10); g.lineTo(gx + gw2 * 1.8, ny + 10); g.fill(); box(g, gx - gw2 * .7, ny - 2, gw2 * 1.4, 4, 2, '#fff');
         box(g, cx - 46, 168, 92, 34, 6, '#fffdf2'); txt(g, `#${s.tk.n}${C.cook.flip ? (s.side ? ' 2/2' : ' 1/2') : ''}`, cx, 185, 20, '#3a2a1a', 'center', 900, false); }
       steam.forEach(s2 => circ(g, s2.x, s2.y, 8 + (1 - s2.t) * 16, `rgba(255,255,255,${s2.t * .3})`)); };
+    // ---- plans de travail
+    const cadre = (g, b, s) => { const G = benchGeo(b, s), tk = bench[b], on = tk && tk === sel, w = narrow ? (G.act ? 660 : 226) : s === 'pour' ? 430 : 442, x0 = G.act && narrow ? 62 : G.cx - w / 2, y0 = narrow ? 206 : 142, y1 = narrow ? 712 : s === 'pour' ? 634 : 546;
+      box(g, x0, y0, w, y1 - y0, 24, on ? '#fff8e666' : '#ffffff2b'); g.strokeStyle = on ? '#ffc94a' : '#ffffff66'; g.lineWidth = on ? 5 : 2.5; if (!tk) g.setLineDash([14, 10]); g.beginPath(); g.roundRect(x0, y0, w, y1 - y0, 24); g.stroke(); g.setLineDash([]);
+      if (!tk) { const cy = (y0 + y1) / 2, r = narrow && !G.act ? 34 : 46; circ(g, G.cx, cy - 20, r, '#ffffffcc'); txt(g, '+', G.cx, cy - 18, r * 1.3, '#b07a2a', 'center', 900, false); fit(g, L('tFree'), G.cx, cy + 54, narrow ? 24 : 20, w - 24, '#4a3520', 'center', 800); return; }
+      if (narrow && !G.act) { box(g, x0 + 10, y0 + 10, 82, 40, 10, '#fffdf2'); txt(g, '#' + tk.n, x0 + 51, y0 + 31, 28, '#3a2a1a', 'center', 900, false); if (done(tk, s)) txt(g, '✓', x0 + w - 32, y0 + 31, 36, '#2a8a3a', 'center', 900, false); return; }
+      // bande de commande au-dessus du plat : ce qu'il reste à faire
+      const lg = s === 'build' ? lignes(tk) : [], z = narrow ? 58 : 42, sw = s === 'build' ? Math.min(w - 16, 62 + lg.length * z) : Math.min(w - 16, 330), h = narrow ? 58 : 44, sx = x0 + (w - sw) / 2, sy = y0 + 8, st = (sw - 66) / Math.max(1, lg.length);
+      box(g, sx, sy, sw, h, 14, '#fffdf2'); txt(g, (tk.c.vip ? '👑' : '#') + tk.n, sx + 30, sy + h / 2 + 1, narrow ? 28 : 21, '#3a2a1a', 'center', 900, false);
+      if (s === 'build') lg.forEach((l, i) => { const cx = sx + 60 + st * (i + .5), cy = sy + h / 2; if (l.am != null) box(g, cx - st / 2 + 2, sy + 3, st - 4, h - 6, 9, '#ffe7a8'); g.save(); if (l.ok != null && l.am == null) g.globalAlpha = .38; drawItem(g, { t: 'ing', id: l.id, tk }, cx, cy, Math.min(st, h) * 1.02); g.restore();
+        if (l.am != null) { box(g, cx - st / 2 + 5, sy + h - 8, st - 10, 5, 2, '#00000022'); box(g, cx - st / 2 + 5, sy + h - 8, Math.max(3, (st - 10) * Math.min(1, l.am)), 5, 2, '#2fae52'); } else if (l.ok != null) txt(g, l.ok ? '✓' : '✗', cx, cy, h * .62, l.ok ? '#1f8a3a' : '#d03a2a', 'center', 900, false); });
+      else { drawItem(g, { t: 'pour', tk }, sx + 78, sy + h / 2, h * .82); fit(g, X(C.pour.levels[tk.pour]), sx + 104, sy + h / 2 + 1, narrow ? 26 : 19, sw - 140, '#3a2a1a', 'left', 800); if (done(tk, 'pour')) txt(g, '✓', sx + sw - 20, sy + h / 2, 24, '#2a8a3a', 'center', 900, false); } };
     // ---- dosage
-    const PG = { bowl: [420, 230], cup: [340, 160], mold: [400, 200], glass: [250, 300], dough: [460, 0] }; let tiltA = .12;
-    const drawPour = g => { kitchen(g, true);
-      const tk = sel, kind = C.pour.kind, [cw, ch] = PG[kind], cx = SC, by = 590, topY = by - ch, pc = pourCol(tk);
-      if (kind === 'dough') { const R0 = 250, cy0 = 470, k2 = .42, it0 = tk ? tk.cook.it : cookPool[0];
-        ell(g, cx, cy0 + 30, R0 * 1.14, R0 * k2 * 1.14 + 14, '#00000022'); ell(g, cx, cy0 + 12, R0 * 1.12, R0 * k2 * 1.12, '#e6eaf0'); ell(g, cx, cy0 + 6, R0 * 1.02, R0 * k2 * 1.02, '#fbfcff');
-        g.save(); g.translate(cx, cy0); g.scale(1, k2); drawCooked(g, it0, 0, 0, R0 * 2, 0);
-        if (tk && tk.pl > 0) { const r = R0 * .8 * sauceR(tk.pl); g.fillStyle = pc; g.beginPath(); for (let j = 0; j <= 48; j++) { const a = j / 48 * TAU, r2 = r * (1 + Math.sin(a * 5 + t * 3) * .03); g.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); } g.fill(); ell(g, -r * .3, -r * .3, r * .25, r * .12, '#ffffff26'); }
-        if (tk) PL.forEach((v, j) => { const on = j === tk.pour; g.strokeStyle = on ? '#e8402a' : '#00000055'; g.lineWidth = on ? 6 : 3; g.setLineDash([14, 12]); g.beginPath(); g.arc(0, 0, R0 * .8 * sauceR(v), 0, TAU); g.stroke(); g.setLineDash([]); });
-        g.restore();
-        if (tk) PL.forEach((v, j) => { const on = j === tk.pour, y = cy0 - 60 + j * 48, x0 = cx + R0 * 1.18; if (on) txt(g, '⭐', x0 - 4, y, 26, '#000', 'center', 400, false); g.strokeStyle = on ? '#e8402a' : '#00000055'; g.lineWidth = 3; g.setLineDash([6, 5]); g.beginPath(); g.arc(x0 + 30, y, 12 + j * 4, 0, TAU); g.stroke(); g.setLineDash([]); fit(g, X(C.pour.levels[j]), x0 + 56, y, on ? 20 : 16, TX - x0 - 70, on ? '#c8402a' : '#5a4a3a', 'left', on ? 900 : 700); });
-        tiltA += ((hold ? .58 : .12) - tiltA) * .2; const tx = cx - 40, ty = cy0 - 210 - Math.sin(t * 2) * 3; g.save(); g.translate(tx, ty); g.rotate(tiltA); line(g, [[-150, -40], [-20, -6]], '#8a8e96', 12); g.fillStyle = '#b8bcc4'; g.beginPath(); g.arc(20, 0, 46, 0, Math.PI); g.fill(); ell(g, 20, 0, 46, 10, pc); g.restore();
-        if (hold && tk) { const sx = tx + 62, sy = ty + 40; g.strokeStyle = pc; g.lineWidth = 13 * (.9 + Math.sin(t * 30) * .1); g.lineCap = 'round'; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(sx + Math.sin(t * 9) * 3, (sy + cy0) / 2, cx, cy0); g.stroke(); }
-        return; }
-      const shape = () => { g.beginPath(); if (kind === 'mold') g.roundRect(cx - cw / 2, topY, cw, ch, [0, 0, 10, 10]); else if (kind === 'glass') { g.moveTo(cx - cw / 2, topY); g.lineTo(cx - cw * .38, by); g.lineTo(cx + cw * .38, by); g.lineTo(cx + cw / 2, topY); g.closePath(); } else { g.moveTo(cx - cw / 2, topY); g.bezierCurveTo(cx - cw / 2, by + ch * .1, cx - cw * .2, by, cx, by); g.bezierCurveTo(cx + cw * .2, by, cx + cw / 2, by + ch * .1, cx + cw / 2, topY); g.closePath(); } };
-      ell(g, cx, by + 6, cw * .42, 16, '#0003');
-      g.fillStyle = kind === 'mold' ? '#c0c4cc' : kind === 'glass' ? '#ffffff38' : '#fbfbf8'; shape(); g.fill();
-      if (tk) { g.save(); shape(); g.clip(); const lv = Math.min(1.08, tk.pl), ly = by - ch * lv; const gl = g.createLinearGradient(0, ly, 0, by); gl.addColorStop(0, shade(pc, .15)); gl.addColorStop(1, shade(pc, -.15)); g.fillStyle = gl; g.beginPath(); g.moveTo(cx - cw / 2, by + 10); for (let j = 0; j <= 24; j++) { const xx = cx - cw / 2 + j * cw / 24; g.lineTo(xx, ly + Math.sin(xx * .045 + t * 6) * (hold ? 4 : 1.6) + Math.sin(xx * .02 - t * 3) * (hold ? 2 : .8)); } g.lineTo(cx + cw / 2, by + 10); g.closePath(); g.fill(); ell(g, cx, ly + 2, cw * .4, 5, '#ffffff2a');
-        if (kind === 'bowl') { g.strokeStyle = '#f4ecd0'; g.lineWidth = 4; for (let j = 0; j < 5; j++) { g.beginPath(); g.moveTo(cx - cw * .38, by - ch * .3 + j * 8); g.bezierCurveTo(cx - cw * .1, by - ch * .45 + j * 6, cx + cw * .1, by - ch * .15 + j * 6, cx + cw * .38, by - ch * .32 + j * 8); g.stroke(); } tk.placed.forEach((p, i) => { if (p.id === 'CK') drawCooked(g, tk.cook.it, cx + p.off * cw * .3, by - ch * .42, 70, tk.ck ? tk.ck[0] : .6); else drawFood(g, p.id, cx + p.off * cw * .3, by - ch * .42 - (i % 2) * 10, 54, t); }); }
-        g.restore();
-        PL.forEach((v, j) => { const y = by - ch * v, on = j === tk.pour; g.strokeStyle = on ? '#e8402a' : '#0005'; g.lineWidth = on ? 4 : 2; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(cx - cw * .62, y); g.lineTo(cx + cw * .62, y); g.stroke(); g.setLineDash([]);
-          if (on) txt(g, '⭐', cx - cw * .68, y, 30, '#000', 'center', 400, false); fit(g, X(C.pour.levels[j]), cx + cw * .66, y, on ? 20 : 16, TX - cx - cw * .66 - 16, on ? '#c8402a' : '#5a4a3a', 'left', on ? 900 : 700); });
-        if (tk.pl > 1) for (let j = 0; j < 4; j++) circ(g, cx - cw / 2 - 10 - j * 14, topY + 20 + j * 26, 7, pc); }
-      g.strokeStyle = kind === 'mold' ? '#7a7e88' : kind === 'glass' ? '#d0dce8' : '#2a5ab8'; g.lineWidth = 6; shape(); g.stroke(); if (kind === 'glass') line(g, [[cx - cw * .44, topY + 24], [cx - cw * .34, by - 24]], '#ffffff70', 8); if (kind === 'bowl' || kind === 'cup') { g.save(); shape(); g.clip(); box(g, cx - cw / 2, topY + 14, cw, 10, 0, '#2a5ab8'); for (let j = 0; j < 8; j++) circ(g, cx - cw / 2 + 30 + j * cw / 8, topY + 40, 6, '#2a5ab855'); g.restore(); }
-      // l'ustensile qui verse
-      tiltA += ((hold ? .58 : .12) - tiltA) * .2; const tilt = tiltA, tx = cx - cw * .22, ty = topY - 130 - Math.sin(t * 2) * 3; g.save(); g.translate(tx, ty); g.rotate(tilt);
-      if (C.pour.kind === 'bowl') { line(g, [[-150, -40], [-20, -6]], '#8a8e96', 12); g.fillStyle = '#b8bcc4'; g.beginPath(); g.arc(20, 0, 46, 0, Math.PI); g.fill(); ell(g, 20, 0, 46, 10, '#d0d4dc'); }
-      else if (id === 'banhmi') { box(g, -34, -110, 68, 140, 18, '#e8402a'); box(g, -14, -140, 28, 34, 6, '#f0f0f0'); box(g, -5, -170, 10, 34, 4, '#f0f0f0'); fit(g, 'SAUCE', -26, -40, 16, 52, '#fff', 'left', 900); }
-      else if (C.pour.tool === 'jar') { g.fillStyle = '#ffffff40'; g.beginPath(); g.moveTo(-56, -120); g.lineTo(-40, 30); g.lineTo(40, 30); g.lineTo(56, -120); g.closePath(); g.fill(); g.save(); g.clip(); g.fillStyle = pc; g.fillRect(-60, -50, 120, 90); g.restore(); g.strokeStyle = '#d0dce8'; g.lineWidth = 5; g.stroke(); g.fillStyle = '#d0dce8'; g.beginPath(); g.moveTo(56, -120); g.lineTo(84, -112); g.lineTo(54, -98); g.fill(); box(g, -48, 30, 96, 26, 8, '#3a3e48'); }
-      else if (C.pour.kind === 'cup') { box(g, -50, -60, 100, 90, 18, '#f4ecd8'); g.fillStyle = '#f4ecd8'; g.beginPath(); g.moveTo(40, -40); g.lineTo(90, -10); g.lineTo(44, 0); g.fill(); g.strokeStyle = '#c8a070'; g.lineWidth = 8; g.beginPath(); g.arc(-56, -14, 26, Math.PI * .5, Math.PI * 1.5); g.stroke(); }
-      else { g.fillStyle = '#e8e8f0'; g.beginPath(); g.arc(0, 0, 80, 0, Math.PI); g.fill(); ell(g, 0, 0, 80, 16, '#f8e0a0'); line(g, [[-70, -6], [-20, -40]], '#a07040', 7); }
-      g.restore();
-      if (hold && tk) { const sx = tx + (C.pour.kind === 'bowl' ? 62 : id === 'banhmi' ? 10 : 80), sy = ty + 40; g.strokeStyle = pc; g.lineWidth = (id === 'banhmi' ? 7 : 14) * (.9 + Math.sin(t * 30) * .1); g.lineCap = 'round'; const ey2 = by - ch * Math.min(1, tk.pl); g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(sx + 10 + Math.sin(t * 9) * 3, (sy + ey2) / 2, sx + 6, ey2); g.stroke(); if (rnd() < .35) burst(sx + 6, ey2, 1, [pc], 140, 1, 5); } };
-    // ---- montage
-    const drawBuild = g => { kitchen(g, true);
-      const tk = sel, kind = C.build.kind, cx = SC, by = kind === 'stick' ? 640 : kind === 'glass' ? 610 : 525, hw = kind === 'glass' ? 150 : 225, eS = 90, stack = kind === 'bread' || kind === 'cake' || kind === 'stick' || (kind === 'glass' && C.build.ordered), gh = 330, gTop = by - gh,
-        gPath = () => { g.beginPath(); g.moveTo(cx - hw, gTop); g.lineTo(cx - hw * .76, by); g.lineTo(cx + hw * .76, by); g.lineTo(cx + hw, gTop); g.closePath(); }, pSz = kind === 'stick' ? 120 : 96;
-      ell(g, cx, by + 6, hw * 1.05, 18, '#0003');
-      let surf = by;
-      if (kind === 'bowl') { const rimY = by - 165; g.fillStyle = '#fbfbf8'; g.beginPath(); g.moveTo(cx - hw, rimY); g.bezierCurveTo(cx - hw, by + 10, cx - hw * .3, by, cx, by); g.bezierCurveTo(cx + hw * .3, by, cx + hw, by + 10, cx + hw, rimY); g.fill(); g.save(); g.clip(); box(g, cx - hw, rimY + 26, hw * 2, 14, 0, '#c83a2a'); for (let j = 0; j < 10; j++) circ(g, cx - hw + 25 + j * hw / 5, rimY + 70, 8, '#c83a2a44'); g.restore();
-        ell(g, cx, rimY, hw, 34, '#e8e4dc'); ell(g, cx, rimY + 2, hw * .94, 28, '#f6eed4'); g.strokeStyle = '#ece0b4'; g.lineWidth = 5; for (let j = 0; j < 7; j++) { g.beginPath(); g.moveTo(cx - hw * .85, rimY - 6 + j * 4); g.bezierCurveTo(cx - hw * .3, rimY - 22 + j * 5, cx + hw * .3, rimY + 14 - j * 3, cx + hw * .85, rimY - 4 + j * 2); g.stroke(); } surf = rimY - 4; }
-      else if (kind === 'plate') { ell(g, cx, by - 40, hw * 1.15, 106, '#e8ecf2'); ell(g, cx, by - 48, hw * 1.04, 96, '#fbfcff'); g.strokeStyle = '#8aa8d8'; g.lineWidth = 4; g.beginPath(); g.ellipse(cx, by - 32, hw * 1.12, 55, 0, 0, TAU); g.stroke();
-        if (tk && tk.ck) { g.save(); g.translate(cx, by - 56); g.scale(1, .42); drawCooked(g, tk.cook.it, 0, 0, hw * 2, tk.ck.reduce((a, b) => a + b, 0) / tk.ck.length); g.restore(); } surf = by - 56; }
-      else if (kind === 'bread') { const gb = g.createLinearGradient(0, by - 70, 0, by); gb.addColorStop(0, '#e8b060'); gb.addColorStop(1, '#b87830'); g.fillStyle = gb; g.beginPath(); g.roundRect(cx - hw * 1.08, by - 60, hw * 2.16, 60, [6, 6, 40, 40]); g.fill(); box(g, cx - hw, by - 64, hw * 2, 14, 6, '#f8e4b0'); surf = by - 62; }
-      else if (kind === 'glass') { g.fillStyle = '#ffffff30'; gPath(); g.fill(); surf = by - 12;
-        if (tk && !C.build.ordered && tk.pl > 0) { const ly = by - (gh - 34) * Math.min(1, tk.pl), lc = pourCol(tk); g.save(); gPath(); g.clip(); const gl = g.createLinearGradient(0, ly, 0, by); gl.addColorStop(0, shade(lc, .12)); gl.addColorStop(1, shade(lc, -.12)); g.fillStyle = gl; g.fillRect(cx - hw, ly, hw * 2, by - ly); ell(g, cx, ly, hw, 10, shade(lc, .25)); g.restore(); surf = ly + 6; } }
-      else if (kind === 'stick') { line(g, [[cx, by + 70], [cx, by - 420]], '#d8b480', 10); line(g, [[cx - 3, by + 70], [cx - 3, by - 420]], '#f2dcac', 3); surf = by - 14; }
-      else if (kind === 'pizza') { ell(g, cx, by - 40, hw * 1.15, 106, '#e8ecf2'); ell(g, cx, by - 48, hw * 1.04, 96, '#fbfcff');
-        if (tk) { g.save(); g.translate(cx, by - 56); g.scale(1, .42); drawCooked(g, tk.cook.it, 0, 0, hw * 2, 0); if (tk.pl > 0) circ(g, 0, 0, hw * .8 * Math.min(1, sauceR(tk.pl)), pourCol(tk)); g.restore(); } surf = by - 56; }
-      else { box(g, cx - hw * 1.1, by - 12, hw * 2.2, 12, 6, '#e8e8ee'); box(g, cx - 18, by, 36, 60, 4, '#d0d0d8');
-        if (tk && tk.ck) { const hh = 70 + Math.min(1, tk.pl) * 90, s2 = hw * 1.7 / .88; g.save(); g.translate(cx, by - 12 - hh / 2); g.scale(1, hh / (.55 * s2)); drawCooked(g, tk.cook.it, 0, 0, s2, tk.ck[0]); g.restore(); surf = by - 12 - hh * .85; } else surf = by - 12; }
-      if (kind === 'glass' && stack) { g.save(); gPath(); g.clip(); }
-      const glaze = (px, py) => { if (!tk || !tk.ck) return; const c = cookHex(tk.cook.it, tk.ck[0]), r = pSz * .37; g.save(); g.globalAlpha = .42; circ(g, px, py, r, c); g.restore(); g.strokeStyle = shade(c, -.2) + ''; g.globalAlpha = .5; g.lineWidth = 3; g.beginPath(); g.arc(px, py, r, 0, TAU); g.stroke(); g.globalAlpha = 1; ell(g, px - r * .38, py - r * .42, r * .3, r * .13, '#ffffffcc', -.6); circ(g, px + r * .3, py + r * .3, r * .07, '#ffffff99'); };
-      if (tk) tk.placed.forEach((p, i) => { const f = falls.find(z => z.tk === tk && z.idx === i), lay = stack && (SPREAD[p.id] || p.id === 'CK' || ingOf(p.id) && ingOf(p.id).band), lh = lay ? (kind === 'glass' ? 62 : SPREAD[p.id] ? 22 : 40) : kind === 'stick' ? 68 : eS * .6, px = cx + p.off * hw * (kind === 'stick' ? .35 : .7);
-        let py = stack ? surf - lh / 2 : surf - 10 - (i % 3) * 14, sq = 1; if (f && f.f < .55) { const a = f.f / .55; py = 240 + (py - 240) * a * a; } else if (f && f.f < 1) { const b = (f.f - .55) / .45; sq = 1 - .24 * Math.sin(b * Math.PI) * (1 - b * .4); if (!f.hit) { f.hit = 1; const good = Math.abs(p.off) < .12; burst(px, py + lh / 2, good ? 14 : 8, good ? ['#ffd84a', '#fff', '#9fffb0'] : ['#ffffffcc', '#00000022'], good ? 300 : 180, 1, good ? 11 : 5, good ? 'star' : 'dot'); } }
-        if (sq !== 1) { g.save(); g.translate(px, py + lh / 2); g.scale(1 + (1 - sq) * .7, sq); g.translate(-px, -py - lh / 2); } drawPiece(g, p.id, tk, px, py, lay, hw, lh, pSz); if (kind === 'stick') glaze(px, py); if (sq !== 1) g.restore(); if (stack && !(f && f.f < .55)) surf -= lay ? lh * .8 : kind === 'stick' ? 68 : eS * .5; });
-      if (kind === 'glass' && stack) g.restore();
-      if (kind === 'glass') { g.strokeStyle = '#d6e4f0'; g.lineWidth = 5; gPath(); g.stroke(); g.strokeStyle = '#ffffffaa'; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, gTop, hw, 12, 0, 0, TAU); g.stroke(); line(g, [[cx - hw * .84, gTop + 30], [cx - hw * .66, by - 30]], '#ffffff66', 8); }
-      if (tk && kind === 'bread' && tk.build.length && tk.placed.length >= tk.build.length) { const gb = g.createLinearGradient(0, surf - 80, 0, surf); gb.addColorStop(0, '#f0c070'); gb.addColorStop(1, '#c88a40'); g.fillStyle = gb; g.beginPath(); g.roundRect(cx - hw * 1.08, surf - 76, hw * 2.16, 76, [50, 50, 8, 8]); g.fill(); for (let j = -2; j <= 2; j++) line(g, [[cx + j * hw * .38 - 22, surf - 62], [cx + j * hw * .38 + 22, surf - 30]], '#a86a2a', 6); }
-      g.setLineDash([6, 10]); line(g, [[cx, 200], [cx, surf]], '#3ae86a77', 3); g.setLineDash([]);
-      if (hov) { const lay = stack && (SPREAD[hov.id] || hov.id === 'CK' || ingOf(hov.id) && ingOf(hov.id).band), hx = cx + Math.sin(hov.ph) * hw * .7, near = Math.abs(Math.sin(hov.ph)) < .12;
-        const hy = 240 + Math.sin(t * 5) * 5, tl = Math.cos(hov.ph) * .12; ell(g, hx, surf, 56 - (hy - 235), 9, '#00000026'); line(g, [[hx, 168], [hx, hy - 50]], near ? '#3ae86a' : '#ffffff99', 3);
-        g.save(); g.translate(hx, hy); g.rotate(tl); g.translate(-hx, -hy); drawPiece(g, hov.id, sel, hx, hy, lay, hw, lay ? (kind === 'glass' ? 62 : SPREAD[hov.id] ? 22 : 40) : eS * .6, pSz); g.restore();
-        if (near) { g.strokeStyle = '#3ae86acc'; g.lineWidth = 4; g.beginPath(); g.arc(hx, hy, 62 + Math.sin(t * 12) * 3, 0, TAU); g.stroke(); } } };
-    const drawPiece = (g, id2, tk, px, py, lay, hw, lh, sz = 96) => {
-      if (!lay) { if (id2 === 'CK') drawCooked(g, tk.cook.it, px, py, sz, tk.ck ? tk.ck[0] : .6); else drawFood(g, id2, px, py, sz, t); return; }
-      const w = hw * 1.7;
-      if (SPREAD[id2]) { const c = SPREAD[id2]; g.fillStyle = c; g.beginPath(); g.moveTo(px - w / 2, py - lh / 2); for (let j = 0; j <= 10; j++) g.lineTo(px - w / 2 + j * w / 10, py - lh / 2 + Math.sin(j * 1.7) * 3); g.lineTo(px + w / 2, py + lh / 2);
-        for (let j = 10; j >= 0; j--) g.lineTo(px - w / 2 + j * w / 10, py + lh / 2 + (C.build.kind === 'cake' && j % 2 ? 10 + (j % 3) * 4 : 0)); g.closePath(); g.fill(); line(g, [[px - w * .4, py - lh * .2], [px + w * .3, py - lh * .2]], '#ffffff44', 3); return; }
-      if (id2 === 'pho') { g.fillStyle = '#ffd84a'; g.beginPath(); g.moveTo(px - w * .48, py - lh * .3); g.lineTo(px + w * .48, py - lh * .3); g.lineTo(px + w * .52, py + lh * .5); g.lineTo(px + w * .4, py + lh * .2); g.lineTo(px - w * .4, py + lh * .2); g.lineTo(px - w * .52, py + lh * .5); g.fill(); return; }
-      const n = 6; for (let j = 0; j < n; j++) { const qx = px - w / 2 + (j + .5) * w / n; if (id2 === 'CK') drawCooked(g, tk.cook.it, qx, py, lh * 1.5, tk.ck ? tk.ck[0] : .6); else drawFood(g, id2, qx, py + (j % 2) * 3, lh * 1.5, t); } };
+    const tilts = [.12, .12];
+    const moule = (g, tk) => { const h = 200, w = 178, col = tk.cook.it.id === 'choco' ? '#8a5a3e' : tk.cook.it.id === 'tra' ? '#c2d68c' : '#f8e0a0', v = Math.min(1.08, tk.pl), forme = () => { g.beginPath(); g.moveTo(-w, -h); g.lineTo(-w * .92, -10); g.quadraticCurveTo(-w * .92, 0, -w * .86, 0); g.lineTo(w * .86, 0); g.quadraticCurveTo(w * .92, 0, w * .92, -10); g.lineTo(w, -h); g.closePath(); };
+      ell(g, 0, 4, w * .96, 14, '#0003'); const m = g.createLinearGradient(-w, 0, w, 0); m.addColorStop(0, '#8a909a'); m.addColorStop(.3, '#e6eaef'); m.addColorStop(1, '#7c828c'); g.fillStyle = m; forme(); g.fill(); g.save(); g.translate(0, -8); g.scale(.92, .9); g.fillStyle = '#59606a55'; forme(); g.fill(); g.clip();
+      if (v > 0) { const y = -h * v, q = g.createLinearGradient(0, y, 0, 0); q.addColorStop(0, shade(col, .2)); q.addColorStop(1, shade(col, -.15)); g.fillStyle = q; g.beginPath(); g.moveTo(-w, 0); for (let j = 0; j <= 20; j++) g.lineTo(-w + j * w / 10, y + Math.sin(j * .9 + t * 5) * 2.5); g.lineTo(w, 0); g.fill(); for (let j = 0; j < 8; j++) circ(g, -w * .7 + j * w * .2, y * (.25 + (j * 37 % 50) / 100), 3 + j % 3, '#ffffff44'); } g.restore(); box(g, -w - 8, -h - 6, w * 2 + 16, 12, 6, '#c6ccd4'); if (tk.optv != null) { g.save(); g.translate(w * .55, 0); g.restore(); } };
+    const tasse = (g, tk) => { const w = 178, h = 150, forme = () => { g.beginPath(); g.moveTo(-w, -h); g.bezierCurveTo(-w * .98, -h * .2, -w * .5, 0, -w * .32, 0); g.lineTo(w * .32, 0); g.bezierCurveTo(w * .5, 0, w * .98, -h * .2, w, -h); g.closePath(); }; ell(g, 0, 6, w * .6, 13, '#0003'); const m = g.createLinearGradient(-w, 0, w, 0); m.addColorStop(0, '#cfd8e6'); m.addColorStop(.35, '#ffffff'); m.addColorStop(1, '#b9c5d6'); g.fillStyle = m; forme(); g.fill(); g.save(); forme(); g.clip(); g.strokeStyle = '#2f62b8'; g.lineWidth = 6; g.beginPath(); g.moveTo(-w, -h + 26); g.lineTo(w, -h + 26); g.stroke(); for (let j = 0; j < 7; j++) leaf(g, -w * .74 + j * w * .22, -h * .42, 24, 8, j % 2 ? -.6 : .6, '#3a70c8'); g.restore();
+      ell(g, 0, -h, w, 26, '#eef2f8'); g.save(); g.beginPath(); g.ellipse(0, -h, w - 7, 22, 0, 0, TAU); g.clip(); ell(g, 0, -h, w, 26, '#c9d3e0'); const v = Math.min(1.05, tk.pl); if (v > 0) { const r = (.5 + .5 * v) * (w - 7); ell(g, 0, -h + (1 - v) * 16, r, 22 * (.55 + .45 * v), C.pour.col); ell(g, -r * .3, -h + (1 - v) * 14 - 4, r * .26, 3, '#ffffff66'); if (id === 'banhxeo') for (let j = 0; j < 7; j++) ell(g, Math.cos(j * 2.4) * r * .55, -h + (1 - v) * 16 + Math.sin(j * 2.4) * 9 * v, 6, 2.6, j % 2 ? '#e03a22' : '#fff2c8', j); } g.restore(); g.strokeStyle = '#2f62b8'; g.lineWidth = 3; g.beginPath(); g.ellipse(0, -h, w - 2, 25, 0, 0, TAU); g.stroke(); };
+    const ustensile = (g, tx, ty, a, pc) => { g.save(); g.translate(tx, ty); g.rotate(a); const kd = C.pour.kind;
+      if (kd === 'bowl' || kd === 'dough') { line(g, [[-120, -52], [-20, -6]], '#8a8e96', 11); g.fillStyle = '#c4c9d1'; g.beginPath(); g.arc(14, 0, 40, 0, Math.PI); g.fill(); ell(g, 14, 0, 40, 9, pc); }
+      else if (kd === 'drizzle') { g.rotate(Math.PI - .25); box(g, -24, -6, 48, 96, 16, '#d8402a'); box(g, -24, 26, 48, 34, 0, '#fff4e0'); g.fillStyle = '#f4f0ea'; g.beginPath(); g.moveTo(-15, -4); g.lineTo(-4, -34); g.lineTo(4, -34); g.lineTo(15, -4); g.fill(); }
+      else if (kd === 'glass') { g.fillStyle = '#ffffff50'; g.beginPath(); g.moveTo(-46, -100); g.lineTo(-34, 24); g.lineTo(34, 24); g.lineTo(46, -100); g.closePath(); g.fill(); g.save(); g.clip(); g.fillStyle = pc; g.fillRect(-60, -46, 120, 90); g.restore(); g.strokeStyle = '#d0dce8'; g.lineWidth = 5; g.stroke(); g.fillStyle = '#d0dce8'; g.beginPath(); g.moveTo(46, -100); g.lineTo(72, -92); g.lineTo(44, -80); g.fill(); box(g, -40, 24, 80, 22, 8, '#3a3e48'); }
+      else if (kd === 'mold') { g.fillStyle = '#eceef4'; g.beginPath(); g.arc(0, -10, 62, 0, Math.PI); g.fill(); ell(g, 0, -10, 62, 13, '#cfd5de'); ell(g, 4, -9, 54, 10, pc); }
+      else { box(g, -42, -52, 84, 76, 26, '#f7efe0'); g.fillStyle = '#f7efe0'; g.beginPath(); g.moveTo(32, -30); g.quadraticCurveTo(58, -26, 74, -46); g.lineTo(80, -36); g.quadraticCurveTo(62, -2, 34, 2); g.fill(); g.strokeStyle = '#c8a070'; g.lineWidth = 8; g.beginPath(); g.arc(-46, -14, 23, Math.PI * .5, Math.PI * 1.5); g.stroke(); box(g, -24, -62, 48, 12, 6, '#c8a070'); circ(g, 0, -66, 7, '#a87a48'); leaf(g, -18, -12, 34, 9, -.3, '#4a9a6a'); }
+      g.restore(); };
+    const drawPour = g => { kitchen(g, true); [0, 1].forEach(b => { cadre(g, b, 'pour'); const tk = bench[b]; if (!tk) return; const G = benchGeo(b, 'pour'), v = vueP(), pc = C.pour.kind === 'mold' ? (tk.cook.it.id === 'choco' ? '#8a5a3e' : tk.cook.it.id === 'tra' ? '#c2d68c' : '#f8e0a0') : pourCol(tk), coule = verseB(b), blo = missing(tk, 'pour').length > 0;
+        g.save(); if (blo) g.globalAlpha = .45; g.translate(G.cx, G.y); g.scale(G.s, G.s); if (v === 'mold') moule(g, tk); else if (v === 'cup') tasse(g, tk); else K.plat(g, id, tk, t);
+        if (id === 'pizza') { g.strokeStyle = '#ffffffcc'; g.lineWidth = 4; g.setLineDash([12, 9]); const r = 152 * Math.min(1.06, .3 + PL[tk.pour] * .8); g.beginPath(); g.ellipse(0, 0, r, r * .585, 0, 0, TAU); g.stroke(); g.setLineDash([]); } g.restore();
+        if (narrow && !G.act) return;
+        // jauge de dosage à côté du plat
+        const gx = G.cx + (narrow ? 288 : 182), y1 = G.y1 - 8, gh = narrow ? 300 : 250, gw = narrow ? 34 : 22, yv = q => y1 - gh * Math.min(1.12, q) / 1.12; box(g, gx - gw / 2 - 4, y1 - gh - 4, gw + 8, gh + 8, 12, '#2a2622dd'); box(g, gx - gw / 2, y1 - gh, gw, gh, 9, '#ffffff22'); const hh = y1 - yv(tk.pl); if (hh > 2) box(g, gx - gw / 2, y1 - hh, gw, hh, Math.min(9, hh / 2), pc);
+        PL.forEach((q, j) => { const on = j === tk.pour; line(g, [[gx - gw / 2 - (on ? 8 : 0), yv(q)], [gx + gw / 2 + (on ? 8 : 0), yv(q)]], on ? '#ffcf3a' : '#ffffff88', on ? 5 : 2); if (on) txt(g, '⭐', gx - gw / 2 - (narrow ? 26 : 20), yv(q), narrow ? 34 : 24, '#000', 'center', 400, false); });
+        // l'ustensile verse au-dessus du plat
+        tilts[b] += ((coule ? .62 : .1) - tilts[b]) * .2; const E = EXT[v], zz = C.pour.kind === 'drizzle', zx = zz ? -166 + 325 * Math.min(1.05, tk.pl) : 0, zy = zz ? Math.sin(tk.pl * 68) * 25 : id === 'pizza' || id === 'quanpho' ? 0 : id === 'sinhto' ? -(14 + 266 * Math.min(1, tk.pl)) : id === 'che' ? -tk.placed.reduce((q, e) => q + (e.h || 0), 10) : v === 'mold' ? -200 * Math.min(1, tk.pl) : -150 + (1 - Math.min(1, tk.pl)) * 16;
+        const ex = G.cx + zx * G.s, ey = G.y + zy * G.s, us = narrow ? 1.3 : 1, tx = zz ? ex : ex - 62 * us, ty = zz ? ey - 46 * us : Math.min(ey, G.y + E[1] * G.s) - (id === 'sinhto' ? 26 : 34) * us - Math.sin(t * 2 + b) * 3;
+        if (blo) return; if (coule && !zz) { const sx = tx + (C.pour.kind === 'bowl' || C.pour.kind === 'dough' ? 48 : 68) * us, sy = ty + (C.pour.kind === 'bowl' || C.pour.kind === 'dough' ? 28 : 6) * us; g.strokeStyle = pc; g.lineWidth = 12 * us * (.9 + Math.sin(t * 30) * .1); g.lineCap = 'round'; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(ex + 10, (sy + ey) / 2, ex + 4, ey); g.stroke(); if (rnd() < .3) burst(ex + 4, ey, 1, [pc], 130, 1, 5); }
+        g.save(); g.translate(tx, ty); g.scale(us, us); ustensile(g, 0, 0, zz ? 0 : tilts[b], pc); g.restore(); }); };
+    // ---- montage : deux plats, l'ingrédient en main suit le doigt
+    const drawBuild = g => { kitchen(g, true); [0, 1].forEach(b => { cadre(g, b, 'build'); const tk = bench[b]; if (!tk) return; const G = benchGeo(b, 'build'), blo = missing(tk, 'build').length > 0; g.save(); if (blo) g.globalAlpha = .5; g.translate(G.cx, G.y); g.scale(G.s, G.s); K.plat(g, id, tk, t); if (held && !rating && G.act && !blo && peut(tk, held)) K.guide(g, id, tk, held, t); g.restore();
+        if (blo && G.act) { const s = '⏳ ' + missing(tk, 'build').map(stName).join(', '); box(g, G.cx - 130, 348, 260, 44, 22, '#14110ed0'); fit(g, s, G.cx, 371, 20, 236, '#ffe08a', 'center', 800); } });
+      if (held && !pan) { const l = [...ptrs.values()].filter(p => !p.pour).map(p => [p.x, p.y, p.b, !p.stop]); if (!l.length && mouse && mouse[0] < TX - 10 && mouse[1] > 140 && mouse[1] < 560) l.push([mouse[0], mouse[1], benchAt(mouse[0], mouse[1]), false]); l.forEach(([px, py, b, bas]) => { const tk = bench[b]; if (!tk) return; const G = benchGeo(b, 'build'); g.save(); g.translate(px, py); g.scale(G.s, G.s); K.outil(g, id, held, 0, 0, tk, t, bas); g.restore(); }); } };
     // ---- note du client
-    const drawRating = g => { const r = rating, m = moodOf(r.pct), w = 780, h = 470, x0 = (W - w) / 2, y0 = (H - h) / 2, a0 = Math.min(1, r.t / .4), out = r.out != null ? Math.max(0, 1 - r.out / .25) : 1, sc = (.6 + .4 * easeBack(a0)) * (.9 + .1 * out);
+    const drawRating = g => { const r = rating, m = moodOf(r.pct), w = 1070, h = 490, x0 = (W - w) / 2, y0 = (H - h) / 2, a0 = Math.min(1, r.t / .4), out = r.out != null ? Math.max(0, 1 - r.out / .25) : 1, sc = (.6 + .4 * easeBack(a0)) * (.9 + .1 * out);
       g.fillStyle = `rgba(10,8,6,${.62 * Math.min(1, r.t / .3) * out})`; g.fillRect(0, 0, W, H); g.save(); g.globalAlpha = Math.min(1, r.t / .2) * out; g.translate(W / 2, H / 2); g.scale(sc, sc); g.translate(-W / 2, -H / 2); g.save(); g.shadowColor = '#0008'; g.shadowBlur = 40; g.shadowOffsetY = 14; box(g, x0, y0, w, h, 26, '#fffaf0'); g.restore();
-      g.save(); g.beginPath(); g.roundRect(x0 + 20, y0 + 20, 250, h - 40, 20); g.clip(); const bg = g.createLinearGradient(0, y0, 0, y0 + h); bg.addColorStop(0, C.wall[1]); bg.addColorStop(1, C.wall[0]); g.fillStyle = bg; g.fillRect(x0 + 20, y0 + 20, 250, h - 40);
+      g.save(); g.beginPath(); g.roundRect(x0 + 20, y0 + 20, 250, h - 40, 20); g.clip(); const bg = g.createLinearGradient(0, y0, 0, y0 + h); bg.addColorStop(0, wall()[1]); bg.addColorStop(1, wall()[0]); g.fillStyle = bg; g.fillRect(x0 + 20, y0 + 20, 250, h - 40);
       const show = r.t > r.parts.length * .3 + .55 ? m : 'neutral'; drawPerson(g, r.tk.c, x0 + 145, y0 + h + 10, 1.45, show, { t: t + r.t, talk: false }); g.restore();
       if (show === 'joy') for (let j = 0; j < 5; j++) { const f = (r.t * .6 + j / 5) % 1, hx = x0 + 60 + j * 45, hy = y0 + 200 - f * 160; g.save(); g.translate(hx, hy); g.scale(1 - f * .4, 1 - f * .4); g.fillStyle = `rgba(255,70,110,${1 - f})`; g.beginPath(); g.moveTo(0, 10); g.bezierCurveTo(-22, -6, -10, -22, 0, -10); g.bezierCurveTo(10, -22, 22, -6, 0, 10); g.fill(); g.restore(); }
-      txt(g, `${r.tk.c.nm} · #${r.tk.n}`, x0 + 300, y0 + 52, 30, '#3a2a1a', 'left', 900, false);
-      r.parts.forEach((p, i) => { const y = y0 + 110 + i * 56, f = easeOut(Math.min(1, Math.max(0, (r.t - .25 - i * .3) / .55))), v = Math.round(p[2] * f);
-        txt(g, `${p[0]} ${p[1]}`, x0 + 300, y, 22, '#3a2a1a', 'left', 800, false); const bx = x0 + 520, bw = 170; box(g, bx, y - 11, bw, 22, 11, '#00000010'); if (f > 0) box(g, bx, y - 11, Math.max(22, bw * p[2] * f / 100), 22, 11, p[2] >= 80 ? '#3ac85a' : p[2] >= 50 ? '#f0b83a' : '#e8604a'); txt(g, v + '%', x0 + w - 26, y, 22, '#3a2a1a', 'right', 900, false); });
-      const th = r.parts.length * .3 + .55; if (r.t > th) { const y = y0 + 110 + r.parts.length * 56 + 10, ft = Math.min(1, (r.t - th) / .7), ps = 1 + .25 * Math.max(0, 1 - (r.t - th) / .25); g.save(); g.translate(x0 + 300, y); g.scale(ps, ps); txt(g, `${X(S.total)} ${Math.round(r.pct * easeOut(ft))}%`, 0, 0, 32, r.pct >= 70 ? '#2a8a3a' : '#a85a2a', 'left', 900, false); g.restore(); txt(g, `+${Math.round(r.coins * easeOut(ft))} 🪙`, x0 + w - 26, y, 30, '#b8801a', 'right', 900, false);
-        if (!r.fx) { r.fx = 1; if (r.pct >= 88) burst(W / 2, y0 + 40, 46, ['#ffd84a', '#ff6a8a', '#5ac8ff', '#7ae07a', '#fff'], 620, 1, 9, 'conf'); if (r.coins) burst(x0 + w - 60, y, 10, ['#ffd84a', '#f0b020'], 320, 1, 9, 'coin'); }
-        if (r.crit != null) fit(g, L(r.crit ? 'critOk' : 'critNo'), x0 + 300, y + 44, 20, w - 330, r.crit ? '#2a8a3a' : '#a83a2a', 'left', 800); }
+      txt(g, `${r.tk.c.nm} · #${r.tk.n}`, x0 + 300, y0 + 52, 30, '#3a2a1a', 'left', 900, false); if (r.tk.sig) fit(g, '★ ' + X(r.tk.sig), x0 + 300, y0 + 84, 18, 440, '#a8602a', 'left', 900);
+      { const E = EXT[id], px = x0 + 770, pw = 280, sc2 = Math.min(1.15, 125 / E[0], 330 / (E[2] - E[1])); box(g, px, y0 + 20, pw, h - 40, 20, '#f3e8d4'); g.save(); g.beginPath(); g.roundRect(px, y0 + 20, pw, h - 40, 20); g.clip(); const ha = g.createRadialGradient(px + pw / 2, y0 + h / 2, 20, px + pw / 2, y0 + h / 2, 230); ha.addColorStop(0, '#ffffff'); ha.addColorStop(1, '#ffffff00'); g.fillStyle = ha; g.fillRect(px, y0, pw, h); g.translate(px + pw / 2, y0 + h / 2 - (E[1] + E[2]) / 2 * sc2); g.scale(sc2, sc2); K.plat(g, id, r.tk, t + r.t, { ferme: true }); g.restore(); }
+      r.parts.forEach((p, i) => { const y = y0 + 120 + i * 50, f = easeOut(Math.min(1, Math.max(0, (r.t - .25 - i * .3) / .55))), v = Math.round(p[2] * f);
+        txt(g, `${p[0]} ${p[1]}`, x0 + 300, y, 22, '#3a2a1a', 'left', 800, false); const bx = x0 + 505, bw = 170; box(g, bx, y - 11, bw, 22, 11, '#00000010'); if (f > 0) box(g, bx, y - 11, Math.max(22, bw * p[2] * f / 100), 22, 11, p[2] >= 80 ? '#3ac85a' : p[2] >= 50 ? '#f0b83a' : '#e8604a'); txt(g, v + '%', x0 + 750, y, 22, '#3a2a1a', 'right', 900, false); });
+      const th = r.parts.length * .3 + .55; if (r.t > th) { const y = y0 + 120 + r.parts.length * 50 + 14, ft = Math.min(1, (r.t - th) / .7), ps = 1 + .25 * Math.max(0, 1 - (r.t - th) / .25); g.save(); g.translate(x0 + 300, y); g.scale(ps, ps); txt(g, `${X(S.total)} ${Math.round(r.pct * easeOut(ft))}%`, 0, 0, 32, r.pct >= 70 ? '#2a8a3a' : '#a85a2a', 'left', 900, false); g.restore(); txt(g, `+${Math.round(r.coins * easeOut(ft))} 🪙`, x0 + 750, y, 30, '#b8801a', 'right', 900, false);
+        if (!r.fx) { r.fx = 1; if (r.pct >= 88) burst(W / 2, y0 + 40, 46, ['#ffd84a', '#ff6a8a', '#5ac8ff', '#7ae07a', '#fff'], 620, 1, 9, 'conf'); if (r.coins) burst(x0 + 720, y, 10, ['#ffd84a', '#f0b020'], 320, 1, 9, 'coin'); }
+        if (r.cb) fit(g, '🔥 ' + L('combo', { n: r.cb[0], p: r.cb[1] }), x0 + 300, y + 40, 18, 450, '#c8602a', 'left', 800); if (r.crit != null) fit(g, L(r.crit ? 'critOk' : 'critNo'), x0 + 300, y + 68, 19, 450, r.crit ? '#2a8a3a' : '#a83a2a', 'left', 800); }
       g.restore(); };
     const drawScene = (g, s) => { if (s === 'order') { drawLobby(g); return; } if (s === 'cook') drawCook(g); else if (s === 'pour') drawPour(g); else drawBuild(g);
       const e = easeOut(tkSl.f), dx = (1 - e) * (TW + 90); g.save(); g.translate(dx, 0); if (e < 1) { g.translate(TX + TW / 2, 96); g.rotate((1 - e) * .12); g.translate(-TX - TW / 2, -96); } drawTicket(g, sel); g.restore(); };
@@ -671,17 +689,17 @@
       if (phase === 'play' && !k.busy()) {
         if (rating) { rating.t += dt; if (rating.t > 5.5 && rating.out == null) rating.out = 0; }
         else { t += dt;
-          if (spawned < nCust) { nextIn -= dt; if (nextIn <= 0) { const p2 = plan[spawned]; p2.c.arrive = t; p2.c.tk = p2.tk; queue.push(p2.c); spawned++; nextIn = p2.gap; beep(990, .06, 'sine', .03); paint(); } }
-          if (taking) { taking.p += dt / .45; if (taking.p >= orderItems(taking.tk).length + 1.2) { tickets.push(taking.tk); if (!sel) sel = taking.tk; taking = null; beep(880, .06, 'triangle', .04); paint(); } }
+          if (spawned < nCust) { nextIn -= dt; if (nextIn <= 0) { const p2 = plan[spawned]; p2.c.arrive = t; p2.c.tk = p2.tk; queue.push(p2.c); spawned++; nextIn = plan[spawned] ? plan[spawned].gap : 1; if (p2.c.rush && !vu.rush) { vu.rush = 1; rush = 6; say(L('rush'), '#ffe08a'); beep(1180, .2, 'square', .04); } beep(990, .06, 'sine', .03); paint(); } }
+          if (taking) { taking.p += dt / .45; if (taking.p >= orderItems(taking.tk).length + 1.2) { tickets.push(taking.tk); garnir(); taking = null; beep(880, .06, 'triangle', .04); paint(); } }
           slots.forEach(s => { if (!s) return; s.fx = Math.max(0, s.fx - dt); s.p = Math.min(1.3, s.p + dt / C.cook.time);
             if (car.up[1] && !s.rang && Math.abs(s.p - LV[s.tk.cook.lvl]) < .03) { s.rang = true; beep(1320, .08, 'square', .04); k.later(() => beep(1320, .08, 'square', .04), 140); } });
-          if (hold && pourOK()) { sel.pl = Math.min(1.12, sel.pl + dt * .3); if ((t * 20 | 0) % 2) beep(180 + sel.pl * 300, .02, 'sine', .01); }
-          if (hov) hov.ph += dt * (2.2 + Math.min(1.2, day * .06));
+          rush = Math.max(0, rush - dt); [0, 1].forEach(b => { if (verseB(b)) { const tk = bench[b]; tk.pl = Math.min(1.12, tk.pl + dt * .3); if ((t * 20 | 0) % 2) beep(180 + tk.pl * 300, .02, 'sine', .01); } });
+          if (cur === 'build' && held && !pan) ptrs.forEach(p => { if (p.pour || p.stop) return; const q = loc(p); if (agir(p.b, q[0], q[1], 'hold', dt) === 'stop') p.stop = true; });
           if (spawned >= nCust && !queue.length && !taking && !tickets.length && !leaving.length) { if (endIn < 0) endIn = 1; endIn -= dt; if (endIn <= 0) finish(); } }
         if (Math.floor(t * 4) !== Math.floor((t - dt) * 4)) paint(); }
-      if (phase === 'play') moveAll(dt);
+      if (phase === 'play') moveAll(dt); tickets.forEach(tk => { K.avance(tk, dt); tk.pli = K.fait(tk) ? Math.min(1, (tk.pli || 0) + dt / .9) : 0; });
       if (pan) { pan.f += dt / .5; if (pan.f >= 1) pan = null; }
-      falls.forEach(f => { f.f += dt / .42; }); falls = falls.filter(f => f.f < 1);
+
       steam.forEach(s => { s.y -= 90 * dt; s.t -= dt; }); steam = steam.filter(s => s.t > 0).slice(-50);
       pops.forEach(p => { p.t -= dt; p.y -= 26 * dt * Math.min(1, p.t); }); pops = pops.filter(p => p.t > 0);
       parts.forEach(p => { p.vy += (p.k === 'conf' ? 380 : p.k === 'star' ? 260 : 900) * dt; if (p.k === 'conf') { p.vx *= 1 - dt * 1.5; p.vy = Math.min(p.vy, 160); } p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; p.l -= dt / p.d; }); parts = parts.filter(p => p.l > 0).slice(-220);
@@ -697,73 +715,59 @@
       { const vg = x.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, W * .75); vg.addColorStop(0, '#0000'); vg.addColorStop(1, '#00000038'); x.fillStyle = vg; x.fillRect(0, 0, W, H); }
       if (glfx) { const hot = phase === 'play' && cur === 'cook' && !pan && C.cook.kind !== 'blender' ? slots.filter(Boolean).length : 0;
         glfx.render({ t, bloom: .38, threshold: .66, colorOnly: 1, rays: 0, light: [.42, .05], lightK: .06, lightCol: '#ffd8a0', vignette: .2, grain: .015, sat: 1.08, contrast: .08, ca: .003,
-          haze: hot ? [SX0 / W, 140 / H, SX1 / W, 360 / H] : null, hazeK: Math.min(.9, .45 + hot * .2) }); }
+          haze: hot ? [SX0 / W, 140 / H, SX1 / W, 360 / H] : null, hazeK: Math.min(.4, .2 + hot * .07) }); }
     });
     const finish = () => { if (phase !== 'play') return; phase = 'over';
       const pts = Math.round(sumPct), avg = served ? Math.round(sumPct / served) : 0, r0 = rankOf(car.xp);
-      let extra = '';
+      let extra = goals.some(z => z.ok) ? ` · 🎯 ${goals.filter(z => z.ok).length}/${goals.length}` : ''; extra += ' · ' + '★'.repeat(avg >= 90 ? 3 : avg >= 75 ? 2 : avg >= 55 ? 1 : 0) + '☆'.repeat(avg >= 90 ? 0 : avg >= 75 ? 1 : avg >= 55 ? 2 : 3);
       if (!vs) { car.coins += coinsDay; car.xp += pts; car.day++; store.set(KEY, car); const r1 = rankOf(car.xp);
-        if (r1 > r0) { const nw = C.build.ing.filter(i => i.r > r0 && i.r <= r1).concat(C.cook.items.filter(i => i.r > r0 && i.r <= r1)); extra = ' · ' + L('rankUp', { r: r1 }) + (nw.length ? ' ' + L('newIng', { i: nw.map(i => X(i.n)).join(', ') }) : ''); } }
+        if (r1 > r0) { const nw = C.build.ing.filter(i => i.r > r0 && i.r <= r1).concat(C.cook.items.filter(i => i.r > r0 && i.r <= r1)); extra += ' · ' + L('rankUp', { r: r1 }) + (nw.length ? ' ' + L('newIng', { i: nw.map(i => X(i.n)).concat(OP.l.filter(o => o.r > r0 && o.r <= r1).map(o => X(o.n))).join(', ') }) : '') + K.SIG[id].filter(z => z[0] > r0 && z[0] <= r1).map(z => ` ★ ${X(z[1])}`).join(''); } }
       k.high(pts); paint(); k.end(true, L('end', { n: served, p: avg, c: coinsDay }) + extra, false, pts); };
     // --- écran du début de journée : rang, événements, boutique
     const PRICES = [[50, 140], [40], [70], [90]];
-    const intro = () => { const r = rankOf(car.xp), nx = RANKS[r + 1], o = document.createElement('div'); o.className = 'qday';
+    const intro = haut => { const r = rankOf(car.xp), nx = RANKS[r + 1], o = document.createElement('div'); o.className = 'qday';
       const ups = [0, 1, 2, 3].map(i => { const lv = car.up[i], pr = PRICES[i][lv]; return `<button class="qup" data-up="${i}"${pr == null || car.coins < pr ? ' disabled' : ''}><b>${['🔥', '⏰', '🪑', '🎵'][i]} ${esc(L('u' + i))}${i === 0 ? ` (${slotsN})` : ''}</b><small>${esc(L('u' + i + 'd'))}</small><em>${pr == null ? esc(L('bought')) : pr + ' 🪙'}</em></button>`; }).join('');
       o.innerHTML = `<div><h3>${esc(L('day', { n: day }))}</h3><p class="qrank">⭐ ${esc(L('rank', { n: r }))}${nx ? `<span><i style="width:${Math.round((car.xp - RANKS[r]) / (nx - RANKS[r]) * 100)}%"></i></span>` : ''} · 🪙 ${car.coins} ${esc(L('coins'))}</p>
-        <p>👥 ${esc(L('today', { n: nCust }))}</p>${fest ? `<p class="qev">${festI === 0 ? '🧧' : '🏮'} ${esc(L('fest', { f: L(festI === 0 ? 'tet' : 'moon'), i: X(fest.n) }))}</p>` : ''}${critIdx >= 0 ? `<p class="qev">${esc(L('critic'))}</p>` : ''}
-        <h4>🛒 ${esc(L('shop'))}</h4><div class="qups">${ups}</div><button class="abtn gold" data-go="1">${esc(L('open'))}</button></div>`;
-      stage.appendChild(o); top.hidden = true; tipE.hidden = true;
-      o.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return;
+        <p>👥 ${esc(L('today', { n: nCust }))}</p><p class="qgoal"><b>🎯 ${esc(L('goals'))}</b>${goals.map(z => `<span>${esc(L(z.g, { n: z.n }))} · +${z.c} 🪙</span>`).join('')}</p>${rushDay ? `<p class="qev">${esc(L('rushDay'))}</p>` : ''}${fest ? `<p class="qev">${festI === 0 ? '🧧' : '🏮'} ${esc(L('fest', { f: L(festI === 0 ? 'tet' : 'moon'), i: X(fest.n) }))}</p>` : ''}${critIdx >= 0 ? `<p class="qev">${esc(L('critic'))}</p>` : ''}
+        <h4>🛒 ${esc(L('shop'))}</h4><div class="qups">${ups}</div><h4>🛋️ ${esc(L('deco'))}</h4><div class="qdecs">${K.DECO.map(d => `<button class="qdec${car.deco[d.id] ? ' has' : ''}" data-deco="${d.id}"${car.deco[d.id] || car.coins < d.p ? ' disabled' : ''}><img src="${K.decoURL(d.id)}" alt=""><b>${esc(X(d.n))}</b><small>${esc(X(d.d))}</small><em>${car.deco[d.id] ? esc(L('bought')) : d.p + ' 🪙'}</em></button>`).join('')}</div><h4>🎨 ${esc(L('walls'))} · 40 🪙</h4><div class="qwalls">${K.MURS.map((m, i) => `<button class="${car.mur === i ? 'on' : ''}${car.murs.includes(i) ? ' has' : ''}" data-mur="${i}" aria-label="${esc(L('walls'))} ${i + 1}" style="background:linear-gradient(${(m || C.wall).join(',')})"${car.murs.includes(i) || car.coins >= 40 ? '' : ' disabled'}></button>`).join('')}</div><button class="abtn gold qgo" data-go="1">${esc(L('open'))}</button></div>`;
+      stage.appendChild(o); if (haut) o.firstChild.scrollTop = haut; top.hidden = true; tipE.hidden = true;
+      o.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const refaire = () => { const h = o.firstChild.scrollTop; o.remove(); intro(h); paint(); };
+        if (b.dataset.deco) { const d = K.DECO.find(z => z.id === b.dataset.deco); if (!d || car.deco[d.id] || car.coins < d.p) return; car.coins -= d.p; car.deco[d.id] = 1; bon = K.bonus(car.deco); store.set(KEY, car); beep(990, .12, 'triangle', .05); refaire(); return; }
+        if (b.dataset.mur) { const i = +b.dataset.mur; if (!car.murs.includes(i)) { if (car.coins < 40) return; car.coins -= 40; car.murs.push(i); } car.mur = i; store.set(KEY, car); beep(760, .08, 'triangle', .04); refaire(); return; }
         if (b.dataset.up) { const i = +b.dataset.up, pr = PRICES[i][car.up[i]]; if (pr == null || car.coins < pr) return; car.coins -= pr; car.up[i]++; store.set(KEY, car); beep(990, .12, 'triangle', .05); k.later(() => A.open && A.open(id), 120); return; }
         if (b.dataset.go) { o.remove(); top.hidden = false; tipE.hidden = false; phase = 'play'; beep(660, .1, 'triangle', .05); paint(); } }; };
     // lecture seule, pour les tests
-    cv.qState = () => ({ phase, t, cur, pan: !!pan, spawned, queue: queue.length, taking: !!taking, tickets: tickets.map(z => ({ n: z.n, cook: z.cook.it.id, lvl: z.cook.lvl, pour: z.pour, build: z.build.slice(), ck: z.ck, pl: z.pl, placed: z.placed.length })), sel: sel && sel.n, slots: slots.map(z => z && { n: z.tk.n, p: z.p, side: z.side }), hov: hov && Math.sin(hov.ph), rating: rating && { pct: rating.pct, parts: rating.parts.map(p => p[2]) }, served, coinsDay, leaving: leaving.length, slotGeo: [...Array(slotsN)].map((_, i) => { const b = slotGeo(i); return [b.cx, b.cy]; }) });
+    cv.qState = () => ({ phase, t, cur, pan: !!pan, spawned, queue: queue.length, taking: !!taking, tickets: tickets.map(z => ({ n: z.n, cook: z.cook.it.id, lvl: z.cook.lvl, pour: z.pour, build: z.build.slice(), ck: z.ck, pl: z.pl, opt: z.opt, optv: z.optv, sig: !!z.sig, score: scoreOf(z).map(p => p[2]), placed: z.placed.map(p => ({ id: p.id, q: p.q, am: p.am, fin: p.fin })), next: held && peut(z, held) ? K.auto(id, z, held) : null })), sel: sel && sel.n, slots: slots.map(z => z && { n: z.tk.n, p: z.p, side: z.side }), held, bench: bench.map(z => z && z.n), geo: [0, 1].map(b => benchGeo(b, cur === 'pour' ? 'pour' : 'build')), goals, streak, nCust, rating: rating && { pct: rating.pct, parts: rating.parts.map(p => p[2]) }, served, coinsDay, leaving: leaving.length, slotGeo: [...Array(slotsN)].map((_, i) => { const b = slotGeo(i); return [b.cx, b.cy]; }) });
     if (phase === 'intro') intro();
     paint();
   }
 
   const reg = (id, c, name, sub, help, icon) => add({ id, grp: 'cook', full: true, best: 'high', fmt: v => v + ' pts', c, name, sub, help, icon, init: k => shopGame(k, id) });
-  const HELP = (fr, en, vi) => T(fr + ' Chaque client passe par toutes les étapes, et tu peux avancer plusieurs tickets en même temps : pendant que ça cuit, prends d’autres commandes. Le client note ensuite l’attente et chaque étape, et laisse un pourboire. Les points font monter de rang (nouveaux ingrédients) ; les pourboires achètent des améliorations entre deux journées. Certains jours : fête avec ingrédient spécial, ou critique gastronomique.',
-    en + ' Every customer goes through all the steps, and you can work on several tickets at once: while something cooks, take other orders. The customer then rates the wait and every step, and leaves a tip. Points raise your rank (new ingredients); tips buy upgrades between days. Some days bring a festival with a special ingredient, or a food critic.',
-    vi + ' Mỗi khách đi qua tất cả các bước, và bạn có thể làm nhiều phiếu cùng lúc: trong lúc đang nấu, hãy nhận thêm khách. Sau đó khách chấm điểm thời gian chờ và từng bước, rồi để lại tiền boa. Điểm giúp lên hạng (mở khóa nguyên liệu mới); tiền boa dùng để mua đồ nâng cấp giữa các ngày. Có ngày là ngày lễ với món đặc biệt, hoặc có nhà phê bình ẩm thực ghé quán.');
+  const HELP = a => T(a.fr + ' Deux plans de travail : touche un plat pour passer à l’autre, l’ingrédient reste en main, donc tu peux préparer deux commandes à la fois. Pendant que ça cuit, avance la suite. Le client note l’attente, ton choix de recette et chaque étape. Plusieurs plats réussis d’affilée augmentent le pourboire. Les points font monter de rang (ingrédients, recettes signature ★) ; les pièces achètent améliorations, meubles et couleurs de murs. Chaque jour : deux objectifs, et parfois une heure de pointe, un client pressé 👑, une fête ou un critique.',
+    a.en + ' There are two work spots: tap a dish to switch, the ingredient stays in your hand, so you can prepare two orders at once. While something cooks, get on with the rest. The customer rates the wait, your recipe choice and every step. Several great dishes in a row raise the tip. Points raise your rank (ingredients, signature dishes ★); coins buy upgrades, furniture and wall colours. Every day has two goals, and sometimes a rush hour, a customer in a hurry 👑, a festival or a critic.',
+    a.vi + ' Có hai chỗ làm món: chạm vào món để đổi qua lại, nguyên liệu vẫn giữ trên tay, nên bạn làm được hai phiếu cùng lúc. Trong lúc đang nấu, hãy làm tiếp việc khác. Khách chấm điểm thời gian chờ, lựa chọn công thức và từng bước. Làm ngon nhiều món liên tiếp thì tiền boa tăng. Điểm giúp lên hạng (nguyên liệu mới, món đặc trưng ★); xu dùng để mua đồ nâng cấp, nội thất và màu tường. Mỗi ngày có hai mục tiêu, đôi khi có giờ cao điểm, khách vội 👑, ngày lễ hoặc nhà phê bình.');
   reg('quanpho', ['#ffe0a8', '#c8502a'], T('Quán phở', 'Phở shop', 'Quán phở'), T('comptoir, marmite, garniture, bouillon', 'counter, pot, toppings, broth', 'nhận món, trụng thịt, bày tô, chan nước'),
-    HELP('① Comptoir : prends la commande, le ticket s’affiche en haut. ② Marmite : touche un feu libre pour plonger la viande, et retire-la quand l’aiguille est sur ⭐ (saignant, à point ou bien cuit). ③ Garniture : choisis chaque ingrédient du ticket et lâche-le au centre du bol. ④ Bouillon : maintiens le bouton et relâche sur la ligne ⭐. Puis 🛎️ Servir.',
-      '① Counter: take the order, the ticket appears at the top. ② Pot: tap a free burner to drop in the meat and take it out when the needle is on ⭐ (rare, medium or well done). ③ Toppings: pick each ingredient on the ticket and drop it in the middle of the bowl. ④ Broth: hold the button and let go on the ⭐ line. Then 🛎️ Serve.',
-      '① Quầy: nhận gọi món, phiếu hiện ở phía trên. ② Nồi trụng: chạm bếp trống để thả thịt, lấy ra khi kim chỉ ⭐ (tái, tái chín hoặc chín). ③ Bày tô: chọn từng nguyên liệu trên phiếu và thả vào giữa tô. ④ Chan nước: giữ nút và thả ra ở vạch ⭐. Rồi 🛎️ Mang ra.'),
+    HELP(K.AIDE.quanpho),
     '<rect x="6" y="6" width="88" height="88" rx="14" fill="#ffe8c0"/><path d="M16 46h68q-4 34-34 34t-34-34z" fill="#fff" stroke="#c8502a" stroke-width="4"/><path d="M22 46q28-8 56 0" stroke="#e8b04a" stroke-width="6" fill="none"/><circle cx="62" cy="40" r="5" fill="#8a3a2a"/><path d="M38 18q4 8 0 14M50 14q4 8 0 14M62 18q4 8 0 14" stroke="#ccc" stroke-width="3" fill="none"/><rect x="64" y="10" width="26" height="30" rx="3" fill="#fffdf2" stroke="#e8402a" stroke-width="2"/><path d="M69 18h16M69 25h12M69 32h14" stroke="#aaa" stroke-width="2"/>');
   reg('banhxeo', ['#ffd84a', '#d8802a'], T('Bánh xèo', 'Bánh xèo', 'Bánh xèo'), T('poêles, garniture, sauce', 'pans, filling, dip', 'đổ bánh, nhân, nước chấm'),
-    HELP('① Comptoir : prends la commande. ② Poêles : touche une poêle libre pour verser la pâte ; touche-la quand l’aiguille est sur ⭐ pour la retourner, puis encore sur ⭐ pour la retirer. ③ Garniture : lâche chaque ingrédient du ticket au centre de la crêpe. ④ Sauce : remplis le bol jusqu’à la ligne ⭐. Puis 🛎️ Servir.',
-      '① Counter: take the order. ② Pans: tap a free pan to pour the batter; tap it when the needle is on ⭐ to flip, then again on ⭐ to take it off. ③ Filling: drop each ingredient on the ticket in the middle of the pancake. ④ Dip: fill the bowl up to the ⭐ line. Then 🛎️ Serve.',
-      '① Quầy: nhận gọi món. ② Chảo: chạm chảo trống để đổ bột; chạm khi kim chỉ ⭐ để lật, rồi chạm lần nữa ở ⭐ để lấy ra. ③ Nhân bánh: thả từng nguyên liệu trên phiếu vào giữa bánh. ④ Nước chấm: rót đến vạch ⭐. Rồi 🛎️ Mang ra.'),
+    HELP(K.AIDE.banhxeo),
     '<rect x="6" y="6" width="88" height="88" rx="14" fill="#3a2a2a"/><circle cx="46" cy="52" r="32" fill="#222"/><rect x="74" y="48" width="20" height="8" rx="3" fill="#555"/><path d="M20 56a26 22 0 0 1 52 0z" fill="#f0b83a"/><path d="M20 56a26 10 0 0 0 52 0z" fill="#e8a02a"/><circle cx="36" cy="46" r="3" fill="#e86a6a"/><circle cx="52" cy="44" r="3" fill="#e86a6a"/><path d="M40 52l10-4M30 52l6-6" stroke="#7ac84a" stroke-width="3"/>');
   reg('banhmi', ['#bfe8ff', '#2a8ab8'], T('Bánh mì', 'Bánh mì', 'Xe bánh mì'), T('grill, montage dans l’ordre, sauce', 'grill, stack in order, sauce', 'nướng thịt, kẹp đúng thứ tự, rưới sốt'),
-    HELP('① Comptoir : prends la commande. ② Grill : touche un grill libre, retourne la viande quand l’aiguille est sur ⭐, puis retire-la sur ⭐. ③ Montage : ici l’ordre compte ! Empile les ingrédients du ticket de bas en haut (la viande grillée comprise), chacun lâché bien au centre. ④ Sauce : remplis jusqu’à la ligne ⭐. Puis 🛎️ Servir.',
-      '① Counter: take the order. ② Grill: tap a free grill, flip the meat when the needle is on ⭐, then take it off on ⭐. ③ Assembly: here the order matters! Stack the ticket’s ingredients from bottom to top (grilled meat included), each dropped right in the middle. ④ Sauce: fill up to the ⭐ line. Then 🛎️ Serve.',
-      '① Quầy: nhận gọi món. ② Bếp nướng: chạm vỉ trống, lật thịt khi kim chỉ ⭐, rồi lấy ra ở ⭐. ③ Kẹp bánh: ở đây thứ tự rất quan trọng! Xếp nguyên liệu trên phiếu từ dưới lên (cả thịt nướng), mỗi thứ thả ngay giữa. ④ Nước sốt: rót đến vạch ⭐. Rồi 🛎️ Mang ra.'),
+    HELP(K.AIDE.banhmi),
     '<rect x="6" y="6" width="88" height="88" rx="14" fill="#d8f0ff"/><rect x="12" y="52" width="76" height="16" rx="8" fill="#d8a050"/><rect x="14" y="46" width="72" height="7" rx="3" fill="#6ac86a"/><rect x="14" y="40" width="72" height="7" rx="3" fill="#ff9a3a"/><rect x="14" y="34" width="72" height="7" rx="3" fill="#a8683a"/><path d="M12 34q38-22 76 0z" fill="#d8a050"/><path d="M30 28l6-6M48 26l6-6M66 28l6-6" stroke="#b07830" stroke-width="3"/>');
   reg('gateau', ['#ffe0f0', '#e84a8a'], T('Pâtisserie', 'Cake shop', 'Tiệm bánh kem'), T('moule, four, décoration', 'tin, oven, decorating', 'đổ khuôn, nướng, trang trí'),
-    HELP('① Comptoir : prends la commande. ② Moule : verse la pâte jusqu’à la ligne ⭐ (petit, moyen ou grand gâteau). ③ Four : touche un four libre et sors le gâteau quand l’aiguille est sur ⭐. ④ Décoration : l’ordre compte ! Empile les crèmes puis les fruits et décorations du ticket, de bas en haut, chacun au centre. Puis 🛎️ Servir.',
-      '① Counter: take the order. ② Tin: pour the batter up to the ⭐ line (small, medium or tall cake). ③ Oven: tap a free oven and take the cake out when the needle is on ⭐. ④ Decorating: the order matters! Stack the creams, then the fruit and decorations on the ticket, bottom to top, each in the middle. Then 🛎️ Serve.',
-      '① Quầy: nhận gọi món. ② Khuôn bánh: đổ bột đến vạch ⭐ (bánh nhỏ, vừa hoặc cao). ③ Lò nướng: chạm lò trống và lấy bánh ra khi kim chỉ ⭐. ④ Trang trí: thứ tự rất quan trọng! Xếp các lớp kem rồi trái cây và đồ trang trí trên phiếu, từ dưới lên, mỗi thứ ngay giữa. Rồi 🛎️ Mang ra.'),
+    HELP(K.AIDE.gateau),
     '<rect x="6" y="6" width="88" height="88" rx="14" fill="#ffe8f0"/><rect x="18" y="66" width="64" height="16" rx="4" fill="#e8b860"/><rect x="18" y="56" width="64" height="10" rx="4" fill="#ffb0c8"/><rect x="18" y="46" width="64" height="10" rx="4" fill="#fff8e4"/><circle cx="36" cy="40" r="6" fill="#e83a4a"/><circle cx="62" cy="40" r="6" fill="#e83a4a"/><path d="M50 18v22" stroke="#6a6ae8" stroke-width="4"/><path d="M50 8q5 6 0 9q-5-3 0-9z" fill="#ffb83a"/><rect x="12" y="82" width="76" height="4" rx="2" fill="#ccc"/>');
   reg('sinhto', ['#c8ffe8', '#2aa880'], T('Bar à smoothies', 'Smoothie bar', 'Quán sinh tố'), T('mixeur, verre, garniture', 'blender, glass, toppings', 'xay, rót ly, trang trí'),
-    HELP('① Comptoir : prends la commande. ② Mixeurs : touche un mixeur libre pour mixer les fruits, et arrête-le quand l’aiguille est sur ⭐ (avec morceaux, onctueux ou très lisse). ③ Verre : maintiens le bouton pour verser le smoothie et relâche sur la ligne ⭐. ④ Garniture : lâche chaque garniture du ticket au centre du verre. Puis 🛎️ Servir.',
-      '① Counter: take the order. ② Blenders: tap a free blender to blend the fruit and stop it when the needle is on ⭐ (chunky, smooth or silky). ③ Glass: hold the button to pour the smoothie and let go on the ⭐ line. ④ Toppings: drop each topping on the ticket in the middle of the glass. Then 🛎️ Serve.',
-      '① Quầy: nhận gọi món. ② Máy xay: chạm máy trống để xay trái cây, dừng khi kim chỉ ⭐ (còn miếng, mịn hoặc thật mịn). ③ Rót ly: giữ nút để rót sinh tố và thả ra ở vạch ⭐. ④ Trang trí: thả từng thứ trên phiếu vào giữa ly. Rồi 🛎️ Mang ra.'),
+    HELP(K.AIDE.sinhto),
     '<rect x="6" y="6" width="88" height="88" rx="14" fill="#d8fff0"/><path d="M28 26h44l-6 62H34z" fill="#ffffff" stroke="#9ac8d8" stroke-width="3"/><path d="M30 44h40l-4 44H34z" fill="#ffb82a"/><path d="M56 30l14-24" stroke="#ff5a7a" stroke-width="6" stroke-linecap="round"/><ellipse cx="44" cy="40" rx="14" ry="8" fill="#fff8e8"/><circle cx="60" cy="38" r="7" fill="#e8283a"/><path d="M60 31l-3-4M60 31l3-4" stroke="#3a9a3a" stroke-width="2"/>');
   reg('pizza', ['#ffe0c8', '#d8503a'], T('Pizzeria', 'Pizzeria', 'Tiệm pizza'), T('sauce, garniture, four', 'sauce, toppings, oven', 'phết sốt, rắc nhân, nướng'),
-    HELP('① Comptoir : prends la commande. ② Sauce : maintiens le bouton pour étaler la sauce tomate et relâche quand elle atteint l’anneau ⭐. ③ Garniture : lâche chaque garniture du ticket au centre de la pizza. ④ Four : touche un four libre pour enfourner, et sors la pizza quand l’aiguille est sur ⭐. Puis 🛎️ Servir.',
-      '① Counter: take the order. ② Sauce: hold the button to spread the tomato sauce and let go when it reaches the ⭐ ring. ③ Toppings: drop each topping on the ticket in the middle of the pizza. ④ Oven: tap a free oven to bake it, and take the pizza out when the needle is on ⭐. Then 🛎️ Serve.',
-      '① Quầy: nhận gọi món. ② Phết sốt: giữ nút để trải sốt cà chua và thả ra khi chạm vòng ⭐. ③ Rắc nhân: thả từng nhân trên phiếu vào giữa bánh. ④ Lò nướng: chạm lò trống để nướng, lấy bánh ra khi kim chỉ ⭐. Rồi 🛎️ Mang ra.'),
+    HELP(K.AIDE.pizza),
     '<rect x="6" y="6" width="88" height="88" rx="14" fill="#ffe8d8"/><circle cx="50" cy="52" r="36" fill="#e8a850"/><circle cx="50" cy="52" r="30" fill="#d83a26"/><circle cx="38" cy="44" r="7" fill="#fff6e0"/><circle cx="60" cy="62" r="8" fill="#fff6e0"/><circle cx="62" cy="40" r="6" fill="#9a1e1e"/><circle cx="40" cy="64" r="6" fill="#9a1e1e"/><path d="M50 50l6-8" stroke="#2a8a3a" stroke-width="5" stroke-linecap="round"/>');
   reg('tanghulu', ['#ffd8dc', '#d8303a'], T('Tanghulu', 'Tanghulu', 'Kẹo hồ lô'), T('sirop, brochette dans l’ordre, thé', 'syrup, skewer in order, tea', 'nấu đường, xiên đúng thứ tự, trà'),
-    HELP('① Comptoir : prends la commande. ② Sirop : touche une marmite libre pour cuire le sucre, et retire-le quand l’aiguille est sur ⭐ (brillant, croquant ou ambré). ③ Brochette : l’ordre compte ! Enfile les fruits du ticket de bas en haut, chacun bien au centre : ils ressortent glacés de sucre. ④ Thé : remplis la tasse jusqu’à la ligne ⭐. Puis 🛎️ Servir.',
-      '① Counter: take the order. ② Syrup: tap a free pot to cook the sugar and take it off when the needle is on ⭐ (glossy, crunchy or amber). ③ Skewer: the order matters! Thread the ticket’s fruit from bottom to top, each right in the middle: they come out coated in sugar. ④ Tea: fill the cup up to the ⭐ line. Then 🛎️ Serve.',
-      '① Quầy: nhận gọi món. ② Nấu đường: chạm nồi trống để nấu đường, nhấc ra khi kim chỉ ⭐ (bóng, giòn hoặc vàng sậm). ③ Xiên trái cây: thứ tự rất quan trọng! Xiên trái cây trên phiếu từ dưới lên, mỗi quả ngay giữa: trái cây sẽ được phủ đường. ④ Trà: rót đến vạch ⭐. Rồi 🛎️ Mang ra.'),
+    HELP(K.AIDE.tanghulu),
     '<rect x="6" y="6" width="88" height="88" rx="14" fill="#ffe4e6"/><path d="M50 10v84" stroke="#d8b480" stroke-width="5"/><circle cx="50" cy="26" r="11" fill="#e8283a"/><circle cx="50" cy="48" r="11" fill="#8a3aa8"/><circle cx="50" cy="70" r="11" fill="#d8262c"/><ellipse cx="46" cy="22" rx="4" ry="2" fill="#fff"/><ellipse cx="46" cy="44" rx="4" ry="2" fill="#fff"/><ellipse cx="46" cy="66" rx="4" ry="2" fill="#fff"/>');
   reg('che', ['#eadcff', '#8a4ac8'], T('Chè', 'Chè dessert bar', 'Quán chè'), T('marmites, couches dans l’ordre, lait de coco', 'pots, layers in order, coconut milk', 'nấu chè, xếp lớp, nước cốt dừa'),
-    HELP('① Comptoir : prends la commande. ② Marmites : touche une marmite libre pour cuire les haricots (ou le taro, les graines de lotus) et retire-les quand l’aiguille est sur ⭐ (fermes, tendres ou fondants). ③ Verre : l’ordre compte ! Empile les couches du ticket de bas en haut, chacune bien au centre. ④ Lait de coco : remplis le pot jusqu’à la ligne ⭐. Puis 🛎️ Servir.',
-      '① Counter: take the order. ② Pots: tap a free pot to cook the beans (or taro, lotus seeds) and take them off when the needle is on ⭐ (firm, tender or melting). ③ Glass: the order matters! Stack the ticket’s layers from bottom to top, each right in the middle. ④ Coconut milk: fill the pot up to the ⭐ line. Then 🛎️ Serve.',
-      '① Quầy: nhận gọi món. ② Nồi chè: chạm nồi trống để nấu đậu (hoặc khoai môn, hạt sen), nhấc ra khi kim chỉ ⭐ (còn cứng, mềm hoặc nhừ). ③ Xếp ly: thứ tự rất quan trọng! Xếp các lớp trên phiếu từ dưới lên, mỗi lớp ngay giữa. ④ Nước cốt dừa: rót đến vạch ⭐. Rồi 🛎️ Mang ra.'),
+    HELP(K.AIDE.che),
     '<rect x="6" y="6" width="88" height="88" rx="14" fill="#f0e6ff"/><path d="M26 20h48l-8 70H34z" fill="#ffffff" stroke="#b8a8d8" stroke-width="3"/><path d="M33 72h34l-2 18H35z" fill="#962e2c"/><path d="M31 56h38l-2 16H33z" fill="#5ac86a"/><path d="M29 40h42l-2 16H31z" fill="#f2d060"/><path d="M28 28h44l-1 12H29z" fill="#eaf6ff"/><path d="M28 24q22-8 44 0" stroke="#fbf4e2" stroke-width="5" fill="none"/>');
 })();
