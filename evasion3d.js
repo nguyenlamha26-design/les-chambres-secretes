@@ -575,6 +575,62 @@
     } }
   });
 
+  // La Famille Corsetti : tout le monde a filé, sauf le chat, la souris et la mouette
+  const CORSE = ['chat', 'chat-joie', 'souris', 'souris-joie', 'mouette', 'mouette-joie'].map(k => 'mafiaS-' + k);
+  const bete = (c, t, I, n, x, y, k, gai, bas, dir = 1) => { const i = I['mafiaS-' + n + (gai || mod(t + x, 8) > 6.9 ? '-joie' : '')]; if (!i) return; const sa = gai ? Math.abs(Math.sin(t * 3.4)) * 14 * k : 0, q = 1 + Math.sin(t * 2.1) * .012; c.fillStyle = 'rgba(20,8,10,.28)'; c.beginPath(); c.ellipse(x, y, 74 * k, 11 * k, 0, 0, TAU); c.fill(); c.save(); c.translate(x, y - sa); c.rotate(Math.sin(t * 1.1) * .018); c.scale(k * dir, k * q); c.drawImage(i, -210, -200 - bas, 420, 400); c.restore(); };
+  const fumee = (c, t, x, y, n) => { for (let i = 0; i < n; i++) { const u = mod(t * .09 + i / n, 1); c.fillStyle = `rgba(255,240,225,${.1 * Math.sin(u * Math.PI)})`; c.beginPath(); c.ellipse(x + Math.sin(u * 7 + i) * 40, y - u * 230, 24 + u * 70, 12 + u * 28, 0, 0, TAU); c.fill(); } };
+  Object.assign(D, {
+    mafiaA: { img: ['mafiaA', 'mafiaA-mot', ...CORSE], vie(c, t, st, I) {
+      plein(c, I['mafiaA']); if (!st.f.doc_note) { zone(c, I['mafiaA-mot'], [90, 690, 220, 90]); glow(c, 192, 738, 70, '#fff0c0', .2 + .14 * Math.sin(t * 3)); }
+      bete(c, t, I, 'chat', 650, 436, .62, st.f.pz_poker, 181); [500, 800, 1100].forEach((x, k) => { const f = flick(t, k); glow(c, x, 116, 270, '#ffb866', .24 * f); glow(c, x, 110, 60, '#fff0c8', .45 * f); });
+      if (!st.f.pz_phone) { const s = Math.sin(t * 5) > 0; glow(c, 1306, 300, 54, '#ff4a3a', s ? .6 : .15); glow(c, 1374, 300, 54, '#ff4a3a', s ? .15 : .6); if (mod(t, 3) < 1.2) { c.strokeStyle = 'rgba(255,220,150,.7)'; c.lineWidth = 3; c.lineCap = 'round'; for (const q of [-1, 1]) for (let i = 1; i < 3; i++) { c.beginPath(); c.arc(1340, 290, 70 + i * 14 + Math.sin(t * 40) * 2, q > 0 ? -.45 : Math.PI - .35, q > 0 ? .35 : Math.PI + .45); c.stroke(); } } }
+      for (let i = 0; i < 9; i++) { const w = Math.max(0, Math.sin(t * 1.2 + R(i) * 40) - .75) * 4; if (w) glow(c, 420 + R(i + 3) * 780, 200 + (i % 2) * 118, 34, '#ffffff', .5 * w); } fumee(c, t, 960, 600, 6); dust(c, t, 22, 0, 0, W, 700, '#ffd8a0'); ombre(c, .4);
+    } },
+    mafiaB: { img: ['mafiaB', ...CORSE], vie(c, t, st, I) {
+      plein(c, I['mafiaB']); const ok = st.f.pz_ledger; bete(c, t, I, 'souris', 1300, 605, .46, ok, 163);
+      if (!ok) for (let i = 0; i < 4; i++) { const u = mod(t * .35 + i / 4, 1); c.globalAlpha = Math.sin(u * Math.PI); c.fillStyle = '#8a4a2a'; c.font = 'italic bold 19px Georgia'; c.fillText('?$+%'[i], 744 + i * 32 + Math.sin(u * 6 + i) * 6, 512 - u * 62); c.globalAlpha = 1; } else glow(c, 800, 520, 150, '#ffe08a', .4);
+      [[190, 316, '#e8324a'], [324, 220, '#3a6ae8'], [412, 262, '#3ab86a'], [300, 372, '#f0b030']].forEach(([x, y, k], i) => glow(c, x, y - 2, 34, k, st.f.pz_map ? .55 : Math.max(0, Math.sin(t * 2 - i * 1.4)) * .7));
+      bougies(c, t, [[624, 482, 1.3]]); glow(c, 1070, 476, 170, '#c8ffb0', .26 + .02 * Math.sin(t * 9)); glow(c, 750, 150, 200, '#ffd8a0', .18); fumee(c, t, 640, 470, 4); dust(c, t, 18, 0, 0, W, 700, '#ffe8c0'); ombre(c, .4);
+    } },
+    mafiaC: { img: ['mafiaC', ...CORSE], vie(c, t, st, I) {
+      plein(c, I['mafiaC']); bete(c, t, I, 'mouette', 686, 371, .6, st.f.pz_cargo, 193);
+      { const a = Math.sin(t * 1.2) * .16, x = 1000 - 260 + Math.sin(a) * 150, y = Math.cos(a) * 150; c.strokeStyle = '#20242e'; c.lineWidth = 3; c.beginPath(); c.moveTo(740, 0); c.lineTo(x, y - 14); c.stroke(); c.save(); c.translate(x, y); c.rotate(-a); c.fillStyle = '#e8763a'; c.beginPath(); c.moveTo(-34, 0); c.quadraticCurveTo(-28, -26, -8, -28); c.lineTo(8, -28); c.quadraticCurveTo(28, -26, 34, 0); c.fill(); c.fillStyle = '#fff4d0'; c.beginPath(); c.arc(0, 4, 13, 0, TAU); c.fill(); c.restore(); const f = flick(t, 1); glow(c, x, y + 6, 70, '#fff0c0', .7 * f); glow(c, x, y + 30, 520, '#ffd890', .22 * f); }
+      [180, 420, 660].forEach((x, i) => { const u = mod(t * .13, 1) * 1900 - 200 - x; glow(c, x + 85, 58, 130, '#fff0c0', .12 + .5 * Math.max(0, 1 - Math.abs(u) / 200)); });
+      c.textAlign = 'center'; c.fillStyle = '#ffd27a'; c.font = 'bold 17px "Segoe UI Symbol",Georgia'; c.fillText('★●▲', 1370, 623); c.fillText('■◆♥', 1370, 649); c.textAlign = 'left'; if (!st.f.pz_alibi) for (let i = 0; i < 5; i++) glow(c, 1142 + i % 3 * 108 + (i > 2 ? 54 : 0), 156 + (i > 2 ? 140 : 0), 26, '#ff5a6a', Math.max(0, Math.sin(t * 2 - i * 1.25)) * .7); else glow(c, 1250, 280, 230, '#ffe08a', .25);
+      nues(c, t, 700, 5, 1.6, 'rgba(180,210,230,.12)'); dust(c, t, 22, 0, 0, W, 800, '#ffe8c0'); ombre(c, .4);
+    } }
+  });
+
+  // L'Agora du temps : les penseurs en personne
+  const PENSE = ['socrate', 'platon', 'descartes', 'rousseau', 'marx'], penseur = (c, t, I, n, x, y, k, gai, dir = 1) => { const i = I['philoS-' + n + (gai || mod(t + x * .01, 8) > 6.8 ? '-joie' : '')]; if (!i) return; const sa = gai ? Math.abs(Math.sin(t * 3.3)) * 20 * k : 0, q = 1 + Math.sin(t * 2 + x) * .009; c.fillStyle = `rgba(50,30,20,${.28 - sa * .005})`; c.beginPath(); c.ellipse(x, y, 92 * k, 14 * k, 0, 0, TAU); c.fill(); c.save(); c.translate(x, y - sa); c.rotate(Math.sin(t * 1.1 + x) * .018); c.scale(k * dir, k * q); c.drawImage(i, -210, -382, 420, 400); c.restore(); };
+  const P2 = n => [n, n + '-joie'].map(k => 'philoS-' + k);
+  const colombe = (c, t, x, y, k) => { const b = Math.sin(t * 7 + x); c.save(); c.translate(x, y); c.scale(k, k); c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(0, 0, 17, 7, -.12, 0, TAU); c.fill(); c.beginPath(); c.arc(16, -6, 6, 0, TAU); c.fill(); c.fillStyle = '#f0e6e0'; c.beginPath(); c.moveTo(-6, -2); c.quadraticCurveTo(-12, -26 * b, -24, -30 * b); c.quadraticCurveTo(-2, -20 * b, 9, -2); c.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(-14, 0); c.lineTo(-32, -4); c.lineTo(-30, 7); c.fill(); c.fillStyle = '#f0a040'; c.beginPath(); c.moveTo(21, -7); c.lineTo(28, -5); c.lineTo(21, -3); c.fill(); c.fillStyle = '#3a2a30'; c.beginPath(); c.arc(18, -8, 1.5, 0, TAU); c.fill(); c.restore(); };
+  Object.assign(D, {
+    philoA: { img: ['philoA', 'philoA-lampe', ...P2('socrate'), ...P2('platon'), 'philoS-solide0', 'philoS-solide1', 'philoS-solide2'], vie(c, t, st, I) {
+      c.fillStyle = lg(c, 0, 0, 0, 560, 0, '#6fb4e8', .45, '#ffd9a8', 1, '#fff0d0'); c.fillRect(0, 0, W, 600); glow(c, 1130, 150, 420, '#fff2c0', .7); c.fillStyle = '#fffbe4'; c.beginPath(); c.arc(1130, 150, 42, 0, TAU); c.fill(); nues(c, t, 60, 6, 1.1, 'rgba(255,255,255,.75)');
+      plein(c, I['philoA']); for (let i = 0; i < 4; i++) { const u = mod(t * .035 + i * .26, 1); colombe(c, t + i, -60 + u * 1740, 210 + i * 26 + Math.sin(u * 14 + i) * 34, .7 + (i % 2) * .22); }
+      if (!st.f.lant) { zone(c, I['philoA-lampe'], [1360, 560, 100, 200]); glow(c, 1409, 698, 90, '#ffb850', .5 * flick(t, 4)); }
+      penseur(c, t, I, 'socrate', 400, 782, .95, st.f.pz_socrates); penseur(c, t, I, 'platon', 1100, 800, .95, st.f.pz_plato);
+      [[1226, 500, 0, '#8adcff'], [1290, 440, 1, '#ffd27a'], [1354, 508, 2, '#d8b8ff']].forEach(([x, y, k, col]) => { const i = I['philoS-solide' + k], q = y + Math.sin(t * 1.5 + k * 1.4) * 11, z = st.f.pz_plato ? .3 : .26; glow(c, x, q, 86, col, .42); c.save(); c.translate(x, q); c.rotate(t * .5 + k); c.scale(z * (1 + .1 * Math.sin(t * 1.3 + k)), z); c.drawImage(i, -210, -182, 420, 400); c.restore(); });
+      glow(c, 790, 640, 130, '#fff6d8', st.f.doc_scroll ? .1 : .25 + .1 * Math.sin(t * 2.4)); dust(c, t, 18, 0, 0, W, 700, '#fff8dc'); ombre(c, .2);
+    } },
+    philoB: { img: ['philoB', ...P2('descartes'), ...P2('rousseau')], vie(c, t, st, I) {
+      plein(c, I['philoB']); const ok = st.f.pz_descartes, u = ok ? 2.2 : t, x = 300 + Math.sin(u) * 82 + Math.sin(u * 2.7) * 18, y = 238 + Math.cos(u * 1.3) * 62;
+      c.setLineDash([5, 6]); c.lineWidth = 2.5; c.strokeStyle = '#ff6a8a'; c.beginPath(); c.moveTo(x, y); c.lineTo(x, 330); c.moveTo(x, y); c.lineTo(183, y); c.stroke(); c.setLineDash([]); c.fillStyle = '#ff6a8a'; for (const [a, b] of [[x, 330], [183, y]]) { c.beginPath(); c.arc(a, b, 5, 0, TAU); c.fill(); }
+      c.save(); c.translate(x, y); c.rotate(Math.cos(u) * .5); c.fillStyle = 'rgba(180,215,240,.85)'; for (const q of [-1, 1]) { c.beginPath(); c.ellipse(q * 8, -7 + (ok ? 0 : Math.sin(t * 60) * 2), 9, 5, q * -.6, 0, TAU); c.fill(); } c.fillStyle = '#4a4258'; c.beginPath(); c.ellipse(0, 0, 7, 9, 0, 0, TAU); c.fill(); for (const q of [-1, 1]) { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(q * 4, -8, 4, 0, TAU); c.fill(); c.fillStyle = '#20202a'; c.beginPath(); c.arc(q * 4, -8.6, 2, 0, TAU); c.fill(); } c.restore();
+      penseur(c, t, I, 'descartes', 390, 812, 1.02, ok); penseur(c, t, I, 'rousseau', 1170, 812, 1.02, st.f.pz_rousseau);
+      if (st.f.pz_rousseau) for (let i = 0; i < 12; i++) { const v = mod(t * .22 + R(i), 1); c.save(); c.translate(1000 + R(i + 3) * 460, 80 + v * 640); c.rotate(v * 9 + i); c.fillStyle = ['#ff7a8a', '#ffd24a', '#7ac8ff', '#8ae0a0'][i % 4]; c.globalAlpha = Math.min(1, 4 * (1 - v)); c.fillRect(-7, -5, 14, 10); c.restore(); }
+      [[650, 74], [684, 66], [720, 62], [764, 58], [836, 58], [880, 62], [916, 68], [948, 76]].forEach(([a, b], i) => glow(c, a, b, 40, '#ffe0a0', .3 * flick(t, i))); ajoute(c, .1, () => { c.fillStyle = lg(c, 865, 110, 700, 820, 0, '#fff8e0', 1, 'rgba(255,248,224,0)'); c.beginPath(); c.moveTo(788, 112); c.lineTo(942, 112); c.lineTo(900, 840); c.lineTo(560, 840); c.fill(); }); dust(c, t, 22, 560, 100, 420, 720, '#fff8e0'); ombre(c, .22);
+    } },
+    philoC: { img: ['philoC', ...P2('marx')], vie(c, t, st, I) {
+      c.save(); c.beginPath(); c.rect(1180, 130, 340, 610); c.clip(); c.fillStyle = rg(c, 1350, 420, 330, 0, '#fff6d0', .35, '#ffc86a', .75, '#c86ab0', 1, '#4a3aa0'); c.fillRect(1180, 130, 340, 610); c.lineCap = 'round'; for (let k = 0; k < 7; k++) { const u = mod(t * .14 + k / 7, 1); c.strokeStyle = `rgba(255,250,225,${.75 * Math.sin(u * Math.PI)})`; c.lineWidth = 3 + 5 * u; for (let j = 0; j < 3; j++) { c.beginPath(); c.ellipse(1350, 420, 14 + u * 230, 18 + u * 320, .2, t * .7 + j * 2.1 + k, t * .7 + j * 2.1 + k + 1.3); c.stroke(); } } c.restore(); 
+      plein(c, I['philoC']); glow(c, 1350, 420, 380, '#ffd890', .22 + .05 * Math.sin(t * 1.6)); c.textAlign = 'center'; c.fillStyle = '#ffd27a'; c.font = 'bold 18px "Segoe UI Symbol",Georgia'; c.fillText('★●▲', 1350, 590); c.fillText('■◆♥', 1350, 616); c.textAlign = 'left';
+      penseur(c, t, I, 'marx', 235, 806, .98, st.f.pz_marx);
+      c.save(); c.setLineDash([7, 8]); c.lineDashOffset = -t * 26; c.lineWidth = 3.5; c.strokeStyle = '#ffe9a0'; c.beginPath(); c.moveTo(822, 560); c.bezierCurveTo(800, 470, 860, 400, 930, 440); c.stroke(); c.restore(); { const u = st.f.pz_hcm ? 1 : .5 - .5 * Math.cos(t * .5), q = 1 - u, bz = (a, b, d, e) => q * q * q * a + 3 * q * q * u * b + 3 * q * u * u * d + u * u * u * e, x = bz(822, 800, 860, 930), y = bz(560, 470, 400, 440) + Math.sin(t * 3) * 2; glow(c, x, y, 34, '#fff4c0', .5); c.save(); c.translate(x, y); c.rotate(Math.sin(t * 2) * .1); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(0, -20); c.lineTo(13, -3); c.lineTo(0, -3); c.fill(); c.beginPath(); c.moveTo(-2, -16); c.lineTo(-11, -3); c.lineTo(-2, -3); c.fill(); c.fillStyle = '#e8574a'; c.beginPath(); c.moveTo(-15, 0); c.lineTo(16, 0); c.lineTo(9, 9); c.lineTo(-9, 9); c.fill(); c.restore(); }
+      glow(c, 412, 540, 150, '#c8ffb8', .2); glow(c, 850, 440, 110, '#ffffff', .1); lucioles(c, t, 6); dust(c, t, 20, 0, 0, W, 800, '#ffe8c0'); ombre(c, .38);
+    } }
+  });
+
   const etat = {}, est = window.Photos && window.Photos.est;
   for (const [id, d] of Object.entries(D)) {
     const vieux = window.Scenes[id], I = {}; let reste = d.img.length, lance = false;
