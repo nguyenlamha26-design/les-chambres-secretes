@@ -119,6 +119,7 @@ TROUPE = {
 }
 TROUPE['linh-bain'] = dict(TROUPE['linh'], coupe='bonnet', ruban='#ffcf3a', sourcil='#1d1a22'); TROUPE['tom-bain'] = dict(TROUPE['tom'], coupe='bonnet', ruban='#e8483a', sourcil='#a8501e'); TROUPE['aya-bain'] = dict(TROUPE['aya'], coupe='bonnet', ruban='#3ac878', sourcil='#141013'); TROUPE['omar-bain'] = dict(TROUPE['omar'], coupe='bonnet', ruban='#a05ae8', sourcil='#17120f', bandeau=None)
 TROUPE['minh-ski'] = dict(TROUPE['minh'], coupe='casque', ruban='#e8483a')
+TROUPE['minh-ninja'] = dict(TROUPE['minh'], bandeau='#e8403a')
 for _k in TROUPE: TROUPE[_k].setdefault('sourcil', TROUPE[_k]['cheveux'])
 
 def tete(q, h, dx):

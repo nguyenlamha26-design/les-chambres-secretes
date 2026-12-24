@@ -301,6 +301,7 @@
         stars = stars.filter(s => { if (Math.abs(s.x - CX) < CW * .55 && Math.abs(s.y - (cat.y - CW * .4)) < CW * .6) { nstar++; beep(1100, .06, 'triangle', .04); return false; } return s.x > -20; }); };
       const star = (sx, sy, r) => { x.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, d = i % 2 ? r * .45 : r; x.lineTo(sx + Math.cos(a) * d, sy + Math.sin(a) * d); } x.closePath(); x.fill(); };
       const drawObs = o => {
+        if (window.Ames && o.t !== 'puddle') { const n = o.t === 'rock' ? 2 : o.t === 'basket' ? 3 : Math.sin(wing) > 0 ? 0 : 1, e = o.w / (o.t === 'rock' ? 2 : 2.2), cy = o.t === 'bird' ? GY - o.fly - o.h / 2 : GY - e * 1.36; if (o.t !== 'bird') Ames.ancre(x, o.x + o.w / 2, GY + 2, o.w * .42, .18); if (Ames.bete(x, 'obstacles', n, o.x + o.w / 2, cy, e)) return; }
         if (o.t === 'rock') { x.fillStyle = '#8a8a94'; x.beginPath(); x.ellipse(o.x + o.w / 2, GY - o.h / 2 + 2, o.w / 2, o.h / 2 + 2, 0, 0, 7); x.fill(); x.fillStyle = '#ffffff33'; x.beginPath(); x.ellipse(o.x + o.w * .4, GY - o.h * .7, o.w * .2, o.h * .15, 0, 0, 7); x.fill(); }
         else if (o.t === 'basket') { x.fillStyle = '#c8904a'; x.beginPath(); x.moveTo(o.x, GY - o.h); x.lineTo(o.x + o.w, GY - o.h); x.lineTo(o.x + o.w * .85, GY); x.lineTo(o.x + o.w * .15, GY); x.fill();
           x.strokeStyle = '#8a5a2a'; x.lineWidth = 2; for (let i = 1; i < 4; i++) { const yy = GY - o.h + i * o.h / 4; x.beginPath(); x.moveTo(o.x + o.w * .04 * i, yy); x.lineTo(o.x + o.w - o.w * .04 * i, yy); x.stroke(); } x.fillStyle = '#a8703a'; x.fillRect(o.x - 2, GY - o.h - 4, o.w + 4, 5); }
@@ -308,7 +309,9 @@
         else { const by = GY - o.fly - o.h / 2, fl = Math.sin(wing) * o.h * .8; x.fillStyle = '#3a3a4a'; x.beginPath(); x.ellipse(o.x + o.w / 2, by, o.w * .3, o.h * .35, 0, 0, 7); x.fill();
           x.strokeStyle = '#3a3a4a'; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); x.moveTo(o.x + o.w * .1, by - fl); x.quadraticCurveTo(o.x + o.w * .3, by - o.h * .4, o.x + o.w / 2, by); x.quadraticCurveTo(o.x + o.w * .7, by - o.h * .4, o.x + o.w * .9, by - fl); x.stroke();
           x.fillStyle = '#f6a02a'; x.beginPath(); x.moveTo(o.x + o.w * .2, by - 2); x.lineTo(o.x + o.w * .05, by + 1); x.lineTo(o.x + o.w * .2, by + 3); x.fill(); } };
-      const drawCat = y => { const s = CW, ph = Math.sin(cat.run * 2), air = cat.y < GY - 1; x.save(); x.translate(CX, y); x.lineCap = 'round';
+      const drawCat = y => { const e = CW * .47, tt = performance.now() / 1000, air = y < GY - 1, n = over ? 6 : !started ? (tt % 3 < .5 ? 7 : 0) : air ? (cat.vy < 0 ? 4 : 5) : Math.floor(cat.run * 2 / (Math.PI / 2)) % 4;
+        if (window.Ames) { Ames.ancre(x, CX, GY + 2, CW * .42 * (air ? .6 : 1), .2); if (Ames.bete(x, 'chat', n, CX, y - e * .97, e, { sy: started || over ? 1 : 1 + Math.sin(tt * 3) * .012 })) return; }
+        const s = CW, ph = Math.sin(cat.run * 2); x.save(); x.translate(CX, y); x.lineCap = 'round';
         x.strokeStyle = '#c8601a'; x.lineWidth = s * .09; const lg = air ? .5 : ph * .45; [[-.24, lg], [-.12, -lg], [.16, -lg], [.28, lg]].forEach(([lx, a]) => { x.beginPath(); x.moveTo(s * lx, -s * .24); x.lineTo(s * lx + Math.sin(a) * s * .16, -s * .03); x.stroke(); });
         x.strokeStyle = '#ff9a3a'; x.lineWidth = s * .08; x.beginPath(); x.moveTo(-s * .38, -s * .34); x.quadraticCurveTo(-s * .62, -s * .48 - ph * s * .06, -s * .52, -s * .7); x.stroke();
         x.fillStyle = '#ff9a3a'; x.beginPath(); x.ellipse(0, -s * .34, s * .42, s * .18, 0, 0, 7); x.fill(); x.fillStyle = '#ffe8cc'; x.beginPath(); x.ellipse(s * .06, -s * .27, s * .24, s * .08, 0, 0, 7); x.fill();

@@ -162,10 +162,15 @@
       const draw = () => {
         x.fillStyle = '#1e2a18'; x.fillRect(0, 0, cv.width, cv.height);
         for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if ((i + j) % 2) { x.fillStyle = '#22301c'; x.fillRect(i * s, j * s, s, s); }
+        const vif = window.Ames && Ames.image('serpent'), f2 = performance.now() / 1000;
+        if (vif) { Ames.ancre(x, food[0] * s + s / 2, food[1] * s + s * .88, s * .28, .35); Ames.bete(x, 'serpent', 5, food[0] * s + s / 2, food[1] * s + s * (.46 + Math.sin(f2 * 4) * .04), s * .46); } else {
         x.fillStyle = '#e8402a'; x.beginPath(); x.arc(food[0] * s + s / 2, food[1] * s + s / 2, s * .38, 0, 7); x.fill();
-        x.strokeStyle = '#3a8a1a'; x.lineWidth = s * .12; x.beginPath(); x.moveTo(food[0] * s + s / 2, food[1] * s + s * .15); x.lineTo(food[0] * s + s * .7, food[1] * s); x.stroke();
-        sn.forEach((p, i) => { x.fillStyle = i ? (i % 2 ? '#6ac84a' : '#5ab83a') : '#8ae860'; const m = i ? s * .08 : s * .02; x.beginPath(); x.roundRect(p[0] * s + m, p[1] * s + m, s - 2 * m, s - 2 * m, s * .3); x.fill(); });
-        const h = sn[0]; x.fillStyle = '#fff'; x.beginPath(); x.arc(h[0] * s + s * (.5 + dir[0] * .2 - dir[1] * .2), h[1] * s + s * (.5 + dir[1] * .2 - dir[0] * .2), s * .1, 0, 7); x.arc(h[0] * s + s * (.5 + dir[0] * .2 + dir[1] * .2), h[1] * s + s * (.5 + dir[1] * .2 + dir[0] * .2), s * .1, 0, 7); x.fill();
+        x.strokeStyle = '#3a8a1a'; x.lineWidth = s * .12; x.beginPath(); x.moveTo(food[0] * s + s / 2, food[1] * s + s * .15); x.lineTo(food[0] * s + s * .7, food[1] * s); x.stroke(); }
+        if (vif) { // corps en anneaux bombés, de la queue vers la tête, puis la tête expressive
+          for (let i = sn.length - 1; i > 0; i--) { const p = sn[i], q = sn[i - 1], fin = Math.min(1, .55 + (sn.length - 1 - i) * .16); for (const u of [0, .5]) { const cx = (p[0] + (q[0] - p[0]) * u + .5) * s, cy = (p[1] + (q[1] - p[1]) * u + .5) * s, r = s * .43 * fin, g = x.createRadialGradient(cx - r * .3, cy - r * .4, r * .1, cx, cy, r); g.addColorStop(0, i % 2 ? '#b4f07a' : '#96e05e'); g.addColorStop(.6, i % 2 ? '#62c43a' : '#4cae2e'); g.addColorStop(1, '#2c7a1e'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); } }
+          const h0 = sn[0]; Ames.bete(x, 'serpent', !alive ? 4 : dir[0] < 0 ? 0 : dir[1] < 0 ? 1 : dir[0] > 0 ? 2 : 3, (h0[0] + .5) * s, (h0[1] + .42) * s, s * .66); }
+        else sn.forEach((p, i) => { x.fillStyle = i ? (i % 2 ? '#6ac84a' : '#5ab83a') : '#8ae860'; const m = i ? s * .08 : s * .02; x.beginPath(); x.roundRect(p[0] * s + m, p[1] * s + m, s - 2 * m, s - 2 * m, s * .3); x.fill(); });
+        const h = sn[0]; x.fillStyle = '#fff'; if (!vif) x.beginPath(); if (!vif) x.arc(h[0] * s + s * (.5 + dir[0] * .2 - dir[1] * .2), h[1] * s + s * (.5 + dir[1] * .2 - dir[0] * .2), s * .1, 0, 7); if (!vif) { x.arc(h[0] * s + s * (.5 + dir[0] * .2 + dir[1] * .2), h[1] * s + s * (.5 + dir[1] * .2 + dir[0] * .2), s * .1, 0, 7); x.fill(); }
         if (!started) { x.fillStyle = '#000a'; x.fillRect(0, cv.height / 2 - s * 1.5, cv.width, s * 3); x.fillStyle = '#fff'; x.font = `700 ${s * .9}px sans-serif`; x.textAlign = 'center'; x.fillText('▲ ▼ ◀ ▶', cv.width / 2, cv.height / 2 + s * .3); }
       };
       const step = () => {
@@ -179,7 +184,7 @@
       k.key(e => { const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] }[e.key]; if (d) { e.preventDefault(); turn(d); } });
       k.swipe(cv, d => turn([[-1, 0], [0, -1], [1, 0], [0, 1]][d]));
       pads.onclick = e => { const b = e.target.closest('[data-d]'); if (b) turn(b.dataset.d.split(',').map(Number)); };
-      k.frame(t => { if (!alive) return; if (!last) last = t; acc += t - last; last = t; const sp = Math.max(70, 150 - score * 3); if (started && acc >= sp) { acc = 0; step(); } });
+      k.frame(t => { if (!alive) return; if (!last) last = t; acc += t - last; last = t; const sp = Math.max(70, 150 - score * 3); if (started && acc >= sp) { acc = 0; step(); } else draw(); });
       newFood(); draw(); k.stat(`🍎 <b>0</b>`);
     } });
 

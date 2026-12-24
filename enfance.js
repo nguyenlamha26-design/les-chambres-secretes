@@ -154,9 +154,10 @@
     init(k) {
       const lvl = k.level(); let me = 0, cp = 0, busy = false; const hist = [];
       const stage = k.add('div', 'ott');
-      stage.innerHTML = `<div class="ottside cpu"><small>🤖 ${esc(X(S.cpu))}</small><span class="hw"><span class="hand" id="oCpu">✊</span></span></div>
+      stage.innerHTML = `<div class="ottside cpu"><span class="oface" id="oF2"></span><small>🤖 ${esc(X(S.cpu))}</small><span class="hw"><span class="hand" id="oCpu">✊</span></span></div>
         <div class="ottmid"><p class="chant" id="oChant">${esc(L('ottReady'))}</p><p class="res" id="oRes">${esc(L('firstTo'))}</p></div>
-        <div class="ottside you"><span class="hw"><span class="hand" id="oMe">✊</span></span><small>🧑 ${esc(X(S.you))}</small></div>`;
+        <div class="ottside you"><span class="hw"><span class="hand" id="oMe">✊</span></span><small>🧑 ${esc(X(S.you))}</small><span class="oface" id="oF1"></span></div>`;
+      const mine = (a, b) => { if (!window.Ames || !Ames.pret('linh', 'tom')) return false; $('#oF1').innerHTML = Ames.vignette('linh', a, 92); $('#oF2').innerHTML = Ames.vignette('tom', b, 92); return true; }; if (!mine('neutre', 'neutre')) k.later(() => mine('neutre', 'neutre'), 700);
       const pad = k.add('div', 'ottpad');
       pad.innerHTML = HANDS.map((h, i) => `<button data-h="${i}"><span>${h.e}</span><b>${esc(X(h.n))}</b>${lang() !== 'vi' ? `<small>${h.v}</small>` : ''}</button>`).join('');
       const stat = () => k.stat(`🧑 <b>${me}</b> – <b>${cp}</b> 🤖`);
@@ -171,12 +172,13 @@
       pad.onclick = e => {
         const b = e.target.closest('[data-h]'); if (!b || busy) return; busy = true; pad.classList.add('off');
         const h = +b.dataset.h, c = cpuChoice(); hist.push(h);
-        $('#oMe').textContent = $('#oCpu').textContent = '✊'; $('#oRes').textContent = ''; stage.classList.add('shake');
+        $('#oMe').textContent = $('#oCpu').textContent = '✊'; $('#oRes').textContent = ''; stage.classList.add('shake'); mine('concentre', 'concentre');
         ['Oẳn tù tì!', 'Ra cái gì?', 'Ra cái này!'].forEach((w, n) => k.later(() => { $('#oChant').textContent = w; beep(420 + n * 130, .09, 'square', .04); }, n * 430));
         k.later(() => {
           stage.classList.remove('shake'); $('#oMe').textContent = HANDS[h].e; $('#oCpu').textContent = HANDS[c].e;
           let msg; if (h === c) msg = L('tie'); else if (beats(h, c)) { me++; msg = L('youRound'); beep(760, .12, 'triangle', .05); } else { cp++; msg = L('cpuRound'); beep(200, .15, 'sawtooth', .04); }
           $('#oRes').innerHTML = `${HANDS[h].e} ${esc(X(HANDS[h].n))} <b>${h === c ? '=' : beats(h, c) ? '›' : '‹'}</b> ${esc(X(HANDS[c].n))} ${HANDS[c].e}<br><strong>${esc(msg)}</strong>`;
+          h === c ? mine('surprise', 'surprise') : beats(h, c) ? mine('joie', 'triste') : mine('triste', 'joie');
           stat(); busy = false; pad.classList.remove('off');
           if (me === 3 || cp === 3) {
             busy = true; const st = me === 3 ? store.get('mt-arc-ott-s', 0) + 1 : 0; store.set('mt-arc-ott-s', st); if (st) k.high(st);

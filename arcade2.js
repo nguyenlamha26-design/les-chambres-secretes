@@ -591,9 +591,11 @@
         pipes.forEach(p => { stalk(p.x, 0, p.gy); stalk(p.x, p.gy + gap, ground - p.gy - gap); x.fillStyle = '#2a6a2a'; x.fillRect(p.x - 4, p.gy - 8, pw + 8, 8); x.fillRect(p.x - 4, p.gy + gap, pw + 8, 8); });
         x.fillStyle = '#c8a060'; x.fillRect(0, ground, W, H - ground); x.fillStyle = '#7ac85a'; x.fillRect(0, ground, W, 6);
         x.save(); x.translate(bx, y); x.rotate(clamp(vy / H * 1.2, -.5, 1.1));
+        if (score !== draw.s) { draw.s = score; draw.j = score ? t + .45 : 0; } const aile = [0, 1, 2, 1][Math.floor(t * (vy < 0 ? 22 : 11)) % 4];
+        if (!(window.Ames && Ames.bete(x, 'oiseau', state === 'dead' ? 5 : vy > H * .75 ? 4 : t < draw.j ? 3 : aile, 0, 0, br * 1.4))) {
         x.fillStyle = '#3a8ae8'; x.beginPath(); x.arc(0, 0, br, 0, 7); x.fill(); x.fillStyle = '#9ad0ff'; x.beginPath(); x.ellipse(-br * .3, br * .15, br * .55, br * (Math.sin(t * 22) > 0 ? .3 : .5), 0, 0, 7); x.fill();
         x.fillStyle = '#fff'; x.beginPath(); x.arc(br * .4, -br * .3, br * .28, 0, 7); x.fill(); x.fillStyle = '#111'; x.beginPath(); x.arc(br * .48, -br * .3, br * .13, 0, 7); x.fill();
-        x.fillStyle = '#ff9a2a'; x.beginPath(); x.moveTo(br * .8, 0); x.lineTo(br * 1.4, br * .15); x.lineTo(br * .8, br * .35); x.fill(); x.restore();
+        x.fillStyle = '#ff9a2a'; x.beginPath(); x.moveTo(br * .8, 0); x.lineTo(br * 1.4, br * .15); x.lineTo(br * .8, br * .35); x.fill(); } x.restore();
         x.fillStyle = '#fff'; x.strokeStyle = '#0005'; x.lineWidth = 4; x.font = `800 ${Math.round(H * .08)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'top'; x.strokeText(score, W / 2, 14); x.fillText(score, W / 2, 14);
         if (state === 'ready') { x.font = '700 16px sans-serif'; x.fillStyle = '#1a3a5a'; x.fillText(L('tap'), W / 2, H * .62); } };
       k.frame(tm => { const dt = Math.min(.033, last ? (tm - last) / 1000 : 0); last = tm; if (!k.busy()) step(dt); draw(); k.stat(`${u('score')} <b>${score}</b>`); });
@@ -665,8 +667,8 @@
     init(k) {
       const lv = k.level(), DUR = 30; let left = DUR, score = 0, running = false;
       const box = k.add('div', 'xmole'); box.innerHTML = [...Array(9)].map((_, i) => `<button data-i="${i}"><span class="mhole"></span><span class="mbody"></span></button>`).join(''); const els = [...box.children];
-      const st = Array(9).fill(null);
-      const paint = i => { const s = st[i], e = els[i]; e.classList.toggle('mup', !!s); if (s) e.querySelector('.mbody').innerHTML = s.type === 'b' ? BOMB : MOLE(s.type === 'h' && s.hp > 1, s.hit); };
+      const st = Array(9).fill(null); if (window.Ames) Ames.image('taupe');
+      const paint = i => { const s = st[i], e = els[i]; e.classList.toggle('mup', !!s); if (s) e.querySelector('.mbody').innerHTML = (window.Ames && Ames.posture('taupe', s.type === 'b' ? 3 : s.hit ? 2 : s.type === 'h' && s.hp > 1 ? 1 : 0, 'position:absolute;left:-31%;width:162%;bottom:0')) || (s.type === 'b' ? BOMB : MOLE(s.type === 'h' && s.hp > 1, s.hit)); };
       const show = i => { const r = Math.random(), type = r < .1 + lv * .05 ? 'b' : r < .32 ? 'h' : 'm'; st[i] = { type, hp: type === 'h' ? 2 : 1, until: Date.now() + [1250, 950, 760][lv] * (type === 'b' ? 1.3 : type === 'h' ? 1.25 : 1) }; paint(i); };
       const hide = i => { st[i] = null; paint(i); };
       const stat = () => k.stat(`${u('score')} <b>${score}</b> · ⏱ <b>${Math.ceil(left)}</b>`);

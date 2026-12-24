@@ -55,5 +55,8 @@
   const ancre = (x, bx, by, r, a = .22) => { x.fillStyle = `rgba(0,0,0,${a})`; x.beginPath(); x.ellipse(bx, by, r * 1.5, r * .32, 0, 0, 7); x.fill(); };
   // tête en HTML (pour les jeux sans canvas)
   const vignette = (qui, humeur, taille) => `<i class="ame" style="display:inline-block;width:${taille}px;height:${taille}px;background:url(${DIR}${qui}.webp) ${HUM.indexOf(humeur) / (HUM.length - 1) * 100}% 0/${HUM.length * 100}% 100% no-repeat"></i>`;
-  window.Ames = { vignette, course, ancre, corps, tete, pret, pli, piece, image, QUI, HUM };
+  // animaux et petits héros (outils/betes3d.py) : pose n du personnage, centrée en (px, py), e = pixels par unité (une case fait 3 unités)
+  const bete = (x, nom, n, px, py, e, o = {}) => { const im = image(nom); if (!im) return false; const q = im.naturalHeight, d = e * 3 / .86; x.save(); x.translate(px, py); if (o.ang) x.rotate(o.ang); x.scale((o.dir || 1) * (o.sx || 1), o.sy || 1); x.imageSmoothingQuality = 'high'; x.drawImage(im, n * q, 0, q, q, -d / 2, -d / 2, d, d); x.restore(); return true; };
+  const posture = (nom, n, style = '') => { const im = image(nom); if (!im) return ''; const c = Math.round(im.naturalWidth / im.naturalHeight); return `<i style="display:block;aspect-ratio:1;background:url(${DIR}${nom}.webp) ${n / (c - 1) * 100}% 0/${c * 100}% 100% no-repeat;${style}"></i>`; };
+  window.Ames = { bete, posture, vignette, course, ancre, corps, tete, pret, pli, piece, image, QUI, HUM };
 })();

@@ -291,10 +291,12 @@
       const inside = new Set([me]); { const st = [me]; while (st.length) { const v = st.pop(); for (const d of [1, -1, C, -C]) { const w = v + d; if (w < 0 || w >= R * C || wall.has(w) || inside.has(w) || (d === 1 && w % C === 0) || (d === -1 && v % C === 0)) continue; inside.add(w); st.push(w); } } }
       const box = k.add('div', 'ksk'); box.style.setProperty('--c', C);
       const pad = k.add('div', 'kskp'); pad.innerHTML = `<button data-a="undo">↶</button><button data-m="-${C}">▲</button><button data-a="reset">⟲</button><button data-m="-1">◀</button><button data-m="${C}">▼</button><button data-m="1">▶</button>`;
+      let vers = 3; const heros = () => (window.Ames && Ames.posture('pingouin', [...boxes].every(b => goal.has(b)) ? 4 : vers, 'position:absolute;width:174%;left:-37%;bottom:-26%;z-index:2')) || '<u>🐧</u>';
+      if (window.Ames && !Ames.image('pingouin')) k.later(() => render(), 600);
       const render = () => { let h = ''; for (let i = 0; i < R * C; i++) { const cl = wall.has(i) ? 'w' : inside.has(i) ? 'f' + (goal.has(i) ? ' g' : '') : 'o';
-          h += `<i class="ksk${cl.replace(/ g/, ' kskg').replace(/^w/, 'w').replace(/^f/, 'f').replace(/^o/, 'o')}">${boxes.has(i) ? `<b class="${goal.has(i) ? 'kskon' : ''}"></b>` : i === me ? '<u>🐧</u>' : ''}</i>`; }
+          h += `<i class="ksk${cl.replace(/ g/, ' kskg').replace(/^w/, 'w').replace(/^f/, 'f').replace(/^o/, 'o')}">${boxes.has(i) ? `<b class="${goal.has(i) ? 'kskon' : ''}"></b>` : i === me ? heros() : ''}</i>`; }
         box.innerHTML = h; const ok = [...boxes].filter(b => goal.has(b)).length; k.stat(`${X(S.level)} <b>${lv + 1}</b>/${SOKO.length} · ${u('moves')} <b>${moves}</b> · 📦 ${ok}/${goal.size}`); };
-      const move = d => { if (done || k.busy()) return; const t = me + d; if (wall.has(t) || !inside.has(t)) return;
+      const move = d => { if (done || k.busy()) return; vers = d === -1 ? 0 : d === -C ? 1 : d === 1 ? 2 : 3; const t = me + d; if (wall.has(t) || !inside.has(t)) return;
         if (boxes.has(t)) { const t2 = t + d; if (wall.has(t2) || boxes.has(t2) || !inside.has(t2)) { beep(150, .04, 'square', .02); return; } hist.push([me, new Set(boxes)]); boxes.delete(t); boxes.add(t2); beep(goal.has(t2) ? 760 : 300, .05, 'triangle', .04); }
         else hist.push([me, new Set(boxes)]);
         me = t; moves++; render();
