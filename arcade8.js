@@ -459,6 +459,12 @@
   const NCOL = ['#ff3a6a', '#ff8ac0', '#b07ae8', '#4a9ae8', '#3ac08a', '#ffb02a', '#e8e8f0', '#2a2030'];
   const NCN = [T('Rouge', 'Red', 'Đỏ'), T('Rose', 'Pink', 'Hồng'), T('Lilas', 'Lilac', 'Tím'), T('Bleu', 'Blue', 'Xanh dương'), T('Menthe', 'Mint', 'Xanh bạc hà'), T('Orange', 'Orange', 'Cam'), T('Nacré', 'Pearl', 'Trắng ngọc'), T('Noir', 'Black', 'Đen')];
   const STK = ['⭐', '❤️', '🌸', '🦋'];
+  // Images Blender (outils/ongles3d.py). Un doigt : base (u, v), bout (u, v), rayon à la base et au bout, en fractions de la largeur ; mêmes valeurs dans le script.
+  const DOIGTS = [[.212, .712, .098, .500, .056, .053], [.338, .605, .252, .232, .0535, .0485], [.458, .570, .446, .135, .055, .0495], [.578, .592, .640, .190, .0535, .048], [.688, .655, .808, .352, .0485, .0435]], PAUME = [[.385, .945], [.395, 1.02], [.455, 1.02], [.515, 1.02], [.565, 1.02]];
+  const ONG = {}, ong = n => { let i = ONG[n]; if (!i) { i = ONG[n] = new Image(); i.src = 'decors3d/ongles/' + n + '.webp'; } return i.complete && i.naturalWidth ? i : null; };
+  // une case d'une planche d'images, en CSS (boutons) ou sur le canevas
+  const caseCss = (n, i, nb, w, h) => `display:inline-block;vertical-align:middle;border:0;border-radius:0;box-shadow:none;width:${w}px;height:${h}px;background:url(decors3d/ongles/${n}.webp) ${i / (nb - 1) * 100}% 0/${nb * 100}% 100% no-repeat`;
+  const caseImg = (x, n, i, nb, a, b, w, h) => { const im = ong(n); if (!im) return false; const cw = im.naturalWidth / nb; x.drawImage(im, cw * i, 0, cw, im.naturalHeight, a, b, w, h); return true; };
   add({ id: 'sonmong', grp: 'care', c: ['#ffe0ea', '#e83a6a'], levels: true, best: 'high', name: T('Vernis à ongles', 'Nail salon', 'Sơn móng'), sub: T('pinceau et paillettes', 'brush and stickers', 'cọ sơn và hình dán'),
     help: T('Trois clientes, chacune avec son modèle (en haut). Choisis une couleur et peins chaque ongle en frottant dessus avec le doigt : couvre tout l’ongle, sans déborder sur la peau. Le dissolvant efface les bavures. Pour un autocollant, choisis-le puis touche l’ongle. Appuie sur « Terminé » : la couleur couverte, les autocollants et la propreté donnent une note sur 100.',
       'Three clients, each with her own design (at the top). Pick a colour and paint each nail by rubbing it with your finger: cover the whole nail without spilling onto the skin. The remover wipes away smudges. For a sticker, pick it and then tap the nail. Press “Done”: coverage, stickers and neatness give a score out of 100.',
@@ -467,43 +473,42 @@
     init(k) {
       const lv = k.level(), NC = 3;
       const wishEl = k.add('div', 'mkwish'), { cv, x, W, H, pt, dpr } = canvas(k, .95, 440, 380), tools = bar(k, 'mkopts nl'), act = bar(k);
-      // Main vue de dessus : 5 doigts (pouce à gauche) et leurs ongles
-      const PW = W * .3, PY = H * .96, F = [[-.98, .63, -.62, .36], [-.48, .86, -.18, .34], [0, 1, 0, .35], [.48, .9, .17, .33], [.92, .7, .42, .3]];
-      const fingers = F.map(([bx, len, ang, wd]) => { const B = [W / 2 + bx * PW * .95, PY - H * .2 - Math.abs(bx) * H * .05], Lf = H * .48 * len, w = W * .1 * wd / .35 * 1.05, d = [Math.sin(ang), -Math.cos(ang)];
-        const tip = [B[0] + d[0] * Lf, B[1] + d[1] * Lf], nc = [tip[0] - d[0] * w * .5, tip[1] - d[1] * w * .5];
+      ['main0', 'main1', 'main2', 'vernis-mat', 'vernis-brillant', 'flacons', 'pinceaux', 'outils'].forEach(ong);
+      // Main vue de dessus : 5 doigts (pouce à gauche) et leurs ongles, exactement ceux des images
+      const fingers = DOIGTS.map(([u0, v0, u1, v1, r0, r1], n) => { const B = [u0 * W, v0 * W], tip = [u1 * W, v1 * W], ln = Math.hypot(tip[0] - B[0], tip[1] - B[1]), d = [(tip[0] - B[0]) / ln, (tip[1] - B[1]) / ln], ang = Math.atan2(d[0], -d[1]), r = r1 * W, w = r * 2, nc = [tip[0] - d[0] * r * .82, tip[1] - d[1] * r * .82];
         const glit = []; for (let g = 0; g < 26; g++) { const a = rnd(628) / 100, r = Math.sqrt(rnd(100) / 100); glit.push([Math.cos(a) * r * .9, Math.sin(a) * r * .9, .6 + rnd(10) / 10, rnd(628) / 100, rnd(3)]); }
-        return { B, tip, w, ang, nc, rx: w * .38, ry: w * .6, glit }; });
-      const inNail = (f, px, py) => { const dx = px - f.nc[0], dy = py - f.nc[1], c = Math.cos(-f.ang), s = Math.sin(-f.ang), lx = dx * c - dy * s, ly = dx * s + dy * c; return (lx / f.rx) ** 2 + (ly / f.ry) ** 2 <= 1; };
+        return { B, tip, w, ang, nc, rx: r * .8, ry: r * 1.26, glit, fin: [tip[0] - d[0] * r, tip[1] - d[1] * r], r0: r0 * W, pm: PAUME[n].map(q => q * W) }; });
+      const inNail = (f, px, py, g = 1) => { const dx = px - f.nc[0], dy = py - f.nc[1], c = Math.cos(-f.ang), s = Math.sin(-f.ang), lx = dx * c - dy * s, ly = dx * s + dy * c; return (lx / f.rx) ** 2 + (ly / f.ry) ** 2 <= g * g; };
       const segD = (p, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / (vx * vx + vy * vy))); return Math.hypot(p[0] - a[0] - vx * t, p[1] - a[1] - vy * t); };
-      const onSkin = (px, py) => fingers.some(f => segD([px, py], f.B, f.tip) < f.w / 2) || ((px - W / 2) / (PW * 1.15)) ** 2 + ((py - PY) / (H * .26)) ** 2 <= 1;
+      const onSkin = (px, py) => fingers.some(f => segD([px, py], f.B, f.fin) < (f.r0 + f.w / 2) / 2 || segD([px, py], f.B, f.pm) < W * .068);
       fingers.forEach(f => { f.smp = []; for (let i = -6; i <= 6; i++) for (let j = -7; j <= 7; j++) { const lx = i / 6 * f.rx * .92, ly = j / 7 * f.ry * .92; if ((lx / f.rx) ** 2 + (ly / f.ry) ** 2 > .85) continue;
         const c = Math.cos(f.ang), s = Math.sin(f.ang); f.smp.push({ x: f.nc[0] + lx * c - ly * s, y: f.nc[1] + lx * s + ly * c, c: -1 }); } });
       const paint = document.createElement('canvas'); paint.width = W * dpr; paint.height = H * dpr; const px2 = paint.getContext('2d'); px2.setTransform(dpr, 0, 0, dpr, 0, 0);
       const nailPath = (c, f) => { c.beginPath(); c.ellipse(f.nc[0], f.nc[1], f.rx, f.ry, f.ang, 0, TAU); };
-      let ci = 0, total = 0, col = 0, tool = 'p', stk = 0, design, stick, glits, smudges, painting = false, busy = false, warnT = 0, last = null;
+      const teints = shuffle([0, 1, 2]); let sale = true, ci = 0, total = 0, col = 0, tool = 'p', stk = 0, design, stick, glits, smudges, painting = false, busy = false, warnT = 0, last = null;
       const BR = fingers[2].rx * [.62, .55, .48][lv];
       const newClient = () => {
         const pal = shuffle([0, 1, 2, 3, 4, 5, 6, 7]);
         design = fingers.map((_, i) => ({ c: lv === 0 ? pal[0] : lv === 1 ? pal[i % 2] : pal[[0, 1, 2, 1, 0][i]], s: -1 }));
         const ns = [0, 1, 2][lv]; shuffle([0, 1, 2, 3, 4]).slice(0, ns).forEach(i => { design[i].s = rnd(STK.length); });
-        stick = [-1, -1, -1, -1, -1]; glits = [0, 0, 0, 0, 0]; smudges = []; fingers.forEach(f => f.smp.forEach(p => { p.c = -1; })); px2.clearRect(0, 0, W, H); col = design[0].c; tool = 'p'; renderUI(); };
+        stick = [-1, -1, -1, -1, -1]; glits = [0, 0, 0, 0, 0]; smudges = []; fingers.forEach(f => f.smp.forEach(p => { p.c = -1; })); px2.clearRect(0, 0, W, H); sale = true; col = design[0].c; tool = 'p'; renderUI(); };
       const renderUI = () => {
-        wishEl.innerHTML = `<b>💅 ${esc(L('nailWish'))}</b><span class="nlw">${design.map(d => `<span class="nlm" style="--c:${NCOL[d.c]}">${d.s >= 0 ? STK[d.s] : ''}</span>`).join('')}</span><small>${esc(L('client'))} ${ci + 1}/${NC}</small>`;
-        tools.innerHTML = NCOL.map((c, i) => `<button class="abtn sw${tool === 'p' && col === i ? ' on' : ''}" data-c="${i}" title="${esc(X(NCN[i]))}" aria-label="${esc(X(NCN[i]))}"><b class="btl" style="--c:${c}"></b></button>`).join('')
-          + `<button class="abtn${tool === 'g' ? ' on' : ''}" data-g>✨ <span>${esc(L('glitter'))}</span></button>`
-          + `<button class="abtn${tool === 'r' ? ' on' : ''}" data-r>🧴 <span>${esc(L('remover'))}</span></button>` + (lv ? STK.map((e, i) => `<button class="abtn${tool === 's' && stk === i ? ' on' : ''}" data-s="${i}" title="${esc(L('sticker'))}">${e}</button>`).join('') : '');
+        wishEl.innerHTML = `<b>💅 ${esc(L('nailWish'))}</b><span class="nlw">${design.map(d => `<span class="nlm" style="--c:${NCOL[d.c]}">${d.s >= 0 ? `<i style="${caseCss('outils', d.s, 6, 20, 20)}"></i>` : ''}</span>`).join('')}</span><small>${esc(L('client'))} ${ci + 1}/${NC}</small>`;
+        tools.innerHTML = NCOL.map((c, i) => `<button class="abtn sw${tool === 'p' && col === i ? ' on' : ''}" data-c="${i}" title="${esc(X(NCN[i]))}" aria-label="${esc(X(NCN[i]))}"><i style="${caseCss('flacons', i, 8, 30, 48)}"></i></button>`).join('')
+          + `<button class="abtn${tool === 'g' ? ' on' : ''}" data-g style="padding:4px 9px">✨ <span>${esc(L('glitter'))}</span></button>`
+          + `<button class="abtn${tool === 'r' ? ' on' : ''}" data-r style="padding:4px 9px"><i style="${caseCss('outils', 5, 6, 28, 28)}"></i> <span>${esc(L('remover'))}</span></button>` + (lv ? STK.map((e, i) => `<button class="abtn${tool === 's' && stk === i ? ' on' : ''}" data-s="${i}" style="padding:4px 7px;min-width:0" title="${esc(L('sticker'))}" aria-label="${esc(L('sticker'))} ${e}"><i style="${caseCss('outils', i, 6, 28, 28)}"></i></button>`).join('') : '');
         act.innerHTML = `<button class="abtn gold big" data-done>${esc(L('doneB'))}</button>`;
         k.stat(`⭐ <b>${total}</b> · 💅 ${ci + 1}/${NC}`); };
       k.on(tools, 'click', e => { const b = e.target.closest('button'); if (!b || busy) return; beep(560, .03, 'triangle', .03);
         if (b.dataset.c != null) { tool = 'p'; col = +b.dataset.c; } else if (b.dataset.r != null) tool = 'r'; else if (b.dataset.g != null) tool = 'g'; else if (b.dataset.s != null) { tool = 's'; stk = +b.dataset.s; } renderUI(); });
-      const brush = (ax, ay) => {
+      const brush = (ax, ay) => { sale = true;
         if (tool === 'r') { for (let i = smudges.length - 1; i >= 0; i--) if (Math.hypot(smudges[i].x - ax, smudges[i].y - ay) < BR * 1.6) smudges.splice(i, 1);
           fingers.forEach(f => { if (!inNail(f, ax, ay)) return; px2.save(); nailPath(px2, f); px2.clip(); px2.globalCompositeOperation = 'destination-out'; ell(px2, ax, ay, BR * 1.3, BR * 1.3, '#000'); px2.restore();
             f.smp.forEach(p => { if (Math.hypot(p.x - ax, p.y - ay) < BR * 1.3) p.c = -1; }); }); return; }
         const f = fingers.find(ff => inNail(ff, ax, ay));
         // Le pinceau peint dans l'ongle ; ce qui dépasse sur la peau fait une bavure
         fingers.forEach(ff => { px2.save(); nailPath(px2, ff); px2.clip(); ell(px2, ax, ay, BR, BR, NCOL[col]); px2.restore(); ff.smp.forEach(p => { if (Math.hypot(p.x - ax, p.y - ay) < BR) p.c = col; }); });
-        for (let a = 0; a < 6; a++) { const sx = ax + Math.cos(a) * BR * .9, sy = ay + Math.sin(a) * BR * .9; if (!fingers.some(ff => inNail(ff, sx, sy)) && onSkin(sx, sy)) {
+        for (let a = 0; a < 6; a++) { const sx = ax + Math.cos(a) * BR * .9, sy = ay + Math.sin(a) * BR * .9; if (!fingers.some(ff => inNail(ff, sx, sy, 1.15)) && onSkin(sx, sy)) {
           if (!smudges.some(m => Math.hypot(m.x - sx, m.y - sy) < BR * .5)) { smudges.push({ x: sx, y: sy, c: col }); if (warnT <= 0) { k.toast(L('messy')); warnT = 3; } } } }
         if (f && Math.random() < .3) beep(900 + rnd(300), .02, 'sine', .015); };
       k.on(cv, 'pointerdown', e => { e.preventDefault(); if (busy || k.busy()) return; const [ax, ay] = pt(e);
@@ -521,64 +526,30 @@
         total += sc; const st = sc >= 85 ? 3 : sc >= 65 ? 2 : sc >= 40 ? 1 : 0; k.toast(`${stars(st)} ${L('nailRes', { s: sc })}`);
         (st >= 2 ? [660, 880, 1175] : [300, 220]).forEach((f, i) => k.later(() => beep(f, .1, 'triangle', .05), i * 110));
         k.later(() => { busy = false; ci++; if (ci >= NC) { k.high(total); k.end(total > 0, L('nailsEnd', { s: total, m: NC * 100 })); return; } newClient(); }, 1800); });
-      const skin = SKIN[1 + rnd(2)], mix = (h, t, p) => { const n = v => parseInt(h.substr(v, 2), 16), m = v => parseInt(t.substr(v, 2), 16); return '#' + [1, 3, 5].map(v => Math.round(n(v) + (m(v) - n(v)) * p).toString(16).padStart(2, '0')).join(''); };
-      const skL = mix(skin, '#ffffff', .35), skD = mix(skin, '#a05a50', .3), skP = mix(skin, '#ff8a9a', .25);
-      // Fond : coussin rose à pois de cœurs, dessiné une seule fois
-      const bgc = document.createElement('canvas'); bgc.width = W * dpr; bgc.height = H * dpr; const b2 = bgc.getContext('2d'); b2.setTransform(dpr, 0, 0, dpr, 0, 0);
-      { const g = b2.createRadialGradient(W / 2, H * .5, 10, W / 2, H * .55, W * .85); g.addColorStop(0, '#9a4ac8'); g.addColorStop(.55, '#5a1a8a'); g.addColorStop(1, '#22063a'); b2.fillStyle = g; b2.fillRect(0, 0, W, H);
-        for (let i = 0; i < 900; i++) { b2.fillStyle = i % 2 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.06)'; b2.fillRect(Math.random() * W, Math.random() * H, 1, 2); }
-        for (let i = 0; i < 6; i++) { const px = W * (i + .5) / 6; b2.beginPath(); b2.moveTo(px, 0); b2.bezierCurveTo(px + W * .03, H * .3, px - W * .03, H * .6, px + W * .01, H); b2.lineWidth = W * .05; b2.strokeStyle = 'rgba(255,200,255,.05)'; b2.stroke(); }
-        bokeh(b2, W, H, 26, .6);
-        const sp = b2.createRadialGradient(W / 2, H * .62, 10, W / 2, H * .62, W * .55); sp.addColorStop(0, 'rgba(255,220,250,.35)'); sp.addColorStop(1, 'rgba(255,220,250,0)'); b2.fillStyle = sp; b2.fillRect(0, 0, W, H); }
-      const nailGl = glitter(W, H, 30);
-      const fingerPath = (c, f, grow = 0) => { const len = Math.hypot(f.tip[0] - f.B[0], f.tip[1] - f.B[1]); c.save(); c.translate(f.B[0], f.B[1]); c.rotate(f.ang); rr(c, -f.w / 2 - grow, -len - grow, f.w + grow * 2, len + f.w * .7 + grow, f.w / 2 + grow); c.restore(); return len; };
+      const nailGl = glitter(W, H, 14);
+      // Vernis : la peinture à plat, multipliée par les ombres puis éclairée par les reflets rendus dans Blender (recalculé seulement quand elle change)
+      const vern = document.createElement('canvas'); vern.width = paint.width; vern.height = paint.height; const vx = vern.getContext('2d');
+      const vernir = () => { const m = ong('vernis-mat'), b = ong('vernis-brillant'), vw = vern.width, vh = vern.height; vx.globalCompositeOperation = 'source-over'; vx.clearRect(0, 0, vw, vh); vx.drawImage(paint, 0, 0);
+        if (!m || !b) return; vx.globalCompositeOperation = 'multiply'; vx.drawImage(m, 0, 0, vw, vh); vx.globalCompositeOperation = 'lighter'; vx.drawImage(b, 0, 0, vw, vh); vx.globalCompositeOperation = 'destination-in'; vx.drawImage(paint, 0, 0); sale = false; };
+      const secours = () => { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#8a4ac0'); g.addColorStop(1, '#5a2a8a'); x.fillStyle = g; x.fillRect(0, 0, W, H); x.lineCap = 'round'; x.strokeStyle = SKIN[1];   // tant que l'image n'est pas chargée
+        fingers.forEach(f => { x.lineWidth = W * .15; x.beginPath(); x.moveTo(...f.pm); x.lineTo(...f.B); x.stroke(); x.lineWidth = f.w; x.beginPath(); x.moveTo(...f.B); x.lineTo(...f.fin); x.stroke(); }); fingers.forEach(f => { nailPath(x, f); x.fillStyle = '#f6c4cc'; x.fill(); }); };
       const full = (f, i) => f.smp.filter(p => p.c === design[i].c).length / f.smp.length >= .92;
       loop(k, (dt, tt) => { if (warnT > 0) warnT -= dt;
-        x.drawImage(bgc, 0, 0, W, H);
-        // Ombre douce de la main
-        x.save(); x.shadowColor = '#b0407060'; x.shadowBlur = 18; x.shadowOffsetY = 8; x.fillStyle = skin; ell(x, W / 2, PY, PW * 1.15, H * .26); x.fill(); fingers.forEach(f => { fingerPath(x, f); x.fill(); }); x.restore();
-        // Paume
-        const pg = x.createRadialGradient(W / 2, PY - H * .05, 4, W / 2, PY, PW * 1.2); pg.addColorStop(0, skL); pg.addColorStop(.7, skin); pg.addColorStop(1, skD); ell(x, W / 2, PY, PW * 1.15, H * .26, pg);
-        // Doigts : dégradé en tube, plis des phalanges, bout rosé
-        fingers.forEach(f => { const len = Math.hypot(f.tip[0] - f.B[0], f.tip[1] - f.B[1]); x.save(); x.translate(f.B[0], f.B[1]); x.rotate(f.ang);
-          const g = x.createLinearGradient(-f.w / 2, 0, f.w / 2, 0); g.addColorStop(0, skD); g.addColorStop(.3, skL); g.addColorStop(.6, skin); g.addColorStop(1, skD);
-          rr(x, -f.w / 2, -len, f.w, len + f.w * .7, f.w / 2); x.fillStyle = g; x.fill();
-          ell(x, 0, -len + f.w * .35, f.w * .42, f.w * .3, skP + '55');
-          x.lineCap = 'round'; x.lineWidth = 1.6; x.strokeStyle = '#8a404030';
-          [.42, .66].forEach(q => { x.beginPath(); x.moveTo(-f.w * .22, -len * q); x.quadraticCurveTo(0, -len * q - f.w * .08, f.w * .22, -len * q); x.stroke(); x.beginPath(); x.moveTo(-f.w * .14, -len * q + 4); x.quadraticCurveTo(0, -len * q + 4 - f.w * .05, f.w * .14, -len * q + 4); x.stroke(); });
-          x.restore(); });
-        // Ongles : lit rosé, lunule, peinture, cuticule, brillance
-        fingers.forEach(f => { x.save(); nailPath(x, f); x.clip();
-          const ng = x.createLinearGradient(f.nc[0] - f.rx, 0, f.nc[0] + f.rx, 0); ng.addColorStop(0, '#f6c4cc'); ng.addColorStop(.5, '#ffe8ee'); ng.addColorStop(1, '#f0b8c2'); x.fillStyle = ng; x.fill();
-          const dx = Math.sin(f.ang), dy = -Math.cos(f.ang); ell(x, f.nc[0] - dx * f.ry * .95, f.nc[1] - dy * f.ry * .95, f.rx * .7, f.ry * .45, '#fff8fa', f.ang); x.restore(); });
-        x.drawImage(paint, 0, 0, W, H);
-        fingers.forEach((f, i) => { const dx = Math.sin(f.ang), dy = -Math.cos(f.ang);
+        const mi = ong('main' + teints[ci % 3]); x.imageSmoothingQuality = 'high'; if (mi) x.drawImage(mi, 0, 0, W, H); else secours();
+        if (sale) vernir(); x.drawImage(vern, 0, 0, W, H);
+        fingers.forEach((f, i) => {
           if (glits[i]) { x.save(); nailPath(x, f); x.clip(); const c = Math.cos(f.ang), sn = Math.sin(f.ang);
             f.glit.forEach(([lx, ly, sz, ph, kc]) => { const px = f.nc[0] + lx * f.rx * c - ly * f.ry * sn, py = f.nc[1] + lx * f.rx * sn + ly * f.ry * c; x.globalAlpha = .55 + .45 * Math.sin(tt * 4 + ph); ell(x, px, py, sz * f.rx * .09, sz * f.rx * .09, ['#ffffff', '#ffe27a', '#ffc8f0'][kc]); }); x.globalAlpha = 1; x.restore(); }
-          x.save(); nailPath(x, f); x.lineWidth = 1.4; x.strokeStyle = '#c07a8a80'; x.stroke(); x.clip();
-          x.beginPath(); x.ellipse(f.nc[0] - dx * f.ry * 1.25, f.nc[1] - dy * f.ry * 1.25, f.rx * 1.1, f.ry * .5, f.ang, Math.PI * 1.15, Math.PI * 1.85); x.lineWidth = 2; x.strokeStyle = skD + 'aa'; x.stroke();
-          x.save(); x.translate(f.nc[0], f.nc[1]); x.rotate(f.ang); const gl = x.createLinearGradient(-f.rx, 0, 0, 0); gl.addColorStop(0, '#ffffff00'); gl.addColorStop(.6, '#ffffffb0'); gl.addColorStop(1, '#ffffff00');
-          x.beginPath(); x.ellipse(-f.rx * .38, -f.ry * .1, f.rx * .16, f.ry * .62, -.08, 0, TAU); x.fillStyle = gl; x.fill(); ell(x, f.rx * .35, -f.ry * .55, f.rx * .1, f.rx * .1, '#ffffffc0'); x.restore(); x.restore();
-          if (full(f, i)) { const tw = (Math.sin(tt * 3 + i * 1.3) + 1) / 2; x.globalAlpha = .4 + tw * .6; emo(x, '✨', f.tip[0] + Math.cos(f.ang) * f.w * .45, f.tip[1] - f.w * .05, f.w * (.35 + tw * .15)); x.globalAlpha = 1; } });
-        smudges.forEach(m => { x.globalAlpha = .55; ell(x, m.x, m.y, BR * .55, BR * .45, NCOL[m.c]); x.globalAlpha = 1; });
-        stick.forEach((s2, i) => { if (s2 >= 0) { x.save(); x.shadowColor = '#0004'; x.shadowBlur = 3; emo(x, STK[s2], fingers[i].nc[0], fingers[i].nc[1], fingers[i].rx * 1.25, fingers[i].ang); x.restore(); } });
-        // Outil sous le doigt : pinceau chargé de vernis ou coton de dissolvant
-        if (hov && tool !== 's' && tool !== 'g') { const [hx2, hy2] = hov; x.save(); x.translate(hx2, hy2); x.rotate(.6);
-          if (tool === 'p') { const hl = W * .16; x.fillStyle = '#2a1a30'; rr(x, -W * .012, BR * .9, W * .024, hl, 4); x.fill(); x.fillStyle = 'rgba(255,255,255,.3)'; x.fillRect(-W * .006, BR * 1.1, W * .005, hl * .8);
-            x.beginPath(); x.moveTo(-BR * .55, BR); x.quadraticCurveTo(-BR * .6, -BR * .2, 0, -BR * .9); x.quadraticCurveTo(BR * .6, -BR * .2, BR * .55, BR); x.closePath(); x.fillStyle = NCOL[col]; x.fill(); ell(x, -BR * .2, 0, BR * .12, BR * .4, 'rgba(255,255,255,.45)'); }
-          else { ell(x, 0, 0, BR * 1.3, BR * 1.3, radial(x, -BR * .3, -BR * .3, BR * 1.5, [[0, '#ffffff'], [1, '#e0e4ea']])); x.lineWidth = 1; x.strokeStyle = 'rgba(0,0,0,.15)'; x.stroke(); }
-          x.restore(); }
-        // Bague dorée à l'annulaire et bracelet scintillant
-        { const f = fingers[3], dx = Math.sin(f.ang), dy = -Math.cos(f.ang), L0 = Math.hypot(f.tip[0] - f.B[0], f.tip[1] - f.B[1]) * .3, rx0 = f.B[0] + dx * L0, ry0 = f.B[1] + dy * L0;
-          x.save(); x.translate(rx0, ry0); x.rotate(f.ang); rr(x, -f.w * .55, -f.w * .1, f.w * 1.1, f.w * .2, f.w * .1); const rg = x.createLinearGradient(-f.w * .55, 0, f.w * .55, 0); rg.addColorStop(0, '#a87818'); rg.addColorStop(.45, '#fff0a0'); rg.addColorStop(1, '#b8861e'); x.fillStyle = rg; x.fill();
-          ell(x, 0, 0, f.w * .2, f.w * .2, radial(x, -f.w * .06, -f.w * .06, f.w * .22, [[0, '#ffffff'], [.5, '#ff8ad8'], [1, '#a02a8a']])); x.lineWidth = 1.5; x.strokeStyle = '#e8c050'; x.stroke();
-          const tw = (Math.sin(tt * 2.8) + 1) / 2; x.globalAlpha = tw; star4(x, f.w * .05, -f.w * .08, f.w * .35, '#ffffff'); x.globalAlpha = 1; x.restore(); }
-        { const by = H * .985, bw = PW * .95; x.beginPath(); x.moveTo(W / 2 - bw, by); x.quadraticCurveTo(W / 2, by - H * .045, W / 2 + bw, by); x.lineWidth = Math.max(3, W * .012); x.strokeStyle = '#d8a838'; x.stroke(); x.lineWidth = 1; x.strokeStyle = '#fff4c0'; x.stroke();
-          for (let i = 1; i < 14; i++) { const t2 = i / 14, px = (1 - t2) * (1 - t2) * (W / 2 - bw) + 2 * t2 * (1 - t2) * W / 2 + t2 * t2 * (W / 2 + bw), py = (1 - t2) * (1 - t2) * by + 2 * t2 * (1 - t2) * (by - H * .045) + t2 * t2 * by, tw = (Math.sin(tt * 3 + i * 1.3) + 1) / 2;
-            ell(x, px, py, W * .008, W * .008, i % 2 ? '#ffe680' : '#ffffff'); if (tw > .85) star4(x, px, py, W * .02 * tw, 'rgba(255,255,255,.9)'); } }
+          if (full(f, i)) { const tw = (Math.sin(tt * 3 + i * 1.3) + 1) / 2; x.globalAlpha = .4 + tw * .6; star4(x, f.tip[0] + Math.cos(f.ang) * f.w * .5, f.tip[1], f.w * (.22 + tw * .14), '#fff6c0'); x.globalAlpha = 1; } });
+        smudges.forEach(m => { x.globalAlpha = .6; ell(x, m.x, m.y, BR * .55, BR * .45, NCOL[m.c]); x.globalAlpha = .35; ell(x, m.x - BR * .15, m.y - BR * .15, BR * .16, BR * .1, '#ffffff'); x.globalAlpha = 1; });
+        stick.forEach((s2, i) => { if (s2 < 0) return; const f = fingers[i], q = f.rx * 1.7; x.save(); x.translate(f.nc[0], f.nc[1]); x.rotate(f.ang); x.shadowColor = '#0006'; x.shadowBlur = 4 * dpr; x.shadowOffsetY = 1.5 * dpr; if (!caseImg(x, 'outils', s2, 6, -q / 2, -q / 2, q, q)) emo(x, STK[s2], 0, 0, f.rx * 1.25); x.restore(); });
+        { const f = fingers[3], tw = (Math.sin(tt * 2.8) + 1) / 2; x.globalAlpha = tw * .9; star4(x, f.B[0] + (f.tip[0] - f.B[0]) * .25 + W * .006, f.B[1] + (f.tip[1] - f.B[1]) * .25 - W * .008, f.w * .3, '#ffffff'); x.globalAlpha = 1; }
         drawGlitter(x, nailGl, tt, 0, H);
-        // Flacon décoratif en coin
-        x.save(); x.translate(W * .9, H * .13); x.rotate(.18); rr(x, -W * .035, -H * .02, W * .07, H * .075, 8); x.fillStyle = NCOL[col]; x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff'; x.stroke(); rr(x, -W * .018, -H * .06, W * .036, H * .042, 4); x.fillStyle = '#3a2a40'; x.fill(); ell(x, -W * .015, H * .01, W * .008, H * .02, '#ffffff90'); x.restore();
+        // Outil sous le doigt : pinceau chargé de vernis ou coton de dissolvant
+        if (hov && tool !== 's' && tool !== 'g') { x.save(); x.translate(hov[0], hov[1]); x.shadowColor = '#0005'; x.shadowBlur = 8 * dpr; x.shadowOffsetX = 4 * dpr; x.shadowOffsetY = 6 * dpr;
+          if (tool === 'p') { const u = BR * 3.6; x.rotate(2.5); if (!caseImg(x, 'pinceaux', col, 8, -u * .65, -u * 2.75, u * 1.3, u * 3.8)) ell(x, 0, 0, BR * .6, BR, NCOL[col]); }
+          else { const q = BR * 4; if (!caseImg(x, 'outils', 4, 6, -q / 2, -q / 2, q, q)) ell(x, 0, 0, BR * 1.3, BR * 1.3, '#ffffff'); }
+          x.restore(); }
       });
       newClient();
     } });
