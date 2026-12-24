@@ -120,7 +120,7 @@
     ctx.restore();
   }
   function ripple(ctx, x, y, age) {
-    const p = age / .7, e = 1 - Math.pow(1 - p, 3);
+    const p = Math.max(0, age) / .7, e = 1 - Math.pow(1 - p, 3);   // un clic peut dater d’après l’image en cours
     ctx.save(); ctx.setTransform(cam.s, 0, 0, cam.s, W / 2 + cam.x - W / 2 * cam.s, H / 2 + cam.y - H / 2 * cam.s);
     ctx.strokeStyle = `rgba(255,240,205,${.7 * (1 - p)})`; ctx.lineWidth = 4 * (1 - p) + 1; ctx.beginPath(); ctx.arc(x, y, 12 + e * 70, 0, TAU); ctx.stroke();
     ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 0, x, y, 60); g.addColorStop(0, `rgba(255,230,170,${.35 * (1 - p)})`); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(x - 60, y - 60, 120, 120);
