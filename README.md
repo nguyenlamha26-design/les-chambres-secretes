@@ -85,7 +85,7 @@ Sous la grille des classiques, une seconde section reprend les jeux de cour d’
 - **Làm gốm** — modeler l’argile sur le tour, la cuire au four, puis l’émailler (uni, points, vagues)
 - **Tranh cát** — saupoudrer de sable coloré (et de paillettes) les zones d’un tableau : mare aux lotus, papillon, maison, voilier, montagnes, aquarium, vase de fleurs
 - **Cờ gánh** — le jeu de plateau traditionnel : « gánh » (arriver entre deux pions adverses pour les prendre) et « vây » (encercler), contre l’ordinateur ou à deux
-- **Cờ tỷ phú** — le jeu des villes : acheter Hội An, Huế, Hà Nội… percevoir les loyers, construire des maisons, piocher soi-même une carte Surprise parmi cinq (16 cartes), régler la vitesse (lente, normale, rapide) ; grand plateau ; le plus riche après 25 tours gagne
+- **Cờ tỷ phú** — le jeu des villes, sur 7 plateaux de 40 cases (Vietnam, Vietnam secret, Montréal, Los Angeles, Paris, Tokyo, Tour du monde) : acheter villes, gares et compagnies, percevoir les loyers, construire des maisons, piocher soi-même une carte Surprise parmi cinq (25 cartes par plateau, dont 7 locales : bouclier, moitié prix, festival, échange de places…), ramasser la cagnotte du Parc ; 20 charms (pions) au choix ; vitesse réglable ; le plus riche après 30 tours gagne
 - **Cá ngựa** — les petits chevaux à la vietnamienne : sortir sur un 6, « đá » les chevaux adverses, monter les marches de l’écurie (3, 4, 5, 6)
 - **Cờ rắn leo thang** — serpents et échelles, de 1 à 100
 - **Bầu cua cá cọp** — le jeu du Tết, joué avec des bonbons : miser sur nai, bầu, gà, cá, cua, tôm, secouer le bol, l’ouvrir
@@ -149,6 +149,7 @@ La commande recompile le moteur (`atelier/moteur/`) puis écrit `app.js` à la r
 | `arcade9.js` | 4 autres jeux de sport : Curling (6 pierres, viser, force, balayer), Haltérophilie (soulever puis garder la barre droite), Badminton / cầu lông contre l’ordinateur (3 niveaux) et 110 m haies contre trois coureurs (3 niveaux) |
 | `arcade8.js` | Les 4 jeux de beauté et de maison (section Beauté et maison) |
 | `enfance.js` | 14 jeux d’enfance (dont les briques, la poterie, les statuettes, le sable et la peinture par numéros) |
+| `typhu.js` | Plateaux, cartes Surprise et charms de Cờ tỷ phú (à charger avant `bancoi.js`) ; pour ajouter un plateau : 22 noms de villes, 4 transports, des cartes locales |
 | `bancoi.js` | Les jeux de plateau d’enfance : Cờ tỷ phú, Cá ngựa, Cờ rắn leo thang, Bầu cua cá cọp et Lô tô (2 à 4 joueurs) |
 | `sw.js` | Copie du site pour jouer sans connexion |
 | `leaderboard.js` | Classement en ligne |
