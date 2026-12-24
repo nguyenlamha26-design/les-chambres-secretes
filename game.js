@@ -841,6 +841,7 @@
         morse: G.mseq ? (api.solved(mi) ? 1 : morseOn(G.mseq, G.cfg.unit * 1.25, now)) : (G.f.signal ? 1 : 0),
         glyphWord: G.S.id === 'temple' ? NUMS[lang][G.code['▲']] : '' };
       if (window.FX) window.FX.camera(ctx, t, G.mx, G.my, now - G.fade);
+      if (G.pre !== G.S && window.Evasion3D) { G.pre = G.S; window.Evasion3D.prepare(G.S.views.a.scene); }
       try { window.Scenes[G.S.views[G.view].scene](ctx, t, st); } catch (e) { if (!frame.err) { frame.err = 1; console.error(e); } }
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       const photo = estPhoto(G.S.views[G.view].scene);

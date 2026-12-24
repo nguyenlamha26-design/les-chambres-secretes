@@ -637,6 +637,10 @@ def bouge(g, x, y, z):
     from mathutils import Matrix
     bpy.context.view_layer.update()
     for o in g: o.matrix_world = Matrix.Translation((x, y, z)) @ o.matrix_world
+def grossit(g, k):
+    from mathutils import Matrix
+    bpy.context.view_layer.update()
+    for o in g: o.matrix_world = Matrix.Scale(k, 4) @ o.matrix_world
 def croissant(x, y, z, k, c='#d58a3a'):
     for i in range(-4, 5):
         a = i * .33; r = k * (.3 - .042 * abs(i)); bille(x + math.sin(a) * k * .62, y - .02 * (4 - abs(i)) * k, z + math.cos(a) * k * .5 - k * .3, r, mat(teinte(c, 1 - .05 * (i % 2)), .45, bump=.08, coat=.35), (.62, .9, 1), (0, a, 0))
@@ -1074,6 +1078,158 @@ def chat(x, y):                                           # le chat endormi sur 
     m, b = mat('#e8923e', .9, bump=.5, ech=2), mat('#fff4e4', .9, bump=.4); cyl(x, y, .06, .42, .1, mat('#3b6a8a', .8, bump=.2), bev=.05); tore(x, y, .06, .41, .018, LAITON()); bille(x + .04, y, .22, 1, m, (.3, .23, .16)); bille(x - .22, y - .1, .2, .13, m, (1, .95, .85)); [bille(x - .22 + s * .075, y - .09, .31, 1, m, (.035, .02, .055), (0, s * .3, 0)) for s in (-1, 1)]; bille(x - .24, y - .2, .175, 1, b, (.055, .04, .038)); bille(x - .24, y - .243, .19, .011, mat('#f0808a', .5)); [fil([(x - .22 + s * .055 - .022, y - .222, .215), (x - .22 + s * .055, y - .23, .206), (x - .22 + s * .055 + .022, y - .222, .215)], .005, NOIR()) for s in (-1, 1)]
     fil([(x + .3, y - .02, .16), (x + .26, y - .24, .14), (x + .04, y - .3, .14), (x - .1, y - .27, .14)], .042, m); bille(x - .12, y - .27, .14, .045, b); [fil([(x + u, y - .215 * q, .22), (x + u + .01, y - .12, .22 + .14 * q), (x + u, y + .05, .22 + .163 * q)], .013, mat('#b5622a', .9)) for u, q in ((.0, 1), (.1, .97), (.2, .8))]
 
+# --- Le train de nuit
+ACAJOU = '#6e3520'
+def velours(c): return mat(c, .92, bump=.12, sub=.04, coat=.05)
+def fenetre(x, y, w, h, c=ACAJOU):                        # fenêtre de voiture aux coins ronds : la tempête est dessinée derrière par le jeu
+    d = MUR; cadre_rond(x, y, w, h, 34, d - .03, 0, bois(c), .085); cadre_rond(x + 11, y + 11, w - 22, h - 22, 28, d - .085, 0, LAITON(), .014)
+def valise(x, y, z, w, p, h, c, incl=0):                  # debout, poignée en haut ; coins de cuir et fermoirs
+    def f():
+        cu, b = mat('#4a2816', .55, bump=.1, coat=.2), LAITON(); bloc(x, y, z + h / 2, w, p, h, mat(c, .55, bump=.1, coat=.2), .035)
+        [bloc(x + s * w * .3, y, z + h / 2, .035, p + .014, h + .014, cu, .008) for s in (-1, 1)]; [bloc(x + s * (w / 2 - .035), y, z + (h - .035 if t else .035), .085, p + .012, .085, cu, .02) for s in (-1, 1) for t in (0, 1)]
+        [bloc(x + s * w * .3, y - p / 2 - .012, z + h * .72, .05, .012, .04, b, .005) for s in (-1, 1)]; fil([(x - .09, y, z + h), (x - .06, y, z + h + .05), (x + .06, y, z + h + .05), (x + .09, y, z + h)], .013, cu)
+    g = groupe(f)
+    if incl: tourne(g, x, y, z, 'Y', incl)
+    return g
+def compartiment(e):
+    d = MUR; mur('#8a4a2c', [(500, 110, 600, 340)]); B, Bz, C = bois(ACAJOU), bois(ACAJOU, 'z'), bois('#8a4a2c', 'z')
+    for x in range(-60, 1640, 85):                         # panneaux vernis et couvre-joints
+        if x + 85 < 470 or x > 1110: rect(x + 3, 62, 79, 470, d - .03, .05, C, .008)
+    rect(-60, 488, 1720, 56, d - .05, .08, mat('#2f5a45', .6, bump=.08), .01); [rect(-60, q, 1720, 9, d - .075, .08, LAITON(), .006) for q in (482, 542)]; lambris('#5a2a18', 560)
+    rect(-60, 34, 1720, 34, d - .14, .24, B, .03); rect(-60, 68, 1720, 6, d - .16, .1, LAITON(), .004); bloc(0, d - .5, Z(0, 7) - .02, 14, 1.4, .06, mat('#e8d8b8', .7), .02)
+    fenetre(500, 110, 600, 340); rect(484, 462, 632, 16, d - .2, .3, B, .02)
+    v = velours('#2f6a4a')                                 # rideaux retenus par des embrasses
+    barre((X(440, d - .22), d - .22, Z(92, d - .22)), (X(1160, d - .22), d - .22, Z(92, d - .22)), .018, LAITON()); [bille(X(p, d - .22), d - .22, Z(92, d - .22), .04, LAITON()) for p in (440, 1160)]
+    for s in (-1, 1):
+        for i in range(7): a = 800 + s * (348 - i * 15); m = 800 + s * (346 - i * 6); q = d - .2 - .03 * (i % 2); fil([(X(a, q), q, Z(94, q)), (X(a, q), q, Z(200, q)), (X(m, q), q, Z(335, q)), (X(a + s * 6, q), q, Z(452, q))], .038, v)
+        bloc(X(800 + s * 330, d - .26), d - .24, Z(335, d - .26), .24, .12, .05, mat('#d9a441', .5, .3), .02)
+    y = d - .06; rect(114, 144, 282, 332, y, .06, bois('#4a2414'), .02); rect(128, 158, 254, 304, y - .012, .04, mat('#f6efdc', .8), .003); q = y - .03; N = mat('#2a3f36', .7)      # horaire
+    rect(138, 168, 234, 40, q + .006, .02, mat('#2f5a45', .6), .004); texte('HORAIRE', X(255, q), q - .01, Z(188, q), .15, mat('#f6e6bc', .5), ep=.003).data.bevel_depth = .001; r = random.Random(3)
+    for i in range(9): rect(144, 232 + i * 23, 222, 1.4, q + .002, .008, mat('#a9b6a2', .8), 0); rect(148, 219 + i * 23, 60 + r.random() * 46, 7, q, .008, N, .001); [rect(p, 219 + i * 23, 34, 7, q, .008, N if i % 4 else mat('#b3402e', .7), .001) for p in (270, 326)]
+    rect(222, 428, 110, 2, q, .008, mat('#6a6f78', .7), 0)
+    f = d - .1; rect(1226, 278, 288, 450, f, .14, Bz, .02); rect(1244, 294, 252, 430, f - .03, .05, bois('#8f4d2c', 'z'), .012); [rect(x, 306, 14, 400, f - .045, .03, Bz, .006) for x in (1252, 1474)]; cyl(X(1466, f), f - .09, Z(560, f), .035, .06, LAITON(), rot=DEB); bloc(X(1452, f), f - .12, Z(560, f), .15, .025, .03, LAITON(), .01)
+    def avis():                                            # avis punaisé sur la porte
+        q = f - .055; rect(1290, 340, 150, 196, q, .008, mat('#f8f1df', .8), .002, 1); rect(1290, 340, 150, 34, q - .006, .008, mat('#b8332a', .6), .001); texte('AVIS', X(1365, q), q - .012, Z(357, q), .13, mat('#fff6e4', .5), ep=.002).data.bevel_depth = .001
+        [rect(1304, 390 + i * 17, 122 - (i * 37) % 40, 4, q - .005, .006, mat('#5a5560', .8), 0) for i in range(7)]; bille(X(1365, q), q - .02, Z(345, q), .02, mat('#e8b83a', .3, coat=.5))
+    tourne(groupe(avis), X(1365, f), f, Z(440, f), 'Y', .04)
+    h = 6.72; zf = Z(254, 7); xg, xd = X(1150, 7), X(1550, 7)      # porte-bagages : tubes de laiton et filet
+    [barre((xg, yy, zf), (xd, yy, zf), .015, LAITON()) for yy in (6.6, 6.78, 6.96, 7.14, 7.32)]; barre((xg, 6.56, zf + .1), (xd, 6.56, zf + .1), .02, LAITON())
+    for i in range(5): x = xg + (xd - xg) * i / 4; barre((x, 6.56, zf), (x, 7.4, zf), .014, LAITON()); barre((x, 6.56, zf), (x, 6.56, zf + .1), .014, LAITON()); i % 2 == 0 and fil([(x, 7.42, zf - .28), (x, 7.2, zf - .22), (x, 6.7, zf - .02)], .017, LAITON())
+    if e:
+        valise(X(1206, 6.95), 6.98, zf + .015, .46, .5, .27, '#b8452f'); valise(X(1318, 6.95), 6.98, zf + .015, .44, .5, .24, '#3f6f9a'); valise(X(1420, 6.95), 6.98, zf + .015, .4, .5, .29, '#d9963a'); valise(X(1506, 6.95), 6.98, zf + .015, .3, .5, .22, '#4f8a58')
+    else:                                                  # tombées pendant le freinage
+        valise(X(1212, 6.95), 6.98, zf + .015, .46, .5, .27, '#b8452f'); valise(X(1296, 5.5), 5.75, .0, .72, .28, .5, '#d9963a'); g = groupe(lambda: valise(0, 0, 0, .62, .24, .42, '#3f6f9a')); tourne(g, 0, 0, 0, 'X', 1.45); bouge(g, X(1500, 5.5), 5.72, .15); valise(X(1462, 6.2), 6.25, 0, .5, .24, .36, '#4f8a58', .42)
+    # banquette-couchette
+    f = 5.2; zs = Z(640, f); w = 1000 * f / F; V, V2 = velours('#2f7550'), velours('#276344'); xc = X(700, f)
+    bloc(xc, (f + 7.25) / 2, zs - .13, w - .1, 7.25 - f, .24, V, .07, seg=5); [bloc(xc + (i - 1) * (w - .1) / 3, 6.2, zs + .005, (w - .12) / 3, 1.95, .1, V, .05, seg=5) for i in range(3)]; bloc(xc, f + .06, zs - .32, w - .06, .1, .14, B, .02); [bloc(xc + s * (w / 2 - .12), f + .1, .19, .12, .12, .38, Bz, .02) for s in (-1, 1)]; bloc(xc, 7.1, .2, w - .3, .1, .4, mat('#22120b', .9), 0)
+    [bloc(xc + (i - 3.5) * (w - .2) / 8, 7.12, zs + .27, (w - .2) / 8 - .012, .2, .46, V2, .06, seg=5) for i in range(8)]; [bille(xc + (i - 3.5) * (w - .2) / 8, 7.015, zs + .3, .022, LAITON()) for i in range(8)]
+    for s in (-1, 1): bloc(xc + s * (w / 2 - .02), 6.2, zs + .06, .1, 2.05, .4, Bz, .03); bloc(xc + s * (w / 2 - .02), 6.2, zs + .28, .15, 2.1, .07, B, .03); bille(xc + s * (w / 2 - .02), f - .04, zs + .28, .05, LAITON())
+    x = X(330, 5.7); m = mat('#5a4632', .95, bump=.35, ech=2); cyl(x, 6.0, zs + .2, .15, .56, m, rot=(0, math.pi / 2, .12), bev=.06); [tore(x + s * .28, 6.0 + s * .034, zs + .2, r2, .012, mat('#43321f', .95), (0, math.pi / 2, .12)) for s in (-1, 1) for r2 in (.05, .1)]; [bille(x + a, 5.86, zs + .22, .022, mat('#2a1c10', .4, coat=.5)) for a in (-.12, .02, .16)]      # manteau roulé
+    def plaid(x):
+        for k in range(4):
+            bloc(x, 6.0, zs + .08 + k * .052, .56 - k * .01, .62, .05, mat(('#b8332a', '#a32c24')[k % 2], .95, bump=.3, ech=2), .02); [bloc(x + a, 5.688, zs + .08 + k * .052, .03, .012, .044, mat('#f0dfb8', .95), .003) for a in (-.17, .0, .17)]
+        [bloc(x + a, 6.0, zs + .262, .035, .6, .006, mat('#f0dfb8', .95), .002) for a in (-.17, 0, .17)]; [bloc(x, 6.0 + a, zs + .264, .53, .035, .006, mat('#2f5a45', .95), .002) for a in (-.17, 0, .17)]
+    plaid(X(1020, 5.8)); x = X(720, 5.7); bloc(x, 5.8, zs + .075, .3, .22, .04, mat('#2f4f7a', .5, coat=.2), .008, .3); bloc(x + .004, 5.795, zs + .078, .28, .2, .028, mat('#f8f0dc', .8), .002, .3); [tore(x + .16 + a, 5.62, zs + .065, .035, .005, LAITON()) for a in (0, .085)]
+    bloc(X(480, 4.9), 5.02, .006, .2, .11, .008, mat('#f4e2a8', .7, emi=.15), .002, .35); bloc(X(480, 4.9) - .05, 5.0, .012, .03, .08, .004, mat('#b8332a', .7), .001, .35)      # talon de billet
+    plancher('#5f3420', .22)
+    k = 6.2; x = X(800, k); cyl(x, k, Z(6, k), .02, .3, LAITON()); tour(x, k, Z(46, k), [(.02, .16), (.1, .14), (.2, .06), (.24, 0), (.235, -.004), (.18, .05), (.02, .12)], mat('#f6e7c4', .4, emi=1.1)); bille(x, k, Z(44, k), .07, mat('#ffe9b8', .3, emi=9)); tore(x, k, Z(46, k), .24, .01, LAITON())
+    for p in (432,): x = X(p, 7.2); cyl(x, 7.38, Z(262, 7.2), .05, .03, LAITON(), rot=DEB); barre((x, 7.36, Z(262, 7.2)), (x, 7.16, Z(250, 7.2)), .012, LAITON()); tour(x, 7.16, Z(252, 7.2), [(.085, 0), (.06, .1), (.04, .14)], mat('#ffd9a0', .6, emi=1.8)); point((x, 6.95, Z(262, 7.2)), 13, '#ffb868', .06)
+    ciel('#6a7ab0', .28); point((X(800, 5.9), 5.7, Z(96, 5.9)), 130, '#ffcf92', .2); aire((-1.4, .8, 3.4), (0, 6.4, .8), 3, 90, '#ffdcb4'); aire((X(800, 9), 9.4, 2.9), (X(800, 5), 5, 0), 1.6, 150, '#9fb8ff'); aire((2.9, 2.4, 2.4), (X(1380, 6), 6, .6), 1, 38, '#ffd2a0')
+
+def lampe_table(x, y, z, k=1):
+    tour(x, y, z, [(0, 0), (.07 * k, 0), (.065 * k, .02 * k), (.02 * k, .05 * k), (.015 * k, .2 * k), (0, .2 * k)], LAITON()); tour(x, y, z + .17 * k, [(.12 * k, 0), (.1 * k, .07 * k), (.06 * k, .15 * k)], mat('#ffab6e', .7, emi=.9)); tore(x, y, z + .17 * k, .12 * k, .006, LAITON()); point((x, y - .1, z + .12 * k), 7, '#ffb868', .05)
+def restaurant(e):
+    d = MUR; mur('#7a4028', [(100 + k * 360, 110, 320, 260) for k in range(4)]); B, Bz = bois(ACAJOU), bois(ACAJOU, 'z'); G = LAITON()
+    rect(-60, 26, 1720, 40, d - .14, .24, B, .03); rect(-60, 66, 1720, 6, d - .16, .1, G, .004); lambris('#5a2a18', 520); rect(-60, 420, 1720, 8, d - .06, .08, G, .005); bloc(0, d - .5, Z(0, 7) - .04, 14, 1.4, .06, mat('#e8d8b8', .7), .02)
+    v = velours('#8a2a34')
+    for k in range(4):
+        x = 100 + k * 360; fenetre(x, 110, 320, 260); rect(x - 14, 382, 348, 13, d - .16, .26, B, .02); barre((X(x - 20, d - .2), d - .2, Z(94, d - .2)), (X(x + 340, d - .2), d - .2, Z(94, d - .2)), .014, G)
+        for s in (-1, 1):
+            for i in range(4): a = x + 160 + s * (166 - i * 13); q = d - .19 - .03 * (i % 2); fil([(X(a, q), q, Z(96, q)), (X(a, q), q, Z(170, q)), (X(x + 160 + s * (168 - i * 5), q), q, Z(262, q)), (X(a + s * 3, q), q, Z(374, q))], .034, v)
+            bloc(X(x + 160 + s * 160, d - .25), d - .22, Z(262, d - .25), .15, .1, .04, mat('#d9a441', .5, .3), .015)
+    for x in (80, 440, 800, 1160, 1520): rect(x - 20, 74, 40, 350, d - .06, .1, Bz, .015) if x in (80, 1520) else rect(x - 16, 74, 32, 350, d - .05, .1, Bz, .012); x in (440, 800, 1160) and (cyl(X(x, 7.2), 7.34, Z(230, 7.2), .045, .05, G, rot=DEB), tour(X(x, 7.2), 7.22, Z(228, 7.2), [(.05, 0), (.085, .05), (.075, .13), (.045, .16)], mat('#ffd9a0', .5, emi=1.8)), point((X(x, 7), 6.95, Z(225, 7)), 8, '#ffb868', .06))
+    V = velours('#96303a'); hs = .5                        # banquettes capitonnées, dossiers contre le mur
+    for x0, x1 in ((60, 520), (540, 1100)):
+        a, b = X(x0, 6.9), X(x1, 6.9); n = round((b - a) / .26); w = (b - a) / n; bloc((a + b) / 2, 7.3, .55, b - a, .2, 1.1, B, .02); bloc((a + b) / 2, 7.3, Z(444, 7.2), b - a + .04, .24, .05, B, .02); [bloc(a + (i + .5) * w, 7.1, .8, w - .01, .2, .72, V, .07, seg=5) for i in range(n)]; [bille(a + (i + .5) * w, 6.99, .92, .02, G) for i in range(n)]; bloc((a + b) / 2, 6.75, hs - .08, b - a - .02, .75, .16, V, .06, seg=5); bloc((a + b) / 2, 6.45, .2, b - a - .04, .1, .4, B, .01)
+    ht = .9; T1 = mat('#fbf5e6', .85, bump=.05)
+    def nappe(x0, x1, yf, yb):                             # table dressée ; la nappe ondule en bas
+        a, b = X(x0, yf), X(x1, yf); xc, w = (a + b) / 2, b - a; bloc(xc, (yf + yb) / 2, ht - .012, w, yb - yf, .024, T1, .008); n = 70; H = .3
+        for A1, B1 in (((a, yf), (b, yf)), ((a, yb), (a, yf)), ((b, yf), (b, yb))):
+            ux, uy = B1[0] - A1[0], B1[1] - A1[1]; L = math.hypot(ux, uy); nx, ny = uy / L, -ux / L; vs = [(A1[0] + ux * i / n + nx * (.004 + .03 * j / 6 * math.sin(i / n * L * 22)), A1[1] + uy * i / n + ny * (.004 + .03 * j / 6 * math.sin(i / n * L * 22)), ht - .006 - H * j / 6) for j in range(7) for i in range(n + 1)]
+            me = bpy.data.meshes.new('n'); me.from_pydata(vs, [], [(j * (n + 1) + i, (j + 1) * (n + 1) + i, (j + 1) * (n + 1) + i + 1, j * (n + 1) + i + 1) for j in range(6) for i in range(n)]); o = bpy.data.objects.new('n', me); COL.objects.link(o); o.modifiers.new('s', 'SOLIDIFY').thickness = .006; pose(o, T1)
+        tour(xc, (yf + yb) / 2, 0, [(0, 0), (.3, 0), (.28, .04), (.06, .1), (.05, .5), (.08, ht - .03)], G)
+    nappe(140, 480, 4.75, 6.0); nappe(540, 1060, 4.75, 6.0); P = mat('#fbf8f0', .2, coat=.8); bl = mat('#2f5a8a', .3, coat=.6); ac = ACIER()
+    def assiette(x, y, r=.16): tour(x, y, ht, [(0, .004), (r * .6, .004), (r, .022), (r, .028), (r * .6, .012), (0, .012)], P); tore(x, y, ht + .026, r * .97, .004, G)
+    x = X(310, 5.15); y = 5.15; assiette(x, y, .13)        # verre de thé dans son porte-verre
+    cyl(x, y, ht + .14, .06, .2, mat('#e8f4ff', .05, alpha=.22, coat=1), .068, bev=.004); cyl(x, y, ht + .115, .055, .14, mat('#d9741e', .15, alpha=.88, coat=.5, emi=.25), .061, bev=.004); tour(x, y, ht + .012, [(.0, 0), (.075, 0), (.068, .015), (.066, .1), (.07, .105)], mat('#d5d8de', .25, 1)); [tore(x, y, ht + q, .068, .004, G) for q in (.035, .1)]; tore(x + .1, y, ht + .07, .035, .008, mat('#d5d8de', .25, 1), DEB); barre((x + .02, y, ht + .06), (x + .06, y + .01, ht + .32), .005, ac); bloc(x - .17, y - .04, ht + .03, .035, .035, .03, mat('#ffffff', .8), .004, .4); bloc(x - .13, y - .08, ht + .03, .035, .035, .03, mat('#ffffff', .8), .004, .1)
+    lampe_table(X(200, 5.7), 5.7, ht, 1.25); tour(X(420, 5.6), 5.6, ht, [(0, 0), (.05, 0), (.065, .05), (.035, .13), (.045, .17), (0, .1)], bl); [(barre((X(420, 5.6), 5.6, ht + .12), (X(420, 5.6) + a, 5.6 + b, ht + c2), .005, mat('#4f8a44', .6)), fleur(X(420, 5.6) + a, 5.6 + b - .02, ht + c2, .055, q)) for a, b, c2, q in ((-.07, 0, .3, '#fff6e6'), (.06, .02, .33, '#f2a0a8'), (0, -.03, .27, '#fff6e6'))]
+    def journal():                                         # journal plié, relevé contre une pile de menus
+        q = 0; bloc(0, 0, .29, .98, .016, .56, mat('#f1ead8', .85), .004); bloc(0, .012, .286, .985, .016, .562, mat('#ddd4bd', .85), .004); y2 = -.012; N = mat('#2a2420', .8)
+        texte('LE SOIR', -.22, y2, .5, .11, N, ep=.002).data.bevel_depth = .0008; bloc(0, y2, .435, .92, .003, .006, N, 0); [bloc(-.35 + (j % 2) * .235, y2, .395 - i * .033, .2 - .05 * (i * 7 % 3 == 1), .003, .011, mat('#6f675c', .85), 0) for j in range(2) for i in range(10)]; bloc(.26, y2, .235, .4, .004, .37, mat('#fffaf0', .85), .001); r = random.Random(8)
+        for i in range(7):
+            for j in range(7): texte(r.choice('TRAINEGLSOUVMP'), .092 + i * .056, y2 - .004, .39 - j * .052, .042, mat('#3a302a', .8), ep=.001).data.bevel_depth = .0004
+        [barre((a, y2 - .008, b), (a2, y2 - .008, b2), .004, mat('#c4402f', .6)) for a, b, a2, b2 in ((.075, .41, .28, .41), (.075, .37, .28, .37), (.075, .41, .075, .37), (.28, .41, .28, .37))]; texte('◆', .47, y2 - .004, .06, .05, mat('#c4402f', .7), ep=.001)
+    g = groupe(journal); tourne(g, 0, 0, 0, 'X', -.98); grossit(g, .84); bouge(g, X(748, 4.95), 4.93, ht + .012); bloc(X(748, 5.2), 5.33, ht + .08, .42, .14, .16, mat('#7a2c26', .6, coat=.2), .02); cyl(X(905, 4.9), 4.95, ht + .015, .009, .24, mat('#f2b632', .4, coat=.3), rot=(0, math.pi / 2, .5), v=6, bev=0)
+    x, y = X(950, 5.7), 5.7; r = random.Random(4); m, m2 = mat('#b98546', .8, bump=.2), mat('#9a6a34', .8, bump=.2)      # corbeille à pain
+    [tore(x, y, ht + .02 + i * .026, .17 + i * .012, .015, (m, m2)[i % 2]) for i in range(5)]; cyl(x, y, ht + .03, .17, .03, m2); [setattr(bille(x + a, y + b, ht + .155 + c2, .08, mat(q, .5, bump=.08, coat=.3)), 'scale', (1.15, .95, .8)) for a, b, c2, q in ((-.1, -.03, 0, '#d9984a'), (.09, -.05, .0, '#c98238'), (0, .08, .01, '#d9984a'), (0, -.01, .075, '#e0a456'))]; bloc(x + .15, y - .14, ht + .09, .1, .012, .13, mat('#fff8e8', .8), .002, .3)
+    lampe_table(X(585, 5.75), 5.75, ht, 1.25); x = X(1020, 5.1); tour(x, 5.1, ht, [(0, 0), (.05, 0), (.065, .05), (.055, .07), (.05, .06), (0, .015)], P); assiette(X(590, 5.0), 5.0, .12)
+    f = 5.35; hb = Z(494, f); xc = X(1340, f); w = 380 * f / F; bas = HOR + F * OEIL / f      # bar
+    bloc(xc, f + .36, hb / 2, w, .62, hb, B, .02); bloc(xc, f + .34, hb, w + .08, .74, .055, mat('#3f2016', .15, coat=1), .02); bloc(xc, f - .03, hb - .04, w + .06, .03, .02, G, .006); [rect(1168 + i * 118, 526, 104, bas - 526 - 50, f + .03, .04, bois('#8a4a2c', 'z'), .014) for i in range(3)]; [rect(1180 + i * 118, 540, 80, bas - 604, f + .015, .03, Bz, .02) for i in range(3)]; barre((X(1150, f), f - .1, .2), (X(1530, f), f - .1, .2), .025, G); [barre((X(p, f), f - .1, .2), (X(p, f), f + .06, .2), .014, G) for p in (1170, 1340, 1510)]
+    y = f + .52
+    for p, c, k in ((1172, '#2f6a44', 1), (1212, '#8a2a24', 1.1), (1250, '#c98a2f', .9), (1432, '#2f5a8a', 1)): x = X(p, y); tour(x, y, hb + .028, [(0, 0), (.05 * k, 0), (.052 * k, .02), (.052 * k, .2 * k), (.02, .27 * k), (.018, .34 * k), (.024, .345 * k), (0, .35 * k)], mat(c, .12, alpha=.9, coat=1)); bloc(x, y - .052 * k, hb + .13 * k, .066 * k, .006, .08, mat('#f6ecd0', .7), .003); cyl(x, y, hb + .37 * k, .017, .03, mat('#c98a5a', .7))
+    x = X(1488, y - .1); y2 = y - .12; tour(x, y2, hb + .028, [(0, 0), (.09, 0), (.085, .03), (.04, .05), (.045, .08), (.11, .14), (.125, .25), (.1, .33), (.05, .36), (.055, .38), (.02, .41), (.012, .45), (0, .46)], G); [tore(x + s * .135, y2, hb + .24, .035, .009, bois('#3a1c10'), DEB) for s in (-1, 1)]; barre((x, y2 - .1, hb + .14), (x, y2 - .19, hb + .13), .011, G); cyl(x, y2 - .16, hb + .165, .008, .05, G)      # samovar
+    def telegramme():
+        bloc(0, 0, .13, .44, .008, .26, mat('#f0dfa0', .85), .002); bloc(0, -.007, .235, .44, .004, .045, mat('#3f6f9a', .7), .001); texte('TÉLÉGRAMME', 0, -.012, .235, .042, mat('#fff8e4', .6), ep=.001).data.bevel_depth = .0005; [bloc(-.06 + a, -.007, .18 - i * .032, b, .003, .012, mat('#5a5148', .85), 0) for i, L in enumerate((((-.06, .16), (.13, .14)), ((-.09, .1), (.1, .2)), ((-.02, .24),), ((-.08, .12), (.09, .12)))) for a, b in L]; [bille(a, -.006, b, 1, mat('#cdbb82', .5), (r2, .002, r2 * .8)) for a, b, r2 in ((.17, .06, .03), (-.17, .03, .024))]
+    g = groupe(telegramme); tourne(g, 0, 0, 0, 'X', -.3); tourne(g, 0, 0, 0, 'Y', .05); bouge(g, X(1335, f + .12), f + .1, hb + .03); bloc(X(1335, f + .2), f + .24, hb + .08, .16, .06, .12, G, .02); tour(X(1240, f + .1), f + .12, hb + .028, [(0, 0), (.055, 0), (.055, .015), (.05, .03), (.03, .06), (0, .07)], G); bille(X(1240, f + .1), f + .12, hb + .105, .01, G)
+    [(cyl(X(p, 4.9), 4.95, .4, .03, .8, G), cyl(X(p, 4.9), 4.95, .02, .16, .04, G), cyl(X(p, 4.9), 4.95, .79, .17, .09, V, bev=.035), tore(X(p, 4.9), 4.95, .76, .17, .012, G)) for p in (1255, 1430)]
+    bloc(0, 4.5, -.03, 14, 7, .04, mat('#6a2530', .95, bump=.4, ech=2), 0); [bloc((i + .5 * (j % 2)) * .7, 2.6 + j * .5, -.008, .16, .16, .008, mat('#c99a52', .95, bump=.3), .002, math.pi / 4) for i in range(-8, 9) for j in range(10)]
+    for p in (400, 800, 1200): x = X(p, 6.4); cyl(x, 6.4, Z(14, 6.4), .018, .24, G); tour(x, 6.4, Z(58, 6.4), [(.0, -.02), (.09, 0), (.13, .06), (.1, .13), (.03, .16)], mat('#fff0cc', .4, emi=2.6)); tore(x, 6.4, Z(58, 6.4) + .06, .131, .008, G); point((x, 6.1, Z(100, 6.4)), 34, '#ffcf92', .16)
+    ciel('#6a7ab0', .28); aire((-1, .8, 3.6), (0, 6.2, .8), 3, 105, '#ffdcb4'); aire((3.4, 2, 2.8), (X(1340, 5.4), 5.4, .9), 1.2, 32, '#ffd2a0')
+
+def fourgon(e):
+    d = MUR; r = random.Random(5); bloc(0, d + .2, 2, 15, .1, 5.2, mat('#2a1a10', .9), 0)
+    for i in range(-22, 23): bloc(i * .3, d + .02, 1.8, .292, .06, 4.4, bois(teinte('#7a5236', r.choice([.82, .92, 1, 1.1])), 'z', .7), .01, seg=2)
+    fer = mat('#4a5560', .5, .6, bump=.08); [rect(p, -20, 26, 780, d - .1, .1, fer, .01) for p in (40, 500, 1034, 1530)]; [vis(p + 13, q, d - .1, 5) for p in (40, 500, 1034, 1530) for q in range(40, 720, 85)]; rect(-60, 44, 1720, 22, d - .12, .12, fer, .01); rect(-60, 672, 1720, 48, d - .1, .1, fer, .01); plancher('#5f4432', .34)
+    # chaudière
+    y = 6.25; x = X(270, 5.65); R1 = .56; F2, N, G = mat('#4f6a6e', .4, .5, bump=.06, coat=.3), mat('#23272c', .5, .6), LAITON(); zb = .28; zt = Z(272, 5.9)
+    tour(x, y, zb, [(0, 0), (R1, 0), (R1, .02), (R1, zt - zb - .22), (R1 - .06, zt - zb - .1), (R1 - .22, zt - zb - .02), (.1, zt - zb), (0, zt - zb)], F2, 64); [tore(x, y, q, R1 + .005, .022, G) for q in (zb + .05, zt - .26)]; [(tore(x, y, q, R1 + .002, .012, N), [bille(x + math.sin(a) * (R1 + .012), y - math.cos(a) * (R1 + .012), q, .014, G) for a in [k2 * .22 - 1.4 for k2 in range(14)]]) for q in (Z(520, 5.7),)]
+    [bloc(x + a, y - .3 + b, zb / 2, .1, .1, zb, N, .02) for a in (-.36, .36) for b in (0, .6)]; bloc(x, y, .02, 1.6, 1.4, .04, mat('#3a4048', .6, .5, bump=.1), .01)
+    q = 5.62; rect(118, 316, 304, 88, q, .16, mat('#8a5a34', .35, bois='x', coat=.4), .02)
+    for k in range(3):
+        px = 170 + k * 100; cyl(X(px, q), q - .02, Z(360, q), 38 * q / F, .05, G, rot=DEB, bev=.012, v=48); cyl(X(px, q), q - .05, Z(360, q), 32 * q / F, .012, mat('#fbf6e8', .5), rot=DEB, bev=0, v=48)
+        for a in range(-4, 5): t = a * .5; u = 27 * q / F; bloc(X(px, q) + math.sin(t) * u, q - .059, Z(360, q) + math.cos(t) * u, .006, .004, .02 if a % 2 else .03, mat('#c4402f' if a > 2 else '#2a2e36', .6), 0).rotation_euler = (0, t, 0)
+    q = 5.55; barre((X(130, q), q + .05, Z(470, q)), (X(430, q), q + .05, Z(470, q)), .03, mat('#c9713a', .3, 1)); [barre((X(p, q), q + .05, Z(470, q)), (X(p, q), q + .3, Z(470, q)), .026, mat('#c9713a', .3, 1)) for p in (130, 430)]
+    for k in range(4):
+        px = 160 + k * 80; xx, zz = X(px, q), Z(470, q); cyl(xx, q - .0, zz, .035, .1, G, rot=DEB); tore(xx, q - .07, zz, .075, .014, mat(('#c4402f', '#3f7fb0', '#d9a23a', '#4f9a58')[k], .35, coat=.6), DEB); [barre((xx - math.cos(a) * .07, q - .07, zz - math.sin(a) * .07), (xx + math.cos(a) * .07, q - .07, zz + math.sin(a) * .07), .008, mat('#e6e2d6', .4)) for a in (.4, 1.45, 2.5)]; bille(xx, q - .075, zz, .02, G)
+    q = 5.66; rect(186, 556, 168, 122, q, .1, N, .03); rect(200, 568, 140, 98, q - .03, .06, mat('#343a42', .5, .6, bump=.1), .025); [rect(216, 588 + i * 22, 108, 9, q - .038, .012, mat('#ff7a2a', .5, emi=5), .003) for i in range(3)]; [cyl(X(192, q), q - .04, Z(p, q), .02, .08, G) for p in (580, 652)]; barre((X(330, q), q - .1, Z(600, q)), (X(330, q), q - .1, Z(640, q)), .012, G)
+    x2 = X(280, 6.1); cyl(x2, 6.2, zt + .7, .12, 1.7, mat('#5f6a72', .45, .6, coat=.2)); [tore(x2, 6.2, z3, .125, .02, G) for z3 in (zt + .02, zt + .62)]; co = mat('#c9713a', .3, 1); fil([(X(420, 5.9), 6.1, .9), (X(462, 5.9), 6.3, .92), (X(478, 5.9), 6.9, 1.0), (X(478, 5.9), 7.2, 1.8), (X(478, 5.9), 7.25, 3.4)], .035, co)
+    x3 = X(72, 5.3); cyl(x3, 5.5, .2, .19, .4, mat('#5a636c', .5, .7), .23, bev=.01); r2 = random.Random(2); [bille(x3 + (r2.random() - .5) * .3, 5.5 + (r2.random() - .5) * .3, .41 + r2.random() * .05, .06, mat('#1c1c20', .35, bump=.4)) for i in range(22)]      # seau à charbon
+    # tableau de manœuvre
+    y = d - .16; rect(554, 144, 452, 302, y, .07, bois('#7a4a28'), .025); rect(574, 164, 412, 262, y - .014, .05, mat('#2f5a45', .75, bump=.05), .004); q = y - .05; al = mat('#c9ced6', .3, .9)
+    def voie(a, b, a2, b2):
+        L = math.hypot(a2 - a, b2 - b); ux, uy = (a2 - a) / L, (b2 - b) / L; n = int(L / 17)
+        [barre((X(a + ux * (i + .5) * L / n - uy * 11, q), q + .008, Z(b + uy * (i + .5) * L / n + ux * 11, q)), (X(a + ux * (i + .5) * L / n + uy * 11, q), q + .008, Z(b + uy * (i + .5) * L / n - ux * 11, q)), .009, mat('#5a3420', .8)) for i in range(n)]; [barre((X(a - uy * s, q), q - .004, Z(b + ux * s, q)), (X(a2 - uy * s, q), q - .004, Z(b2 + ux * s, q)), .006, al) for s in (-6, 6)]
+    voie(600, 246, 960, 246); voie(600, 372, 960, 372); voie(720, 246, 850, 372)
+    for k, c in enumerate(('#c4402f', '#3f7fb0', '#4f9a58', '#e0a23a')): px = 612 + k * 50; rect(px, 212, 42, 26, q - .02, .06, mat(c, .4, coat=.5), .012); rect(px - 1, 207, 44, 7, q - .024, .07, mat(teinte(c, .7), .5), .006); rect(px + 13, 218, 16, 20, q - .026, .02, mat(teinte(c, .75), .5), .003); [cyl(X(px + o2, q), q - .05, Z(241, q), 5 * q / F, .02, N, rot=DEB, bev=.002, v=20) for o2 in (10, 32)]
+    [(barre((X(p, q), q, Z(b, q)), (X(p, q), q, Z(b - 36, q)), .008, al), cyl(X(p, q), q - .01, Z(b - 40, q), .035, .02, mat(c, .4, emi=.6), rot=DEB)) for p, b, c in ((912, 232, '#d2382f'), (912, 358, '#4fae5a'))]; texte('MONT-JOLI', X(780, q), q - .012, Z(407, q), .1, mat('#f3dfa8', .5), ep=.003).data.bevel_depth = .001; [vis(a, b, y - .02, 5) for a in (564, 996) for b in (154, 436)]
+    # coffret de commande
+    y = d - .4; bl = mat('#56697c', .45, .35, bump=.03, coat=.3); rect(1150, 140, 320, 420, y, .38, bl, .035); rect(1164, 190, 292, 358, y - .025, .04, mat('#6a8094', .4, .35, coat=.4), .025); rect(1164, 152, 292, 28, y - .016, .03, mat('#e8b52c', .5, coat=.3), .008); [vis(a, b, y - .03, 6) for a in (1176, 1444) for b in (202, 536)]; [cyl(X(1150, y), y, Z(b, y), .025, .2, N) for b in (240, 460)]
+    for k in range(6): px, py = 1200 + (k % 3) * 110, 240 + k // 3 * 120; cyl(X(px, y), y - .03, Z(py, y), 37 * y / F, .06, N, rot=DEB, bev=.012, v=48); cyl(X(px, y), y - .07, Z(py, y), 28 * y / F, .06, mat('#dfe3ea', .3, .7), rot=DEB, bev=.012, v=48)
+    rect(1286, 462, 48, 76, y - .035, .03, mat('#c9ced6', .3, .9), .015); cyl(X(1310, y), y - .08, Z(486, y), .04, .08, G, rot=DEB); bloc(X(1310, y), y - .12, Z(500, y), .045, .035, .2, mat('#c4402f', .4, coat=.6), .015); fil([(X(1240, 7.2), 7.3, Z(140, 7.2)), (X(1240, 7.2), 7.3, Z(60, 7.2)), (X(1240, 7.2), 7.3, Z(-40, 7.2))], .028, N); fil([(X(1390, 7.2), 7.3, Z(140, 7.2)), (X(1390, 7.2), 7.3, Z(60, 7.2)), (X(1390, 7.2), 7.3, Z(-40, 7.2))], .02, co)
+    # sacs postaux
+    def sac(px, y, k, a):
+        m = mat('#b09a70', .95, bump=.45, ech=1.6); x = X(px, y); g = groupe(lambda: (tour(x, y, 0, [(0, .01), (.24 * k, 0), (.31 * k, .1 * k), (.32 * k, .3 * k), (.24 * k, .52 * k), (.09 * k, .62 * k), (.08 * k, .64 * k), (.15 * k, .74 * k), (.11 * k, .75 * k), (0, .66 * k)], m), tore(x, y, .635 * k, .088 * k, .018 * k, mat('#7a4a28', .8)), bloc(x, y - .315 * k, .27 * k, .3 * k, .012, .12 * k, mat('#e9dcb8', .85), .004), setattr(texte('POSTES', x, y - .325 * k, .27 * k, .066 * k, mat('#2f4f7a', .8), ep=.002).data, 'bevel_depth', .0006))); tourne(g, x, y, 0, 'Z', a)
+    sac(1258, 6.1, 1.06, .1); sac(1158, 5.5, .9, .18); sac(1356, 5.4, .86, -.2); [bloc(X(p, 4.9), 4.9 + o2, .012 + o2 * .02, .24, .15, .008, mat(c, .8), .002, t) for p, o2, c, t in ((1230, 0, '#fbf3df', .3), (1290, .12, '#f0dfb8', -.4))]; bloc(X(1230, 4.9) + .07, 4.94, .02, .04, .045, .003, mat('#c4402f', .6), .001, .3)
+    # malles, luge, skis
+    def malle(px, y, z, w, h, p, c):
+        x = X(px, y); bloc(x, y + p / 2, z + h / 2, w, p, h, mat(c, .6, bump=.12, coat=.2), .03); [bloc(x + a * w, y + p / 2, z + h / 2, .05, p + .02, h + .02, bois('#a06a3a', 'z'), .01) for a in (-.4, 0, .4)]; bloc(x, y - .012, z + h * .72, w + .01, .02, .03, G, .005); bloc(x, y - .025, z + h * .68, .12, .03, .13, G, .015); [bloc(x + s * (w / 2 - .03), y + .02, z + b, .1, .08, .1, G, .025) for s in (-1, 1) for b in (.04, h - .04)]
+    malle(700, 6.1, 0, 1.0, .5, .6, '#8a3a2c'); malle(690, 6.15, .5, .78, .36, .5, '#3a5a72'); x = X(880, 5.95); bloc(x, 6.25, .32, .66, .6, .64, bois('#b98a52'), .01); [bloc(x + a, 5.94, .32, .08, .03, .64, bois('#a37542', 'z'), .008) for a in (-.29, .29)]; [bloc(x, 5.94, b, .5, .03, .08, bois('#a37542'), .008) for b in (.05, .59)]; texte('FRAGILE', x, 5.944, .32, .12, mat('#a8332a', .8), ep=.002).data.bevel_depth = .001
+    vs = [(X(700, 6.2) - .02 + a, 6.35, .88) for a in (0,)]; tour(vs[0][0], 6.38, .86, [(0, 0), (.15, 0), (.16, .02), (.16, .16), (.17, .165), (.17, .2), (0, .21)], mat('#e3c9a0', .7, bump=.1)); tore(vs[0][0], 6.38, .9, .161, .012, mat('#b8332a', .7))
+    [(barre((X(p, 6.9), 6.95, .02), (X(p + 14, 7.2), 7.28, 2.05), .001, N), [bloc(X(p + 14 * t, 7) , 6.95 + .33 * t, .02 + 2.03 * t, .075, .02, .24, bois('#c98a4a', 'z'), .006) for t in [i / 9 for i in range(10)]], fil([(X(p + 14, 7.2), 7.28, 2.1), (X(p + 14, 7.2), 7.24, 2.24), (X(p + 14, 7.2), 7.14, 2.32)], .036, bois('#c98a4a', 'z'))) for p in (1058, 1088)]
+    k = 6.0; x = X(1070, k); cyl(x, k, Z(40, k), .008, .9, N, bev=0); fan = 1.2      # fanal suspendu
+    z4 = Z(140, k); cyl(x, k, z4 - .13 * fan, .085 * fan, .05, fer); cyl(x, k, z4, .055 * fan, .2 * fan, mat('#ffc66a', .2, emi=1.6)); tour(x, k, z4 + .1 * fan, [(.09 * fan, 0), (.06 * fan, .05), (.04, .1), (0, .11)], fer); [cyl(x + math.cos(a) * .075 * fan, k + math.sin(a) * .075 * fan, z4, .005, .22 * fan, fer, bev=0) for a in (.4, 1.4, 2.4, 3.5, 4.5, 5.5)]; point((x, k - .35, z4), 95, '#ffbe78', .12)
+    ciel('#5a6a9a', .3); aire((-1.2, .8, 3.6), (0, 6.6, .9), 3, 130, '#ffd9ae'); aire((3.6, 1.4, 3), (X(1310, 7), 7, 1.4), 1.6, 45, '#bcd0ff'); point((X(270, 5.2), 4.95, .55), 26, '#ff7a30', .1)
+
 # travail -> (construction, état, zone découpée ou None pour l'image entière)
 T = {}
 for n, (f, z) in {'classA': (classeA, {'': None, 'eclair': None, 'tiroir': (180, 700, 440, 200)}),
@@ -1092,6 +1248,7 @@ for n, (f, z) in {'classA': (classeA, {'': None, 'eclair': None, 'tiroir': (180,
                   'cityS': (etal, {k: (590, 136, 420, 414) for k in ('ludo', 'bake', 'book', 'flow', 'hard', 'phar')}),
                   'cityD': (boutique, {'': None}),
                   'lanternA': (atelier, {'': None, 'soie': (556, 156, 388, 368)}), 'lanternB': (cour, {'': None}), 'lanternC': (ancetres, {'': None}),
+                  'trainA': (compartiment, {'': None, 'range': None}), 'trainB': (restaurant, {'': None}), 'trainC': (fourgon, {'': None}),
                   'lanternS': (lampion, {k: (680, 250, 240, 340) for k in ('ronde', 'goutte', 'losange', 'lotus', 'etoile', 'carpe', 'eteinte')})}.items():
     for e, r in z.items(): T[n + ('-' + e if e else '')] = (f, e, r)
 def camera():
@@ -1102,8 +1259,8 @@ for job in JOBS:
     if decoupe: zone = {'classA': lampe, 'shipA': lanterne, 'stationC': nounours}[job[:-6]]()
     else: f, e, zone = T[job]; f(e)
     camera(); r = S.render; r.engine = 'CYCLES'; c = S.cycles; c.device = 'CPU'; c.samples = SPP; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 5; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transparent_max_bounces = 6; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4
-    k = ECH * (.5 if job.endswith('eclair') else 1); r.resolution_x, r.resolution_y, r.resolution_percentage = LAR, HAU, int(100 * k); alpha = decoupe or job in ('classA', 'shipA', 'stationA') or job.startswith(('stationC', 'cityA', 'cityB', 'cityC', 'cityS', 'lanternA', 'lanternB', 'lanternS')); r.film_transparent = alpha   # les vitres restent vides : le jeu y dessine la pluie
-    S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Punchy'; S.view_settings.exposure = 1.7 if job.startswith('templeC') else .6 if 'lum' in job else 1.0 if job.startswith(('cityB', 'cityC', 'cityS')) else 1.35 if job.startswith('city') else 1.3 if job.startswith('lanternB') else 1.15 if job.startswith(('lanternA', 'lanternC')) else 1.0
+    k = ECH * (.5 if job.endswith('eclair') else 1); r.resolution_x, r.resolution_y, r.resolution_percentage = LAR, HAU, int(100 * k); alpha = decoupe or job in ('classA', 'shipA', 'stationA') or job.startswith(('stationC', 'cityA', 'cityB', 'cityC', 'cityS', 'lanternA', 'lanternB', 'lanternS', 'trainA', 'trainB')); r.film_transparent = alpha   # les vitres restent vides : le jeu y dessine la pluie
+    S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Punchy'; S.view_settings.exposure = 1.7 if job.startswith('templeC') else .6 if 'lum' in job else 1.0 if job.startswith(('cityB', 'cityC', 'cityS')) else 1.35 if job.startswith('city') else 1.3 if job.startswith('lanternB') else 1.3 if job.startswith('train') else 1.15 if job.startswith(('lanternA', 'lanternC')) else 1.0
     r.image_settings.file_format = 'WEBP'; r.image_settings.color_mode = 'RGBA' if alpha else 'RGB'; r.image_settings.quality = 88
     if zone: x, y, w, h = zone; r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x = x / LAR, (x + w) / LAR; r.border_min_y, r.border_max_y = 1 - (y + h) / HAU, 1 - y / HAU
     r.threads_mode = 'FIXED'; r.threads = 4; r.filepath = os.path.join(OUT, job + '.webp'); bpy.ops.render.render(write_still=True); print('FAIT', job, round(time.time() - t0), 's', flush=True)

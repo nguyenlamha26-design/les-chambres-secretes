@@ -318,10 +318,14 @@
         x.fillStyle = '#ffffffd8'; clouds.forEach(c => { x.beginPath(); x.ellipse(c.x, c.y, 34 * c.s, 12 * c.s, 0, 0, 7); x.ellipse(c.x + 18 * c.s, c.y - 8 * c.s, 20 * c.s, 12 * c.s, 0, 0, 7); x.fill(); });
         x.fillStyle = '#7ac050'; x.fillRect(0, G, W, H - G); x.strokeStyle = '#5aa038'; x.lineWidth = 2; for (let i = 0; i < W; i += 14) { x.beginPath(); x.moveTo(i + (t * 8 % 14), G + 4); x.lineTo(i + (t * 8 % 14) - 3, H); x.stroke(); }
         // l'enfant
-        const bx = W * .1, by = G; x.fillStyle = '#2a4aa0'; x.fillRect(bx - 6, by - 26, 12, 18); x.fillStyle = '#f0c090'; x.beginPath(); x.arc(bx, by - 33, 7, 0, 7); x.fill(); x.fillStyle = '#222'; x.beginPath(); x.arc(bx, by - 35, 7, Math.PI, 0); x.fill();
-        x.strokeStyle = '#3a2a1a'; x.lineWidth = 3; x.beginPath(); x.moveTo(bx - 4, by - 8); x.lineTo(bx - 6, by); x.moveTo(bx + 4, by - 8); x.lineTo(bx + 6, by); x.moveTo(bx + 5, by - 22); x.lineTo(bx + 14, by - 28); x.stroke();
+        const bx = W * .1, by = G; let mx = bx + 14, my = by - 28;
+        const enfant = () => { if (!window.Ames || !Ames.pret('linh')) return false; const q = H * .085, tr = pull && alive ? 1 : 0, tt = performance.now() / 1000, j = Ames.course(bx, by + q * .15, q, tt * 9, 0); j.cou[0] -= q * .22 * tr; j.bassin[0] -= q * .1 * tr; mx = bx + q * (.75 - .25 * tr); my = j.cou[1] - q * (.25 + .15 * Math.sin(tt * 5) * tr); j.mD = [mx, my]; j.mG = [mx - q * .22, my + q * .25]; if (!alive) { j.mG = [bx - q * .2, j.cou[1] - q * .3]; j.mD = [bx + q * .3, j.cou[1] - q * .3]; }
+          Ames.ancre(x, bx, by + q * .15, q * .5); return Ames.corps(x, j, { qui: 'linh', r: q * .47, haut: '#ff7a4a', bas: '#2a4aa0', chaussure: '#ffffff', ang: alive ? -.22 * Math.min(1, Math.max(0, h)) : 0, humeur: !alive ? 'triste' : inv > .6 ? 'surprise' : Tn > .7 ? 'effort' : pull ? 'concentre' : started && t < enfant.j ? 'joie' : 'neutre' }); };
+        if (stars > (draw.s || 0)) { draw.s = stars; draw.j = t + 1.2; } enfant.j = draw.j || 0;
+        if (!enfant()) { x.fillStyle = '#2a4aa0'; x.fillRect(bx - 6, by - 26, 12, 18); x.fillStyle = '#f0c090'; x.beginPath(); x.arc(bx, by - 33, 7, 0, 7); x.fill(); x.fillStyle = '#222'; x.beginPath(); x.arc(bx, by - 35, 7, Math.PI, 0); x.fill();
+        x.strokeStyle = '#3a2a1a'; x.lineWidth = 3; x.beginPath(); x.moveTo(bx - 4, by - 8); x.lineTo(bx - 6, by); x.moveTo(bx + 4, by - 8); x.lineTo(bx + 6, by); x.moveTo(bx + 5, by - 22); x.lineTo(bx + 14, by - 28); x.stroke(); }
         // la ficelle
-        const yk = ky(); if (!snapT) { x.strokeStyle = '#fffd'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(bx + 14, by - 28); x.quadraticCurveTo((bx + kx) / 2, (by + yk) / 2 + (1 - Tn) * H * .22, kx, yk + 18); x.stroke(); }
+        const yk = ky(); if (!snapT) { x.strokeStyle = '#fffd'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(mx, my); x.quadraticCurveTo((bx + kx) / 2, (by + yk) / 2 + (1 - Tn) * H * .22, kx, yk + 18); x.stroke(); }
         // les objets
         items.forEach(it => { if (it.k === 's') { x.fillStyle = '#ffd23a'; x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 6 : 14, a = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(it.x + r * Math.cos(a), it.y + r * Math.sin(a)); } x.fill(); }
           else { x.strokeStyle = '#333'; x.lineWidth = 2.5; const f = Math.sin(t * 12 + it.x) * 5; x.beginPath(); x.moveTo(it.x - 12, it.y - f); x.quadraticCurveTo(it.x - 5, it.y - 6, it.x, it.y); x.quadraticCurveTo(it.x + 5, it.y - 6, it.x + 12, it.y - f); x.stroke(); } });
@@ -382,22 +386,24 @@
       const sc = k.add('div', 'tron'); const cols = 4, rows = Math.ceil(NSp / cols);
       sc.innerHTML = spots.map((s, i) => { const c = i % cols, r = i / cols | 0; return `<button class="tspot" data-i="${i}" data-k="${s.kid ? s.kid[0] : ''}" style="left:${(c + .5) / cols * 100 + (r % 2 ? 4 : -4)}%;top:${30 + (r + .5) / rows * 64}%"><span class="em">${s.e}</span><span class="kid"></span><small>${esc(X(s.n))}</small></button>`; }).join('') + '<div class="cover" id="tCover"><span>🙈</span><b id="tCount"></b></div>';
       const els = [...sc.querySelectorAll('.tspot')];
+      const QK = { Tí: 'tom', Na: 'linh', Tèo: 'omar', Bin: 'minh', Bống: 'lea', Mít: 'aya' }, vif = () => window.Ames && Ames.pret(...Object.values(QK)); vif();
+      const montre = (i, h) => { const q = spots[i].kid; els[i].querySelector('.kid').innerHTML = vif() ? Ames.vignette(QK[q[1]], h, 74) : q[0]; els[i].querySelector('.kid').classList.toggle('vif', !!vif()); };
       const stat = () => { k.stat(`🔎 <b>${found}/${NK}</b>`); k.side(state === 'count' ? '' : `⏱ <b>${Math.max(0, Math.ceil(left))}</b>`); };
       // Le décompte : năm, mười, mười lăm… một trăm
       COUNT.forEach((w, n) => k.later(() => { $('#tCount').innerHTML = `${(n + 1) * 5} · <i>${w}</i>`; beep(400 + n * 15, .04, 'sine', .03); }, 300 + n * 170));
       k.later(() => { $('#tCount').textContent = L('seek'); beep(780, .15, 'triangle', .05); }, 300 + COUNT.length * 170 + 100);
       k.later(() => { $('#tCover').classList.add('off'); state = 'seek'; t0 = performance.now(); stat(); }, 300 + COUNT.length * 170 + 900);
       const finish = win => { state = 'end';
-        spots.forEach((s, i) => { if (s.kid && !s.done) { els[i].classList.add('ran'); els[i].querySelector('.kid').textContent = s.kid[0]; } });
+        spots.forEach((s, i) => { if (s.kid && !s.done) { els[i].classList.add('ran'); montre(i, 'joie'); } });
         if (win) { const s = Math.max(1, Math.round(TT - left)); k.end(true, `${u('time')} : ${s} s`, false, s); } else k.end(false, `${L('home')} · ${found}/${NK}`); };
       k.every(() => {
         if (state !== 'seek') return; left -= .25; stat(); if (left <= 0) return finish(false);
         hint -= .25; if (hint <= 0) { hint = (lvl === 2 ? 5.5 : 4) + Math.random() * 2.5; const hid = spots.map((s, i) => s.kid && !s.done ? i : -1).filter(i => i >= 0);
-          if (hid.length) { const i = hid[rnd(hid.length)]; els[i].classList.add('rustle'); if (lvl === 0) els[i].classList.add('peek'); beep(1200, .04, 'sine', .02); k.later(() => beep(1350, .04, 'sine', .02), 90);
+          if (hid.length) { const i = hid[rnd(hid.length)]; els[i].classList.add('rustle'); if (lvl === 0) { if (vif()) { montre(i, 'concentre'); els[i].classList.add('coucou'); k.later(() => { els[i].classList.remove('coucou'); if (!spots[i].done && state === 'seek') els[i].querySelector('.kid').innerHTML = ''; }, 900); } else els[i].classList.add('peek'); } beep(1200, .04, 'sine', .02); k.later(() => beep(1350, .04, 'sine', .02), 90);
             k.later(() => els[i].classList.remove('rustle', 'peek'), 900); } }
       }, 250);
       sc.onclick = e => { const b = e.target.closest('[data-i]'); if (!b || state !== 'seek') return; const i = +b.dataset.i, s = spots[i]; if (s.done) return; s.done = true;
-        if (s.kid) { found++; b.classList.add('got'); b.querySelector('.kid').textContent = s.kid[0]; k.toast(L('found', { x: s.kid[1] })); beep(880, .1, 'triangle', .05); k.later(() => beep(1100, .12, 'triangle', .05), 110); stat(); if (found === NK) finish(true); }
+        if (s.kid) { found++; b.classList.add('got'); montre(i, 'surprise'); k.later(() => montre(i, 'joie'), 700); k.toast(L('found', { x: s.kid[1] })); beep(880, .1, 'triangle', .05); k.later(() => beep(1100, .12, 'triangle', .05), 110); stat(); if (found === NK) finish(true); }
         else { b.classList.add('empty'); left -= 2; k.toast(L('nobody')); beep(180, .1, 'square', .03); stat(); } };
       stat();
     } });
@@ -438,12 +444,23 @@
         x.fillStyle = '#e8d3a0'; x.fillRect(0, 0, W, H); x.strokeStyle = '#d8bf88'; x.lineWidth = 1;
         for (let yy = 0; yy < H; yy += 22 * U0) { x.beginPath(); x.moveTo(0, yy); x.lineTo(W, yy); x.stroke(); for (let xx = ((yy / (22 * U0)) % 2) * 22 * U0; xx < W; xx += 44 * U0) { x.beginPath(); x.moveTo(xx, yy); x.lineTo(xx, yy + 22 * U0); x.stroke(); } }
         for (let i = chain.length - 1; i > 0; i--) { x.strokeStyle = '#0003'; x.lineWidth = 5 * U0; x.beginPath(); x.moveTo(chain[i].x, chain[i].y); x.lineTo(chain[i - 1].x, chain[i - 1].y); x.stroke(); }
-        chain.forEach((p, i) => drawKid(p, p.c, i === 0));
-        const tl = chain[chain.length - 1]; if (chain.length > 1) { x.strokeStyle = '#fff'; x.setLineDash([4, 4]); x.lineWidth = 2; x.beginPath(); x.arc(tl.x, tl.y, R + 5, 0, 7); x.stroke(); x.setLineDash([]); }
+        const TR = ['tom', 'linh', 'omar', 'lea', 'minh', 'aya'], vif = window.Ames && Ames.pret(...TR), tps = performance.now() / 1000, bouge = state === 'run' && pause <= 0, fin = chain[chain.length - 1];
+        // petit bonhomme vu d'un peu plus haut : grosse tête, corps court ; p.v = vitesse lissée
+        const petit = (p, qui, o, i) => { const dx = p.x - (p.ox ?? p.x), dy = p.y - (p.oy ?? p.y); p.ox = p.x; p.oy = p.y; const vit = Math.min(1, Math.hypot(dx, dy) / (R * .06)); p.v = (p.v || 0) + (vit - (p.v || 0)) * .2; if (Math.abs(dx) > R * .01) p.d = dx > 0 ? 1 : -1; const d = p.d || 1, s = R * 1.25, j = Ames.course(p.x, p.y + R, s, tps * 13 + i, p.v, d); if (o.joie) { const sa = Math.abs(Math.sin(tps * 8 + i)) * R * .5; for (const q in j) if (j[q].length) j[q][1] -= sa; j.mD = [j.cou[0] + s * .7, j.cou[1] - s * .6]; j.mG = [j.cou[0] - s * .7, j.cou[1] - s * .6]; } else if (i > 0 && i < 99) { const a = chain[i - 1], u = Math.hypot(a.x - p.x, a.y - p.y) || 1; j.mD = [j.cou[0] + (a.x - p.x) / u * s * .8, j.cou[1] + s * .2 + (a.y - p.y) / u * s * .35]; }
+          Ames.ancre(x, p.x, p.y + R, R * .8); Ames.corps(x, j, { qui, id: 'rr' + i, r: R * .8, dir: d, bas: '#2a3050', chaussure: '#ffffff', ...o }); return j; };
+
+        if (vif) [...chain.map((p, i) => ({ p, i })), { p: doc, i: 99 }].sort((a, b) => a.p.y - b.p.y).forEach(({ p, i }) => {
+          const pres = Math.hypot(fin.x - doc.x, fin.y - doc.y) < R * 6; if (i === 99) { const j = petit(p, 'minh', { haut: '#f4f1e6', pantalon: '#6a4a34', manches: true, joie: state === 'caught', humeur: state === 'caught' ? 'joie' : state === 'won' ? 'triste' : pres ? 'effort' : 'concentre' }, 99), [hx, hy] = [j.cou[0], j.cou[1] - R * 1.5];
+            x.fillStyle = '#f0dfa8'; x.strokeStyle = '#a8864a'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(hx - R * 1.35, hy); x.quadraticCurveTo(hx - R * .3, hy - R * .7, hx, hy - R * 1.05); x.quadraticCurveTo(hx + R * .3, hy - R * .7, hx + R * 1.35, hy); x.quadraticCurveTo(hx, hy + R * .42, hx - R * 1.35, hy); x.fill(); x.stroke(); return; }
+          const j = petit(p, TR[i % 6], { haut: p.c, joie: state === 'won', humeur: state === 'won' ? 'joie' : state === 'caught' ? (p === fin ? 'triste' : 'surprise') : p === fin && pres && bouge ? 'surprise' : bouge && p.v > .4 ? (i ? 'joie' : 'effort') : 'neutre' }, i);
+          if (!i) { x.fillStyle = '#ff2a2a'; x.beginPath(); x.ellipse(j.cou[0], j.cou[1] + R * .1, R * .5, R * .2, 0, 0, 7); x.fill(); } });
+        else chain.forEach((p, i) => drawKid(p, p.c, i === 0));
+        const tl = chain[chain.length - 1]; if (chain.length > 1) { x.strokeStyle = '#fff'; x.setLineDash([4, 4]); x.lineWidth = 2; x.beginPath(); vif ? x.ellipse(tl.x, tl.y + R, R + 5, R * .55, 0, 0, 7) : x.arc(tl.x, tl.y, R + 5, 0, 7); x.stroke(); x.setLineDash([]); }
         // le médecin au chapeau conique
+        if (!vif) {
         x.fillStyle = '#0002'; x.beginPath(); x.ellipse(doc.x + 3, doc.y + 4, R * 1.5, R * 1.2, 0, 0, 7); x.fill();
         x.fillStyle = '#f0e0b0'; x.beginPath(); x.arc(doc.x, doc.y, R * 1.45, 0, 7); x.fill(); x.strokeStyle = '#b09050'; x.lineWidth = 1.5;
-        for (let r = .4; r < 1.45; r += .35) { x.beginPath(); x.arc(doc.x, doc.y, R * r, 0, 7); x.stroke(); }
+        for (let r = .4; r < 1.45; r += .35) { x.beginPath(); x.arc(doc.x, doc.y, R * r, 0, 7); x.stroke(); } }
         if (flash) { x.fillStyle = '#000a'; x.fillRect(0, H / 2 - 20, W, 40); x.fillStyle = '#fff'; x.font = `700 ${15 * Math.max(.9, U0)}px sans-serif`; x.textAlign = 'center'; x.fillText(flash, W / 2, H / 2 + 6); x.textAlign = 'left'; }
       };
       const clamp = p => { p.x = Math.max(R, Math.min(W - R, p.x)); p.y = Math.max(R, Math.min(H - R, p.y)); };
@@ -504,7 +521,11 @@
       const stat = () => { k.stat(`🔵 <b>${me}</b> – <b>${cp}</b> 🔴`); k.side(duo ? '' : `${u('wins')} <b>${rec.w}</b> · ${u('losses')} <b>${rec.l}</b>`); };
       const fb = (t, c, p) => { if (net) { if (p && p !== me2) return; p = 1; } p = p || 1; const e = $(p === 2 ? '#kFb2' : '#kFb'); if (!e) return; e.textContent = t; e.className = 'kfb ' + (c || ''); if (two && p === 1 && (t === L('ready') || t === '')) { const e2 = $('#kFb2'); if (e2) { e2.textContent = t; e2.className = 'kfb'; } } };
       const newRound = () => { if (net && me2 === 1) net.send({ a: 'round' }); pos = 0; mom = 0; taps = {}; taps2 = {}; combo = 0; combo2 = 0; resolved = -1; state = 'count'; fb(L('ready')); t0 = performance.now() + P * 3; started = true; };
-      const kid = (px, py, lean, col, flip) => { x.save(); x.translate(px, py); x.rotate(lean * flip); x.fillStyle = col; x.fillRect(-6, -30, 12, 20); x.fillStyle = '#f0c090'; x.beginPath(); x.arc(0, -37, 7, 0, 7); x.fill(); x.fillStyle = '#222'; x.beginPath(); x.arc(0, -39, 7, Math.PI, 0); x.fill();
+      const kid = (px, py, lean, col, flip, i = 0) => {
+        if (window.Ames) { const s = H * .125, t = performance.now() / 1000, bleu = flip < 0, avance = bleu ? -mom : mom, fini = state === 'pause', gagne = bleu ? pos < 0 : pos > 0, tire = state === 'run' ? Math.max(0, Math.sin(t * 6 + i * .5)) * .1 : 0, L2 = (lean + tire) * 1.05, h = [px + flip * s * .35, py - s * .88], c = [h[0] + flip * Math.sin(L2) * s * .85, h[1] - Math.cos(L2) * s * .85], qui = (bleu ? ['minh', 'linh', 'tom', 'omar'] : ['aya', 'omar', 'lea', 'minh'])[i];
+          const j = { bassin: h, cou: c, pD: [px - flip * s * .42, py - s * .2], pG: [px + flip * s * .3, py - s * .2], mD: [px - flip * s * .55, py - H * .15], mG: [px - flip * s * .85, py - H * .15] }; if (fini && gagne) { const y = Math.abs(Math.sin(t * 7 + i)) * s * .35; for (const k2 in j) j[k2] = [j[k2][0], j[k2][1] - y]; j.mD = [c[0] + s * .7, c[1] - s * .66]; j.mG = [c[0] - s * .7, c[1] - s * .66]; }
+          Ames.ancre(x, px, py + 2, s * .55); if (Ames.corps(x, j, { qui, id: 'ko' + flip + i, r: s * .43, dir: -flip, haut: col, bas: '#2a3050', chaussure: '#f4f4f6', ang: fini ? 0 : flip * L2 * .5, humeur: fini ? (gagne ? 'joie' : 'triste') : state === 'count' ? 'concentre' : avance < -.09 ? 'surprise' : 'effort' })) return; }
+        x.save(); x.translate(px, py); x.rotate(lean * flip); x.fillStyle = col; x.fillRect(-6, -30, 12, 20); x.fillStyle = '#f0c090'; x.beginPath(); x.arc(0, -37, 7, 0, 7); x.fill(); x.fillStyle = '#222'; x.beginPath(); x.arc(0, -39, 7, Math.PI, 0); x.fill();
         x.strokeStyle = '#3a2a1a'; x.lineWidth = 3; x.beginPath(); x.moveTo(-3, -10); x.lineTo(-8 * flip, 0); x.moveTo(3, -10); x.lineTo(-2 * flip, 0); x.stroke(); x.restore(); };
       const draw = () => {
         x.fillStyle = '#9ad0ff'; x.fillRect(0, 0, W, H * .55); x.fillStyle = '#d8b878'; x.fillRect(0, H * .55, W, H * .45);
@@ -512,10 +533,10 @@
         x.strokeStyle = '#fff'; x.lineWidth = 3; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(cx, H * .58); x.lineTo(cx, H); x.stroke(); x.setLineDash([]);
         x.strokeStyle = '#3a6ae8'; x.lineWidth = 4; x.beginPath(); x.moveTo(cx - W * .22, H * .6); x.lineTo(cx - W * .22, H); x.stroke();
         x.strokeStyle = '#e8403a'; x.beginPath(); x.moveTo(cx + W * .22, H * .6); x.lineTo(cx + W * .22, H); x.stroke();
-        x.strokeStyle = '#a0703a'; x.lineWidth = 5; x.beginPath(); x.moveTo(W * .04 + sh, gy - 20); x.lineTo(W * .96 + sh, gy - 20); x.stroke();
+        const yc = window.Ames && Ames.pret('minh', 'linh', 'tom', 'omar', 'aya', 'lea') ? gy - H * .15 : gy - 20; x.strokeStyle = '#a0703a'; x.lineWidth = 5; x.beginPath(); x.moveTo(W * .04 + sh, yc); x.lineTo(W * .96 + sh, yc); x.stroke();
         x.fillStyle = '#e8403a'; x.beginPath(); x.moveTo(cx + sh, gy - 20); x.lineTo(cx + sh - 7, gy); x.lineTo(cx + sh + 7, gy); x.fill();
         const lean = .25 + Math.min(.25, Math.abs(mom) * .4);
-        for (let i = 0; i < 4; i++) { kid(W * (.07 + i * .085) + sh, gy, lean, '#3a6ae8', -1); kid(W * (.93 - i * .085) + sh, gy, lean, '#e8403a', 1); }
+        for (let i = 0; i < 4; i++) { kid(W * (.07 + i * .095) + sh, gy, lean, '#3a6ae8', -1, i); kid(W * (.93 - i * .095) + sh, gy, lean, '#e8403a', 1, i); }
         if (call) { x.fillStyle = '#fff'; x.font = `800 ${Math.round(H * .13)}px sans-serif`; x.textAlign = 'center'; x.strokeStyle = '#0006'; x.lineWidth = 4; x.strokeText(call, cx, H * .3); x.fillText(call, cx, H * .3); x.textAlign = 'left'; }
       };
       const resolve = n => {

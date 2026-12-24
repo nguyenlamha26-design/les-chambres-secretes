@@ -91,6 +91,15 @@
       k.keyup(e => { if (e.key === 'ArrowLeft') keys.l = 0; if (e.key === 'ArrowRight') keys.r = 0; });
       const fencer = (f, col) => {
         const bx = f.pos * sc, d = f.dir, lun = f.st === 'lunge' && f.t >= f.w ? 1 : f.st === 'lunge' ? -.3 : 0, s = sc * .9;
+        if (window.Ames) {
+          const S2 = s * 1.18, moi = f === p, tt = performance.now() / 1000, l = f.lis = (f.lis || 0) + (lun - (f.lis || 0)) * .35, bob = f.move ? Math.abs(Math.sin(tt * 9)) * .08 : Math.sin(tt * 4 + (moi ? 0 : 1)) * .03, h = [bx + d * S2 * .18 * l, GY - S2 * (1.12 - .28 * Math.max(0, l) + bob)], c = [h[0] + d * S2 * (.12 + .2 * l), h[1] - S2 * .8];
+          const m = f.st === 'parry' ? [c[0] + d * S2 * .62, c[1] - S2 * .02] : [c[0] + d * S2 * (.62 + .32 * Math.max(0, l) - (l < 0 ? .2 : 0)), c[1] + S2 * .3], pas = f.move ? Math.sin(tt * 9) * .14 : 0;
+          const hum = phase === 'point' && flash ? ((flash === 'p') === moi ? 'joie' : 'triste') : f.st === 'stun' ? 'surprise' : f.st === 'lunge' ? 'effort' : phase === 'guard' ? 'neutre' : 'concentre';
+          Ames.ancre(x, bx, GY + 2, S2 * .5);
+          if (Ames.corps(x, { cou: c, bassin: h, pD: [h[0] + d * S2 * (.42 + .5 * Math.max(0, l) + pas), GY - S2 * .24], pG: [bx - d * S2 * (.5 - pas), GY - S2 * .24], mD: m, mG: [c[0] - d * S2 * .5, c[1] - S2 * (.1 - .5 * Math.max(0, l))] }, { qui: moi ? 'tom' : 'aya', id: 'esc' + (moi ? 1 : 2), r: S2 * .45, dir: d, humeur: hum, haut: moi ? '#f7f8ff' : '#ffd9d9', pantalon: moi ? '#eef0fa' : '#ffcccc', manches: true, gant: moi ? '#4a8af0' : '#e8504a', chaussure: moi ? '#4a8af0' : '#e8504a', masque: phase === 'fight' })) {
+            const a = f.st === 'parry' ? -.95 : l > .3 ? -.05 : -.28, tip = [m[0] + d * Math.cos(a) * s * 1.25, m[1] + Math.sin(a) * s * 1.25]; x.lineCap = 'round'; x.strokeStyle = '#0005'; x.lineWidth = 4; x.beginPath(); x.moveTo(...m); x.lineTo(...tip); x.stroke(); x.strokeStyle = f.st === 'stun' ? '#ff8a8a' : '#f2f5ff'; x.lineWidth = 2.2; x.beginPath(); x.moveTo(...m); x.lineTo(...tip); x.stroke(); x.fillStyle = '#ffd05a'; x.beginPath(); x.ellipse(m[0] + d * s * .1, m[1], s * .06, s * .15, a * d, 0, TAU); x.fill();
+            if (f.st === 'lunge' && f.t < f.w) { x.fillStyle = '#ffd84a'; x.beginPath(); x.arc(tip[0], tip[1], s * .1, 0, TAU); x.fill(); } return; }
+        }
         x.strokeStyle = col; x.fillStyle = col; x.lineWidth = Math.max(3, s * .16); x.lineCap = 'round';
         const hip = [bx, GY - s * 1.1], sh = [bx + d * s * .1 * (1 + lun), GY - s * 2], head = [sh[0] + d * s * .05, sh[1] - s * .38];
         x.beginPath(); x.moveTo(...hip); x.lineTo(hip[0] + d * s * (.45 + lun * .55), GY); x.moveTo(...hip); x.lineTo(hip[0] - d * s * .45, GY); x.moveTo(...hip); x.lineTo(...sh);
@@ -132,7 +141,7 @@
         fencer(p, '#f4f4fa'); fencer(c, '#ffd0d0');
         txt(x, `${sy}`, W * .3, H * .09, W * .07, '#7affa0'); txt(x, `${sc2}`, W * .7, H * .09, W * .07, '#ff9a9a');
         txt(x, L('you'), W * .3, H * .17, W * .032, '#fff', 'center', 600); txt(x, L('cpu'), W * .7, H * .17, W * .032, '#fff', 'center', 600);
-        if (phase !== 'fight' || pt > 0) txt(x, msg, W / 2, H * .3, W * .055);
+        if (phase !== 'fight' || pt > 0) txt(x, msg, W / 2, H * .9, W * .055);
         if (riposte > 0) txt(x, '⚡', p.pos * sc, GY - sc * 2.8, W * .05);
         k.stat(`${L('you')} <b>${sy}</b> – <b>${sc2}</b> ${L('cpu')}`);
       });
@@ -178,11 +187,18 @@
         x.strokeStyle = '#fff'; x.lineWidth = W * .018; x.beginPath(); x.moveTo(G.l, G.b); x.lineTo(G.l, G.t); x.lineTo(G.r, G.t); x.lineTo(G.r, G.b); x.stroke();
         // gardien
         const kx = keeper.x, ky = keeper.y, tilt = clamp((keeper.x - W / 2) / (W * .35), -1, 1);
+        const gagne = phase === 'result' && (res !== L('goal')), tps = performance.now() / 1000, plonge = Math.abs(tilt) > .06 || ky < G.b - KH * 1.02, moiG = turn === 'keep';
+        const gardien = () => { if (!window.Ames) return false; const perdu = phase === 'result' && !gagne && !plonge, v = Math.sin(tps * 5) * .03, R0 = KH * .27; x.save(); x.translate(kx, ky + KH * .5); if (!plonge) Ames.ancre(x, 0, KH * .42, R0 * 1.3); x.rotate(tilt * 1.1); const ecart = plonge ? .3 : .24;
+          const ok = Ames.corps(x, { cou: [0, -KH * (.52 - v)], bassin: [0, KH * (-.06 + v)], tete: [0, -KH * (.8 - v)], mG: perdu ? [-KH * .1, -KH * .72] : plonge || gagne ? [-KH * .42, -KH * 1.12] : [-KH * .55, -KH * (.2 - v * 2)], mD: perdu ? [KH * .26, -KH * .72] : plonge || gagne ? [KH * .42, -KH * 1.12] : [KH * .55, -KH * (.2 + v * 2)], pG: [-KH * ecart, KH * .32], pD: [KH * ecart, KH * .32], aG: 0 }, { qui: moiG ? 'tom' : 'omar', id: 'gar' + moiG, r: R0, face: true, dir: tilt < -.03 ? -1 : 1, sG: 1, sD: -1, tG: 1, tD: -1, lj: KH * .24, lb: KH * .3, haut: moiG ? '#ffd84a' : '#f05a3e', bas: '#23305a', chaussure: '#2a2f45', manches: true, ouverte: true, humeur: phase === 'result' ? (gagne ? 'joie' : 'triste') : phase === 'fly' ? 'effort' : 'concentre' }); x.restore(); return ok; };
+        if (!gardien()) {
         x.save(); x.translate(kx, ky + KH * .5); x.rotate(tilt * 1.1); x.fillStyle = turn === 'keep' ? '#ffd84a' : '#e8503a';
         x.fillRect(-KH * .22, -KH * .5, KH * .44, KH * .8); x.beginPath(); x.arc(0, -KH * .68, KH * .17, 0, TAU); x.fillStyle = '#f0c8a0'; x.fill();
-        x.strokeStyle = turn === 'keep' ? '#ffd84a' : '#e8503a'; x.lineWidth = KH * .14; x.lineCap = 'round'; x.beginPath(); x.moveTo(-KH * .2, -KH * .4); x.lineTo(-KH * .55, -KH * .85); x.moveTo(KH * .2, -KH * .4); x.lineTo(KH * .55, -KH * .85); x.moveTo(-KH * .12, KH * .3); x.lineTo(-KH * .2, KH * .7); x.moveTo(KH * .12, KH * .3); x.lineTo(KH * .2, KH * .7); x.stroke(); x.restore();
-        // tireur (quand l'ordi tire)
-        if (turn === 'keep' && phase === 'runup') { const r = clamp(t / .9, 0, 1), sx = SPOT[0] - W * .18 * (1 - r), sy = SPOT[1] + H * .1 * (1 - r); x.fillStyle = '#3a6ae8'; x.fillRect(sx - 10, sy - 34, 20, 26); x.fillStyle = '#f0c8a0'; x.beginPath(); x.arc(sx, sy - 42, 8, 0, TAU); x.fill(); }
+        x.strokeStyle = turn === 'keep' ? '#ffd84a' : '#e8503a'; x.lineWidth = KH * .14; x.lineCap = 'round'; x.beginPath(); x.moveTo(-KH * .2, -KH * .4); x.lineTo(-KH * .55, -KH * .85); x.moveTo(KH * .2, -KH * .4); x.lineTo(KH * .55, -KH * .85); x.moveTo(-KH * .12, KH * .3); x.lineTo(-KH * .2, KH * .7); x.moveTo(KH * .12, KH * .3); x.lineTo(KH * .2, KH * .7); x.stroke(); x.restore(); }
+        // tireur : il attend près du ballon, prend son élan, frappe, puis réagit
+        const tireur = () => { if (!window.Ames) return false; const s = W * .1, moi = turn === 'shoot', att = phase === 'wait', elan = phase === 'runup' ? clamp(t / .9, 0, 1) : att ? 0 : 1, fr = phase === 'fly' ? clamp(ball.t * 3, 0, 1) : phase === 'result' ? 1 : 0, bx0 = SPOT[0] - W * .22 + W * .13 * elan, by0 = SPOT[1] + H * .055, but = phase === 'result' && res === L('goal'), saut = but ? Math.abs(Math.sin(tps * 7)) * s * .35 : 0;
+          const j = Ames.course(bx0, by0 - saut, s, tps * 13, phase === 'runup' ? 1 : 0); if (phase === 'fly') { j.pD = [bx0 + s * .85 * Math.sin(fr * Math.PI * .5), by0 - s * (.3 + .35 * fr)]; j.aD = -.5; j.mG = [bx0 + s * .5, j.cou[1] + s * .1]; j.mD = [bx0 - s * .55, j.cou[1] + s * .3]; } if (but) { j.mG = [bx0 - s * .68, j.cou[1] - s * .68]; j.mD = [bx0 + s * .72, j.cou[1] - s * .68]; } else if (phase === 'result') { j.mG = [bx0 - s * .1, j.cou[1] - s * .3]; j.mD = [bx0 + s * .3, j.cou[1] - s * .32]; }
+          Ames.ancre(x, bx0, by0, s * .5); return Ames.corps(x, j, { qui: moi ? 'tom' : 'omar', id: 'tir' + moi, r: s * .46, haut: moi ? '#ffd84a' : '#f05a3e', bas: '#23305a', chaussure: '#f4f4f6', humeur: phase === 'result' ? (but ? 'joie' : 'triste') : phase === 'fly' ? 'effort' : 'concentre' }); };
+        if (!tireur() && turn === 'keep' && phase === 'runup') { const r = clamp(t / .9, 0, 1), sx = SPOT[0] - W * .18 * (1 - r), sy = SPOT[1] + H * .1 * (1 - r); x.fillStyle = '#3a6ae8'; x.fillRect(sx - 10, sy - 34, 20, 26); x.fillStyle = '#f0c8a0'; x.beginPath(); x.arc(sx, sy - 42, 8, 0, TAU); x.fill(); }
         // ballon
         let bx = SPOT[0], by = SPOT[1], br = W * .035;
         if (ball) { const p = ball.t, arc = Math.sin(p * Math.PI) * H * .08; bx = ball.x0 + (ball.x1 - ball.x0) * p; by = ball.y0 + (ball.y1 - ball.y0) * p - arc; br = W * (.035 - p * .014); }
@@ -191,8 +207,8 @@
         // tableau
         const dots = (arr, y, lab) => { txt(x, lab, W * .05, y, W * .032, '#fff', 'left', 700); for (let i = 0; i < Math.max(5, arr.length); i++) { const cx = W * .25 + i * W * .07; x.fillStyle = arr[i] === undefined ? '#fff3' : arr[i] ? '#3ae86a' : '#e84a4a'; x.beginPath(); x.arc(cx, y, W * .018, 0, TAU); x.fill(); } };
         dots(me, H * .04, L('you')); dots(cp, H * .09, L('cpu'));
-        if (resT > 0) txt(x, res, W / 2, H * .62, W * .1, res === L('goal') ? '#ffd84a' : '#fff');
-        else if (!over && (phase === 'wait' || phase === 'runup')) txt(x, msg, W / 2, H * .62, W * .036, '#fff', 'center', 700);
+        if (resT > 0) txt(x, res, W / 2, H * .53, W * .085, res === L('goal') ? '#ffd84a' : '#fff');
+        else if (!over && (phase === 'wait' || phase === 'runup')) txt(x, msg, W / 2, H * .53, W * .036, '#fff', 'center', 700);
         k.stat(`${L('you')} <b>${me.filter(Boolean).length}</b> – <b>${cp.filter(Boolean).length}</b> ${L('cpu')}`);
       });
     } });
@@ -293,6 +309,14 @@
       };
       const add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
       function drawSkater(mirror) {
+        if (window.Ames && Ames.pret('lea')) {
+          c.save(); if (mirror) { c.translate(0, GY * 1.55); c.scale(1, -.55); }
+          const P = q => proj(q, sx, GY - SZ * .12, false), nk = cur.nk, N0 = P(nk), H0 = P([0, 0, 0]), av = Math.cos(ang) * dir >= 0 ? 1 : -1, a = P(add3(nk, [0, .1, .17])), b = P(add3(nk, [0, .1, -.17])), g = P([0, .05, .09]), d2 = P([0, .05, -.09]), L1 = [a, P(cur.eL), P(cur.hL), g, P(cur.kL), P(cur.fL)], R1 = [b, P(cur.eR), P(cur.hR), d2, P(cur.kR), P(cur.fR)], [F1, N1] = a[2] >= b[2] ? [R1, L1] : [L1, R1];
+          const vx2 = N0[0] - H0[0], vy2 = N0[1] - H0[1], lon = Math.hypot(vx2, vy2) || 1, tl = P(cur.hd), T1 = [tl[0] + vx2 / lon * SZ * .1, tl[1] + vy2 / lon * SZ * .1], mal = phase === 'out' && msg && msg.bad;
+          const hum = phase === 'out' && msg ? (msg.bad ? (msg.t > 1.2 ? 'surprise' : 'triste') : 'joie') : phase === 'run' ? (J.q != null ? 'effort' : 'concentre') : phase === 'air' ? 'concentre' : phase === 'spin' ? (S2.v > 3 ? 'joie' : 'concentre') : done.length && done[done.length - 1].ok ? 'joie' : 'neutre', pa = f => (Math.abs(tilt) > .2 ? tilt * av : 0) + (f[1] < GY - h - SZ * .4 ? .5 * av : 0);
+          Ames.corps(c, { cou: N0, bassin: H0, tete: T1, cG: F1[1], mG: F1[2], gG: F1[4], pG: F1[5], cD: N1[1], mD: N1[2], gD: N1[4], pD: N1[5], aG: pa(F1[5]), aD: pa(N1[5]) }, { qui: 'lea', id: 'lea' + !!mirror, r: SZ * .27, large: 1.55, dir: av, eG: F1[0], eD: N1[0], hG: F1[3], hD: N1[3], haut: '#9a4af0', jupe: '#e85ab8', evase: Math.min(1, spinRate / 4), patin: true, chaussure: '#ffffff', manches: true, ang: Math.atan2(vx2, -vy2) * .55, humeur: hum });
+          c.restore(); return;
+        }
         const P = q => proj(q, sx, GY, mirror), hip = [0, 0, 0], nk = cur.nk;
         const shL = add3(nk, [0, .05, .18]), shR = add3(nk, [0, .05, -.18]), hpL = [0, 0, .1], hpR = [0, 0, -.1];
         const segs = [[hpL, cur.kL, 'leg', .13], [cur.kL, cur.fL, 'leg', .11], [hpR, cur.kR, 'leg', .13], [cur.kR, cur.fR, 'leg', .11],
@@ -440,9 +464,16 @@
         trees.forEach(tr => { const yy = tr.y - cam; if (yy < -30 || yy > H + 30) return; x.fillStyle = '#6a4a2a'; x.fillRect(tr.x - 2, yy - 4, 4, 8); x.fillStyle = tr.hit ? '#5a8a5a' : '#2a7a3a'; x.beginPath(); x.moveTo(tr.x, yy - W * .08); x.lineTo(tr.x - W * .04, yy - 2); x.lineTo(tr.x + W * .04, yy - 2); x.fill(); });
         const fy = FIN - cam; if (fy < H) { for (let i = 0; i < 12; i++) { x.fillStyle = i % 2 ? '#222' : '#fff'; x.fillRect(i * W / 12, fy, W / 12, 8); } txt(x, L('finish'), W / 2, fy - 14, W * .05, '#e84a4a'); }
         // skieur
+        const dir0 = () => steer || keys.r - keys.l;
         const lean = clamp(vx / (W * .8), -1, 1); x.save(); x.translate(sx, SY); x.rotate(crash > 0 ? crash * 8 : lean * .5);
+        const sk = W * .046, tps = performance.now() / 1000;
+        if (window.Ames && Ames.pret('minh-ski')) {
+          const v = Math.sin(tps * 11) * .06 * Math.min(1, sp / H); [-1, 1].forEach(q => { x.save(); x.translate(q * sk * .62, sk * 1.1); x.rotate(-lean * .25); x.fillStyle = '#e8483a'; x.beginPath(); x.roundRect(-sk * .16, -sk * .9, sk * .32, sk * 2.9, sk * .16); x.fill(); x.fillStyle = '#ffd84a'; x.fillRect(-sk * .16, sk * .9, sk * .32, sk * .3); x.restore(); });
+          const mg = [-sk * (1.7 - lean * .4), -sk * (.75 + v)], md = [sk * (1.7 + lean * .4), -sk * (.75 - v)]; x.strokeStyle = '#4a5068'; x.lineWidth = Math.max(1.6, sk * .12); x.lineCap = 'round'; x.beginPath(); x.moveTo(...mg); x.lineTo(mg[0] - sk * .5, sk * 1.7); x.moveTo(...md); x.lineTo(md[0] + sk * .5, sk * 1.7); x.stroke();
+          Ames.corps(x, { cou: [0, -sk * (1.75 + v)], bassin: [0, -sk * (.35 + v)], tete: [0, -sk * (2.55 + v)], mG: mg, mD: md, pG: [-sk * .62, sk * .85], pD: [sk * .62, sk * .85] }, { qui: 'minh-ski', r: sk, face: true, dir: lean < -.05 ? -1 : 1, sG: 1, sD: -1, tG: 1, tD: -1, lj: sk * .78, lb: sk * .95, haut: '#3a8af0', pantalon: '#26304e', chaussure: '#e8483a', manches: true, gant: '#ffd84a', humeur: crash > 0 ? 'surprise' : over ? 'joie' : msg ? 'triste' : dir0() ? 'effort' : sp > H * .6 ? 'joie' : 'concentre' }); x.restore();
+        } else {
         x.strokeStyle = '#333'; x.lineWidth = 3; x.beginPath(); x.moveTo(-6, -W * .03); x.lineTo(-6, W * .035); x.moveTo(6, -W * .03); x.lineTo(6, W * .035); x.stroke();
-        x.fillStyle = '#e84a4a'; x.fillRect(-7, -9, 14, 16); x.fillStyle = '#ffd84a'; x.beginPath(); x.arc(0, -13, 6, 0, TAU); x.fill(); x.restore();
+        x.fillStyle = '#e84a4a'; x.fillRect(-7, -9, 14, 16); x.fillStyle = '#ffd84a'; x.beginPath(); x.arc(0, -13, 6, 0, TAU); x.fill(); x.restore(); }
         txt(x, tenth(Math.round((tt + pen) * 10)), W * .5, H * .05, W * .06, '#223');
         txt(x, `${L('gate')} ${gates.filter(g => g.ok !== null).length}/${N}`, W * .96, H * .05, W * .035, '#223', 'right', 700);
         if (msg) txt(x, msg.s, W / 2, H * .5, W * .055, '#e84a4a');
@@ -594,12 +625,19 @@
         x.fillStyle = '#1a4a8a'; x.fillRect(PX1, LY, 3, LH * 4); x.fillRect(PX0, LY, 3, LH * 4);
         for (let i = 0; i < 4; i++) { x.fillStyle = '#1a5aa055'; x.fillRect(PX0, LY + i * LH + LH / 2 - 2, PX1 - PX0, 4); }
         const swimmer = (dist, lane, col, me2, sp) => { const sx = PX0 + (PX1 - PX0) * clamp(dist / LEN, 0, 1), sy = LY + lane * LH + LH / 2, s = LH * .28, ph = t * (2 + sp * 3);
+          const qui = me2 ? 'linh-bain' : lane === (ME > 0 ? 0 : 1) ? 'tom-bain' : col === '#7ae86a' ? 'aya-bain' : 'omar-bain';
+          if (window.Ames && Ames.pret(qui)) {
+            const q = s * 1.05, a = dist * 2.1 + lane, arrive = dist >= LEN, prem = arrive && fin[0] === (me2 ? 'me' : fin[0] !== 'me' ? fin[0] : ''), bob = Math.sin(performance.now() / 300 + lane) * q * .1, tx = Math.max(sx - q * .6, PX0 + q * 1.2), ty = sy + bob, c0 = [tx - q * .7, ty + q * .5], bs = [c0[0] - q * 1.6, ty + q * .75], bat = Math.sin(a * 3) * q * .4 * Math.min(1, sp + .2);
+            const m = (u, k2) => arrive ? [c0[0] + q * (k2 ? .9 : -.2), c0[1] - q * 1.5] : t < 0 ? [c0[0] + q * (k2 ? 1.5 : 1.2), ty + q * .5] : [c0[0] + Math.cos(u) * q * 1.6, c0[1] - Math.sin(u) * q * 1.35];
+            x.save(); Ames.corps(x, { cou: c0, bassin: bs, tete: [tx, ty], mD: m(-a, 1), mG: m(-a + Math.PI, 0), pG: [bs[0] - q * 1.7, bs[1] + bat], pD: [bs[0] - q * 1.7, bs[1] - bat] }, { qui, r: q, bain: true, pieds: true, haut: col, bas: col, lb: q * .85, lj: q * .9, ang: arrive ? 0 : -.12, humeur: arrive ? (prem || (me2 && place === 1) ? 'joie' : 'neutre') : t < 0 ? 'concentre' : 'effort' });
+            x.fillStyle = 'rgba(42,154,216,.62)'; x.beginPath(); x.moveTo(sx - q * 5, ty + q * .62); for (let i = 0; i <= 14; i++) x.lineTo(sx - q * 5 + i * q * .5, ty + q * (.62 + Math.sin(i * 1.1 + t * 5) * .1)); x.lineTo(sx + q * 2, ty + q * 1.5); x.lineTo(sx - q * 5, ty + q * 1.5); x.fill();
+            x.fillStyle = '#ffffffcc'; if (sp > .15 && !arrive) for (let i = 0; i < 7; i++) { const f = (t * 1.7 + i / 7) % 1; x.beginPath(); x.arc(sx - q * (1 + f * 3.6), ty + q * (.55 - Math.sin(f * 3.1) * .35) + (i % 3) * 2, q * .16 * (1 - f) + 1, 0, TAU); x.fill(); } x.restore(); return; }
           x.fillStyle = '#fff5'; for (let i = 1; i < 4; i++) { x.beginPath(); x.arc(sx - s * i * 1.2, sy + Math.sin(ph + i) * 3, s * (.5 - i * .1) * Math.min(1, sp), 0, TAU); x.fill(); }
           x.strokeStyle = '#f0c8a0'; x.lineWidth = s * .35; x.lineCap = 'round'; const a1 = me2 ? (arm ? 1 : -1) : Math.sin(ph); x.beginPath(); x.moveTo(sx - s * .2, sy); x.lineTo(sx + s * 1.1, sy + a1 * s * .7); x.moveTo(sx - s * .2, sy); x.lineTo(sx - s * 1.3, sy - a1 * s * .5); x.stroke();
           x.fillStyle = '#f0c8a0'; x.beginPath(); x.ellipse(sx - s * .3, sy, s * 1.1, s * .35, 0, 0, TAU); x.fill(); x.fillStyle = col; x.beginPath(); x.arc(sx + s * .55, sy, s * .42, 0, TAU); x.fill(); };
         cpus.forEach((c, i) => swimmer(c.d, i < ME ? i : i + 1, ['#e84a4a', '#7ae86a', '#c86ae8'][i], false, c.v / 2));
         swimmer(d, ME, '#ffd84a', true, v / 2);
-        txt(x, L('you'), PX0 - 4, LY + ME * LH + LH / 2, W * .028, '#ffd84a', 'right', 700);
+        txt(x, L('you'), PX1 + 6, LY + ME * LH + LH / 2, W * .028, '#ffd84a', 'left', 700);
         txt(x, t < 0 ? (t < -.6 ? L('ready') : '…') : t < .8 ? L('go') : tenth(Math.round(t * 10)), W / 2, LY * .42, W * .045, '#1a3a6a');
         txt(x, `${Math.max(0, LEN - d).toFixed(0)} m`, W * .95, LY * .42, W * .035, '#1a3a6a', 'right', 700);
         if (warn > 0) txt(x, wmsg, W / 2, H * .55, W * .05, '#ffd84a');
@@ -643,18 +681,23 @@
         // athlète
         let ax = pos, ay = 0; if (air) { const p = air.t; ax = air.x0 + air.d * p; ay = Math.sin(p * Math.PI) * air.h; }
         const bx = sx(ax), by = GY - ay * PM, s = PM * .9, ph = pos * 3.2;
+        const sauteur = () => { if (!window.Ames) return false; const q = s * 1.35, vol = phase === 'air', a = Math.min(1, v / 5), nul = phase === 'land' && !tries[tries.length - 1]; let j = Ames.course(bx, by, q, ph, vol || phase === 'land' ? 0 : a);
+          if (vol) { const u = air.t; j.bassin = [bx, by - q * 1.0]; j.cou = [bx + q * (.05 + u * .25), by - q * 1.78]; j.pD = [bx + q * (.35 + u * .55), by - q * (.45 - .1 * u)]; j.pG = [bx + q * (-.55 + u * 1.3), by - q * (.4 - .05 * u)]; j.mD = [bx + q * (.35 + .4 * u), by - q * (2.5 - u * .9)]; j.mG = [bx + q * (-.35 + u), by - q * (2.45 - u * .8)]; j.aD = j.aG = -.35; }
+          else if (phase === 'land' && !nul) { j.mD = [bx + q * .72, j.cou[1] - q * .68]; j.mG = [bx - q * .68, j.cou[1] - q * .68]; }
+          Ames.ancre(x, bx, GY + 2, q * .5 * (vol ? .6 : 1)); return Ames.corps(x, j, { qui: 'aya', r: q * .45, haut: '#f0483e', bas: '#26305a', chaussure: '#ffd84a', humeur: phase === 'land' ? (nul ? 'triste' : 'joie') : vol ? (air.t < .45 ? 'effort' : 'surprise') : hold || v > 6 ? 'effort' : v > .5 ? 'concentre' : 'neutre' }); };
+        if (!sauteur()) {
         x.strokeStyle = '#2a2a4a'; x.lineWidth = s * .18; x.lineCap = 'round'; x.beginPath();
         if (phase === 'air' || phase === 'land') { x.moveTo(bx, by - s * 1.1); x.lineTo(bx + s * .7, by - s * .4); x.moveTo(bx, by - s * 1.1); x.lineTo(bx + s * .6, by - s * .1); }
         else { x.moveTo(bx, by - s * 1.1); x.lineTo(bx + Math.sin(ph) * s * .5, by); x.moveTo(bx, by - s * 1.1); x.lineTo(bx - Math.sin(ph) * s * .5, by); }
         x.moveTo(bx, by - s * 1.1); x.lineTo(bx + s * .1, by - s * 2); x.moveTo(bx + s * .1, by - s * 1.8); x.lineTo(bx + Math.cos(ph) * s * .5, by - s * 1.3); x.moveTo(bx + s * .1, by - s * 1.8); x.lineTo(bx - Math.cos(ph) * s * .5, by - s * 1.3); x.stroke();
-        x.fillStyle = '#e84a4a'; x.fillRect(bx - s * .12, by - s * 1.95, s * .3, s * .6); x.fillStyle = '#7a4a2a'; x.beginPath(); x.arc(bx + s * .15, by - s * 2.25, s * .25, 0, TAU); x.fill();
+        x.fillStyle = '#e84a4a'; x.fillRect(bx - s * .12, by - s * 1.95, s * .3, s * .6); x.fillStyle = '#7a4a2a'; x.beginPath(); x.arc(bx + s * .15, by - s * 2.25, s * .25, 0, TAU); x.fill(); }
         if (hold && phase === 'run') { x.strokeStyle = '#ffd84a'; x.lineWidth = 3; x.beginPath(); x.moveTo(bx, by); x.lineTo(bx + Math.cos(ang * Math.PI / 180) * PM * 2.5, by - Math.sin(ang * Math.PI / 180) * PM * 2.5); x.stroke(); txt(x, `${Math.round(ang)}°`, bx + PM * 2.8, by - PM * 1.4, W * .035, '#ffd84a'); }
         // compteurs
         txt(x, `${L('attempt')} ${Math.min(3, tries.length + 1)}/3`, W * .03, H * .07, W * .032, '#1a3a6a', 'left', 700);
         txt(x, tries.map(c => c ? (c / 100).toFixed(2) : '✖').join('  ·  '), W * .97, H * .07, W * .032, '#1a3a6a', 'right', 700);
         x.fillStyle = '#0004'; x.fillRect(W * .3, H * .13, W * .4, H * .035); x.fillStyle = v > 9.5 ? '#3ae86a' : v > 7 ? '#ffd84a' : '#ff8a4a'; x.fillRect(W * .3, H * .13, W * .4 * v / 11, H * .035);
         txt(x, `${(v * 3.6).toFixed(0)} km/h`, W / 2, H * .147, W * .026, '#fff', 'center', 700);
-        if (msg) txt(x, msg.s, W / 2, H * .38, W * .07, msg.s === L('foul') ? '#ff6a6a' : '#ffd84a');
+        if (msg) txt(x, msg.s, W / 2, H * .27, W * .07, msg.s === L('foul') ? '#ff6a6a' : '#ffd84a');
         else if (phase === 'run' && v < .5 && !tries.length) txt(x, L('jumpHelp'), W / 2, H * .38, W * .026, '#1a3a6a', 'center', 700);
         k.stat(`${L('attempt')} <b>${Math.min(3, tries.length + 1)}</b>/3`);
       });
@@ -687,9 +730,13 @@
         x.fillStyle = '#ffffff30'; x.fillRect(0, ZONE, W, GY - ZONE); x.strokeStyle = '#fff8'; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(0, ZONE); x.lineTo(W, ZONE); x.stroke(); x.setLineDash([]);
         // joueur
         const s = H * .085, hip = [px, GY - s * 1.1], kk = kickT > 0 ? kickT / .25 : 0;
+        const jongleur = () => { if (!window.Ames) return false; const q = s * 1.15, d = c.x < px - 2 ? -1 : 1, bouge = Math.min(1, Math.abs(clamp(c.x, W * .1, W * .9) - px) / (W * .06)) * (over ? 0 : 1), j = Ames.course(px, GY, q, t * 13, kk > 0 ? 0 : bouge, d), bal = Math.sin(t * 3) * .06;
+          if (kk > 0) { const u = Math.sin(Math.min(1, kk) * Math.PI * .5); j.pD = [px + d * q * (.2 + .45 * u), GY - q * (.24 + .62 * u)]; j.aD = -d * .5 * u; } if (bouge < .5 || kk > 0) { j.mG = [px - d * q * .8, j.cou[1] + q * (.35 + bal)]; j.mD = [px + d * q * .8, j.cou[1] + q * (.35 - bal)]; } if (over) { j.mG = [px - q * .2, j.cou[1] - q * .35]; j.mD = [px + q * .28, j.cou[1] - q * .35]; }
+          Ames.ancre(x, px, GY + 2, q * .55); return Ames.corps(x, j, { qui: 'minh', r: q * .46, dir: d, haut: '#ffffff', bas: '#e8483a', chaussure: '#3a8af0', ang: over ? 0 : -clamp((GY - c.y) / H, 0, 1) * .3 * d, humeur: over ? 'triste' : pop ? 'joie' : kk > 0 ? (kicks % 3 ? 'effort' : 'joie') : started && c.vy > 0 && c.y > H * .45 ? 'concentre' : started && Math.abs(c.x - px) > W * .2 ? 'surprise' : 'neutre' }); };
+        if (!jongleur()) {
         x.strokeStyle = '#2a4a8a'; x.lineWidth = s * .2; x.lineCap = 'round'; x.beginPath(); x.moveTo(...hip); x.lineTo(px - s * .3, GY); x.moveTo(...hip); x.lineTo(px + s * (.2 + kk * .6), GY - s * (.1 + kk * .9)); x.stroke();
         x.strokeStyle = '#fff'; x.beginPath(); x.moveTo(...hip); x.lineTo(px, hip[1] - s * .9); x.moveTo(px, hip[1] - s * .75); x.lineTo(px - s * .5, hip[1] - s * .4); x.moveTo(px, hip[1] - s * .75); x.lineTo(px + s * .5, hip[1] - s * .45); x.stroke();
-        x.fillStyle = '#f0c8a0'; x.beginPath(); x.arc(px, hip[1] - s * 1.15, s * .25, 0, TAU); x.fill(); x.fillStyle = '#222'; x.beginPath(); x.arc(px, hip[1] - s * 1.22, s * .25, Math.PI, TAU); x.fill();
+        x.fillStyle = '#f0c8a0'; x.beginPath(); x.arc(px, hip[1] - s * 1.15, s * .25, 0, TAU); x.fill(); x.fillStyle = '#222'; x.beginPath(); x.arc(px, hip[1] - s * 1.22, s * .25, Math.PI, TAU); x.fill(); }
         // cầu
         x.save(); x.translate(c.x, c.y); x.rotate(clamp(c.vx / (W * 2), -.6, .6) + (c.vy > 0 ? 0 : Math.PI)); const r = W * .03;
         x.fillStyle = '#ff6a4a'; x.beginPath(); x.moveTo(-r * .4, 0); x.lineTo(-r * 1.4, -r * 2.6); x.lineTo(r * 1.4, -r * 2.6); x.lineTo(r * .4, 0); x.fill();
