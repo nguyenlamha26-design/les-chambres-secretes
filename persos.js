@@ -22,28 +22,36 @@
   const TETE = { rosa: .39, critique: .39, lucas: .37, bao: .4, kenji: .36, aya: .3 };
   const tete = (g, c, mood, z) => { const im = sprite(c, mood); if (!im) return false; const n = im.naturalHeight * (TETE[c.qui] || .28), x = (im.naturalWidth - n) / 2; g.drawImage(im, x, 0, n, n, 0, 0, z, z); return true; };
 
-  // ---- salon : vraies photos créées pour le jeu. Les cheveux sont bleus dans l'image et teints ici ; le maquillage suit la peau.
-  const N = 640, COUPES = ['courts', 'carre', 'longs', 'queue', 'chignons'], VISAGES = { a: { oeil: [[267, 238], [370, 238]], bouche: [320, 347], joue: [[240, 306], [400, 306]] } };
+  // ---- salon : poupées 3D, même rendu que les clients des restaurants. Les cheveux sont bleus et la robe rouge dans l'image, teints ici ;
+  // toutes les coiffures sont alignées sur les mêmes yeux, le maquillage tombe donc toujours au bon endroit.
+  const N = 640, COUPES = ['courts', 'carre', 'longs', 'queue', 'chignons'], REPERES = { oeil: [[258, 285], [382, 285]], bouche: [321, 374], joue: [[226, 336], [414, 336]] };
+  // selon le teint : rouge = robe, levre = rougeur des lèvres (début, fin), nature = lèvres sans rouge, clarte = lumière du maquillage, cil = noir des cils à garder
+  const VISAGES = {
+    a: { noms: ['Lan', 'Mai', 'Linh', 'Vy', 'Trang'], rouge: [.58, .47], levre: [.42, .54], nature: '#d88a7a', clarte: 560, cil: [90, 160] },
+    b: { noms: ['Aya', 'Jade', 'Awa', 'Naomi'], rouge: [.42, .3], levre: [.5, .58], nature: '#a8604e', clarte: 400, cil: [60, 120] },
+    c: { noms: ['Maria', 'Liza', 'Thảo', 'Chi'], rouge: [.42, .3], levre: [.45, .57], nature: '#c87a66', clarte: 520, cil: [80, 150] },
+    d: { noms: ['Emma', 'Clara', 'Nina', 'Alice'], rouge: [.42, .3], levre: [.45, .57], nature: '#dc9086', clarte: 570, cil: [90, 160] } };
+  for (const q in VISAGES) Object.assign(VISAGES[q], REPERES);
   const hx = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), pas = (a, b, v) => { const q = Math.max(0, Math.min(1, (v - a) / (b - a))); return q * q * (3 - 2 * q); };
   const toile = document.createElement('canvas'); toile.width = toile.height = N; let clef = '';
   // o : qui, coupe (0-4), cheveux, robe, fard, levres, blush (couleurs ou null)
-  const cliente = o => { const im = image('salon-' + o.qui + '-' + COUPES[o.coupe]); if (!im) return null;
+  const cliente = o => { const im = image('poupee-' + o.qui + '-' + COUPES[o.coupe]); if (!im) return null;
     const k = JSON.stringify(o); if (k === clef) return toile; const v = VISAGES[o.qui], g = toile.getContext('2d', { willReadFrequently: true });
-    g.clearRect(0, 0, N, N); g.drawImage(im, 0, 0, N, N); const d = g.getImageData(0, 0, N, N), q = d.data, hc = hx(o.cheveux), rb = hx(o.robe), fa = o.fard && hx(o.fard), lv = o.levres && hx(o.levres), bl = o.blush && hx(o.blush);
+    g.clearRect(0, 0, N, N); g.drawImage(im, 0, 0, N, N); const d = g.getImageData(0, 0, N, N), q = d.data, hc = hx(o.cheveux), rb = hx(o.robe), fa = o.fard && hx(o.fard), lv = hx(o.levres || v.nature), bl = o.blush && hx(o.blush);
     const clair = (hc[0] * .3 + hc[1] * .59 + hc[2] * .11) / 255;
     const teint = (i, c, w, l) => { for (let j = 0; j < 3; j++) { const n = l <= 1 ? c[j] * l : c[j] + (255 - c[j]) * Math.min(.75, (l - 1) * .55); q[i + j] += (n - q[i + j]) * w; } };
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 4; if (!q[i + 3]) continue; const r = q[i], G = q[i + 1], b = q[i + 2];
       const bleu = pas(.06, .26, (b - r) / (b + 10));
       // robe : tout ce qui est franchement rouge en bas de l'image, liserés compris
-      if (y > 400 && bleu < .5 && r > 18) { const w = pas(.62, .48, Math.max(G, b * .8) / r); if (w > 0) { teint(i, rb, w, r / 175); continue; } }
+      if (y > 430 && bleu < .5 && r > 18) { const w = o.qui === 'a' && Math.abs(x - 320) > 122 ? 1 : pas(v.rouge[0], v.rouge[1], Math.max(G, b * .8) / r); if (w > 0) { teint(i, rb, w, r / 175); continue; } }
       // reflet bleu des cheveux sur la peau : ramené vers une teinte de peau
-      if (b > G * .9 && bleu < 1 && Math.hypot((x - v.bouche[0]) / 60, (y - v.bouche[1]) / 30) > 1 && !v.oeil.some(p => Math.hypot((x - p[0]) / 36, (y - p[1]) / 17) < 1)) { q[i] = Math.max(r, G * 1.16); q[i + 2] = G * .86; }
+      if (b > G * .9 && bleu < 1 && Math.hypot((x - v.bouche[0]) / 60, (y - v.bouche[1]) / 30) > 1 && !v.oeil.some(p => Math.hypot((x - p[0]) / 40, (y - p[1]) / 27) < 1)) { q[i] = Math.max(r, G * 1.16); q[i + 2] = G * .86; }
       if (bleu > 0) { teint(i, hc, bleu, Math.pow(b / 165, .85 - .4 * clair)); continue; }
-      if (lv) { const e = Math.hypot((x - v.bouche[0]) / 52, (y - v.bouche[1]) / 24); if (e < 1) { const w = pas(.34, .46, (r - G) / r) * pas(1, .8, e); if (w > 0) teint(i, lv, w * .85, (r * .5 + G * .3 + b * .2) / 150); } }
-      if (fa) for (const [ex, ey] of v.oeil) { const e = Math.hypot((x - ex) / 40, (y - ey + 12) / 15), w = pas(1, .25, e) * pas(70, 140, r) * (y < ey - 3 ? 1 : 0); if (w > 0) teint(i, fa, w * .62, (r + G + b) / 560); }
-      if (bl) for (const [ex, ey] of v.joue) { const w = pas(1, 0, Math.hypot((x - ex) / 44, (y - ey) / 32)); if (w > 0) teint(i, bl, w * .36, (r + G + b) / 560); } }
+      { const e = Math.hypot((x - v.bouche[0]) / 54, (y - v.bouche[1]) / 27); if (e < 1) { const w = pas(v.levre[0], v.levre[1], (r - G) / r) * pas(1, .8, e); if (w > 0) teint(i, lv, w * .9, (r * .5 + G * .3 + b * .2) / 135); } }
+      if (fa) for (const [ex, ey] of v.oeil) { const e = Math.hypot((x - ex) / 46, (y - ey + 25) / 21), w = pas(1, .35, e) * pas(v.cil[0], v.cil[1], r) * pas(.08, .22, (r - b) / r) * pas(ey - 8, ey - 14, y); if (w > 0) teint(i, fa, w * .75, (r + G + b) / v.clarte); }
+      if (bl) for (const [ex, ey] of v.joue) { const w = pas(1, 0, Math.hypot((x - ex) / 42, (y - ey) / 34)); if (w > 0) teint(i, bl, w * .55, (r + G + b) / v.clarte); } }
     g.putImageData(d, 0, 0); clef = k; return toile; };
-  const preparer = q => COUPES.forEach(c => image('salon-' + q + '-' + c));
+  const preparer = q => COUPES.forEach(c => image('poupee-' + q + '-' + c));
 
-  window.Persos = { cliente, preparer, N, image, sprite, debout, tete, QUI, noms: q => TROUPE[q] || ['Auguste'], charge: () => [...QUI, 'critique'].forEach(q => ['content', 'neutre', 'fache'].forEach(m => image(q + '-' + m))) };
+  window.Persos = { cliente, preparer, VISAGES, N, image, sprite, debout, tete, QUI, noms: q => TROUPE[q] || ['Auguste'], charge: () => [...QUI, 'critique'].forEach(q => ['content', 'neutre', 'fache'].forEach(m => image(q + '-' + m))) };
 })();
