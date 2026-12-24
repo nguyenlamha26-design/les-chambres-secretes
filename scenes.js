@@ -480,5 +480,5 @@
     c.save(); c.globalAlpha = a; c.font = 'bold 44px Georgia'; c.textAlign = 'center'; c.shadowColor = '#c38bff'; c.shadowBlur = 22; c.fillStyle = '#e9d4ff'; c.fillText(s, x, y); c.restore();
   }
   window.Scenes = { classA, shipA, templeA, stationA };
-  window.SK = { W, H, TAU, R, mod, lg, rg, glow, vign, rr, poly, flick, dust, flame, glyph, lightning, OCT };
+  window.SK = { W, H, TAU, R, mod, lg, rg, glow, vign, rr, poly, flick, dust, flame, glyph, lightning, OCT, uvLamp, uvText };
 })();

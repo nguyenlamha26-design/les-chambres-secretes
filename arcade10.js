@@ -303,7 +303,7 @@
   const drawPerson = (g, c, px, py, s, mood, o = {}) => {
     const tt = o.t || 0; g.save(); g.translate(px, py); g.scale(s, s);
     const wk = typeof o.walk === 'number' ? o.walk : o.walk ? 1 : 0, ph = o.ph != null ? o.ph : tt * 9 + c.seed, bob = Math.abs(Math.sin(ph)) * 7 * wk + (Math.sin(tt * 2.2 + c.seed) * 1.6 + 1.6) * (1 - wk), sw = Math.sin(ph) * .38 * wk, shirt = c.crit ? '#2a2a3a' : c.sh;
-    ell(g, 0, 0, 52 - bob, 11, '#00000026'); ell(g, 0, 0, 34, 7, '#00000020');
+    if (window.Salle) window.Salle.ombre(g, 0, 0, 56 - bob); else { ell(g, 0, 0, 52 - bob, 11, '#00000026'); ell(g, 0, 0, 34, 7, '#00000020'); }
     if (PS.debout(g, c, mood, o, 335)) { g.restore(); return; }
     if (o.lean) g.rotate(o.lean);
     [[-1, sw], [1, -sw]].forEach(([sd, a]) => { g.save(); g.translate(sd * 17, -86); g.rotate(a); box(g, -12, 0, 24, 82, 10, c.crit ? '#1a1a22' : c.pa); ell(g, sd * 5, 82, 17, 8, '#2a2020'); g.restore(); });
@@ -500,18 +500,20 @@
     const SX0 = 90, SX1 = TX - 20;
     const slotGeo = i => { const cw = (SX1 - SX0) / slotsN, cx = SX0 + cw * (i + .42), R2 = Math.min(cw * .3, 120); return { cx, cy: 455, R2, gx: SX0 + cw * (i + .87), x0: SX0 + cw * i, w: cw }; };
     const slotAt = (px, py) => { for (let i = 0; i < slotsN; i++) { const b = slotGeo(i); if (px >= b.x0 && px <= b.x0 + b.w && py > 180 && py < 660) return i; } return -1; };
-    const QPOS = [[590, 650, 1], [420, 568, .8], [315, 560, .77], [215, 552, .74], [135, 546, .72], [70, 540, .7], [20, 535, .7], [-30, 530, .7], [-80, 530, .7]];
-    const SEATS = [[968, 498, .56], [1068, 498, .56], [1168, 498, .56], [985, 560, .62], [1090, 560, .62], [1195, 560, .62], [1000, 630, .68], [1110, 630, .68], [1220, 630, .68]];
+    const QPOS = [[590, 650, 1], [420, 559, .8], [315, 545, .77], [215, 532, .74], [135, 523, .72], [70, 514, .7], [20, 514, .7], [-30, 514, .7], [-80, 514, .7]];
+    const S3 = window.Salle; S3.charge(id);
+    const SEATS = S3.SIEGES;
 
     // --- décors
     const tiles = (g, x0, y0, w, h, sz, a, b) => { g.fillStyle = b; g.fillRect(x0, y0, w, h); g.fillStyle = a; for (let i = 0; i * sz < w; i++) for (let j = 0; j * sz < h; j++) g.fillRect(x0 + i * sz + 2, y0 + j * sz + 2, sz - 4, sz - 4); };
-    const kitchen = (g, wood) => { const gw0 = g.createLinearGradient(0, 0, 0, 470); gw0.addColorStop(0, '#f6f3ec'); gw0.addColorStop(1, '#e6e0d4'); g.fillStyle = gw0; g.fillRect(0, 0, W, 470);
+    const CAISSE = [808, 514];
+    const kitchen = (g, wood) => { if (S3.cuisine(g, wood, wall())) return true; const gw0 = g.createLinearGradient(0, 0, 0, 470); gw0.addColorStop(0, '#f6f3ec'); gw0.addColorStop(1, '#e6e0d4'); g.fillStyle = gw0; g.fillRect(0, 0, W, 470);
       g.strokeStyle = '#0000000c'; g.lineWidth = 2; g.beginPath(); for (let i = 1; i * 96 < W; i++) { g.moveTo(i * 96, 0); g.lineTo(i * 96, 296); } for (let j = 1; j * 96 < 296; j++) { g.moveTo(0, j * 96); g.lineTo(W, j * 96); } g.stroke();
       g.fillStyle = wall()[1]; g.fillRect(0, 296, W, 10); g.fillStyle = '#ddd6c8'; g.fillRect(0, 306, W, 164);
       if (wood) { const gw = g.createLinearGradient(0, 470, 0, H); gw.addColorStop(0, '#d9b384'); gw.addColorStop(1, '#b48654'); g.fillStyle = gw; g.fillRect(0, 470, W, 250); g.fillStyle = '#efd5ad'; g.fillRect(0, 466, W, 10); g.fillStyle = '#00000012'; g.fillRect(0, 476, W, 6); }
       else { const gs = g.createLinearGradient(0, 470, 0, H); gs.addColorStop(0, '#a4abb4'); gs.addColorStop(1, '#737a84'); g.fillStyle = gs; g.fillRect(0, 470, W, 250); g.fillStyle = '#d6dae0'; g.fillRect(0, 466, W, 10); g.fillStyle = '#00000014'; g.fillRect(0, 476, W, 6); } };
     // ---- comptoir et salle
-    const drawLobby = g => {
+    const drawLobby = g => { const v3 = S3.pret(id) && S3.salle(g, id, wall()); if (v3) S3.porte(g, doorO); else {
       const gw = g.createLinearGradient(0, 0, 0, 470); gw.addColorStop(0, wall()[0]); gw.addColorStop(1, wall()[1]); g.fillStyle = gw; g.fillRect(0, 0, W, 470);
       const lt = g.createRadialGradient(640, 80, 20, 640, 80, 700); lt.addColorStop(0, '#ffffff22'); lt.addColorStop(1, '#ffffff00'); g.fillStyle = lt; g.fillRect(0, 0, W, 470);
       g.fillStyle = '#5a3820'; g.fillRect(0, 378, W, 92); g.fillStyle = '#7a5434'; g.fillRect(0, 374, W, 8); g.fillStyle = '#00000018'; g.fillRect(0, 382, W, 4);
@@ -526,23 +528,25 @@
       // tableau du menu avec l'enseigne et trois plats dessinés
       box(g, 250, 198, 330, 108, 14, '#3a2a1e'); g.strokeStyle = '#ffd27a'; g.lineWidth = 4; g.beginPath(); g.roundRect(258, 206, 314, 92, 10); g.stroke();
       fit(g, C.sign, 415, 232, 28, 290, '#ffd27a', 'center', 900); pool.slice(0, 4).forEach((d, i) => drawFood(g, d.id, 310 + i * 70, 274, 36, t));
+      }
       if (fest) for (let i = 0; i < 8; i++) { const lx = 60 + i * 165, ly = 30 + Math.sin(i * 1.3) * 8; line(g, [[lx, 0], [lx, ly]], '#3a2a10', 2);
         if (festI === 1) { ell(g, lx, ly + 34, 26, 32, '#e8302a'); box(g, lx - 14, ly + 2, 28, 8, 2, '#e8b030'); box(g, lx - 14, ly + 62, 28, 8, 2, '#e8b030'); line(g, [[lx, ly + 70], [lx, ly + 96]], '#e8b030', 3); for (let j = -1; j <= 1; j++) line(g, [[lx + j * 12, ly + 8], [lx + j * 16, ly + 60]], '#b81a1a', 2); }
         else { g.save(); g.translate(lx, ly + 34); g.rotate(Math.PI / 4); box(g, -22, -22, 44, 44, 4, '#d81a1a'); g.restore(); circ(g, lx, ly + 34, 12, '#f0c030'); } }
-      K.meubles(g, car.deco, t, 'mur');
+      (v3 ? S3 : K).meubles(g, car.deco, t, 'mur');
       // clients assis en salle (par rangées) puis leurs tables
       const seated = tickets.map((tk, i) => ({ c: tk.c, tk, i }));
-      [0, 1, 2].forEach(row => { seated.filter(z => Math.floor((z.i % 9) / 3) === row).forEach(z => { const c = z.c; drawPerson(g, c, c.x, c.y, c.s, mood(c), { t, walk: c.wk || 0, ph: c.ph, lean: c.lean });
+      [0, 1].forEach(row => { seated.filter(z => (z.i % 8 < 4 ? 0 : 1) === row).forEach(z => { const c = z.c; drawPerson(g, c, c.x, c.y, c.s, mood(c), { t, walk: c.wk || 0, ph: c.ph, lean: c.lean });
           if (!c.walk) { const sz = 30 * c.s / .6; box(g, c.x - sz * .7, c.y - 336 * c.s - sz * .4, sz * 1.4, sz * .8, 4, '#fffdf2'); txt(g, (c.vip ? '👑' : '#') + z.tk.n, c.x, c.y - 336 * c.s, sz * .5, '#3a2a1a', 'center', 900, false); } });
-        const ry = SEATS[row * 3][1], rs = SEATS[row * 3][2]; box(g, 918, ry - 100 * rs, 340, 100 * rs + 14, 6, '#6a4022'); box(g, 912, ry - 108 * rs, 352, 16, 6, '#c89a62'); for (let j = 0; j < 4; j++) box(g, 930 + j * 82, ry - 82 * rs, 70, 80 * rs, 5, '#7a4a26'); });
+        if (v3) { S3.calque(g, 'table' + (row + 1)); return; } const rs = SEATS[row * 4][2], ry = SEATS[row * 4][1] + 40; box(g, 918, ry - 100 * rs, 340, 100 * rs + 14, 6, '#6a4022'); box(g, 912, ry - 108 * rs, 352, 16, 6, '#c89a62'); for (let j = 0; j < 4; j++) box(g, 930 + j * 82, ry - 82 * rs, 70, 80 * rs, 5, '#7a4a26'); });
       // file d'attente et personnes qui marchent
       const walkers = queue.concat(leaving, taking ? [taking.c] : []).sort((a, b) => a.y - b.y);
       walkers.forEach(c => drawPerson(g, c, c.x, c.y, c.s, c.out ? c.outMood : c === (taking && taking.c) ? 'happy' : mood(c), { t, walk: c.wk || 0, ph: c.ph, lean: c.lean, talk: taking && c === taking.c && taking.p < orderItems(taking.tk).length }));
       // comptoir
+      if (v3) { S3.calque(g, 'comptoir-' + id); txt(g, `${car.coins + coinsDay}`, CAISSE[0], CAISSE[1], 15, '#1a4a2a', 'center', 900, false); S3.meubles(g, car.deco, t, 'comptoir'); S3.lumiere(g); } else {
       ell(g, 580, 712, 360, 18, '#00000022'); const gc = g.createLinearGradient(0, 560, 0, H); gc.addColorStop(0, '#7a5232'); gc.addColorStop(1, '#5a3a20'); g.fillStyle = gc; g.fillRect(250, 572, 660, 148);
       g.fillStyle = '#ffffff10'; g.fillRect(250, 640, 660, 3); box(g, 236, 556, 690, 22, 8, '#d4ac78'); g.fillStyle = '#00000020'; g.fillRect(250, 578, 660, 8);
       box(g, 760, 512, 96, 48, 8, '#4a4e5a'); box(g, 768, 520, 80, 20, 4, '#9ae0a8'); txt(g, `${car.coins + coinsDay}`, 808, 530, 15, '#1a4a2a', 'center', 900, false);
-      ell(g, 470, 556, 30, 8, '#c8a040'); g.fillStyle = '#e8c050'; g.beginPath(); g.arc(470, 554, 24, Math.PI, 0); g.fill(); circ(g, 470, 526, 6, '#e8c050'); K.meubles(g, car.deco, t, 'comptoir');
+      ell(g, 470, 556, 30, 8, '#c8a040'); g.fillStyle = '#e8c050'; g.beginPath(); g.arc(470, 554, 24, Math.PI, 0); g.fill(); circ(g, 470, 526, 6, '#e8c050'); K.meubles(g, car.deco, t, 'comptoir'); }
       // bulle de commande avec les éléments dessinés
       if (taking) { const tk = taking.tk, items = orderItems(tk), shown = Math.min(items.length, Math.floor(taking.p)), cols = Math.min(4, items.length), rows = Math.ceil(items.length / 4), bw = 30 + cols * 62, bh = 24 + rows * 62, bx = 638, by = 400 - bh;
         box(g, bx, by, bw, bh, 22, '#fff'); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(bx + 6, by + bh - 40); g.lineTo(bx - 36, by + bh + 6); g.lineTo(bx + 30, by + bh - 6); g.fill();
@@ -576,9 +580,9 @@
       g.fillStyle = shade(c, -.15); g.beginPath(); g.moveTo(-w * .98, -h + 4); g.bezierCurveTo(-w, -h - up * 1.2, w, -h - up * 1.2, w * .98, -h + 4); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(-w * .93, -h + 2); g.bezierCurveTo(-w * .95, -h - up * 1.08, w * .95, -h - up * 1.08, w * .93, -h + 2); g.fill(); ell(g, -w * .3, -h - up * .5, w * .24, up * .14, '#ffffff44', -.15); if (p > .5) line(g, [[-w * .3, -h - up * .62], [0, -h - up * .5], [w * .25, -h - up * .64]], shade(c, -.25), 3);
       const m = g.createLinearGradient(-w, 0, w, 0); m.addColorStop(0, '#7d838d'); m.addColorStop(.35, '#dfe4ea'); m.addColorStop(1, '#6d737d'); g.fillStyle = m; g.beginPath(); g.moveTo(-w * 1.04, -h); g.lineTo(-w * .94, 0); g.lineTo(w * .94, 0); g.lineTo(w * 1.04, -h); g.fill(); box(g, -w * 1.1, -h - 4, w * 2.2, 8, 4, '#c3c9d1'); };
     // ---- cuisson
-    const drawCook = g => { kitchen(g, false);
+    const drawCook = g => { const v3 = kitchen(g, false);
       // hotte
-      g.fillStyle = '#b8bec6'; g.beginPath(); g.moveTo(SX0 - 30, 150); g.lineTo(SX1 + 10, 150); g.lineTo(SX1 - 40, 40); g.lineTo(SX0 + 20, 40); g.fill(); box(g, SX0 - 34, 146, SX1 - SX0 + 48, 16, 4, '#9aa0aa');
+      if (!v3) { g.fillStyle = '#b8bec6'; g.beginPath(); g.moveTo(SX0 - 30, 150); g.lineTo(SX1 + 10, 150); g.lineTo(SX1 - 40, 40); g.lineTo(SX0 + 20, 40); g.fill(); box(g, SX0 - 34, 146, SX1 - SX0 + 48, 16, 4, '#9aa0aa'); }
       for (let i = 0; i < slotsN; i++) { const { cx, cy, R2, gx } = slotGeo(i), s = slots[i], kind = C.cook.kind, on = !!s;
         if (kind !== 'oven' && kind !== 'blender' && on) for (let j = 0; j < 9; j++) { const fl = Math.sin(t * 30 + j * 2) * 4; ell(g, cx + (j - 4) * R2 * .2, cy + R2 * .78 + fl * .3, R2 * .06, R2 * (.14 + Math.abs(fl) * .01), j % 3 ? '#4a8aff' : '#ffa030'); }
         if (kind === 'pot') { ell(g, cx, cy + R2 * .82, R2 * 1.1, R2 * .2, '#1a1a1e'); const gp = g.createLinearGradient(cx - R2, 0, cx + R2, 0); gp.addColorStop(0, '#7a7e88'); gp.addColorStop(.4, '#d8dce4'); gp.addColorStop(1, '#6a6e78'); g.fillStyle = gp; g.beginPath(); g.roundRect(cx - R2, cy - R2 * .55, R2 * 2, R2 * 1.35, [4, 4, 18, 18]); g.fill(); box(g, cx - R2 * 1.25, cy - R2 * .4, R2 * .3, R2 * .14, 5, '#3a3a40'); box(g, cx + R2 * .95, cy - R2 * .4, R2 * .3, R2 * .14, 5, '#3a3a40'); ell(g, cx, cy - R2 * .55, R2, R2 * .26, '#9aa0aa'); ell(g, cx, cy - R2 * .53, R2 * .9, R2 * .22, C.cook.liquid ? C.cook.liquid(s) : '#c89a52');
@@ -729,7 +733,7 @@
       const ups = [0, 1, 2, 3].map(i => { const lv = car.up[i], pr = PRICES[i][lv]; return `<button class="qup" data-up="${i}"${pr == null || car.coins < pr ? ' disabled' : ''}><b>${['🔥', '⏰', '🪑', '🎵'][i]} ${esc(L('u' + i))}${i === 0 ? ` (${slotsN})` : ''}</b><small>${esc(L('u' + i + 'd'))}</small><em>${pr == null ? esc(L('bought')) : pr + ' 🪙'}</em></button>`; }).join('');
       o.innerHTML = `<div><h3>${esc(L('day', { n: day }))}</h3><p class="qrank">⭐ ${esc(L('rank', { n: r }))}${nx ? `<span><i style="width:${Math.round((car.xp - RANKS[r]) / (nx - RANKS[r]) * 100)}%"></i></span>` : ''} · 🪙 ${car.coins} ${esc(L('coins'))}</p>
         <p>👥 ${esc(L('today', { n: nCust }))}</p><p class="qgoal"><b>🎯 ${esc(L('goals'))}</b>${goals.map(z => `<span>${esc(L(z.g, { n: z.n }))} · +${z.c} 🪙</span>`).join('')}</p>${rushDay ? `<p class="qev">${esc(L('rushDay'))}</p>` : ''}${fest ? `<p class="qev">${festI === 0 ? '🧧' : '🏮'} ${esc(L('fest', { f: L(festI === 0 ? 'tet' : 'moon'), i: X(fest.n) }))}</p>` : ''}${critIdx >= 0 ? `<p class="qev">${esc(L('critic'))}</p>` : ''}
-        <h4>🛒 ${esc(L('shop'))}</h4><div class="qups">${ups}</div><h4>🛋️ ${esc(L('deco'))}</h4><div class="qdecs">${K.DECO.map(d => `<button class="qdec${car.deco[d.id] ? ' has' : ''}" data-deco="${d.id}"${car.deco[d.id] || car.coins < d.p ? ' disabled' : ''}><img src="${K.decoURL(d.id)}" alt=""><b>${esc(X(d.n))}</b><small>${esc(X(d.d))}</small><em>${car.deco[d.id] ? esc(L('bought')) : d.p + ' 🪙'}</em></button>`).join('')}</div><h4>🎨 ${esc(L('walls'))} · 40 🪙</h4><div class="qwalls">${K.MURS.map((m, i) => `<button class="${car.mur === i ? 'on' : ''}${car.murs.includes(i) ? ' has' : ''}" data-mur="${i}" aria-label="${esc(L('walls'))} ${i + 1}" style="background:linear-gradient(${(m || C.wall).join(',')})"${car.murs.includes(i) || car.coins >= 40 ? '' : ' disabled'}></button>`).join('')}</div><button class="abtn gold qgo" data-go="1">${esc(L('open'))}</button></div>`;
+        <h4>🛒 ${esc(L('shop'))}</h4><div class="qups">${ups}</div><h4>🛋️ ${esc(L('deco'))}</h4><div class="qdecs">${K.DECO.map(d => `<button class="qdec${car.deco[d.id] ? ' has' : ''}" data-deco="${d.id}"${car.deco[d.id] || car.coins < d.p ? ' disabled' : ''}><img src="${S3.url(d.id)}" onerror="this.onerror=null;this.src=this.dataset.s" data-s="${K.decoURL(d.id)}" alt=""><b>${esc(X(d.n))}</b><small>${esc(X(d.d))}</small><em>${car.deco[d.id] ? esc(L('bought')) : d.p + ' 🪙'}</em></button>`).join('')}</div><h4>🎨 ${esc(L('walls'))} · 40 🪙</h4><div class="qwalls">${K.MURS.map((m, i) => `<button class="${car.mur === i ? 'on' : ''}${car.murs.includes(i) ? ' has' : ''}" data-mur="${i}" aria-label="${esc(L('walls'))} ${i + 1}" style="background:linear-gradient(${(m || C.wall).join(',')})"${car.murs.includes(i) || car.coins >= 40 ? '' : ' disabled'}></button>`).join('')}</div><button class="abtn gold qgo" data-go="1">${esc(L('open'))}</button></div>`;
       stage.appendChild(o); if (haut) o.firstChild.scrollTop = haut; top.hidden = true; tipE.hidden = true;
       o.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const refaire = () => { const h = o.firstChild.scrollTop; o.remove(); intro(h); paint(); };
         if (b.dataset.deco) { const d = K.DECO.find(z => z.id === b.dataset.deco); if (!d || car.deco[d.id] || car.coins < d.p) return; car.coins -= d.p; car.deco[d.id] = 1; bon = K.bonus(car.deco); store.set(KEY, car); beep(990, .12, 'triangle', .05); refaire(); return; }
