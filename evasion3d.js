@@ -749,6 +749,31 @@
     } }
   });
 
+  // Le Dernier Rappel : la troupe, et la souris qui a tout vu
+  const TH = ['souris', 'souris-joie', 'paul', 'paul-joie', 'paul-peur', 'armand', 'armand-joie', 'armand-peur'].map(k => 'thS-' + k);
+  const acteur = (c, t, I, n, x, y, k, hum, sens = 1) => { const i = I['thS-' + n + (hum ? '-' + hum : '')]; if (!i) return; const sa = hum === 'joie' ? Math.abs(Math.sin(t * 3.2)) * 16 * k : 0, tr = hum === 'peur' ? Math.sin(t * 26) * 1.3 : 0; c.fillStyle = 'rgba(40,14,24,.3)'; c.beginPath(); c.ellipse(x, y, 76 * k, 11 * k, 0, 0, TAU); c.fill(); c.save(); c.translate(x + tr, y - sa); c.rotate(Math.sin(t * 1.2 + x) * .02); c.scale(k * sens, k * (1 + Math.sin(t * 2 + x) * .01)); c.drawImage(i, -210, -392, 420, 400); c.restore(); };
+  const mot = (c, s, x, y, f, col) => { c.textAlign = 'center'; c.font = f; c.fillStyle = col; c.fillText(s, x, y); c.textAlign = 'left'; };
+  Object.assign(D, {
+    thA: { img: ['thA', 'thA-poche', 'thA-flasque', ...TH], vie(c, t, st, I) {
+      plein(c, I['thA']); if (st.f.ev_letter) zone(c, I['thA-poche'], [268, 380, 62, 72]); else glow(c, 298, 410, 46, '#fff0c0', .14 + .12 * Math.sin(t * 2.4)); if (st.f.ev_flask) zone(c, I['thA-flasque'], [880, 370, 100, 104]); else glow(c, 930, 430, 56, '#e0f0ff', .14 + .12 * Math.sin(t * 2.4 + 1));
+      c.save(); c.beginPath(); c.rect(588, 138, 424, 234); c.clip(); { const u = 560 + mod(t * 60, 760); c.fillStyle = 'rgba(255,255,255,.16)'; c.beginPath(); c.moveTo(u, 130); c.lineTo(u + 70, 130); c.lineTo(u - 40, 380); c.lineTo(u - 110, 380); c.fill(); } c.restore(); mot(c, 'Merde pour ce soir !', 790, 216, 'italic bold 32px "Segoe Print",Cambria,cursive', 'rgba(214,30,66,.9)');
+      for (let k = 0; k < 10; k++) for (const y of [120, 390]) glow(c, 570 + k * 51, y, 34, '#ffe2a0', .32 + .16 * Math.sin(t * 3 + k * .9)); for (let k = 0; k < 4; k++) for (const x of [570, 1029]) glow(c, x, 174 + k * 54, 34, '#ffe2a0', .32 + .16 * Math.sin(t * 3 + k)); glow(c, 800, 260, 420, '#ffe0b0', .1);
+      mot(c, 'V. DELORME', 1384, 384, 'bold 17px Cambria,Georgia', '#4a2a10'); mot(c, 'SÛRETÉ · LABO', 1276, 705, 'bold 16px "Segoe UI",sans-serif', '#3a4a5a'); mot(c, 'DOSSIER', 548, 446, 'bold 14px "Segoe UI",sans-serif', '#8a4a2a'); acteur(c, t, I, 'souris', 1070, 858, .56, st.f.pz_lab && st.f.pz_clue ? 'joie' : mod(t, 9) > 7.6 ? 'joie' : ''); dust(c, t, 14, 0, 0, W, 700, '#ffe8d0'); ombre(c, .32);
+    } },
+    thB: { img: ['thB', 'thB-coupe', 'thB-cle', ...TH], vie(c, t, st, I) {
+      plein(c, I['thB']); if (st.f.ev_goblet) zone(c, I['thB-coupe'], [730, 470, 135, 80]); else glow(c, 800, 510, 70, '#fff0b0', .2 + .14 * Math.sin(t * 2.4)); if (st.f.gotkey) zone(c, I['thB-cle'], [140, 516, 50, 56]);
+      ajoute(c, .16, () => { c.fillStyle = lg(c, 0, 0, 0, 700, 0, '#fff4d0', 1, 'rgba(255,240,200,0)'); c.beginPath(); c.moveTo(770, 0); c.lineTo(830, 0); c.lineTo(1040, 690); c.lineTo(560, 690); c.fill(); }); glow(c, 800, 560, 330, '#fff0c8', .14); glow(c, 782, 178, 120, '#fff0b8', .26 + .05 * Math.sin(t)); flame(c, t, 742, 476, .8); flame(c, t + 2, 1010, 476, .8);
+      mot(c, 'ENTRÉE DES ARTISTES', 165, 258, 'bold 12px "Segoe UI",sans-serif', '#5a3a2a'); mot(c, 'CLEFS', 156, 471, 'bold 13px "Segoe UI",sans-serif', '#6a4424'); mot(c, 'SCELLÉS', 1398, 621, 'bold 14px "Segoe UI",sans-serif', '#4a3a2a');
+      acteur(c, t, I, 'paul', 395, 706, .66, st.f.pz_paul ? (st.f.pz_accuse ? 'joie' : mod(t, 8) > 5 ? 'joie' : '') : mod(t, 6) > 2.4 ? 'peur' : ''); const va = st.f.pz_armand || st.f.pz_accuse ? 0 : Math.sin(t * .5) * 26; acteur(c, t, I, 'armand', 1188 + va, 748, .84, st.f.pz_accuse || (st.f.pz_armand && mod(t, 7) > 3) ? 'peur' : ''); acteur(c, t, I, 'souris', 640, 862, .5, mod(t, 9) > 7 ? 'joie' : '');
+      if (!st.f.pz_accuse && Math.sin(t * .8) > .7) { c.strokeStyle = 'rgba(255,240,200,.8)'; c.lineWidth = 3; for (const s of [-1, 1]) { c.beginPath(); c.arc(1409, 412, 62, s > 0 ? -.5 : Math.PI - .5, s > 0 ? .3 : Math.PI + .3); c.stroke(); } } dust(c, t, 22, 300, 60, 1000, 640, '#fff4d0'); ombre(c, .32);
+    } },
+    thC: { img: ['thC', 'thC-boite', ...TH], vie(c, t, st, I) {
+      plein(c, I['thC']); if (st.f.ev_rat) zone(c, I['thC-boite'], [155, 300, 145, 104]); else { mot(c, 'RATICIDE', 233, 351, 'bold 16px "Segoe UI",sans-serif', '#fff4e4'); glow(c, 228, 350, 80, '#fff0a0', .14 + .1 * Math.sin(t * 2.4)); }
+      ajoute(c, .2, () => { c.fillStyle = lg(c, 0, 40, 0, 860, 0, '#fff0c0', 1, 'rgba(255,236,190,0)'); c.beginPath(); c.moveTo(730, 40); c.lineTo(870, 40); c.lineTo(1060 + Math.sin(t * .4) * 12, 880); c.lineTo(540, 880); c.fill(); }); glow(c, 800, 50, 240, '#fff0c0', .4 + .04 * Math.sin(t * 1.4));
+      acteur(c, t, I, 'souris', 1010, 830, .6, st.f.pz_prints ? 'joie' : mod(t, 9) > 7.4 ? 'joie' : ''); dust(c, t, 40, 560, 40, 480, 820, '#fff0c8'); ombre(c, .4);
+    } }
+  });
+
   const etat = {}, est = window.Photos && window.Photos.est;
   for (const [id, d] of Object.entries(D)) {
     const vieux = window.Scenes[id], I = {}; let reste = d.img.length, lance = false;
