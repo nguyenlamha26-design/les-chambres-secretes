@@ -703,7 +703,7 @@
       c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = 'bold 13px "Segoe UI",sans-serif'; c.fillText('THÁNG 12', 492, 159); c.fillStyle = '#c0282a'; c.font = 'bold 48px Georgia'; c.fillText('28', 492, 222); c.fillStyle = '#5a4a3a'; c.font = '13px "Segoe UI",sans-serif'; c.fillText('Thứ Bảy', 492, 247); c.textAlign = 'left';
       for (const x of [1208, 1254]) { c.fillStyle = '#f4e8d0'; c.beginPath(); c.arc(x, 225, 14, 0, TAU); c.fill(); c.strokeStyle = '#20323c'; c.lineWidth = 3; for (let k = 0; k < 3; k++) { const a = t * 2 + k * TAU / 3; c.beginPath(); c.moveTo(x + Math.cos(a) * 4, 225 + Math.sin(a) * 4); c.lineTo(x + Math.cos(a) * 10, 225 + Math.sin(a) * 10); c.stroke(); } }
       c.fillStyle = '#fff2c0'; for (let k = 0; k < 3; k++) { const u = mod(t * .22 + k / 3, 1); c.globalAlpha = Math.sin(u * Math.PI) * .8; c.font = '24px Georgia'; c.fillText(k % 2 ? '♪' : '♫', 1270 + u * 90 + Math.sin(t + k) * 8, 176 - u * 80); } c.globalAlpha = 1;
-      flame(c, t, 614, 332, 1); flame(c, t + 2, 992, 332, 1); for (let k = 0; k < 3; k++) glow(c, 772 + k * 13, 320, 9, '#ff7a30', .7 + .2 * Math.sin(t * 3 + k)); fumee(c, t, 785, 312); glow(c, 1309, 470, 230, '#ffdca0', .28); glow(c, 785, 300, 300, '#ffc070', .16);
+      flame(c, t, 614, 332, 1); flame(c, t + 2, 992, 332, 1); for (let k = 0; k < 3; k++) glow(c, 772 + k * 13, 320, 9, '#ff7a30', .7 + .2 * Math.sin(t * 3 + k)); fumee(c, t, 785, 312, 4); glow(c, 1309, 470, 230, '#ffdca0', .28); glow(c, 785, 300, 300, '#ffc070', .16);
       minou(c, t, I, 1090, 846, .62, st.f.pz_log); dust(c, t, 14, 0, 0, W, 700, '#ffe8c0'); ombre(c, .32);
     } },
     phoB: { img: ['phoB', 'phoB-herbes', 'phoB-bol', ...PHO], vie(c, t, st, I) {
@@ -717,7 +717,7 @@
       c.save(); c.translate(770, 150); c.rotate(.01); c.textAlign = 'left'; c.font = 'italic 19px "Segoe Print","Comic Sans MS",cursive'; c.fillStyle = '#3a3a6a'; c.fillText('Mặn · Ngọt · Thơm', -122, -16); c.fillText('Nếm trước, nêm sau', -122, 12); c.fillStyle = '#c02a2a'; c.fillText('Ít thôi !', -122, 40); c.restore();
       if (feu) { for (let k = 0; k < 15; k++) { const x = 612 + k * 21, f = flick(t, k); c.fillStyle = 'rgba(90,160,255,.75)'; c.beginPath(); c.ellipse(x, 692, 6, 13 * f, 0, 0, TAU); c.fill(); c.fillStyle = 'rgba(210,240,255,.8)'; c.beginPath(); c.ellipse(x, 696, 3, 6 * f, 0, 0, TAU); c.fill(); } glow(c, 760, 690, 220, '#6ab0ff', .2); for (const x of [660, 760, 860]) vapeur(c, t + x, x, 420, 230, .11, 3); }
       if (bon && I['phoS-ba']) { const e = I['phoS-ba' + (mod(t, 7) > 3.5 ? '-joie' : '')]; glow(c, 1010, 250, 230, '#ffe0a8', .5); c.save(); c.globalAlpha = .84 + .06 * Math.sin(t * 1.7); c.translate(1010, 262 + Math.sin(t * 1.2) * 7); c.scale(.62, .62); c.drawImage(e, -210, -200, 420, 400); c.restore(); etinc(c, t, 1010, 250, 150, 12, '#fff0c0'); }
-      for (let k = 0; k < 6; k++) glow(c, 1072 + k * 15, 560, 20, '#ff7a30', .4 + .3 * Math.sin(t * 3 + k)); fumee(c, t, 1106, 528); glow(c, 780, 70, 420, '#fff0c0', .2);
+      for (let k = 0; k < 6; k++) glow(c, 1072 + k * 15, 560, 20, '#ff7a30', .4 + .3 * Math.sin(t * 3 + k)); fumee(c, t, 1106, 528, 4); glow(c, 780, 70, 420, '#fff0c0', .2);
       minou(c, t, I, 1040, 858, .72, bon); dust(c, t, 12, 0, 0, W, 700, '#fff4d8'); ombre(c, .3);
     } }
   });
