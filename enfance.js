@@ -2,6 +2,8 @@
 // Les comptines citées (Chi chi chành chành, Rồng rắn lên mây…) sont des comptines populaires de tradition orale.
 (() => {
   'use strict';
+  // Pièces 3D (pieces.js) ; sans elles, chaque jeu garde son ancien dessin
+  const P3 = window.Pieces || { pose: () => false, dalle: () => false, sol: () => false, bois: () => false, poseEmo: () => false, bille: () => false, url: () => '', emo: e => e, charge() {} }, emo = P3.emo;
   const A = window.Arcade; if (!A || !A.kit) return;
   const { add, T, X, u, esc, store, click, beep, rnd, shuffle, lang } = A.kit;
   const $ = s => document.querySelector(s);
@@ -146,6 +148,7 @@
 
   // ================= Oẳn tù tì =================
   const HANDS = [{ e: '✊', n: T('Pierre', 'Rock', 'Búa'), v: 'búa' }, { e: '✋', n: T('Feuille', 'Paper', 'Bao'), v: 'bao' }, { e: '✌️', n: T('Ciseaux', 'Scissors', 'Kéo'), v: 'kéo' }];
+  const mainSeul = e => window.Pieces ? `<img class="p3d" src="decors3d/pieces/main${{ '✊': 'bua', '✋': 'bao', '✌️': 'keo' }[e]}.webp" alt="${e}">` : e;
   const beats = (a, b) => (a === 0 && b === 2) || (a === 1 && b === 0) || (a === 2 && b === 1);
   add({ id: 'ott', grp: 'kid', c: ['#ff9a6a', '#d0402a'], levels: true, best: 'high', fmt: v => `${v} 🔥`,
     name: T('Oẳn tù tì', 'Oẳn tù tì', 'Oẳn tù tì'), sub: T('pierre-feuille-ciseaux', 'rock-paper-scissors', 'búa – bao – kéo'),
@@ -154,12 +157,12 @@
     init(k) {
       const lvl = k.level(); let me = 0, cp = 0, busy = false; const hist = [];
       const stage = k.add('div', 'ott');
-      stage.innerHTML = `<div class="ottside cpu"><span class="oface" id="oF2"></span><small>🤖 ${esc(X(S.cpu))}</small><span class="hw"><span class="hand" id="oCpu">✊</span></span></div>
+      stage.innerHTML = `<div class="ottside cpu"><span class="oface" id="oF2"></span><small>🤖 ${esc(X(S.cpu))}</small><span class="hw"><span class="hand" id="oCpu">${mainSeul('✊')}</span></span></div>
         <div class="ottmid"><p class="chant" id="oChant">${esc(L('ottReady'))}</p><p class="res" id="oRes">${esc(L('firstTo'))}</p></div>
-        <div class="ottside you"><span class="hw"><span class="hand" id="oMe">✊</span></span><small>🧑 ${esc(X(S.you))}</small><span class="oface" id="oF1"></span></div>`;
+        <div class="ottside you"><span class="hw"><span class="hand" id="oMe">${mainSeul('✊')}</span></span><small>🧑 ${esc(X(S.you))}</small><span class="oface" id="oF1"></span></div>`;
       const mine = (a, b) => { if (!window.Ames || !Ames.pret('linh', 'tom')) return false; $('#oF1').innerHTML = Ames.vignette('linh', a, 92); $('#oF2').innerHTML = Ames.vignette('tom', b, 92); return true; }; if (!mine('neutre', 'neutre')) k.later(() => mine('neutre', 'neutre'), 700);
       const pad = k.add('div', 'ottpad');
-      pad.innerHTML = HANDS.map((h, i) => `<button data-h="${i}"><span>${h.e}</span><b>${esc(X(h.n))}</b>${lang() !== 'vi' ? `<small>${h.v}</small>` : ''}</button>`).join('');
+      pad.innerHTML = HANDS.map((h, i) => `<button data-h="${i}"><span>${mainSeul(h.e)}</span><b>${esc(X(h.n))}</b>${lang() !== 'vi' ? `<small>${h.v}</small>` : ''}</button>`).join('');
       const stat = () => k.stat(`🧑 <b>${me}</b> – <b>${cp}</b> 🤖`);
       const cpuChoice = () => {
         if (lvl === 0 || hist.length < 2) return rnd(3);
@@ -172,10 +175,10 @@
       pad.onclick = e => {
         const b = e.target.closest('[data-h]'); if (!b || busy) return; busy = true; pad.classList.add('off');
         const h = +b.dataset.h, c = cpuChoice(); hist.push(h);
-        $('#oMe').textContent = $('#oCpu').textContent = '✊'; $('#oRes').textContent = ''; stage.classList.add('shake'); mine('concentre', 'concentre');
+        $('#oMe').innerHTML = $('#oCpu').innerHTML = mainSeul('✊'); $('#oRes').textContent = ''; stage.classList.add('shake'); mine('concentre', 'concentre');
         ['Oẳn tù tì!', 'Ra cái gì?', 'Ra cái này!'].forEach((w, n) => k.later(() => { $('#oChant').textContent = w; beep(420 + n * 130, .09, 'square', .04); }, n * 430));
         k.later(() => {
-          stage.classList.remove('shake'); $('#oMe').textContent = HANDS[h].e; $('#oCpu').textContent = HANDS[c].e;
+          stage.classList.remove('shake'); $('#oMe').innerHTML = mainSeul(HANDS[h].e); $('#oCpu').innerHTML = mainSeul(HANDS[c].e);
           let msg; if (h === c) msg = L('tie'); else if (beats(h, c)) { me++; msg = L('youRound'); beep(760, .12, 'triangle', .05); } else { cp++; msg = L('cpuRound'); beep(200, .15, 'sawtooth', .04); }
           $('#oRes').innerHTML = `${HANDS[h].e} ${esc(X(HANDS[h].n))} <b>${h === c ? '=' : beats(h, c) ? '›' : '‹'}</b> ${esc(X(HANDS[c].n))} ${HANDS[c].e}<br><strong>${esc(msg)}</strong>`;
           h === c ? mine('surprise', 'surprise') : beats(h, c) ? mine('joie', 'triste') : mine('triste', 'joie');
@@ -316,8 +319,8 @@
       const wind = () => Math.max(.2, .78 + .32 * Math.sin(t * .63) + .18 * Math.sin(t * 1.9 + 1) + gust);
       const draw = w => {
         const sky = x.createLinearGradient(0, 0, 0, G); sky.addColorStop(0, '#5ab4f0'); sky.addColorStop(1, '#ffeec8'); x.fillStyle = sky; x.fillRect(0, 0, W, H);
-        x.fillStyle = '#fff6c0'; x.beginPath(); x.arc(W * .85, H * .14, H * .07, 0, 7); x.fill();
-        x.fillStyle = '#ffffffd8'; clouds.forEach(c => { x.beginPath(); x.ellipse(c.x, c.y, 34 * c.s, 12 * c.s, 0, 0, 7); x.ellipse(c.x + 18 * c.s, c.y - 8 * c.s, 20 * c.s, 12 * c.s, 0, 0, 7); x.fill(); });
+        if (!P3.pose(x, 'soleil', W * .85, H * .15, H * .2)) { x.fillStyle = '#fff6c0'; x.beginPath(); x.arc(W * .85, H * .14, H * .07, 0, 7); x.fill(); }
+        x.fillStyle = '#ffffffd8'; clouds.forEach(c => { if (P3.pose(x, 'nuage', c.x, c.y, 82 * c.s)) return; x.fillStyle = '#ffffffd8'; x.beginPath(); x.ellipse(c.x, c.y, 34 * c.s, 12 * c.s, 0, 0, 7); x.ellipse(c.x + 18 * c.s, c.y - 8 * c.s, 20 * c.s, 12 * c.s, 0, 0, 7); x.fill(); });
         x.fillStyle = '#7ac050'; x.fillRect(0, G, W, H - G); x.strokeStyle = '#5aa038'; x.lineWidth = 2; for (let i = 0; i < W; i += 14) { x.beginPath(); x.moveTo(i + (t * 8 % 14), G + 4); x.lineTo(i + (t * 8 % 14) - 3, H); x.stroke(); }
         // l'enfant
         const bx = W * .1, by = G; let mx = bx + 14, my = by - 28;
@@ -329,12 +332,12 @@
         // la ficelle
         const yk = ky(); if (!snapT) { x.strokeStyle = '#fffd'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(mx, my); x.quadraticCurveTo((bx + kx) / 2, (by + yk) / 2 + (1 - Tn) * H * .22, kx, yk + 18); x.stroke(); }
         // les objets
-        items.forEach(it => { if (it.k === 's') { x.fillStyle = '#ffd23a'; x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 6 : 14, a = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(it.x + r * Math.cos(a), it.y + r * Math.sin(a)); } x.fill(); }
+        items.forEach(it => { if (it.k === 's' ? P3.pose(x, 'etoile', it.x, it.y, 32, 0, { ang: Math.sin(t * 3 + it.x) * .2 }) : P3.pose(x, 'oiseau', it.x, it.y, 34, 0, { miroir: true, ang: Math.sin(t * 9) * .12 })) return; if (it.k === 's') { x.fillStyle = '#ffd23a'; x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 6 : 14, a = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(it.x + r * Math.cos(a), it.y + r * Math.sin(a)); } x.fill(); }
           else { x.strokeStyle = '#333'; x.lineWidth = 2.5; const f = Math.sin(t * 12 + it.x) * 5; x.beginPath(); x.moveTo(it.x - 12, it.y - f); x.quadraticCurveTo(it.x - 5, it.y - 6, it.x, it.y); x.quadraticCurveTo(it.x + 5, it.y - 6, it.x + 12, it.y - f); x.stroke(); } });
         // le cerf-volant
         if (!(inv > 0 && Math.floor(t * 10) % 2)) {
           x.save(); x.translate(kx, yk); x.rotate(Math.max(-.4, Math.min(.4, vh * .8)) + Math.sin(t * 3) * .05);
-          x.fillStyle = '#e8403a'; x.beginPath(); x.moveTo(0, -20); x.lineTo(16, 0); x.lineTo(0, 22); x.lineTo(-16, 0); x.closePath(); x.fill();
+          if (P3.pose(x, 'cerfvolant', -2, 6, 66, 66, { ang: -.3 })) x.globalAlpha = 0; x.fillStyle = '#e8403a'; x.beginPath(); x.moveTo(0, -20); x.lineTo(16, 0); x.lineTo(0, 22); x.lineTo(-16, 0); x.closePath(); x.fill();
           x.fillStyle = '#f6c82a'; x.beginPath(); x.moveTo(0, -20); x.lineTo(16, 0); x.lineTo(0, 0); x.closePath(); x.fill(); x.beginPath(); x.moveTo(0, 22); x.lineTo(-16, 0); x.lineTo(0, 0); x.closePath(); x.fill();
           x.strokeStyle = '#7a1a1a'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(0, -20); x.lineTo(0, 22); x.moveTo(-16, 0); x.lineTo(16, 0); x.stroke();
           x.strokeStyle = '#f6c82a'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(0, 22); for (let i = 1; i < 8; i++) x.lineTo(-i * 4 - 2, 22 + i * 6 + Math.sin(t * 8 + i) * 4); x.stroke(); x.restore();
@@ -386,7 +389,7 @@
       const kids = shuffle(KIDS.slice()).slice(0, NK); shuffle([...spots.keys()]).slice(0, NK).forEach((si, j) => { spots[si].kid = kids[j]; });
       let state = 'count', left = TT, found = 0, t0 = 0, hint = 4;
       const sc = k.add('div', 'tron'); const cols = 4, rows = Math.ceil(NSp / cols);
-      sc.innerHTML = spots.map((s, i) => { const c = i % cols, r = i / cols | 0; return `<button class="tspot" data-i="${i}" data-k="${s.kid ? s.kid[0] : ''}" style="left:${(c + .5) / cols * 100 + (r % 2 ? 4 : -4)}%;top:${30 + (r + .5) / rows * 64}%"><span class="em">${s.e}</span><span class="kid"></span><small>${esc(X(s.n))}</small></button>`; }).join('') + '<div class="cover" id="tCover"><span>🙈</span><b id="tCount"></b></div>';
+      sc.innerHTML = spots.map((s, i) => { const c = i % cols, r = i / cols | 0; return `<button class="tspot" data-i="${i}" data-k="${s.kid ? s.kid[0] : ''}" style="left:${(c + .5) / cols * 100 + (r % 2 ? 4 : -4)}%;top:${30 + (r + .5) / rows * 64}%"><span class="em">${emo(s.e)}</span><span class="kid"></span><small>${esc(X(s.n))}</small></button>`; }).join('') + '<div class="cover" id="tCover"><span>🙈</span><b id="tCount"></b></div>';
       const els = [...sc.querySelectorAll('.tspot')];
       const QK = { Tí: 'tom', Na: 'linh', Tèo: 'omar', Bin: 'minh', Bống: 'lea', Mít: 'aya' }, vif = () => window.Ames && Ames.pret(...Object.values(QK)); vif();
       const montre = (i, h) => { const q = spots[i].kid; els[i].querySelector('.kid').innerHTML = vif() ? Ames.vignette(QK[q[1]], h, 74) : q[0]; els[i].querySelector('.kid').classList.toggle('vif', !!vif()); };
@@ -1017,7 +1020,7 @@
       const render = () => { const human = !over && !busy && (duo || turn === 1), ms = human ? ganhGen(b, turn) : [], tg = new Set(ms.filter(m => m[0] === sel).map(m => m[1])), mv = new Set(sel < 0 ? ms.map(m => m[0]) : []);
         let h = '<svg viewBox="-0.6 -0.6 5.2 5.2"><path d="M0 0H4V4H0zM0 1H4M0 2H4M0 3H4M1 0V4M2 0V4M3 0V4M0 0L4 4M4 0L0 4M2 0L4 2L2 4L0 2z"/>';
         for (let i = 0; i < 25; i++) { const cx = i % 5, cy = i / 5 | 0, v = b[i], cl = [tg.has(i) ? 'kgt' : '', i === sel ? 'kgs' : '', mv.has(i) ? 'kgm' : '', lastM.includes(i) ? 'kgz' : '', flash.includes(i) ? 'kgf' : ''].join(' ').trim();
-          h += `<g data-i="${i}"${cl ? ` class="${cl}"` : ''}><circle class="kgh" cx="${cx}" cy="${cy}" r=".46"/>${v ? `<circle class="kgp${v}" cx="${cx}" cy="${cy}" r=".3"/>` : tg.has(i) ? `<circle class="kgd" cx="${cx}" cy="${cy}" r=".13"/>` : ''}</g>`; }
+          h += `<g data-i="${i}"${cl ? ` class="${cl}"` : ''}><circle class="kgh" cx="${cx}" cy="${cy}" r=".46"/>${v ? `<circle class="kgp${v}" cx="${cx}" cy="${cy}" r=".3"/>${P3.url('jeton', '#fff') ? `<image href="${P3.url('jeton', v === 1 ? '#ff5548' : '#4a92ff')}" x="${cx - .31}" y="${cy - .31}" width=".62" height=".62" pointer-events="none"/>` : ''}` : tg.has(i) ? `<circle class="kgd" cx="${cx}" cy="${cy}" r=".13"/>` : ''}</g>`; }
         box.innerHTML = h + '</svg>';
         k.stat(`${ICO[0]} <b>${ganhCount(b, 1)}</b> – <b>${ganhCount(b, 2)}</b> ${ICO[1]}${over ? '' : ' · ' + (duo ? u('turnOf', { x: who(turn) }) : turn === 1 ? u('yourTurn') : u('thinking'))}`); };
       const finish = w => { over = true; render();

@@ -2,6 +2,8 @@
 // Code, dessins et règles réécrits de zéro. Plusieurs se jouent aussi à deux sur le même écran.
 (() => {
   'use strict';
+  // Pièces 3D (pieces.js) ; sans elles, chaque jeu garde son ancien dessin
+  const P3 = window.Pieces || { pose: () => false, dalle: () => false, sol: () => false, bois: () => false, poseEmo: () => false, bille: () => false, url: () => '', emo: e => e, charge() {} }, emo = P3.emo;
   const A = window.Arcade; if (!A || !A.kit) return;
   const { add, T, X, u, esc, store, click, beep, rnd, shuffle } = A.kit;
   const S = {
@@ -31,7 +33,7 @@
     const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
     return { cv, x, W, H, pt };
   };
-  const ball3d = (x, cx, cy, r, col) => { const g = x.createRadialGradient(cx - r * .35, cy - r * .35, r * .1, cx, cy, r); g.addColorStop(0, '#fff'); g.addColorStop(.25, col); g.addColorStop(1, col); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.strokeStyle = '#0003'; x.lineWidth = 1.5; x.stroke(); };
+  const ball3d = (x, cx, cy, r, col) => { if (window.Pieces && Pieces.bille(x, cx, cy, r, col)) return; const g = x.createRadialGradient(cx - r * .35, cy - r * .35, r * .1, cx, cy, r); g.addColorStop(0, '#fff'); g.addColorStop(.25, col); g.addColorStop(1, col); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.strokeStyle = '#0003'; x.lineWidth = 1.5; x.stroke(); };
 
   // ================= Jeu du moulin =================
   const MP = [[0, 0], [3, 0], [6, 0], [6, 3], [6, 6], [3, 6], [0, 6], [0, 3], [1, 1], [3, 1], [5, 1], [5, 3], [5, 5], [3, 5], [1, 5], [1, 3], [2, 2], [3, 2], [4, 2], [4, 3], [4, 4], [3, 4], [2, 4], [2, 3]];
@@ -70,7 +72,7 @@
         const movable = human && !pend && !s.hand[turn] && sel < 0 ? new Set(ms.map(m => m.f)) : new Set();
         let h = '<svg viewBox="-0.6 -0.6 7.2 7.2">' + [0, 1, 2].map(r => `<rect x="${r}" y="${r}" width="${6 - 2 * r}" height="${6 - 2 * r}"/>`).join('') + '<path d="M3 0V2M3 4V6M0 3H2M4 3H6"/>';
         MP.forEach(([cx, cy], i) => { const v = b[i], cl = [tg.has(i) ? 'kmt' : '', rem && rem.has(i) ? 'kmr' : '', i === sel ? 'kms' : '', movable.has(i) ? 'kmm' : '', last.includes(i) ? 'kml' : ''].join(' ').trim();
-          h += `<g data-i="${i}"${cl ? ` class="${cl}"` : ''}><circle class="kmh" cx="${cx}" cy="${cy}" r=".48"/>` + (v ? `<circle class="kmp${v}" cx="${cx}" cy="${cy}" r=".34"/>` : `<circle class="kmd" cx="${cx}" cy="${cy}" r="${tg.has(i) ? .17 : .1}"/>`) + '</g>'; });
+          h += `<g data-i="${i}"${cl ? ` class="${cl}"` : ''}><circle class="kmh" cx="${cx}" cy="${cy}" r=".48"/>` + (v ? `<circle class="kmp${v}" cx="${cx}" cy="${cy}" r=".34"/>` + (P3.url('jeton', '#fff') ? `<image href="${P3.url('jeton', v === 1 ? '#fff2da' : '#8a3a2a')}" x="${cx - .35}" y="${cy - .35}" width=".7" height=".7" pointer-events="none"/>` : '') : `<circle class="kmd" cx="${cx}" cy="${cy}" r="${tg.has(i) ? .17 : .1}"/>`) + '</g>'; });
         box.innerHTML = h + '</svg>';
         const side = p => `<b>${cnt(s.b, p)}</b>${s.hand[p] ? ` <small>(+${s.hand[p]})</small>` : ''}`;
         k.stat(`${ICO[0]} ${side(1)} – ${side(2)} ${ICO[1]}${over ? '' : ' · ' + (pend ? L('remove') : duo ? u('turnOf', { x: who(turn) }) : turn === 1 ? u('yourTurn') : u('thinking'))}`); };
@@ -143,14 +145,14 @@
         // Palet coincé et immobile : une petite pichenette pour relancer.
         if (Math.hypot(pk.x - anc.x, pk.y - anc.y) < R * .6) anc.t += dt; else { anc.x = pk.x; anc.y = pk.y; anc.t = 0; }
         if (anc.t > 3) { anc.t = 0; slow = 0; { pk.vx = (W / 2 - pk.x) * 1.5 + (Math.random() - .5) * W * .3; pk.vy = (pk.y < H / 2 ? 1 : -1) * H * .22; } } };
-      const mallet = (m, col) => { x.fillStyle = '#0002'; x.beginPath(); x.arc(m.x + 4, m.y + 5, R, 0, 7); x.fill(); ball3d(x, m.x, m.y, R, col); x.fillStyle = '#ffffff55'; x.beginPath(); x.arc(m.x, m.y, R * .5, 0, 7); x.fill(); ball3d(x, m.x, m.y, R * .38, col); };
-      const draw = () => { x.fillStyle = '#eaf6ff'; x.fillRect(0, 0, W, H);
+      const mallet = (m, col) => { x.fillStyle = '#0003'; x.beginPath(); x.arc(m.x + 5, m.y + 8, R, 0, 7); x.fill(); if (P3.pose(x, 'maillet', m.x, m.y, R * 2.04, 0, { col })) return; x.fillStyle = '#0002'; x.beginPath(); x.arc(m.x + 4, m.y + 5, R, 0, 7); x.fill(); ball3d(x, m.x, m.y, R, col); x.fillStyle = '#ffffff55'; x.beginPath(); x.arc(m.x, m.y, R * .5, 0, 7); x.fill(); ball3d(x, m.x, m.y, R * .38, col); };
+      const draw = () => { { const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#f4fbff'); g.addColorStop(.45, '#d3ecff'); g.addColorStop(.55, '#f0faff'); g.addColorStop(1, '#c4e4fb'); x.fillStyle = g; } x.fillRect(0, 0, W, H);
         x.strokeStyle = '#e84a6a88'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, H / 2); x.lineTo(W, H / 2); x.stroke(); x.beginPath(); x.arc(W / 2, H / 2, W * .16, 0, 7); x.stroke();
         x.strokeStyle = '#3a8ae855'; x.beginPath(); x.arc(W / 2, 0, GW * .6, 0, Math.PI); x.stroke(); x.beginPath(); x.arc(W / 2, H, GW * .6, Math.PI, 0); x.stroke();
         x.strokeStyle = '#3a8ae8'; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6); x.fillStyle = '#1a2a4a'; x.fillRect(W / 2 - GW / 2, 0, GW, 8); x.fillRect(W / 2 - GW / 2, H - 8, GW, 8);
         x.font = `800 ${Math.round(H * .08)}px sans-serif`; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = '#3a8ae833'; x.fillText(G ? sc[0] : sc[1], 16, H * .4); x.fillText(G ? sc[1] : sc[0], 16, H * .6);
         x.save(); if (G) { x.translate(W, H); x.rotate(Math.PI); }
-        x.fillStyle = '#0002'; x.beginPath(); x.arc(pk.x + 3, pk.y + 4, r, 0, 7); x.fill(); x.fillStyle = '#222a3a'; x.beginPath(); x.arc(pk.x, pk.y, r, 0, 7); x.fill(); x.strokeStyle = '#5a6a8a'; x.lineWidth = 2; x.beginPath(); x.arc(pk.x, pk.y, r * .6, 0, 7); x.stroke();
+        x.fillStyle = '#0002'; x.beginPath(); x.arc(pk.x + 3, pk.y + 4, r, 0, 7); x.fill(); if (!P3.pose(x, 'palet', pk.x, pk.y, r * 2.04)) { x.fillStyle = '#222a3a'; x.beginPath(); x.arc(pk.x, pk.y, r, 0, 7); x.fill(); x.strokeStyle = '#5a6a8a'; x.lineWidth = 2; x.beginPath(); x.arc(pk.x, pk.y, r * .6, 0, 7); x.stroke(); }
         mallet(me, '#ffc83a'); mallet(op, '#ff5a6a'); x.restore(); };
       const q = v => Math.round(v * 1e4) / 1e4;
       k.live({ hz: 15, snap: () => ({ m: [q(me.x / W), q(me.y / H)], k: [q(pk.x / W), q(pk.y / H), q(pk.vx / W), q(pk.vy / H)], sc, p: pause, o: over ? endMsg : '' }),
@@ -209,8 +211,8 @@
         if (lk && lk.host) lk.send({ t: bikes.map(b => [b.x, b.y, b.d]), r: ro }); };
       const draw = () => { x.save(); if (G) { x.translate(W, H); x.rotate(Math.PI); } x.fillStyle = '#0a0e1e'; x.fillRect(0, 0, W, H); x.strokeStyle = '#ffffff0d'; x.lineWidth = 1; x.beginPath();
         for (let i = 0; i <= C; i++) { x.moveTo(i * cs, 0); x.lineTo(i * cs, H); } for (let j = 0; j <= RW; j++) { x.moveTo(0, j * cs); x.lineTo(W, j * cs); } x.stroke();
-        for (let i = 0; i < grid.length; i++) if (grid[i]) { x.fillStyle = COL[grid[i]] + 'aa'; x.fillRect((i % C) * cs + 1, (i / C | 0) * cs + 1, cs - 2, cs - 2); }
-        bikes.forEach((b, i) => { x.shadowColor = COL[i + 1]; x.shadowBlur = 14; x.fillStyle = '#fff'; x.fillRect(b.x * cs, b.y * cs, cs, cs); x.shadowBlur = 0; });
+        for (let i = 0; i < grid.length; i++) if (grid[i]) { if (P3.dalle(x, 'tuile', (i % C) * cs, (i / C | 0) * cs, cs, cs, { col: COL[grid[i]] })) continue; x.fillStyle = COL[grid[i]] + 'aa'; x.fillRect((i % C) * cs + 1, (i / C | 0) * cs + 1, cs - 2, cs - 2); }
+        bikes.forEach((b, i) => { x.shadowColor = COL[i + 1]; x.shadowBlur = 14; x.fillStyle = '#fff'; if (!P3.bille(x, (b.x + .5) * cs, (b.y + .5) * cs, cs * .85, '#ffffff')) x.fillRect(b.x * cs, b.y * cs, cs, cs); x.shadowBlur = 0; });
         x.strokeStyle = '#3a8ae8'; x.lineWidth = 2; x.strokeRect(1, 1, W - 2, H - 2); x.restore();
         if (pause > 0 && pause < 9) { x.fillStyle = '#ffffffcc'; x.font = `800 ${Math.round(H * .1)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(Math.ceil(pause * 2.7), W / 2, H / 2); } };
       const gotTick = v => { if (v.r !== ro) { ro = v.r - 1; round(); pause = 0; } v.t.forEach((t, i) => { const bk = bikes[i]; bk.x = t[0]; bk.y = t[1]; bk.d = t[2]; grid[bk.y * C + bk.x] = i + 1; }); };
@@ -321,10 +323,11 @@
         x.strokeStyle = '#d8701a'; x.lineWidth = s * .04; [-.18, -.04, .1].forEach(sx => { x.beginPath(); x.moveTo(s * sx, -s * .5); x.lineTo(s * sx + s * .04, -s * .4); x.stroke(); }); x.restore(); };
       const draw = () => { const sky = x.createLinearGradient(0, 0, 0, GY); sky.addColorStop(0, '#8ad8ff'); sky.addColorStop(1, '#e8f8ff'); x.fillStyle = sky; x.fillRect(0, 0, W, H);
         x.fillStyle = '#fff2a0'; x.beginPath(); x.arc(W * .82, H * .18, H * .08, 0, 7); x.fill();
+        [[.08, .16, .3], [.5, .1, .22], [.86, .24, .26]].forEach(([a, b, c], i) => { const z = W * 1.5; P3.pose(x, 'nuage', ((a * z - dist * (.05 + i * .02)) % z + z) % z - W * .2, H * b, W * c * .8, { alpha: .92 }); });
         [[.15, '#a8e08a', .52], [.35, '#7acc6a', .66]].forEach(([par, cl, hy]) => { x.fillStyle = cl; x.beginPath(); x.moveTo(0, GY); for (let px = 0; px <= W + 10; px += 10) { const wx = px + dist * par; x.lineTo(px, H * hy + Math.sin(wx / (W * .25)) * H * .06 + Math.sin(wx / (W * .09)) * H * .02); } x.lineTo(W, GY); x.fill(); });
         x.fillStyle = '#d8b070'; x.fillRect(0, GY, W, H - GY); x.fillStyle = '#c89a5a'; for (let i = 0; i < 9; i++) { const px = ((i * W / 6 - dist) % (W * 1.5) + W * 1.5) % (W * 1.5) - W * .2; x.fillRect(px, GY + (H - GY) * .45, W * .06, 3); }
         x.fillStyle = '#6ab84a'; x.fillRect(0, GY - 2, W, 4);
-        obs.forEach(drawObs); x.fillStyle = '#f6c82a'; stars.forEach(s => star(s.x, s.y, H * .035)); drawCat(cat.y);
+        obs.forEach(drawObs); x.fillStyle = '#f6c82a'; stars.forEach(s => P3.pose(x, 'etoile', s.x, s.y, H * .085) || star(s.x, s.y, H * .035)); drawCat(cat.y);
         if (!started) { x.fillStyle = '#00000055'; x.fillRect(0, H * .4, W, H * .14); x.fillStyle = '#fff'; x.font = `700 ${Math.round(H * .05)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('👆 ' + L('tapJump'), W / 2, H * .47, W - 20); } };
       k.frame(t => { const dt = Math.min(.033, last ? (t - last) / 1000 : 0); last = t; if (started && !over && !k.busy()) step(dt); draw(); k.stat(`${u('score')} <b>${score()}</b> · ⭐ ${nstar}`); });
       draw();

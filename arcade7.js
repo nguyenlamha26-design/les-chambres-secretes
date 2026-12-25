@@ -2,6 +2,8 @@
 // natation, saut en longueur et đá cầu. Code, dessins et règles écrits de zéro.
 (() => {
   'use strict';
+  // Pièces 3D (pieces.js) ; sans elles, chaque jeu garde son ancien dessin
+  const P3 = window.Pieces || { pose: () => false, dalle: () => false, sol: () => false, bois: () => false, poseEmo: () => false, bille: () => false, url: () => '', emo: e => e, charge() {} };
   const A = window.Arcade; if (!A || !A.kit) return;
   const { add, T, X, u, beep, rnd } = A.kit;
   const S = {
@@ -47,7 +49,7 @@
       e.addEventListener('contextmenu', ev => ev.preventDefault()); b.el = e; });
     return row;
   };
-  const txt = (x, s, px, py, size, col = '#fff', align = 'center', weight = 800) => { x.font = `${weight} ${Math.round(size)}px sans-serif`; x.textAlign = align; x.textBaseline = 'middle'; x.lineWidth = Math.max(3, size / 6); x.strokeStyle = '#000a'; x.strokeText(s, px, py); x.fillStyle = col; x.fillText(s, px, py); };
+  const txt = (x, s, px, py, size, col = '#fff', align = 'center', weight = 800) => { x.font = `${weight} ${Math.round(size)}px sans-serif`; x.textAlign = align; x.textBaseline = 'middle'; const lw = x.canvas.width / Math.abs(x.getTransform().a || 1) * .95, mw = align === 'center' ? x.measureText(s).width : 0; if (mw > lw) { size *= lw / mw; x.font = `${weight} ${size.toFixed(1)}px sans-serif`; } x.lineJoin = 'round'; x.lineWidth = Math.max(2.4, size / 6); const cl = /^#([0-9a-f]{6}|[0-9a-f]{3})/i.exec(col), v = cl ? (cl[1].length === 3 ? [...cl[1]].map(c => c + c) : cl[1].match(/../g)).map(c => parseInt(c, 16)) : [255, 255, 255]; x.strokeStyle = v[0] * .3 + v[1] * .59 + v[2] * .11 < 128 ? '#fffc' : '#000a'; x.strokeText(s, px, py); x.fillStyle = col; x.fillText(s, px, py); };
   const tenth = v => (v / 10).toFixed(1).replace('.', A.kit.lang() === 'en' ? '.' : ',') + ' s';
 
   // ================= Escrime =================
@@ -203,7 +205,7 @@
         let bx = SPOT[0], by = SPOT[1], br = W * .035;
         if (ball) { const p = ball.t, arc = Math.sin(p * Math.PI) * H * .08; bx = ball.x0 + (ball.x1 - ball.x0) * p; by = ball.y0 + (ball.y1 - ball.y0) * p - arc; br = W * (.035 - p * .014); }
         x.fillStyle = '#0003'; x.beginPath(); x.ellipse(bx, ball ? ball.y0 + (ball.y1 - ball.y0) * ball.t : by + br, br, br * .35, 0, 0, TAU); x.fill();
-        x.fillStyle = '#fff'; x.beginPath(); x.arc(bx, by, br, 0, TAU); x.fill(); x.fillStyle = '#222'; x.beginPath(); x.arc(bx, by, br * .38, 0, TAU); x.fill();
+        if (!P3.pose(x, 'foot', bx, by, br * 2.15, 0, { ang: ball ? ball.t * 9 : 0 })) { x.fillStyle = '#fff'; x.beginPath(); x.arc(bx, by, br, 0, TAU); x.fill(); x.fillStyle = '#222'; x.beginPath(); x.arc(bx, by, br * .38, 0, TAU); x.fill(); }
         // tableau
         const dots = (arr, y, lab) => { txt(x, lab, W * .05, y, W * .032, '#fff', 'left', 700); for (let i = 0; i < Math.max(5, arr.length); i++) { const cx = W * .25 + i * W * .07; x.fillStyle = arr[i] === undefined ? '#fff3' : arr[i] ? '#3ae86a' : '#e84a4a'; x.beginPath(); x.arc(cx, y, W * .018, 0, TAU); x.fill(); } };
         dots(me, H * .04, L('you')); dots(cp, H * .09, L('cpu'));
@@ -583,14 +585,14 @@
         x.strokeStyle = '#a0783a55'; for (let i = 1; i < 12; i++) { x.beginPath(); x.moveTo(LX + i * LWd / 12, 0); x.lineTo(LX + i * LWd / 12, H); x.stroke(); }
         x.fillStyle = '#e84a4a'; x.fillRect(LX, FOUL + RB * 1.2, LWd, 3);
         for (let i = 0; i < 5; i++) { const ax = LX + LWd * (.2 + i * .15); x.fillStyle = '#7a4a2a'; x.beginPath(); x.moveTo(ax, H * .62); x.lineTo(ax - 5, H * .62 + 12); x.lineTo(ax + 5, H * .62 + 12); x.fill(); }
-        pins.forEach(p => { if (!p.up) return; if (p.down) { x.fillStyle = '#fffa'; x.beginPath(); x.ellipse(p.x, p.y, RP * 1.6, RP * .7, Math.atan2(p.vy, p.vx), 0, TAU); x.fill(); return; }
+        pins.forEach(p => { if (!p.up) return; if (p.down) { if (P3.pose(x, 'quille', p.x, p.y, RP * 4.2, RP * 4.2, { ang: Math.atan2(p.vy, p.vx) + Math.PI / 2, alpha: .9 })) return; x.fillStyle = '#fffa'; x.beginPath(); x.ellipse(p.x, p.y, RP * 1.6, RP * .7, Math.atan2(p.vy, p.vx), 0, TAU); x.fill(); return; }
           const wx = p.wob ? Math.sin(p.wob * 60) * 2 : 0;
-          x.fillStyle = '#0003'; x.beginPath(); x.arc(p.x + 2, p.y + 2, RP, 0, TAU); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(p.x + wx, p.y, RP, 0, TAU); x.fill(); x.strokeStyle = '#e84a4a'; x.lineWidth = 2; x.beginPath(); x.arc(p.x + wx, p.y, RP * .6, 0, TAU); x.stroke(); });
+          x.fillStyle = '#0003'; x.beginPath(); x.arc(p.x + 2, p.y + 2, RP, 0, TAU); x.fill(); if (P3.pose(x, 'quille', p.x + wx, p.y - RP * 1.35, RP * 4.4, RP * 4.4)) return; x.fillStyle = '#fff'; x.beginPath(); x.arc(p.x + wx, p.y, RP, 0, TAU); x.fill(); x.strokeStyle = '#e84a4a'; x.lineWidth = 2; x.beginPath(); x.arc(p.x + wx, p.y, RP * .6, 0, TAU); x.stroke(); });
         const qx = ball ? ball.x : bx, qy = ball ? ball.y : FOUL;
         if (phase === 'pos' && charging) { const p = 1 - Math.abs(1 - (charge % 2)); x.fillStyle = '#0008'; x.fillRect(LX + LWd + RB, FOUL - H * .25, 10, H * .25); x.fillStyle = p > .8 ? '#ff6a4a' : '#ffd84a'; x.fillRect(LX + LWd + RB, FOUL - H * .25 * p, 10, H * .25 * p); }
         if (phase === 'pos' && !drag) { x.strokeStyle = '#ffd84a55'; x.lineWidth = 2; x.setLineDash([5, 6]); x.beginPath(); x.moveTo(qx, qy); x.lineTo(qx + Math.sin(aim) * H * .22, qy - Math.cos(aim) * H * .22); x.stroke(); x.setLineDash([]); }
         if (drag && drag.mode === 'swipe' && drag.pts.length > 1) { x.strokeStyle = '#ffd84acc'; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); drag.pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.stroke(); }
-        x.fillStyle = '#3a3ad8'; x.beginPath(); x.arc(qx, qy, RB, 0, TAU); x.fill(); x.fillStyle = '#111'; [[-.3, -.3], [.2, -.4], [-.05, .1]].forEach(([a, b]) => { x.beginPath(); x.arc(qx + a * RB, qy + b * RB, RB * .13, 0, TAU); x.fill(); });
+        if (P3.pose(x, 'boule', qx, qy, RB * 2.1, 0, { ang: qy * .03 })) { /* boule 3D */ } else { x.fillStyle = '#3a3ad8'; x.beginPath(); x.arc(qx, qy, RB, 0, TAU); x.fill(); x.fillStyle = '#111'; [[-.3, -.3], [.2, -.4], [-.05, .1]].forEach(([a, b]) => { x.beginPath(); x.arc(qx + a * RB, qy + b * RB, RB * .13, 0, TAU); x.fill(); }); }
         const fr = frames(), cw = W / 10; x.fillStyle = '#000a'; x.fillRect(0, 0, W, H * .1);
         for (let f = 0; f < 10; f++) { const o = fr[f], cx0 = f * cw; x.strokeStyle = f === frame && !over ? '#ffd84a' : '#fff4'; x.lineWidth = 1; x.strokeRect(cx0 + 1, 1, cw - 2, H * .1 - 2);
           if (o) { txt(x, mark(o, f), cx0 + cw / 2, H * .03, cw * .26, '#fff', 'center', 700); if (o.tot != null) txt(x, String(o.tot), cx0 + cw / 2, H * .072, cw * .3, '#ffd84a', 'center', 800); } }
@@ -738,7 +740,7 @@
         x.strokeStyle = '#fff'; x.beginPath(); x.moveTo(...hip); x.lineTo(px, hip[1] - s * .9); x.moveTo(px, hip[1] - s * .75); x.lineTo(px - s * .5, hip[1] - s * .4); x.moveTo(px, hip[1] - s * .75); x.lineTo(px + s * .5, hip[1] - s * .45); x.stroke();
         x.fillStyle = '#f0c8a0'; x.beginPath(); x.arc(px, hip[1] - s * 1.15, s * .25, 0, TAU); x.fill(); x.fillStyle = '#222'; x.beginPath(); x.arc(px, hip[1] - s * 1.22, s * .25, Math.PI, TAU); x.fill(); }
         // cầu
-        x.save(); x.translate(c.x, c.y); x.rotate(clamp(c.vx / (W * 2), -.6, .6) + (c.vy > 0 ? 0 : Math.PI)); const r = W * .03;
+        x.save(); x.translate(c.x, c.y); x.rotate(clamp(c.vx / (W * 2), -.6, .6) + (c.vy > 0 ? 0 : Math.PI)); const r = W * .03; if (P3.pose(x, 'cau', 0, -r * 1.1, r * 4.6, r * 4.6)) x.globalAlpha = 0;
         x.fillStyle = '#ff6a4a'; x.beginPath(); x.moveTo(-r * .4, 0); x.lineTo(-r * 1.4, -r * 2.6); x.lineTo(r * 1.4, -r * 2.6); x.lineTo(r * .4, 0); x.fill();
         x.strokeStyle = '#e8403a'; x.lineWidth = 1.5; for (let i = -2; i <= 2; i++) { x.beginPath(); x.moveTo(0, 0); x.lineTo(i * r * .6, -r * 2.6); x.stroke(); }
         x.fillStyle = '#ffd84a'; x.fillRect(-r * .9, -r * 2.8, r * 1.8, r * .4); x.fillStyle = '#555'; x.beginPath(); x.ellipse(0, r * .2, r * .7, r * .35, 0, 0, TAU); x.fill(); x.restore();

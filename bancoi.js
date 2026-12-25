@@ -2,6 +2,8 @@
 // De 2 à 4 joueurs sur le même écran, chaque place tenue par un enfant ou par l'ordinateur. Plateaux, cartes et règles écrits de zéro.
 (() => {
   'use strict';
+  // Pièces 3D (pieces.js) ; sans elles, chaque jeu garde son ancien dessin
+  const P3 = window.Pieces || { pose: () => false, dalle: () => false, sol: () => false, bois: () => false, poseEmo: () => false, bille: () => false, url: () => '', emo: e => e, charge() {} }, emo = P3.emo;
   const A = window.Arcade; if (!A || !A.kit) return;
   const { add, T, X, u, esc, store, click, beep, rnd, shuffle } = A.kit;
   const S = {
@@ -92,7 +94,7 @@
       const render = () => { const mv = movable(); let h = `<svg viewBox="-.1 -.1 15.2 15.2">${ludoBoard}`;
         const [gx, gy] = rp(3, 3, turn); h += `<circle class="kcnglow" cx="${gx}" cy="${gy}" r="2.9" fill="none" stroke="${SEAT[turn][0]}" stroke-width=".18"/>`;
         for (const p of act) for (let i = 0; i < 4; i++) { const [x, y] = xy(p, i), on = p === turn && mv.includes(i);
-          h += `<g transform="translate(${x} ${y})"${on ? ` class="kcnon" data-h="${i}"` : ''}><circle r=".62" fill="transparent"/><circle r=".4" fill="${SEAT[p][0]}" stroke="#fff" stroke-width=".08"/><text y=".19" font-size=".52" text-anchor="middle" fill="#fff">♞</text></g>`; }
+          h += `<g transform="translate(${x} ${y})"${on ? ` class="kcnon" data-h="${i}"` : ''}><circle r=".62" fill="transparent"/>${P3.url('cheval', SEAT[p][0]) ? `<ellipse cy=".34" rx=".36" ry=".13" fill="#0004"/><image href="${P3.url('cheval', SEAT[p][0])}" x="-.6" y="-.82" width="1.2" height="1.2"/>` : `<circle r=".4" fill="${SEAT[p][0]}" stroke="#fff" stroke-width=".08"/><text y=".19" font-size=".52" text-anchor="middle" fill="#fff">♞</text>`}</g>`; }
         box.innerHTML = h + '</svg>';
         who.innerHTML = `<b style="color:${SEAT[turn][0]}">${esc(pname(turn, s))}</b><small>${esc(phase === 'move' && hum(turn) ? L('pickH') : hum(turn) && phase === 'roll' ? L('roll') + ' 🎲' : '')}</small>`;
         dieEl.disabled = !(phase === 'roll' && hum(turn) && !over); dieEl.classList.toggle('kcnpulse', !dieEl.disabled);
@@ -149,7 +151,7 @@
       const who = bar.querySelector('.kcnwho'), dieEl = bar.querySelector('.kcndie'); dieEl.innerHTML = die(6);
       const where = p => disp[p] || (pos[p] ? cxy(pos[p]) : [-.55, 9]);
       const render = () => { let h = `<svg viewBox="-1.1 -.05 11.15 10.1">${snakeBoard}`;
-        for (const p of act) { const [x, y] = where(p), [ox, oy] = OFF[p]; h += `<g transform="translate(${x + (pos[p] || disp[p] ? ox : 0)} ${y + (pos[p] || disp[p] ? oy : (p - 1.5) * -.5)})"><circle r=".24" fill="${SEAT[p][0]}" stroke="#fff" stroke-width=".07"/>${p === turn && !over ? '<circle r=".34" fill="none" stroke="#fff" stroke-width=".05" class="krlon"/>' : ''}</g>`; }
+        for (const p of act) { const [x, y] = where(p), [ox, oy] = OFF[p]; h += `<g transform="translate(${x + (pos[p] || disp[p] ? ox : 0)} ${y + (pos[p] || disp[p] ? oy : (p - 1.5) * -.5)})">${P3.url('pion', SEAT[p][0]) ? `<ellipse cy=".2" rx=".2" ry=".08" fill="#0004"/><image href="${P3.url('pion', SEAT[p][0])}" x="-.38" y="-.52" width=".76" height=".76"/>` : `<circle r=".24" fill="${SEAT[p][0]}" stroke="#fff" stroke-width=".07"/>`}${p === turn && !over ? '<circle r=".34" fill="none" stroke="#fff" stroke-width=".05" class="krlon"/>' : ''}</g>`; }
         box.innerHTML = h + '</svg>';
         who.innerHTML = `<b style="color:${SEAT[turn][0]}">${esc(pname(turn, s))}</b><small>${act.map(p => `${SEAT[p][1]} ${pos[p]}`).join(' · ')}</small>`;
         dieEl.disabled = !(phase === 'roll' && hum(turn) && !over); dieEl.classList.toggle('kcnpulse', !dieEl.disabled);
@@ -205,8 +207,8 @@
       let ch = store.get('mt-typhu-charm', null); if (!Array.isArray(ch) || ch.length !== 4 || !ch.every(c => CHARMS.includes(c))) ch = CHARMS.slice(0, 4); ch = ch.slice();
       const cbar = k.add('div', 'kbseat ktpch'), pal = k.add('div', 'ktppal'); pal.hidden = true; let pick = -1;
       const mine = i => !net || i === net.me - 1, badge = i => `<s class="chm" style="--k:${SEAT[i][0]}">${ch[i]}</s>`;
-      const rch = () => { cbar.innerHTML = `<span>${esc(L('charm'))}</span>` + act.map(i => `<button data-c="${i}" class="${i === pick ? 'on' : ''}" style="--k:${SEAT[i][0]}" aria-label="${esc(L('charmQ', { x: X(SEAT[i][2]) }))}"${mine(i) ? '' : ' disabled'}>${ch[i]}</button>`).join('');
-        pal.hidden = pick < 0; if (pick >= 0) pal.innerHTML = `<p>${esc(L('charmQ', { x: X(SEAT[pick][2]) }))}</p>` + CHARMS.map(c => `<button data-e="${c}" class="${c === ch[pick] ? 'on' : ''}" style="--k:${SEAT[pick][0]}"${net && ch[2 - net.me] === c ? ' disabled' : ''}>${c}</button>`).join(''); };
+      const rch = () => { cbar.innerHTML = `<span>${esc(L('charm'))}</span>` + act.map(i => `<button data-c="${i}" class="${i === pick ? 'on' : ''}" style="--k:${SEAT[i][0]}" aria-label="${esc(L('charmQ', { x: X(SEAT[i][2]) }))}"${mine(i) ? '' : ' disabled'}>${emo(ch[i])}</button>`).join('');
+        pal.hidden = pick < 0; if (pick >= 0) pal.innerHTML = `<p>${esc(L('charmQ', { x: X(SEAT[pick][2]) }))}</p>` + CHARMS.map(c => `<button data-e="${c}" class="${c === ch[pick] ? 'on' : ''}" style="--k:${SEAT[pick][0]}"${net && ch[2 - net.me] === c ? ' disabled' : ''}>${emo(c)}</button>`).join(''); };
       rch(); k.on(cbar, 'click', e => { const b = e.target.closest('[data-c]'); if (!b || b.disabled) return; click(); pick = pick === +b.dataset.c ? -1 : +b.dataset.c; rch(); });
       k.on(pal, 'click', e => { const b = e.target.closest('[data-e]'); if (!b || b.disabled || pick < 0) return; click(); const c = b.dataset.e, o = ch.indexOf(c); if (o >= 0) ch[o] = ch[pick]; ch[pick] = c; store.set('mt-typhu-charm', ch); if (net) net.send({ a: 'ch', c }); pick = -1; rch(); render(); });
       const board = k.add('div', 'ktp'), paint = () => { ['--bd', '--mid', '--crn'].forEach((v, j) => board.style.setProperty(v, M.col[j])); }; paint();
@@ -324,7 +326,7 @@
   const L2 = (key, p) => { let t = X(B2[key]); if (p) for (const n in p) t = t.split('{' + n + '}').join(p[n]); return t; };
   const BC = [['🦌', T('Cerf', 'Deer', 'Nai'), '#f6d6a0'], ['', T('Gourde', 'Gourd', 'Bầu'), '#d6f0a8'], ['🐓', T('Coq', 'Rooster', 'Gà'), '#ffd8b0'], ['🐟', T('Poisson', 'Fish', 'Cá'), '#b0dcff'], ['🦀', T('Crabe', 'Crab', 'Cua'), '#ffbcae'], ['🦐', T('Crevette', 'Shrimp', 'Tôm'), '#ffd0e6']];
   const GOURD = '<svg viewBox="0 0 40 40"><path d="M20 8V3" stroke="#6a4a2a" stroke-width="2.4" stroke-linecap="round"/><path d="M21 5q6-3 9 1" stroke="#3a8a2a" stroke-width="2" fill="none"/><circle cx="20" cy="14" r="6.5" fill="#7ab83a"/><circle cx="20" cy="27" r="10.5" fill="#8ac840"/><ellipse cx="16" cy="24" rx="3" ry="4.5" fill="#fff5"/></svg>';
-  const bcIco = i => i === 1 ? GOURD : `<span>${BC[i][0]}</span>`;
+  const bcIco = i => window.Pieces ? `<span class="bc3"><img class="p3d" src="decors3d/pieces/${['cerf', 'gourde', 'coq', 'poisson', 'crabe', 'crevette'][i]}.webp" alt=""></span>` : i === 1 ? GOURD : `<span>${BC[i][0]}</span>`;
   add({ id: 'baucua', grp: 'kid', c: ['#ffd06a', '#d0302a'], name: T('Bầu cua cá cọp', 'Bầu cua cá cọp', 'Bầu cua cá cọp'), sub: T('le jeu du Tết', 'the Tết dice game', 'trò chơi ngày Tết'), best: 'high', fmt: v => `${v} 🍬`,
     help: T('Le jeu des fêtes du Tết, joué ici avec des bonbons. Chaque joueur commence avec 30 bonbons et les pose sur les six images : cerf, gourde, coq, poisson, crabe et crevette. Puis on secoue le bol avec trois dés et on l’ouvre. Pour chaque image qui sort, la mise revient avec autant de bonbons en plus que de dés montrant cette image ; une mise sur une image absente est perdue. Après 10 manches, celui qui a le plus de bonbons gagne. Touche les couleurs en haut pour choisir qui joue.',
       'The Tết festival game, played here with sweets. Each player starts with 30 sweets and places them on the six pictures: deer, gourd, rooster, fish, crab and shrimp. Then the bowl with three dice is shaken and lifted. For each picture that shows, the bet comes back plus as many sweets as dice showing that picture; a bet on a missing picture is lost. After 10 rounds, whoever has the most sweets wins. Tap the colours at the top to choose who plays.',

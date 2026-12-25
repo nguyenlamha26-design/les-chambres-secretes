@@ -2,6 +2,8 @@
 // Code, dessins et règles écrits de zéro. Chaque jeu affiche en haut de l'écran la consigne de l'étape en cours.
 (() => {
   'use strict';
+  // Pièces 3D (pieces.js) ; sans elles, chaque jeu garde son ancien dessin
+  const P3 = window.Pieces || { pose: () => false, dalle: () => false, sol: () => false, bois: () => false, poseEmo: () => false, bille: () => false, url: () => '', emo: e => e, charge() {} };
   const A = window.Arcade; if (!A || !A.kit) return;
   const { add, T, X, beep } = A.kit;
   const S = {
@@ -48,7 +50,7 @@
       e.addEventListener('contextmenu', ev => ev.preventDefault()); b.el = e; });
     return row;
   };
-  const txt = (x, s, px, py, size, col = '#fff', align = 'center', weight = 800) => { x.font = `${weight} ${Math.round(size)}px sans-serif`; x.textAlign = align; x.textBaseline = 'middle'; x.lineWidth = Math.max(3, size / 6); x.strokeStyle = '#000a'; x.strokeText(s, px, py); x.fillStyle = col; x.fillText(s, px, py); };
+  const txt = (x, s, px, py, size, col = '#fff', align = 'center', weight = 800) => { x.font = `${weight} ${Math.round(size)}px sans-serif`; x.textAlign = align; x.textBaseline = 'middle'; const lw = x.canvas.width / Math.abs(x.getTransform().a || 1) * .95, mw = align === 'center' ? x.measureText(s).width : 0; if (mw > lw) { size *= lw / mw; x.font = `${weight} ${size.toFixed(1)}px sans-serif`; } x.lineJoin = 'round'; x.lineWidth = Math.max(2.4, size / 6); const cl = /^#([0-9a-f]{6}|[0-9a-f]{3})/i.exec(col), v = cl ? (cl[1].length === 3 ? [...cl[1]].map(c => c + c) : cl[1].match(/../g)).map(c => parseInt(c, 16)) : [255, 255, 255]; x.strokeStyle = v[0] * .3 + v[1] * .59 + v[2] * .11 < 128 ? '#fffc' : '#000a'; x.strokeText(s, px, py); x.fillStyle = col; x.fillText(s, px, py); };
   // Bandeau de consigne en haut du terrain
   const tipBar = (x, W, H, s) => { if (!s) return; let sz = Math.min(W * .034, H * .04); x.font = `800 ${Math.round(sz)}px sans-serif`; const w = x.measureText(s).width; if (w > W * .94) sz *= W * .94 / w; x.fillStyle = '#000a'; x.fillRect(0, 0, W, sz * 2.2); txt(x, s, W / 2, sz * 1.1, sz, '#fff', 'center', 800); };
 
@@ -110,7 +112,7 @@
         [0, 1, 2, 3].forEach(i => txt(x, String(PTS[i]), HX + R[i] - (i ? (R[i] - R[i - 1]) / 2 : R[0] * .5), HY, W * .026, '#1a2a4a', 'center', 800));
         // pierres
         for (const s of stones) { if (!s.on) continue; x.fillStyle = '#0002'; x.beginPath(); x.arc(s.x + 2, s.y + 3, SR, 0, TAU); x.fill();
-          x.fillStyle = '#8a909a'; x.beginPath(); x.arc(s.x, s.y, SR, 0, TAU); x.fill(); x.fillStyle = s.red ? '#e84a4a' : '#ffd84a'; x.beginPath(); x.arc(s.x, s.y, SR * .66, 0, TAU); x.fill();
+          if (P3.pose(x, 'galet', s.x, s.y, SR * 2.1, 0, { col: s.red ? '#ff6a5a' : '#ffd84a', ang: (s.x + s.y) * .02 })) continue; x.fillStyle = '#8a909a'; x.beginPath(); x.arc(s.x, s.y, SR, 0, TAU); x.fill(); x.fillStyle = s.red ? '#e84a4a' : '#ffd84a'; x.beginPath(); x.arc(s.x, s.y, SR * .66, 0, TAU); x.fill();
           x.fillStyle = '#333'; x.fillRect(s.x - SR * .18, s.y - SR * .5, SR * .36, SR * .5);
           const p = ptsOf(s); if (p && phase !== 'slide') txt(x, (s.red ? '−' : '+') + p, s.x + SR * 1.3, s.y - SR, W * .03, s.red ? '#c83a3a' : '#2a8a3a'); }
         // balais devant la pierre qui glisse
@@ -118,7 +120,7 @@
           [-1, 1].forEach(sd => { const bx = cur.x + sd * SR * .5 + sw * sd, by = cur.y - SR * 2; x.beginPath(); x.moveTo(bx, by); x.lineTo(bx + sd * SR * 1.5, by + SR * 2.5); x.stroke(); x.fillStyle = '#3a7ae8'; x.fillRect(bx - SR * .6, by - SR * .2, SR * 1.2, SR * .4); }); }
         // flèche de visée et jauge de force
         if (phase === 'aim' || phase === 'power') { const L2 = H * .3; x.setLineDash([8, 6]); x.strokeStyle = '#2a4a8a'; x.lineWidth = 3; x.beginPath(); x.moveTo(HX, Y0); x.lineTo(HX + Math.sin(aim) * L2, Y0 - Math.cos(aim) * L2); x.stroke(); x.setLineDash([]);
-          x.fillStyle = '#8a909a'; x.beginPath(); x.arc(HX, Y0, SR, 0, TAU); x.fill(); x.fillStyle = '#ffd84a'; x.beginPath(); x.arc(HX, Y0, SR * .66, 0, TAU); x.fill(); }
+          if (!P3.pose(x, 'galet', HX, Y0, SR * 2.1, 0, { col: '#ffd84a' })) { x.fillStyle = '#8a909a'; x.beginPath(); x.arc(HX, Y0, SR, 0, TAU); x.fill(); x.fillStyle = '#ffd84a'; x.beginPath(); x.arc(HX, Y0, SR * .66, 0, TAU); x.fill(); } }
         if (phase === 'power') { const bx = W * .82, by = H * .5, bh = H * .38, bw = W * .07, lo = (.8 - .45) / .8, hi = (1.02 - .45) / .8;
           x.fillStyle = '#0006'; x.fillRect(bx - 3, by - 3, bw + 6, bh + 6); x.fillStyle = '#ff8a6a'; x.fillRect(bx, by, bw, bh);
           x.fillStyle = '#3ae86a'; x.fillRect(bx, by + bh * (1 - hi), bw, bh * (hi - lo)); x.fillStyle = '#fff'; x.fillRect(bx - 6, by + bh * (1 - pow) - 3, bw + 12, 6); }
@@ -271,7 +273,7 @@
           x.strokeStyle = inC ? '#3ae86a' : '#ffffff88'; x.lineWidth = 3; x.beginPath(); x.arc(cx2, HY, CR, 0, TAU); x.stroke(); x.strokeStyle = '#ffd84a'; x.lineWidth = 2; x.beginPath(); x.arc(cx2, HY, CR * .38, 0, TAU); x.stroke(); }
         // volant
         trail.forEach(p => { x.fillStyle = `rgba(255,255,255,${p.t * 1.5})`; x.fillRect(p.x - 1, p.y - 1, 2, 2); });
-        if (sh) { const a = Math.atan2(sh.vy, sh.vx); x.save(); x.translate(sh.x, sh.y); x.rotate(a); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0, 0); x.lineTo(-W * .025, -W * .01); x.lineTo(-W * .025, W * .01); x.fill(); x.fillStyle = '#e8a03a'; x.beginPath(); x.arc(0, 0, W * .006, 0, TAU); x.fill(); x.restore(); }
+        if (sh) { const a = Math.atan2(sh.vy, sh.vx); x.save(); x.translate(sh.x, sh.y); x.rotate(a); if (P3.pose(x, 'volant', -W * .014, 0, W * .05, W * .05, { ang: -Math.PI / 2 })) x.globalAlpha = 0; x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0, 0); x.lineTo(-W * .025, -W * .01); x.lineTo(-W * .025, W * .01); x.fill(); x.fillStyle = '#e8a03a'; x.beginPath(); x.arc(0, 0, W * .006, 0, TAU); x.fill(); x.restore(); }
         txt(x, `${sc[0]}`, W * .25, H * .2, W * .07, '#7ab8ff'); txt(x, `${sc[1]}`, W * .75, H * .2, W * .07, '#ff8a8a');
         tipBar(x, W, H, phase === 'serve' && server === 0 ? L('clServe') : L('clHelp'));
         if (msg) txt(x, msg.s, W / 2, H * .33, W * .055, '#ffd84a');

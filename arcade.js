@@ -2,6 +2,8 @@
 // Chaque jeu est autonome : init(k) reçoit un petit kit (zone de jeu, score, record, fin de partie).
 (() => {
   'use strict';
+  // Pièces 3D (pieces.js) ; sans elles, chaque jeu garde son ancien dessin
+  const P3 = window.Pieces || { pose: () => false, dalle: () => false, sol: () => false, bois: () => false, poseEmo: () => false, bille: () => false, url: () => '', emo: e => e, charge() {} }, emo = P3.emo;
   const $ = s => document.querySelector(s);
   const lang = () => (window.GameKit ? window.GameKit.lang : 'fr');
   const T = (fr, en, vi) => ({ fr, en, vi });
@@ -116,7 +118,7 @@
       const place = safe => { mine = Array(R * C).fill(0); const no = new Set([safe, ...nb(safe)]); let n = 0; while (n < M) { const i = rnd(R * C); if (!mine[i] && !no.has(i)) { mine[i] = 1; n++; } } };
       const render = () => {
         box.innerHTML = rev.map((v, i) => { const n = v && !mine[i] ? cnt(i) : 0;
-          return `<button data-i="${i}" class="${v ? 'o' : ''}${v && mine[i] ? ' boom' : ''} n${n}">${v ? (mine[i] ? '💣' : n || '') : flag[i] ? '🚩' : over && mine[i] ? '💣' : ''}</button>`; }).join('');
+          return `<button data-i="${i}" class="${v ? 'o' : ''}${v && mine[i] ? ' boom' : ''} n${n}">${v ? (mine[i] ? emo('💣') : n || '') : flag[i] ? emo('🚩') : over && mine[i] ? emo('💣') : ''}</button>`; }).join('');
         k.stat(`🚩 <b>${M - flag.filter(Boolean).length}</b>`);
         $('#mMode').textContent = flagMode ? `🚩 ${u('flag')}` : `⛏ ${u('dig')}`; $('#mMode').classList.toggle('on', flagMode);
       };
@@ -334,16 +336,20 @@
     vi: [['PHỞ BÒ', 'Món ăn'], ['BÁNH CHƯNG', 'Món ăn'], ['BÁNH MÌ', 'Món ăn'], ['GỎI CUỐN', 'Món ăn'], ['ÁO DÀI', 'Trang phục'], ['NÓN LÁ', 'Trang phục'], ['HOA SEN', 'Loài hoa'], ['HOA MAI', 'Loài hoa'], ['CON TRÂU', 'Con vật'], ['CHIM CÔNG', 'Con vật'], ['CON VOI', 'Con vật'], ['SẦU RIÊNG', 'Trái cây'], ['CHÔM CHÔM', 'Trái cây'], ['MĂNG CỤT', 'Trái cây'], ['HÀ NỘI', 'Thành phố'], ['ĐÀ LẠT', 'Thành phố'], ['HỘI AN', 'Thành phố'], ['HẠ LONG', 'Danh thắng'], ['ĐÀN BẦU', 'Nhạc cụ'], ['ĐÀN TRANH', 'Nhạc cụ'], ['MÚA RỐI NƯỚC', 'Nghệ thuật'], ['TẾT TRUNG THU', 'Lễ hội'], ['ĐÈN LỒNG', 'Lễ hội'], ['CẦU VỒNG', 'Bầu trời'], ['SAO BĂNG', 'Bầu trời']]
   };
   add({ id: 'hang', c: ['#f6a05a', '#d0562a'], name: T('Le Pendu', 'Hangman', 'Đoán chữ'), best: 'high', fmt: v => `${v} 🔥`,
-    help: T('Devine le mot lettre par lettre. Sept erreurs et le bonhomme est pendu. Les accents ne comptent pas : E trouve aussi É et È.', 'Guess the word letter by letter. Seven mistakes and the man is hanged. Accents don’t count.', 'Đoán từng chữ cái của từ. Sai bảy lần là thua. Không cần gõ dấu: A cũng tìm ra Á, Â, Ă…'),
+    help: T('Devine le mot lettre par lettre. Chaque erreur fait s’envoler un des sept ballons : quand il n’en reste plus, c’est perdu. Les accents ne comptent pas : E trouve aussi É et È.', 'Guess the word letter by letter. Each mistake sends one of the seven balloons away: when none is left, you lose. Accents don’t count.', 'Đoán từng chữ cái của từ. Mỗi lần sai, một trong bảy quả bóng bay mất; hết bóng là thua. Không cần gõ dấu: A cũng tìm ra Á, Â, Ă…'),
     icon: '<path d="M18 88h40M30 88V14h36v12" stroke="#5a3a1a" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="66" cy="36" r="9" stroke="#1a1a1a" stroke-width="4" fill="#fff"/><path d="M66 45v20M66 52l-10 8M66 52l10 8M66 65l-8 14M66 65l8 14" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>',
     init(k) {
       const list = HW[lang()] || HW.fr, [word, cat] = list[rnd(list.length)], base = norm(word);
       const got = new Set(), bad = new Set(); let over = false; const streak = store.get('mt-arc-hang-s', 0);
       const box = k.add('div', 'hang'), kb = k.add('div', 'kb');
       const parts = ['<circle cx="120" cy="58" r="14"/>', '<path d="M120 72v38"/>', '<path d="M120 82l-18 16"/>', '<path d="M120 82l18 16"/>', '<path d="M120 110l-16 26"/>', '<path d="M120 110l16 26"/>', '<path d="M112 54l4 4m0-4l-4 4M124 54l4 4m0-4l-4 4"/>'];
+      // Sept ballons soulèvent le petit bonhomme : à chaque erreur, un ballon s’envole et il redescend.
+      const CB = ['#ff5a4a', '#ffc62e', '#3f93ff', '#4fc868', '#ff7ac0', '#a765f0', '#ff9a3a'], BX = [27, 34, 41, 48, 55, 62, 69], BY = [16, 6, 13, 2, 13, 6, 16];
+      const ciel = () => { const n = bad.size, h = 34 - n * 4.6, av = window.Ames && Ames.vignette ? Ames.vignette('minh', over ? (n >= 7 ? 'surprise' : 'joie') : n > 4 ? 'surprise' : n ? 'neutre' : 'joie', 78) : '';
+        return `<div class="h3"><img src="decors3d/pieces/nuage.webp" style="left:4%;top:8%;width:22%" alt=""><img src="decors3d/pieces/nuage.webp" style="right:3%;top:24%;width:18%" alt=""><img src="decors3d/pieces/arbre.webp" style="left:3%;bottom:12%;width:18%" alt=""><img src="decors3d/pieces/arbre.webp" style="right:5%;bottom:16%;width:13%" alt=""><svg viewBox="0 0 300 200" style="position:absolute;inset:0;width:100%;height:100%">${CB.map((c, i) => i < n ? '' : `<path d="M${(BX[i] - 24 + 25.5) * 3} ${(BY[i] + 27 + n * 4) * 2}Q${150} ${(BY[i] + 40 + n * 4) * 2} 150 ${200 - (h + 20) * 2}" stroke="#fff" stroke-width="1.6" fill="none"/>`).join('')}</svg>${CB.map((c, i) => `<span class="blon${i < n ? ' parti' : ''}" style="position:absolute;left:${BX[i] - 7}%;top:${BY[i] + (i < n ? 0 : n * 4)}%;animation-delay:-${i * .4}s;--k:${c}"></span>`).join('')}<div class="her" style="left:50%;bottom:${h}%;transform:translateX(-50%)">${av}</div></div>`; };
       const render = () => {
         const shown = [...word].map((ch, i) => /[A-ZÀ-ỹĐ]/i.test(norm(ch)) && /[A-Z]/.test(base[i]) ? (got.has(base[i]) || over ? `<i class="${got.has(base[i]) ? '' : 'miss'}">${ch}</i>` : '<i>&nbsp;</i>') : ch === ' ' ? '<b></b>' : `<u>${ch}</u>`).join('');
-        box.innerHTML = `<svg viewBox="0 0 180 160"><g stroke="#e8e0d0" stroke-width="5" stroke-linecap="round" fill="none"><path d="M20 150h90M45 150V16h75v28"/></g><g stroke="#ff8a6a" stroke-width="5" stroke-linecap="round" fill="none">${parts.slice(0, bad.size).join('')}</g></svg>
+        box.innerHTML = `${ciel()}
           <p class="hcat">${esc(cat)}</p><div class="hword">${shown}</div>`;
         kb.innerHTML = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(L => `<button data-l="${L}" ${got.has(L) || bad.has(L) || over ? 'disabled' : ''} class="${got.has(L) ? 'ok' : bad.has(L) ? 'no' : ''}">${L}</button>`).join('');
         k.stat(`${u('errors')} <b>${bad.size}/7</b>`); k.side(`${u('streak')} <b>${store.get('mt-arc-hang-s', 0)}</b>`);
@@ -407,7 +413,7 @@
       const P = [6, 8, 12][k.level()], cards = k.shuffle(k.shuffle(EMO.slice()).slice(0, P).flatMap(e => [e, e])); const st = cards.map(() => 0);
       let open = [], moves = 0, lock = false, turn = 1; const duo = k.duo(), sc = [0, 0, 0], PN = p => (p === 1 ? '🔵 ' : '🔴 ') + u(p === 1 ? 'p1' : 'p2');
       const box = k.add('div', 'memory'); box.style.setProperty('--n', P > 8 ? 6 : 4);
-      const render = () => { box.innerHTML = cards.map((e, i) => `<button data-i="${i}" class="${st[i] ? 'up' : ''}${st[i] === 2 ? ' got' : ''}"><span>${e}</span></button>`).join(''); k.stat(duo ? `🔵 <b>${sc[1]}</b> – <b>${sc[2]}</b> 🔴 · ${u('turnOf', { x: PN(turn) })}` : `${u('moves')} <b>${moves}</b>`); };
+      const render = () => { box.innerHTML = cards.map((e, i) => `<button data-i="${i}" class="${st[i] ? 'up' : ''}${st[i] === 2 ? ' got' : ''}"><span>${emo(e)}</span></button>`).join(''); k.stat(duo ? `🔵 <b>${sc[1]}</b> – <b>${sc[2]}</b> 🔴 · ${u('turnOf', { x: PN(turn) })}` : `${u('moves')} <b>${moves}</b>`); };
       box.onclick = ev => { const b = ev.target.closest('[data-i]'); if (!b || lock) return; const i = +b.dataset.i; if (st[i]) return;
         st[i] = 1; open.push(i); beep(500, .03, 'sine', .03); render();
         if (open.length === 2) { moves++; const [a, c] = open; open = []; if (!duo) k.stat(`${u('moves')} <b>${moves}</b>`);
@@ -832,7 +838,7 @@
     if (onl && NET.live && NET.gid !== cur.id && NET.role === 1) NET.gid = cur.id;
     if (live || (onl && NET.live)) { if (NET.role === 1) { NET.seed = 1 + rnd(2e9); NET.q = []; netSend('go', { g: cur.id, seed: NET.seed, lv: store.get('mt-arc-lv', {})[cur.id] ?? 1 }); } else NET.q = []; NET.rng = mulberry(NET.seed); }
     const el = ensureEl(), g = cur;
-    el.innerHTML = `<div class="arcscr" style="--a:${g.c[0]};--b:${g.c[1]}">${header()}<div class="arcbody${g.wide ? ' wide' : ''}${g.big ? ' big' : ''}${g.full ? ' full' : ''}" id="arcBody"></div><p class="archelp"><b>${u('how')} :</b> ${esc(X(g.help))}</p><div class="arctoast" id="arcToast" hidden></div></div>`;
+    el.innerHTML = `<div class="arcscr g-${g.grp || 'jeu'}" style="--a:${g.c[0]};--b:${g.c[1]}">${header()}<div class="arcbody${g.wide ? ' wide' : ''}${g.big ? ' big' : ''}${g.full ? ' full' : ''}" id="arcBody"></div><p class="archelp"><b>${u('how')} :</b> ${esc(X(g.help))}</p><div class="arctoast" id="arcToast" hidden></div></div>`;
     const body = $('#arcBody'); kit = makeKit(g, body); overlayOn = false;
     $('#arcBack').onclick = () => { click(); close(); };
     $('#arcNew').onclick = () => { click(); restart(); };
