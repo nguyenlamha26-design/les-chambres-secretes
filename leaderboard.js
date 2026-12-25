@@ -5,13 +5,13 @@
   const K = window.GameKit, cfg = window.LB_CONFIG || {}, online = !!(cfg.url && cfg.key);
   const S = {
     fr: { lbTitle: 'Classement', yourName: 'Ton nom pour le classement', save: 'Enregistrer', skip: 'Passer', rank: 'Rang', player: 'Joueur', time: 'Temps', hints: 'Indices', date: 'Date',
-      empty: 'Personne n’a encore réussi ce scénario à ce niveau. Sois le premier !', saved: 'Bravo {n} ! Tu es {r}e sur {t}.', lbFirst: 'Bravo {n} ! Tu es 1er sur {t} !', offline: 'Classement en ligne indisponible : score gardé sur cet appareil.',
+      lbEmpty: 'Personne n’a encore réussi ce scénario à ce niveau. Sois le premier !', saved: 'Bravo {n} ! Tu es {r}e sur {t}.', lbFirst: 'Bravo {n} ! Tu es 1er sur {t} !', offline: 'Classement en ligne indisponible : score gardé sur cet appareil.',
       local: 'Classement de cet appareil', global: 'Classement mondial', loading: 'Chargement…', close: 'Fermer', top: 'Top 10' },
     en: { lbTitle: 'Leaderboard', yourName: 'Your name for the leaderboard', save: 'Save', skip: 'Skip', rank: 'Rank', player: 'Player', time: 'Time', hints: 'Hints', date: 'Date',
-      empty: 'Nobody has beaten this scenario at this level yet. Be the first!', saved: 'Well done {n}! You are #{r} out of {t}.', lbFirst: 'Well done {n}! You are #1 out of {t}!', offline: 'Online leaderboard unavailable: score kept on this device.',
+      lbEmpty: 'Nobody has beaten this scenario at this level yet. Be the first!', saved: 'Well done {n}! You are #{r} out of {t}.', lbFirst: 'Well done {n}! You are #1 out of {t}!', offline: 'Online leaderboard unavailable: score kept on this device.',
       local: 'This device’s leaderboard', global: 'World leaderboard', loading: 'Loading…', close: 'Close', top: 'Top 10' },
     vi: { lbTitle: 'Bảng xếp hạng', yourName: 'Tên của bạn trên bảng xếp hạng', save: 'Lưu', skip: 'Bỏ qua', rank: 'Hạng', player: 'Người chơi', time: 'Thời gian', hints: 'Gợi ý', date: 'Ngày',
-      empty: 'Chưa có ai vượt qua kịch bản này ở cấp độ này. Hãy là người đầu tiên!', saved: 'Giỏi lắm {n}! Bạn đứng hạng {r} trên {t}.', lbFirst: 'Giỏi lắm {n}! Bạn đứng hạng nhất trên {t}!', offline: 'Không kết nối được bảng xếp hạng trực tuyến: điểm được lưu trên máy này.',
+      lbEmpty: 'Chưa có ai vượt qua kịch bản này ở cấp độ này. Hãy là người đầu tiên!', saved: 'Giỏi lắm {n}! Bạn đứng hạng {r} trên {t}.', lbFirst: 'Giỏi lắm {n}! Bạn đứng hạng nhất trên {t}!', offline: 'Không kết nối được bảng xếp hạng trực tuyến: điểm được lưu trên máy này.',
       local: 'Bảng xếp hạng trên máy này', global: 'Bảng xếp hạng toàn cầu', loading: 'Đang tải…', close: 'Đóng', top: 'Top 10' }
   };
   for (const l in S) Object.assign(window.T[l], S[l]);
@@ -41,7 +41,7 @@
 
   // ---------- Tableau ----------
   function table(rows, mine) {
-    if (!rows.length) return `<p class="cnt">${tr('empty')}</p>`;
+    if (!rows.length) return `<p class="cnt">${tr('lbEmpty')}</p>`;
     const medal = i => ['🥇', '🥈', '🥉'][i] || (i + 1);
     return `<table class="lb"><tr><th>${tr('rank')}</th><th>${tr('player')}</th><th>${tr('time')}</th><th>${tr('hints')}</th><th>${tr('date')}</th></tr>${rows.slice(0, 10).map((r, i) =>
       `<tr class="${mine && same(r, mine) ? 'me' : ''}"><td>${medal(i)}</td><td>${esc(r.name)}</td><td>${K.fmt(r.seconds)}</td><td>${r.hints}</td><td>${new Date(r.created_at).toLocaleDateString(K.lang)}</td></tr>`).join('')}</table>`;

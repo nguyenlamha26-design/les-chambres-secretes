@@ -27,7 +27,10 @@
     pho: { tint: '#ffc890', ta: .12, lift: .08, bloom: .5, p: 'dust', pc: '#fff0d0', bokeh: '#ff8a50' },
     wuxia: { tint: '#a8c8ff', ta: .12, lift: .08, bloom: .55, p: 'firefly', pc: '#ffe8f0', bokeh: '#ffd27a' },
     theatre: { tint: '#ffb070', ta: .12, lift: .06, bloom: .55, p: 'dust', pc: '#fff0d0', bokeh: '#ff5a4a' },
-    musee: { tint: '#c8d8ff', ta: .1, lift: .08, bloom: .45, p: 'dust', pc: '#ffffff', bokeh: '#a8c8ff' }
+    musee: { tint: '#c8d8ff', ta: .1, lift: .08, bloom: .45, p: 'dust', pc: '#ffffff', bokeh: '#a8c8ff' },
+    abysse: { tint: '#7adcf0', ta: .1, lift: .07, bloom: .55, p: 'dust', pc: '#c8f8ff', bokeh: '#6ae0d0' },
+    cirque: { tint: '#ffc0a0', ta: .08, lift: .06, bloom: .55, p: 'dust', pc: '#fff0c0', bokeh: '#ffb04a' },
+    marche: { tint: '#ffd8a0', ta: .1, lift: .06, bloom: .5, p: 'firefly', pc: '#fff0c0', bokeh: '#ffb870' }
   };
   const theme = id => THEME[id] || THEME.class;
 

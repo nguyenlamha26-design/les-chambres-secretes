@@ -92,6 +92,7 @@
   const hex = c => { c = c.replace('#', ''); if (c.length === 3) c = c.split('').map(x => x + x).join(''); return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
   const tone = (c, k) => { const [r, g, b] = hex(c); const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); return '#' + [r, g, b].map(v => f(v).toString(16).padStart(2, '0')).join(''); };
   function face(f, big) {
+    if (f && f.img) return `<img class="face${big ? ' big' : ''}" src="${f.img}" alt="" draggable="false" style="object-fit:cover">`;   // portrait rendu dans Blender
     f = f || {}; const s = f.s || '#e8c4a0', h = f.h || '#2a2018', c = f.c || '#3a4a6a', st = f.st || 'short', id = 'pf' + (++fid);
     let seed = 0; for (const ch of s + h + c + st + (f.g || '') + (f.m || '')) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
     const rnd = () => { seed = (seed * 1103515245 + 12345) >>> 0; return (seed >>> 8) / 16777216; };
@@ -170,7 +171,7 @@
     if (k === 'bill') return `<div class="rcpt"><h4>${H(d.org)}</h4><p class="rsub">${H(d.sub)}</p><hr>${d.items.map(r => `<div class="rl"><span>${H(r[0])}</span><span>${H(r[1])}</span></div>`).join('')}<hr>
       <div class="rl tot"><span>${u('total')}</span><span>${H(d.total)}</span></div>${d.foot ? `<p class="rsub">${H(d.foot)}</p>` : ''}</div>`;
     if (k === 'photo') return `<figure class="polar"><div class="shot${d.img ? ' real' : ''}" style="background:${d.bg || '#2a2a2a'}">${d.img
-        ? `<img src="https://images.unsplash.com/photo-${d.img}?w=1100&q=78&auto=format" style="object-position:${d.pos || 'center'}" alt="" draggable="false"><i class="grain"></i>${d.when ? `<time class="exif">${esc(d.when)}</time>` : ''}`
+        ? `<img src="${/^decors3d/.test(d.img) ? d.img : `https://images.unsplash.com/photo-${d.img}?w=1100&q=78&auto=format`}" style="object-position:${d.pos || 'center'}" alt="" draggable="false"><i class="grain"></i>${d.when ? `<time class="exif">${esc(d.when)}</time>` : ''}`
         : (d.items || []).map(it => `<span style="left:${it[1]}%;top:${it[2]}%;font-size:${it[3] || 40}px">${it[0]}</span>`).join('')}
       ${(d.marks || []).map(m => `<em style="left:${m[1]}%;top:${m[2]}%">${m[0]}</em>`).join('')}</div><figcaption>${H(d.cap)}</figcaption>
       ${d.credit ? `<small class="credit">${esc(u('photoBy'))} ${esc(d.credit)} · Unsplash</small>` : ''}

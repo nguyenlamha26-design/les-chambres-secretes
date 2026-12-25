@@ -120,6 +120,8 @@ body.nohud #stage{width:min(100vw,calc(100dvh*16/9))}
 /* ---------- Fenêtres ---------- */
 .ph{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .ph h2{flex:1;font-size:23px;color:var(--gold)}
+.ph .btn{flex:none;white-space:nowrap}
+@media(max-width:480px){.ph{gap:6px}.ph h2{min-width:0;overflow-wrap:break-word;font-size:17.5px;line-height:1.15}.ph .btn{padding:9px 10px;font-size:14px}}
 .ctx{font:italic 17px/1.6 "Noto Serif",Cambria,"Times New Roman",Georgia,serif;color:#e9dfc4;margin:0 0 8px;padding-left:12px;border-left:3px solid rgba(232,196,104,.5)}
 .ins{color:#cfc7b2;margin:0 0 14px;font-size:15px}
 .cnt{text-align:center;color:var(--dim);margin:10px 0 0;font-size:14px}
@@ -1610,19 +1612,19 @@ canvas.kcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 </style>
   <script defer src="https://nguyenlamha26-design.github.io/univers-creatif/compteur.js" data-site="chambres-secretes"></script>
   <!-- SEO:debut -->
-  <meta name="description" content="Jeu d’évasion gratuit en ligne : vingt scénarios d’évasion et dossiers d’enquête, de la baie d’Hạ Long à Rimouski, en français, anglais et vietnamien.">
+  <meta name="description" content="Jeu d’évasion gratuit en ligne : vingt-trois scénarios d’évasion et dossiers d’enquête, de la baie d’Hạ Long à Rimouski, en français, anglais et vietnamien.">
   <link rel="canonical" href="https://nguyenlamha26-design.github.io/les-chambres-secretes/">
   <meta name="author" content="Lam Ha Nguyen">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Les Chambres Secrètes">
   <meta property="og:title" content="Les Chambres Secrètes · The Secret Chambers · Mật Thất">
-  <meta property="og:description" content="Jeu d’évasion gratuit en ligne : vingt scénarios d’évasion et dossiers d’enquête, de la baie d’Hạ Long à Rimouski, en français, anglais et vietnamien.">
+  <meta property="og:description" content="Jeu d’évasion gratuit en ligne : vingt-trois scénarios d’évasion et dossiers d’enquête, de la baie d’Hạ Long à Rimouski, en français, anglais et vietnamien.">
   <meta property="og:url" content="https://nguyenlamha26-design.github.io/les-chambres-secretes/">
   <meta property="og:locale" content="fr_CA">
   <meta property="og:locale:alternate" content="en_CA">
   <meta property="og:locale:alternate" content="vi_VN">
   <meta name="twitter:card" content="summary">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Les Chambres Secrètes","url":"https://nguyenlamha26-design.github.io/les-chambres-secretes/","description":"Jeu d’évasion gratuit en ligne : vingt scénarios d’évasion et dossiers d’enquête, de la baie d’Hạ Long à Rimouski, en français, anglais et vietnamien.","inLanguage":["fr","en","vi"],"applicationCategory":"GameApplication","operatingSystem":"Web","browserRequirements":"Navigateur web récent","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CAD"},"author":{"@type":"Person","name":"Lam Ha Nguyen","address":{"@type":"PostalAddress","addressLocality":"Rimouski","addressRegion":"QC","addressCountry":"CA"}},"creator":{"@type":"Person","name":"Lam Ha Nguyen","address":{"@type":"PostalAddress","addressLocality":"Rimouski","addressRegion":"QC","addressCountry":"CA"}},"isPartOf":{"@type":"WebSite","name":"Univers créatif de Lam Ha","url":"https://nguyenlamha26-design.github.io/univers-creatif/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Les Chambres Secrètes","url":"https://nguyenlamha26-design.github.io/les-chambres-secretes/","description":"Jeu d’évasion gratuit en ligne : vingt-trois scénarios d’évasion et dossiers d’enquête, de la baie d’Hạ Long à Rimouski, en français, anglais et vietnamien.","inLanguage":["fr","en","vi"],"applicationCategory":"GameApplication","operatingSystem":"Web","browserRequirements":"Navigateur web récent","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CAD"},"author":{"@type":"Person","name":"Lam Ha Nguyen","address":{"@type":"PostalAddress","addressLocality":"Rimouski","addressRegion":"QC","addressCountry":"CA"}},"creator":{"@type":"Person","name":"Lam Ha Nguyen","address":{"@type":"PostalAddress","addressLocality":"Rimouski","addressRegion":"QC","addressCountry":"CA"}},"isPartOf":{"@type":"WebSite","name":"Univers créatif de Lam Ha","url":"https://nguyenlamha26-design.github.io/univers-creatif/"}}</script>
   <link rel="sitemap" type="application/xml" href="https://nguyenlamha26-design.github.io/les-chambres-secretes/sitemap.xml">
   <!-- SEO:fin -->
 <link rel="stylesheet" href="jeux3d.css">
@@ -1673,6 +1675,7 @@ canvas.kcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 <script src="content12.js"></script>
 <script src="content6.js"></script>
 <script src="content13.js"></script>
+<script src="content14.js"></script>
 <script src="scenes.js"></script>
 <script src="scenes2.js"></script>
 <script src="scenes3.js"></script>
@@ -1684,6 +1687,7 @@ canvas.kcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 <script src="scenes9.js"></script>
 <script src="scenes10.js"></script>
 <script src="scenes11.js"></script>
+<script src="scenes12.js"></script>
 <script src="photos.js"></script>
 <script src="evasion3d.js"></script>
 <script src="gl.js"></script>
@@ -1699,10 +1703,12 @@ canvas.kcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 <script src="widgets9.js"></script>
 <script src="widgets10.js"></script>
 <script src="widgets11.js"></script>
+<script src="widgets12.js"></script>
 <script src="enquete.js"></script>
 <script src="dossiers1.js"></script>
 <script src="dossiers2.js"></script>
 <script src="dossiers3.js"></script>
+<script src="dossiers4.js"></script>
 <script src="legende1.js"></script>
 <script src="legende2.js"></script>
 <script src="ames.js"></script>

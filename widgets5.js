@@ -112,6 +112,7 @@
   const rOcc = (B, s, skip) => { const o = new Set(); s.forEach((b, i) => { if (i === skip) return; for (let k = 0; k < B[i].len; k++) o.add((b.r + (B[i].h ? 0 : k)) * RN + b.c + (B[i].h ? k : 0)); }); return o; };
   const rMoves = (B, s) => { const out = []; s.forEach((b, i) => { const o = rOcc(B, s, i); [-1, 1].forEach(d => { const nb = B[i].h ? { r: b.r, c: b.c + d } : { r: b.r + d, c: b.c }; const cells = Array.from({ length: B[i].len }, (_, k) => [nb.r + (B[i].h ? 0 : k), nb.c + (B[i].h ? k : 0)]); if (cells.every(([r, c]) => r >= 0 && r < RN && c >= 0 && c < RN && !o.has(r * RN + c))) { const n2 = s.slice(); n2[i] = nb; out.push([n2, i, d]); } }); }); return out; };
   const rBFS = (B, s0) => { const prev = new Map([[rKey(s0), null]]), q = [s0]; while (q.length && prev.size < 30000) { const s = q.shift(); if (s[0].c === 4) { const path = []; let k = rKey(s); while (prev.get(k)) { const [pk, mv] = prev.get(k); path.unshift(mv); k = pk; } return path; } for (const [n2, i, d] of rMoves(B, s)) { const k = rKey(n2); if (!prev.has(k)) { prev.set(k, [rKey(s), [i, d]]); q.push(n2); } } } return null; };
+  const rSkin = (p, i) => { const k = p.def.skin || ['🐟', '🪵', '🪷']; return i ? (p.B[i].h ? k[1] : k[2]) : k[0]; };   // pièce à libérer, obstacles couchés, obstacles debout
   W.rush = {
     bfs: (p) => rBFS(p.B, p.s),
     init(p) {
@@ -134,7 +135,7 @@
     },
     render(p) {
       const cell = 100 / RN;
-      box().innerHTML = `<div class="pond"><span class="exit" style="top:${RROW * cell}%;height:${cell}%">➜</span>${p.s.map((b, i) => `<button class="koi${i ? '' : ' gold'}${p.B[i].h ? ' h' : ' v'}" data-i="${i}" style="left:${b.c * cell}%;top:${b.r * cell}%;width:${(p.B[i].h ? p.B[i].len : 1) * cell}%;height:${(p.B[i].h ? 1 : p.B[i].len) * cell}%">${i ? (p.B[i].h ? '🪵' : '🪷') : '🐟'}</button>`).join('')}</div>
+      box().innerHTML = `<div class="pond"><span class="exit" style="top:${RROW * cell}%;height:${cell}%">➜</span>${p.s.map((b, i) => `<button class="koi${i ? '' : ' gold'}${p.B[i].h ? ' h' : ' v'}" data-i="${i}" style="left:${b.c * cell}%;top:${b.r * cell}%;width:${(p.B[i].h ? p.B[i].len : 1) * cell}%;height:${(p.B[i].h ? 1 : p.B[i].len) * cell}%">${rSkin(p, i)}</button>`).join('')}</div>
         <div class="row"><button class="btn" id="rs">↺ ${tr('reset')}</button></div>`;
       box().querySelectorAll('.koi').forEach(b => { b.onclick = e => {
         const i = +b.dataset.i, r = b.getBoundingClientRect(), d = p.B[i].h ? (e.clientX - r.left < r.width / 2 ? -1 : 1) : (e.clientY - r.top < r.height / 2 ? -1 : 1);
@@ -145,7 +146,7 @@
       }; });
       $('#rs').onclick = () => { p.s = p.s0.map(b => ({ ...b })); W.rush.render(p); };
     },
-    hint: p => { const path = rBFS(p.B, p.s); if (!path || !path.length) return ''; const [i, d] = path[0]; return tr('rushH', { x: (i ? (p.B[i].h ? '🪵' : '🪷') : '🐟') + ' ' + (p.B[i].h ? (d < 0 ? '←' : '→') : (d < 0 ? '↑' : '↓')) }); }
+    hint: p => { const path = rBFS(p.B, p.s); if (!path || !path.length) return ''; const [i, d] = path[0]; return tr('rushH', { x: rSkin(p, i) + ' ' + (p.B[i].h ? (d < 0 ? '←' : '→') : (d < 0 ? '↑' : '↓')) }); }
   };
 
   // ================= Boulier =================
