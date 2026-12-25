@@ -104,11 +104,11 @@
           if (brooms > 0) brooms = Math.max(0, brooms - dt * 3);
         }
         // piste de glace
-        const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f4fbff'); g.addColorStop(1, '#dceefa'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+        if (!Fonds.pose(x, 'curling', 0, 0, W, H)) { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f4fbff'); g.addColorStop(1, '#dceefa'); x.fillStyle = g; x.fillRect(0, 0, W, H);
         x.fillStyle = '#c8d8e8'; x.fillRect(0, 0, W * .02, H); x.fillRect(W * .98, 0, W * .02, H);
         [['#3a7ae8', 3], ['#fff', 2], ['#e84a4a', 1], ['#fff', 0]].forEach(([c, i]) => { x.fillStyle = c; x.beginPath(); x.arc(HX, HY, R[i], 0, TAU); x.fill(); });
         x.strokeStyle = '#8ab'; x.lineWidth = 1; x.beginPath(); x.moveTo(HX, 0); x.lineTo(HX, H); x.moveTo(0, HY); x.lineTo(W, HY); x.stroke();
-        x.strokeStyle = '#e84a4a'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, H * .55); x.lineTo(W, H * .55); x.stroke();
+        x.strokeStyle = '#e84a4a'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, H * .55); x.lineTo(W, H * .55); x.stroke(); }
         [0, 1, 2, 3].forEach(i => txt(x, String(PTS[i]), HX + R[i] - (i ? (R[i] - R[i - 1]) / 2 : R[0] * .5), HY, W * .026, '#1a2a4a', 'center', 800));
         // pierres
         for (const s of stones) { if (!s.on) continue; x.fillStyle = '#0002'; x.beginPath(); x.arc(s.x + 2, s.y + 3, SR, 0, TAU); x.fill();
@@ -158,9 +158,9 @@
             av += (Math.sin(t * 1.7 + wi) * wobble() + ang * 2.2 + push * 2.6) * dt; av *= Math.exp(-1.5 * dt); ang += av * dt;
             if (Math.abs(ang) > .45) result(false); else if (hold >= 3) result(true); } }
         // salle et plateau
-        const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a1a3a'); g.addColorStop(.7, '#3a3a6a'); g.addColorStop(1, '#2a2040'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+        if (!Fonds.pose(x, 'halteres', 0, 0, W, H)) { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a1a3a'); g.addColorStop(.7, '#3a3a6a'); g.addColorStop(1, '#2a2040'); x.fillStyle = g; x.fillRect(0, 0, W, H);
         for (let i = 0; i < 60; i++) { x.fillStyle = ['#e84a6a44', '#4ac8ff44', '#ffd84a44'][i % 3]; x.beginPath(); x.arc((i * 47) % W, H * .12 + (i * 31) % (H * .3), 3, 0, TAU); x.fill(); }
-        x.fillStyle = '#b8864a'; x.fillRect(W * .15, GY, W * .7, H * .05); x.fillStyle = '#8a5a2a'; x.fillRect(W * .15, GY + H * .05, W * .7, H * .09);
+        x.fillStyle = '#b8864a'; x.fillRect(W * .15, GY, W * .7, H * .05); x.fillStyle = '#8a5a2a'; x.fillRect(W * .15, GY + H * .05, W * .7, H * .09); }
         // lampes des juges
         for (let i = 0; i < 3; i++) { x.fillStyle = lights == null ? '#333' : lights ? '#fff' : '#e83a3a'; x.beginPath(); x.arc(W * .4 + i * W * .1, H * .16, W * .025, 0, TAU); x.fill(); if (lights != null) { x.fillStyle = lights ? '#fff4' : '#e83a3a44'; x.beginPath(); x.arc(W * .4 + i * W * .1, H * .16, W * .045, 0, TAU); x.fill(); } }
         // athlète (vue de face) : la barre monte des hanches au-dessus de la tête, flexion au milieu
@@ -247,9 +247,9 @@
           trail.forEach(p => { p.t -= dt; }); trail = trail.filter(p => p.t > 0);
         }
         // salle et terrain
-        const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a2a3a'); g.addColorStop(.6, '#2a4a5a'); g.addColorStop(1, '#1a3a2a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+        if (!Fonds.pose(x, 'badminton', 0, 0, W, H)) { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a2a3a'); g.addColorStop(.6, '#2a4a5a'); g.addColorStop(1, '#1a3a2a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
         for (let i = 0; i < 70; i++) { x.fillStyle = ['#e84a6a44', '#4ac8ff44', '#ffd84a44', '#ffffff22'][i % 4]; x.beginPath(); x.arc((i * 61) % W, H * .12 + (i * 23) % (H * .3), 2.5, 0, TAU); x.fill(); }
-        x.fillStyle = '#2a8a5a'; x.fillRect(0, GY, W, H - GY); x.fillStyle = '#fff'; x.fillRect(W * .04, GY, W * .92, 2); x.fillRect(W * .04, GY, 3, H * .03); x.fillRect(W * .96 - 3, GY, 3, H * .03);
+        x.fillStyle = '#2a8a5a'; x.fillRect(0, GY, W, H - GY); x.fillStyle = '#fff'; x.fillRect(W * .04, GY, W * .92, 2); x.fillRect(W * .04, GY, 3, H * .03); x.fillRect(W * .96 - 3, GY, 3, H * .03); }
         x.fillStyle = '#ddd'; x.fillRect(W / 2 - 2, NT, 4, GY - NT); x.strokeStyle = '#ffffff88'; x.lineWidth = 1; for (let yy = NT; yy < NT + H * .1; yy += 5) { x.beginPath(); x.moveTo(W / 2 - 3, yy); x.lineTo(W / 2 + 3, yy); x.stroke(); } x.fillStyle = '#fff'; x.fillRect(W / 2 - 4, NT - 2, 8, 4);
         // joueurs
         const player = (p, sd, col) => { const bx = p.x, s = H * .1, jump = p.sw > 0 ? Math.sin(p.sw / .3 * Math.PI) * s * .25 : 0, by = GY - jump, run = Math.sin(t * 14 + bx * .05) * (Math.abs(p.tx - p.x) > 4 ? 1 : 0);
@@ -315,8 +315,8 @@
             cpus.forEach(c => { c.x = cpuX(c, t); }); } }
         // piste vue de côté, en perspective légère, caméra sur le joueur
         const cam = pos - 3.5, sx = (m, ln) => (m - cam) * PM * (.8 + ln * .07);
-        const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#7ac0f0'); g.addColorStop(.38, '#cfe8f8'); g.addColorStop(.4, '#4a8a4a'); g.addColorStop(.44, '#c8503a'); g.addColorStop(1, '#a8402a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-        for (let i = 0; i < 40; i++) { x.fillStyle = ['#e84a4a', '#3a7ae8', '#ffd84a', '#ffffff'][i % 4] + '99'; x.fillRect(((i * 37 - cam * PM * .3) % W + W) % W, H * .3 + (i % 3) * 5, 6, 8); }
+        if (!(Fonds.pose(x, 'prairie', 0, 0, W, H) && Fonds.bande(x, 'b-gradins', H * .05, H * .39, cam * PM * .4, W) && Fonds.pose(x, 'piste', 0, H * .425, W, H * .575))) { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#7ac0f0'); g.addColorStop(.38, '#cfe8f8'); g.addColorStop(.4, '#4a8a4a'); g.addColorStop(.44, '#c8503a'); g.addColorStop(1, '#a8402a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+        for (let i = 0; i < 40; i++) { x.fillStyle = ['#e84a4a', '#3a7ae8', '#ffd84a', '#ffffff'][i % 4] + '99'; x.fillRect(((i * 37 - cam * PM * .3) % W + W) % W, H * .3 + (i % 3) * 5, 6, 8); } }
         LN.forEach(ly => { x.fillStyle = '#ffffffaa'; x.fillRect(0, ly + H * .015, W, 2); });
         x.fillStyle = '#fff'; for (const ln of [0, 1, 2, 3]) { const fx = sx(110, ln); if (fx > 0 && fx < W) x.fillRect(fx, LN[ln] - H * .08, 3, H * .1); }
         // repères jaunes (zone d'appel conseillée) dans le couloir du joueur

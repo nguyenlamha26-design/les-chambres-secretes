@@ -9,7 +9,7 @@ window.Plats = (() => {
     me: [3, 13, .05, 0], hanhla: [3, 27, .16, 0], cucai: [3, 66, .24, 0], khoait: [3, 84, .14, 0], phong: [2, 27, .06, 0], toi: [2, 29, .08, 0], ot: [2, 29, .14, 0], carotq: [3, 78, .12, 0], botpm: [2, 36, .1, 0], chanh: [2, 66, .16, 0], bap: [2, 23, .14, 0], nam: [2, 56, .18, 0] }, POUL = ['me', 'hanhla', 'cucai', 'khoait', 'phong', 'toi', 'ot', 'carotq', 'botpm', 'chanh', 'bap', 'nam'], COUCHE = ['khoait', 'carotq'];
   const im = {}, img = n => { let i = im[n]; if (!i) { i = im[n] = new Image(); i.decoding = 'async'; i.src = DIR + n + '.webp'; } return i.complete && i.naturalWidth ? i : null; };
   const nom = (id, cuit, v = 0) => id === 'CK' ? cuit + '0' : id + v;
-  const charge = game => { if (game === 'canhga') { ['assiette', 'sauce'].forEach(img); for (const n of ['canhg', 'canhm', 'duig', 'duim', 'duios', 'vieng', 'vienm']) for (let v = 0; v < 3; v++) img(n + v); POUL.forEach(n => { for (let v = 0; v < G[n][0]; v++) img(n + v); }); return; } img('bol'); GL.forEach(n => img('glace-' + n)); ['dodo', 'mxoai', 'mdau'].forEach(n => img(n + '0')); for (const n in G) if (n !== 'CK' && !POUL.includes(n)) for (let v = 0; v < G[n][0]; v++) img(n + v); };
+  const charge = game => { if (game === 'canhga') { ['assiette', 'sauce'].forEach(img); for (const n of ['canhg', 'canhm', 'duig', 'duim', 'duios', 'vieng', 'vienm']) for (let v = 0; v < 3; v++) img(n + v); POUL.forEach(n => { for (let v = 0; v < G[n][0]; v++) img(n + v); }); return; } img('bol'); GL.forEach(n => img('glace-' + n)); ['dodo'].forEach(n => img(n + '0')); for (const n in G) if (n !== 'CK' && !POUL.includes(n)) for (let v = 0; v < G[n][0]; v++) img(n + v); };
   // la compote fonce avec la cuisson
   const fonce = new Map(), cuite = (n, p) => { const i = img(n); if (!i) return null; const q = Math.round(p * 10), k = n + q; if (q < 7) return i; if (!fonce.has(k)) { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = `rgba(30,8,4,${Math.min(.75, (q - 6) * .11)})`; x.fillRect(0, 0, c.width, c.height); fonce.set(k, c); } return fonce.get(k); };
   const ell = (g, x, y, a, b, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, TAU); g.fill(); };
@@ -54,5 +54,5 @@ window.Plats = (() => {
     if (petit) for (let j = 0; j < 6; j++) { const z = img(nom(id, '', j % q[0])) || pic, a = j * 1.05; g.drawImage(z, Math.cos(a) * s * .5 - s / 2, Math.sin(a) * s * .32 - s / 2, s, s); } else { g.globalAlpha = .95; g.drawImage(pic, -s / 2, -s / 2, s, s); } g.restore(); return true; };
   const icone = (g, id, cuit, x, y, s) => { const i = img(nom(id, cuit)); if (!i || !(id in G)) return false; g.drawImage(i, x - s / 2, y - s / 2, s, s); return true; };
   const url = (id, cuit) => DIR + 'bac-' + (id === 'CK' ? cuit : id) + '.webp';
-  return { charge, pret, plat, pretP, corbeille, poulet, outil, icone, url, a: id => id in G };
+  return { img, teint, cuite, lien: n => DIR + 'bac-' + n + '.webp', charge, pret, plat, pretP, corbeille, poulet, outil, icone, url, a: id => id in G };
 })();

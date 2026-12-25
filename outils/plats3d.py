@@ -181,11 +181,12 @@ POUL = set('me hanhla cucai khoait phong toi ot carotq botpm chanh bap nam'.spli
 def bac(n):
     tour(0, 0, -.72, [(0, 0), (.62, 0), (.66, .08), (1.05, .42), (1.22, .78), (1.2, .82), (1.13, .78), (.95, .44), (0, .3)], ar('#fffaf0', r=.2, coat=1)); [tore(0, 0, z, q, e, ar('#f0963a' if n in POUL else '#7fc4ea', r=.2)) for z, q, e in ((.07, 1.2, .035), (-.3, 1.035, .03))]
     if n in ('dodo', 'mxoai', 'mdau'): INC(lambda: globals()['b_' + n](0), 0, 0, 0, 0, .98); return
-    k, e = NB[n]; bille(0, 0, -.2, 1, mat({'viet': '#3a4fae', 'tranchau': '#2a140c', 'xoaid': '#ffa814', 'hanhnhan': '#e8c890', 'mochi': '#d9a862', 'me': '#e8d0a0', 'botpm': '#ffc93a', 'phong': '#d8a058', 'toi': '#d89838', 'hanhla': '#58a83a', 'ot': '#c82a1e', 'bap': '#ffc82a'}.get(n, '#e8dcc8'), .8), (.95, .95, .3)); r = random.Random(4); V = VAR[n]
-    for i in range(k): d = .84 * math.sqrt((i + .2) / k); a = i * 2.4 + .5; INC(lambda: globals()['b_' + n](i % V), d * cos(a), d * sin(a), .1 + .42 * (1 - d * d), r.uniform(-.3, .3), e, r.uniform(-.5, .5))
+    k, e = NB[n]; bille(0, 0, -.2, 1, mat({'viet': '#3a4fae', 'tranchau': '#2a140c', 'xoaid': '#ffa814', 'hanhnhan': '#e8c890', 'mochi': '#d9a862', 'me': '#e8d0a0', 'botpm': '#ffc93a', 'phong': '#d8a058', 'toi': '#d89838', 'hanhla': '#58a83a', 'ot': '#c82a1e', 'bap': '#ffc82a', **FD}.get(n, '#e8dcc8'), .8), (.95, .95, .3)); r = random.Random(4); V = VAR[n]
+    for i in range(k): d = .84 * math.sqrt((i + .2) / k) * (k > 1); a = i * 2.4 + .5; INC(lambda: globals()['b_' + n](i % V), d * cos(a), d * sin(a), .1 + .42 * (1 - d * d), r.uniform(-.3, .3), e, r.uniform(-.5, .5))
 P.update({f'{n}{k}{v}': (lambda n=n, k=k, v=v: poulet(n, k, v)) for n in ('canh', 'dui', 'vien') for k in ('g', 'm') for v in range(3)}); P.update({f'duios{v}': (lambda v=v: poulet('dui', 'os', v)) for v in range(3)}); P['sauce'] = lambda: COUPE(1)
 P.update({'bac-' + n: (lambda n=n: bac(n)) for n in VAR})
 
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mets3d.py'), encoding='utf8').read())
 os.makedirs(OUT, exist_ok=True); bpy.context.preferences.edit.use_global_undo = False
 if JOBS == ['liste']: print('LISTE', ' '.join(P), flush=True); JOBS = []
 for job in JOBS:
@@ -193,6 +194,7 @@ for job in JOBS:
     cam.type = 'ORTHO'; o.rotation_euler = (pi / 2 - EL, 0, 0); U = Vector((0, sin(EL), cos(EL))); D = Vector((0, cos(EL), -sin(EL)))
     if job == 'assiette': ASSIETTE(); o.location = U * -.06 - D * 20; cam.ortho_scale = 4.6; r.resolution_x, r.resolution_y = PX * 4, PX * 4 * 30 // 46
     elif job[:-1] in ('canhg', 'canhm', 'duig', 'duim', 'vieng', 'vienm', 'duios'): P[job](); o.location = -D * 20; cam.ortho_scale = 2.85; r.resolution_x = r.resolution_y = PX
+    elif job in CADRE: f, w, h, cy, el = CADRE[job][:5]; U = Vector((0, sin(el), cos(el))); D = Vector((0, cos(el), -sin(el))); o.rotation_euler = (pi / 2 - el, 0, 0); f(); o.location = Vector((CADRE[job][5] if len(CADRE[job]) > 5 else 0, 0, 0)) + U * cy - D * 20; cam.ortho_scale = max(w, h); r.resolution_x, r.resolution_y = int(PX * w), int(PX * h)
     elif job == 'bol' or job.startswith('glace-'):
         if job == 'bol': BOLG()
         else: groupe(lambda: BOLG(True)); print('bol ok', round(time.time() - t0, 1), flush=True); GLACON(job[6:])

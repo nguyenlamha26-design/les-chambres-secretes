@@ -775,6 +775,31 @@
     } }
   });
 
+  // La Toile disparue : salle 3, atelier de restauration, poste de sécurité
+  const MU = ['chloe', 'ines', 'julien'].flatMap(n => ['', '-joie', '-peur'].map(h => 'muS-' + n + h));
+  const garde = (c, t, I, n, x, y, k, hum) => { const i = I['muS-' + n + (hum ? '-' + hum : '')]; if (!i) return; const sa = hum === 'joie' ? Math.abs(Math.sin(t * 3)) * 12 * k : 0, tr = hum === 'peur' ? Math.sin(t * 24) * 1.2 : 0; c.fillStyle = 'rgba(20,14,34,.3)'; c.beginPath(); c.ellipse(x, y, 74 * k, 11 * k, 0, 0, TAU); c.fill(); c.save(); c.translate(x + tr, y - sa); c.rotate(Math.sin(t * 1.1 + x) * .014); c.scale(k, k * (1 + Math.sin(t * 1.9 + x) * .009)); c.drawImage(i, -210, -392, 420, 400); c.restore(); };
+  const neigeVitre = (c, t, x, y, w, h, n) => { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); for (let i = 0; i < n; i++) { const p = R(i + 11), r = 1.4 + p * 2.6; c.fillStyle = `rgba(255,255,255,${.55 + p * .4})`; c.beginPath(); c.arc(x + mod(R(i) * w + Math.sin(t * .8 + i) * 14 - t * 9, w), y + mod(R(i + 40) * h + t * (22 + p * 34), h), r, 0, TAU); c.fill(); } c.restore(); };
+  const spot = (c, x, y, X, Y, l) => { c.fillStyle = lg(c, 0, y, 0, Y, 0, 'rgba(255,240,200,.26)', 1, 'rgba(255,240,200,0)'); c.beginPath(); c.moveTo(x - 12, y); c.lineTo(x + 12, y); c.lineTo(X + l, Y); c.lineTo(X - l, Y); c.fill(); };
+  Object.assign(D, {
+    muA: { img: ['muA', ...MU], vie(c, t, st, I) {
+      plein(c, I['muA']); neigeVitre(c, t, 1284, 212, 192, 284, 46); ajoute(c, .55 + .06 * Math.sin(t * .7), () => { spot(c, 250, 98, 240, 420, 150); spot(c, 700, 98, 740, 470, 170); spot(c, 900, 98, 860, 470, 170); });
+      c.save(); c.beginPath(); c.rect(622, 300, 356, 98); c.clip(); for (let k = 0; k < 7; k++) glow(c, 871 + Math.sin(t * 1.1 + k * 1.7) * 14, 314 + k * 12, 26 - k * 2, '#ffe0a0', .3 + .2 * Math.sin(t * 2 + k)); c.restore(); glow(c, 871, 286, 60, '#fff0c0', .22);
+      glow(c, 126, 82, 20, '#5aff8a', Math.sin(t * 3) > -.4 ? .7 : .1); mot(c, 'VESTIAIRE', 205, 415, 'bold 17px "Segoe UI",sans-serif', '#4a3a2a'); mot(c, 'M. ARSENAULT', 800, 452, 'bold 11px Cambria,Georgia', '#4a2a08'); mot(c, '1912', 800, 464, 'bold 10px Cambria,Georgia', '#4a2a08'); mot(c, 'SORTIE · EXIT', 1380, 162, 'bold 19px "Segoe UI",sans-serif', '#fff'); glow(c, 1380, 155, 110, '#50f090', .28);
+      if (!st.f.pz_prints) glow(c, 1380, 640, 90, '#fff0c0', .1 + .08 * Math.sin(t * 2.4)); garde(c, t, I, 'chloe', 482, 706, .88, st.f.pz_accuse ? 'joie' : st.f.pz_prints ? (mod(t, 9) > 6 ? 'joie' : '') : mod(t, 9) > 6 ? 'peur' : ''); dust(c, t, 16, 200, 60, 1000, 640, '#fff4dc'); ombre(c, .34);
+    } },
+    muB: { img: ['muB', 'muB-carnet', ...MU], vie(c, t, st, I) {
+      plein(c, I['muB']); if (st.f.ev_sketch) zone(c, I['muB-carnet'], [985, 480, 180, 90]); else glow(c, 1076, 526, 90, '#fff0c0', .14 + .12 * Math.sin(t * 2.4)); neigeVitre(c, t, 90, 438, 108, 260, 26); neigeVitre(c, t, 218, 438, 112, 260, 26);
+      const f = flick(t, 3); ajoute(c, .3 * f, () => { c.fillStyle = lg(c, 0, 290, 0, 640, 0, '#9a50ff', 1, 'rgba(90,30,200,0)'); c.beginPath(); c.moveTo(392, 262); c.lineTo(504, 312); c.lineTo(640, 640); c.lineTo(400, 640); c.fill(); }); glow(c, 446, 292, 130, '#a060ff', .4 * f); for (const x of [625, 1185]) glow(c, x, 62, 190, '#ffe0a0', .34 + .03 * Math.sin(t * 1.3 + x));
+      mot(c, 'SAISIE', 1202, 219, 'bold 17px "Segoe UI",sans-serif', '#fff4e4'); garde(c, t, I, 'ines', 1392, 762, .96, st.f.pz_ines ? (mod(t, 8) > 5 ? 'joie' : '') : mod(t, 6) > 3 ? 'peur' : ''); dust(c, t, 26, 400, 60, 900, 640, '#ffecc8'); ombre(c, .36);
+    } },
+    muC: { img: ['muC', 'muC-bordereau', ...MU], vie(c, t, st, I) {
+      plein(c, I['muC']); if (st.f.ev_manifest) zone(c, I['muC-bordereau'], [1098, 312, 164, 106]); else glow(c, 1178, 368, 80, '#fff0c0', .13 + .11 * Math.sin(t * 2.4)); neigeVitre(c, t, 1120, 92, 178, 188, 30); neigeVitre(c, t, 1318, 92, 180, 188, 30);
+      for (let k = 0; k < 6; k++) { const x = 114 + (k % 3) * 148, y = 114 + Math.floor(k / 3) * 140; c.save(); c.beginPath(); c.rect(x, y, 136, 128); c.clip(); if (!k) { for (let j = 0; j < 60; j++) { c.fillStyle = `rgba(200,190,255,${.08 + R(j + Math.floor(t * 12)) * .22})`; c.fillRect(x + R(j * 3 + Math.floor(t * 14)) * 136, y + R(j * 7 + Math.floor(t * 11)) * 128, 22, 2); } if (Math.sin(t * 4) > -.3) { mot(c, 'SALLE 3', x + 68, y + 60, 'bold 17px Consolas,monospace', '#ff8a80'); mot(c, 'NO SIGNAL', x + 68, y + 80, 'bold 14px Consolas,monospace', '#ff8a80'); } } else { c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(x, y + mod(t * 40 + k * 30, 160) - 30, 136, 26); if (Math.sin(t * 3) > 0) { c.fillStyle = '#ff5048'; c.beginPath(); c.arc(x + 12, y + 13, 4, 0, TAU); c.fill(); } } c.restore(); }
+      ['23:30 J.ROY CAM-3 OFF', '23:41 J.ROY EXIT-3', '23:52 J.ROY DOCK', '23:55 J.ROY CAM-3 ON', '06:12 I.HADDAD ATL'].forEach((s, k) => { c.font = 'bold 13px Consolas,monospace'; c.fillStyle = '#7affb0'; c.fillText(s, 204, 430 + k * 15); }); glow(c, 604, 478, 26, '#ff5a40', Math.sin(t * 4) > 0 ? .7 : .15); glow(c, 330, 250, 420, '#80c0ff', .12);
+      mot(c, 'J. ROY', 691, 394, 'bold 13px "Segoe UI",sans-serif', '#4a3a2a'); mot(c, 'N° 12', 1300, 566, 'bold 62px Cambria,Georgia', '#5a3214'); mot(c, '↑ FRAGILE ↑', 1300, 620, 'bold 25px "Segoe UI",sans-serif', '#b8261c'); garde(c, t, I, 'julien', 966, 750, .98, st.f.pz_julien ? (st.f.pz_accuse && mod(t, 6) > 3 ? 'joie' : '') : mod(t, 6) > 2.4 ? 'peur' : ''); dust(c, t, 14, 0, 0, W, 640, '#c8d8ff'); ombre(c, .4);
+    } }
+  });
+
   const etat = {}, est = window.Photos && window.Photos.est;
   for (const [id, d] of Object.entries(D)) {
     const vieux = window.Scenes[id], I = {}; let reste = d.img.length, lance = false;

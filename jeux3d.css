@@ -211,3 +211,20 @@ body[data-section=arc] #menu .jeu:active{transform:translateY(5px);box-shadow:in
 .qctl .qbins .qbin.bac.bac img{width:100%;height:auto;aspect-ratio:1.12;min-height:28px}
 @media (max-width:900px),(max-height:520px){.qctl .qbins .qbin.bac.bac small{font-size:max(6.5px,calc(var(--u)*10px));border-radius:6px;padding:1px 2px;line-height:1.05;max-width:100%;overflow-wrap:anywhere}}
 @media (max-width:600px) and (orientation:portrait){.qctl .qbins:has(.bac){flex-wrap:wrap;gap:6px 4px}.qctl .qbins .qbin.bac.bac{flex:0 0 58px;max-width:none}.qctl .qbins .qbin.bac.bac small{font-size:8.5px;letter-spacing:-.02em;padding:1px 2px;overflow:visible;overflow-wrap:normal;max-width:none}}
+
+/* Coloriages en volume : le modelé rendu se multiplie sur la peinture, les reflets s'ajoutent (forts une fois vernis) */
+.kbk svg{isolation:isolate}.kbk .krel{mix-blend-mode:multiply}.kbk .krel-v{mix-blend-mode:screen;opacity:.35;transition:opacity .6s}.kbk.kgloss .krel-v{opacity:1}
+.kbk.kstat{background:#ead0aa url(decors3d/fonds/socle.webp) center/cover;box-shadow:0 0 0 7px #7a4726,0 0 0 9px #45230f,0 16px 32px #0009}
+.kbk.kstat [data-r]{stroke:#5a463466;stroke-width:.7}.kbk.kstat.kgloss .kshine{opacity:.35}
+.kbk.ksand,.kbk.knumb{padding:20px;border-radius:12px;background:#a8703c url(decors3d/fonds/cadre.webp) center/100% 100%;box-shadow:0 14px 30px #0009}
+.kbk.ksand svg,.kbk.knumb svg{border-radius:2px;background:#fdfaf2;box-shadow:0 0 0 1px #0004}
+.kbk.ksand [data-r]{stroke:#2a1c10;stroke-width:1.3}.kbk.knumb [data-r]{stroke:#8a96a899;stroke-width:.8}
+/* Décors rendus derrière les jeux d'enfance */
+.chuyen{background:#ffe0b0 url(decors3d/fonds/natte.webp) center/100% 100%!important}.chuyen .mat{opacity:0}
+.tron{background:#8fd46a url(decors3d/fonds/jardin.webp) center/cover!important}
+.ott,.chi{background:#ffd9b4 url(decors3d/fonds/peche.webp) center/cover;box-shadow:0 0 0 7px #7a4726,0 0 0 9px #45230f,0 16px 32px #0009}
+.chi .rhyme,.ottmid{background:#fff6e6d9;border-radius:14px;padding:6px 10px}
+.hang .h3{background:url(decors3d/fonds/diorama.webp) center/cover,linear-gradient(#8fd4ff,#dff5ff 70%,#8ad06a 70%,#6cb84e)}
+.xmole{background:#6cbc48 url(decors3d/fonds/pelouse.webp) center/cover}
+
+.palm img{display:none}.palm.r3 svg{display:none}.palm.r3 img{display:block;position:absolute;inset:0;width:100%;height:100%;transition:opacity .09s,transform .12s;filter:drop-shadow(0 8px 7px #5a280a55)}.palm.r3 .pf{opacity:0;transform:scale(1.06)}.palm.r3.closed .pa{opacity:0;transform:scale(.94)}.palm.r3.closed .pf{opacity:1;transform:none}

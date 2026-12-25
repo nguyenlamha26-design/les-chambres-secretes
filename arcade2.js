@@ -488,7 +488,7 @@
             if (!lives) { over = true; k.high(score); k.later(() => k.end(false, `${u('score')} : ${score}`), 500); } else reset(); return; }
           if (!bricks.length) { level++; score += 100; k.high(score); k.toast(`${L('level')} ${level}`); build(); reset(); return; } } };
       const draw = () => {
-        const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1e1834'); g.addColorStop(1, '#2e1e4a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+        const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1e1834'); g.addColorStop(1, '#2e1e4a'); x.fillStyle = g; x.fillRect(0, 0, W, H); Fonds.pose(x, 'violet', 0, 0, W, H);
         bricks.forEach(b => { if (P3.dalle(x, 'tuile', b.x, b.y, b.w, b.h, { col: `hsl(${b.hue} ${b.hp > 1 ? '45%' : '88%'} ${b.hp > 1 ? '42%' : '64%'})` })) return; x.fillStyle = `hsl(${b.hue} ${b.hp > 1 ? '55%' : '80%'} ${b.hp > 1 ? '38%' : '60%'})`; rrect(x, b.x, b.y, b.w, b.h, 3); x.fill(); x.fillStyle = '#ffffff40'; x.fillRect(b.x + 2, b.y + 2, b.w - 4, 2); });
         const pg = x.createLinearGradient(0, py, 0, py + PH); pg.addColorStop(0, '#9ae0ff'); pg.addColorStop(1, '#3a8ae8'); x.fillStyle = pg; if (!P3.dalle(x, 'tuile', px - pw / 2, py - 2, pw, PH + 4, { col: '#4fb4ff', bord: .3 })) { rrect(x, px - pw / 2, py, pw, PH, 5); x.fill(); }
         ball3d(x, ball.x, ball.y, BR, '#ffe8a0');
@@ -548,7 +548,7 @@
           if (shot.y < top + R) { snap(); break; }
           for (const kk of g.keys()) { const [X0, Y0] = pos(Math.floor(kk / 16), kk % 16); if ((X0 - shot.x) ** 2 + (Y0 - shot.y) ** 2 < (R * 1.7) ** 2) { snap(); break; } } } };
       const draw = () => {
-        const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1a2a4a'); bg.addColorStop(1, '#2a1a3a'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+        const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1a2a4a'); bg.addColorStop(1, '#2a1a3a'); x.fillStyle = bg; x.fillRect(0, 0, W, H); Fonds.pose(x, 'bleu', 0, 0, W, H);
         if (top > 0) { x.fillStyle = '#0e1426'; x.fillRect(0, 0, W, top); x.fillStyle = '#3a4a6a'; x.fillRect(0, top - 3, W, 3); }
         x.strokeStyle = '#ff6a6a55'; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(0, lineY); x.lineTo(W, lineY); x.stroke(); x.setLineDash([]);
         g.forEach((c, kk) => { const [X0, Y0] = pos(Math.floor(kk / 16), kk % 16); ball3d(x, X0, Y0, R * .94, PAL[c]); });
@@ -571,7 +571,7 @@
     icon: '<rect x="6" y="6" width="88" height="88" rx="12" fill="#bfe8ff"/><rect x="64" y="6" width="16" height="30" fill="#5ab85a"/><rect x="64" y="62" width="16" height="32" fill="#5ab85a"/><path d="M64 24h16M64 74h16" stroke="#2a7a3a" stroke-width="3"/><circle cx="36" cy="50" r="12" fill="#3a8ae8"/><path d="M30 50q-6-10 6-6" fill="#9ad0ff"/><circle cx="41" cy="46" r="3" fill="#fff"/><circle cx="42" cy="46" r="1.5" fill="#111"/><path d="M47 51l7 2-7 3z" fill="#ff9a2a"/>',
     init(k) {
       const { cv, x, W, H } = canvas(k, 1.4, 420);
-      const G = H * 2.3, J = -H * .64, gap = H * .29, pw = W * .17, sp = W * .44, ground = H - 34, bx = W * .3, br = Math.max(11, W * .036);
+      let sol = 0; const G = H * 2.3, J = -H * .64, gap = H * .29, pw = W * .17, sp = W * .44, ground = H - 34, bx = W * .3, br = Math.max(11, W * .036);
       let y = H * .45, vy = 0, pipes = [], t = 0, score = 0, state = 'ready', last = 0;
       const flap = () => { if (k.busy() || state === 'dead') return; if (state === 'ready') state = 'run'; vy = J; beep(640, .04, 'triangle', .03); };
       k.on(cv, 'pointerdown', e => { e.preventDefault(); flap(); });
@@ -582,18 +582,18 @@
         vy += G * dt; y += vy * dt;
         if (state === 'dead') { y = Math.min(y, ground - br); return; }
         if (!pipes.length || pipes[pipes.length - 1].x < W - W * .6) pipes.push({ x: W + 4, gy: H * .12 + Math.random() * (ground - H * .12 - gap - H * .08), passed: false });
-        pipes.forEach(p => { p.x -= sp * dt; if (!p.passed && p.x + pw < bx - br) { p.passed = true; score++; beep(880, .05, 'triangle', .04); k.high(score); } });
+        sol += sp * dt; pipes.forEach(p => { p.x -= sp * dt; if (!p.passed && p.x + pw < bx - br) { p.passed = true; score++; beep(880, .05, 'triangle', .04); k.high(score); } });
         pipes = pipes.filter(p => p.x > -pw - 4);
         if (y + br > ground || y - br < 0) return die();
         for (const p of pipes) if (bx + br * .85 > p.x && bx - br * .85 < p.x + pw && (y - br * .85 < p.gy || y + br * .85 > p.gy + gap)) return die(); };
       const stalk = (x0, y0, h) => { if (h <= 0) return; if (P3.teinte && P3.teinte('tuile', '#58c94a')) { const n = Math.max(1, Math.round(h / (pw * .9))), e = h / n; for (let i = 0; i < n; i++) P3.dalle(x, 'tuile', x0, y0 + i * e, pw, e, { col: i % 2 ? '#4fbf45' : '#68d656', b: pw * .24 }); return; } const g = x.createLinearGradient(x0, 0, x0 + pw, 0); g.addColorStop(0, '#3a9a4a'); g.addColorStop(.5, '#7ad86a'); g.addColorStop(1, '#2a7a3a'); x.fillStyle = g; x.fillRect(x0, y0, pw, h);
         x.fillStyle = '#2a6a2a'; for (let yy = y0 + 22; yy < y0 + h - 4; yy += 44) x.fillRect(x0 - 2, yy, pw + 4, 4); };
       const draw = () => {
-        const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#8ad0ff'); g.addColorStop(1, '#d8f2ff'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-        x.fillStyle = '#b8e0c8'; x.beginPath(); x.moveTo(0, ground); for (let i = 0; i <= 6; i++) x.lineTo(i * W / 6, ground - 30 - (i % 2) * 26); x.lineTo(W, ground); x.fill();
+        if (!Fonds.pose(x, 'prairie-haute', 0, 0, W, H) || !Fonds.bande(x, 'b-collines', ground - W * .3, W * .3, t * W * .06, W)) { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#8ad0ff'); g.addColorStop(1, '#d8f2ff'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+        x.fillStyle = '#b8e0c8'; x.beginPath(); x.moveTo(0, ground); for (let i = 0; i <= 6; i++) x.lineTo(i * W / 6, ground - 30 - (i % 2) * 26); x.lineTo(W, ground); x.fill(); }
         pipes.forEach(p => { stalk(p.x, 0, p.gy); stalk(p.x, p.gy + gap, ground - p.gy - gap); x.fillStyle = '#2a6a2a'; [p.gy - 14, p.gy + gap].forEach(yy => { if (!P3.dalle(x, 'tuile', p.x - 6, yy, pw + 12, 14, { col: '#36a03c', b: 6 })) x.fillRect(p.x - 4, yy, pw + 8, 8); }); });
         [[.18, .1, .3], [.62, .22, .24], [.95, .07, .26]].forEach(([a, b, c], i) => { const z = W * 1.5; P3.pose(x, 'nuage', ((a * z - t * (9 + i * 4)) % z + z) % z - W * .2, H * b, W * c, { alpha: .9 }); });
-        x.fillStyle = '#c8a060'; x.fillRect(0, ground, W, H - ground); x.fillStyle = '#7ac85a'; x.fillRect(0, ground, W, 6);
+        if (!Fonds.bande(x, 'b-sol', ground - (H - ground) * .2, (H - ground) * 1.6, sol, W)) { x.fillStyle = '#c8a060'; x.fillRect(0, ground, W, H - ground); x.fillStyle = '#7ac85a'; x.fillRect(0, ground, W, 6); }
         x.save(); x.translate(bx, y); x.rotate(clamp(vy / H * 1.2, -.5, 1.1));
         if (score !== draw.s) { draw.s = score; draw.j = score ? t + .45 : 0; } const aile = [0, 1, 2, 1][Math.floor(t * (vy < 0 ? 22 : 11)) % 4];
         if (!(window.Ames && Ames.bete(x, 'oiseau', state === 'dead' ? 5 : vy > H * .75 ? 4 : t < draw.j ? 3 : aile, 0, 0, br * 1.4))) {
@@ -644,8 +644,8 @@
             const rel = clamp((ball.x - ai) / (pw / 2), -1, 1), a = Math.PI / 2 - rel * .95; ball.s = Math.min(H * 1.5, ball.s * 1.06); ball.vx = Math.cos(a) * ball.s; ball.vy = Math.sin(a) * ball.s; ball.y = yAi + ph + br; beep(440, .03, 'triangle', .04); }
           if (ball.y > H + br) return point(1); if (ball.y < -br) return point(0); } };
       const draw = () => {
-        { const g = x.createRadialGradient(W / 2, H / 2, H * .05, W / 2, H / 2, H * .7); g.addColorStop(0, '#2a94b8'); g.addColorStop(1, '#125a78'); x.fillStyle = g; } x.fillRect(0, 0, W, H); x.strokeStyle = '#ffffffcc'; x.lineWidth = 3; x.strokeRect(6, 6, W - 12, H - 12);
-        x.lineWidth = 1.5; x.beginPath(); x.moveTo(W / 2, 6); x.lineTo(W / 2, H - 6); x.stroke(); x.fillStyle = '#ffffffaa'; x.fillRect(0, H / 2 - 2, W, 4);
+        if (!Fonds.pose(x, 'pingpong', 0, 0, W, H)) { { const g = x.createRadialGradient(W / 2, H / 2, H * .05, W / 2, H / 2, H * .7); g.addColorStop(0, '#2a94b8'); g.addColorStop(1, '#125a78'); x.fillStyle = g; } x.fillRect(0, 0, W, H); x.strokeStyle = '#ffffffcc'; x.lineWidth = 3; x.strokeRect(6, 6, W - 12, H - 12);
+        x.lineWidth = 1.5; x.beginPath(); x.moveTo(W / 2, 6); x.lineTo(W / 2, H - 6); x.stroke(); x.fillStyle = '#ffffffaa'; x.fillRect(0, H / 2 - 2, W, 4); }
         x.font = `800 ${Math.round(H * .09)}px sans-serif`; x.textAlign = 'right'; x.textBaseline = 'middle'; x.fillStyle = '#ffffff40'; x.fillText(G ? sc[0] : sc[1], W - 18, H * .32); x.fillText(G ? sc[1] : sc[0], W - 18, H * .68);
         x.save(); if (G) { x.translate(W, H); x.rotate(Math.PI); }
         x.fillStyle = '#ff8a6a'; if (!P3.dalle(x, 'tuile', ai - pw / 2, yAi - 2, pw, ph + 4, { col: '#ff6a50', bord: .3 })) { rrect(x, ai - pw / 2, yAi, pw, ph, 5); x.fill(); } x.fillStyle = '#ffe46a'; if (!P3.dalle(x, 'tuile', me - pw / 2, yMe - 2, pw, ph + 4, { col: '#ffd84a', bord: .3 })) { rrect(x, me - pw / 2, yMe, pw, ph, 5); x.fill(); }
@@ -715,7 +715,7 @@
         falling.forEach(f => { f.vy += H * 2.5 * dt; f.y += f.vy * dt; }); falling = falling.filter(f => f.y < H * 1.5); flash = Math.max(0, flash - dt); };
       const col = n => `hsl(${(300 + n * 13) % 360} 72% ${62 - (n % 2) * 6}%)`;
       const draw = () => {
-        const g = x.createLinearGradient(0, 0, 0, H), hue = (230 + score * 4) % 360; g.addColorStop(0, `hsl(${hue} 45% 18%)`); g.addColorStop(1, `hsl(${(hue + 40) % 360} 45% 30%)`); x.fillStyle = g; x.fillRect(0, 0, W, H);
+        const g = x.createLinearGradient(0, 0, 0, H), hue = (230 + score * 4) % 360; g.addColorStop(0, `hsl(${hue} 45% 18%)`); g.addColorStop(1, `hsl(${(hue + 40) % 360} 45% 30%)`); x.fillStyle = g; x.fillRect(0, 0, W, H); if (Fonds.pose(x, 'ville', 0, 0, W, H)) { x.globalAlpha = .2; x.fillStyle = g; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
         x.fillStyle = '#ffffff18'; x.fillRect(0, yOf(0) + bh, W, H);
         blocks.forEach((b, n) => { const yy = yOf(n); if (yy > H || yy < -bh) return; if (P3.dalle(x, 'tuile', b.x, yy, b.w, bh + 1, { col: col(n), b: bh * .3 })) return; x.fillStyle = col(n); x.fillRect(b.x, yy, b.w, bh - 1); x.fillStyle = '#ffffff30'; x.fillRect(b.x, yy, b.w, 3); });
         falling.forEach(f => { x.globalAlpha = .8; x.fillStyle = col(f.n); if (!P3.dalle(x, 'tuile', f.x, yOf(f.n) + f.y, f.w, bh + 1, { col: col(f.n), b: bh * .3 })) x.fillRect(f.x, yOf(f.n) + f.y, f.w, bh - 1); x.globalAlpha = 1; });

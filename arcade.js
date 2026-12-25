@@ -162,8 +162,8 @@
       const newFood = () => { do { food = [rnd(N), rnd(N)]; } while (sn.some(p => p[0] === food[0] && p[1] === food[1])); };
       const turn = d => { const lastD = q.length ? q[q.length - 1] : dir; if (d[0] === -lastD[0] && d[1] === -lastD[1]) return; if (q.length < 3) q.push(d); started = true; };
       const draw = () => {
-        x.fillStyle = '#1e2a18'; x.fillRect(0, 0, cv.width, cv.height);
-        for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if ((i + j) % 2) { x.fillStyle = '#22301c'; x.fillRect(i * s, j * s, s, s); }
+        if (!Fonds.tex(x, 'herbe', 0, 0, cv.width, cv.height, cv.width * .6)) { x.fillStyle = '#1e2a18'; x.fillRect(0, 0, cv.width, cv.height);
+        for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if ((i + j) % 2) { x.fillStyle = '#22301c'; x.fillRect(i * s, j * s, s, s); } }
         const vif = window.Ames && Ames.image('serpent'), f2 = performance.now() / 1000;
         if (vif) { Ames.ancre(x, food[0] * s + s / 2, food[1] * s + s * .88, s * .28, .35); Ames.bete(x, 'serpent', 5, food[0] * s + s / 2, food[1] * s + s * (.46 + Math.sin(f2 * 4) * .04), s * .46); } else {
         x.fillStyle = '#e8402a'; x.beginPath(); x.arc(food[0] * s + s / 2, food[1] * s + s / 2, s * .38, 0, 7); x.fill();
