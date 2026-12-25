@@ -197,3 +197,17 @@ body[data-section=arc] #menu .jeu .icone{transform:scale(1.14);filter:drop-shado
 @media (hover:hover){body[data-section=arc] #menu .jeu:hover{transform:translateY(-4px)}body[data-section=arc] #menu .jeu:hover .icone{transform:scale(1.26) rotate(-4deg)}}
 body[data-section=arc] #menu .jeu:active{transform:translateY(5px);box-shadow:inset 0 2px 1px #ffffff40,0 1px 0 #0c0604,0 4px 8px #0009}
 @media (prefers-reduced-motion:reduce){body[data-section=arc] #menu .jeu,body[data-section=arc] #menu .jeu .icone{transition:none}}
+
+/* Bingsu : les ingrédients sont servis dans de vraies petites coupelles */
+.qctl .qbins .qbin.bac.bac{width:calc(var(--u)*75px);min-width:44px;padding:0;background:none;border:0;box-shadow:none;overflow:visible}
+.qctl .qbins .qbin.bac.bac img{width:max(38px,calc(var(--u)*76px));height:max(34px,calc(var(--u)*66px));object-fit:contain;filter:drop-shadow(0 calc(var(--u)*5px) calc(var(--u)*4px) #3a1a0a88);transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+.qctl .qbins .qbin.bac.bac small{background:#fffaf0ee;border-radius:99px;padding:calc(var(--u)*2px) calc(var(--u)*7px);margin-top:calc(var(--u)*-3px);font-size:max(8px,calc(var(--u)*11px));box-shadow:0 1px 3px #0004;position:relative}
+.qctl .qbins .qbin.bac.bac:not(:disabled):hover img{transform:scale(1.09) rotate(-3deg)}
+.qctl .qbins .qbin.bac.on img{transform:translateY(-8px) scale(1.14)}.qctl .qbins .qbin.bac.on small{background:#ffd27a}.qctl .qbins .qbin.bac.nx small{background:#ffe3a0;outline:2px solid #ffb01e}
+.qctl .qbins .qbin.bac:disabled{opacity:.62}
+@media (max-width:600px){.qctl .qbins .qbin.bac.bac small{border-radius:8px;padding:1px 3px}}
+.qctl .qbins:has(.bac){flex-wrap:nowrap;gap:calc(var(--u)*4px)}
+.qctl .qbins .qbin.bac.bac{flex:1 1 0;min-width:0;max-width:calc(var(--u)*78px)}
+.qctl .qbins .qbin.bac.bac img{width:100%;height:auto;aspect-ratio:1.12;min-height:28px}
+@media (max-width:900px),(max-height:520px){.qctl .qbins .qbin.bac.bac small{font-size:max(6.5px,calc(var(--u)*10px));border-radius:6px;padding:1px 2px;line-height:1.05;max-width:100%;overflow-wrap:anywhere}}
+@media (max-width:600px) and (orientation:portrait){.qctl .qbins:has(.bac){flex-wrap:wrap;gap:6px 4px}.qctl .qbins .qbin.bac.bac{flex:0 0 58px;max-width:none}.qctl .qbins .qbin.bac.bac small{font-size:8.5px;letter-spacing:-.02em;padding:1px 2px;overflow:visible;overflow-wrap:normal;max-width:none}}
