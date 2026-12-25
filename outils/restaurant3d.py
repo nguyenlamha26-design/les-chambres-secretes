@@ -91,6 +91,9 @@ JEUX = {
  'sinhto':   dict(t='SINH TỐ', lam='#e9d3a6', sol='plancher', s=('#d9b27c', '#d9b27c'), c='#57b592', plan='#f3dcae'),
  'pizza':    dict(t='PIZZERIA', lam='#7b3f24', sol='carreau', s=('#d98b5f', '#c97448'), c='#a5422c', plan='#e3bd85'),
  'tanghulu': dict(t='KẸO HỒ LÔ', lam='#7a2320', sol='plancher', s=('#a8683c', '#a8683c'), c='#b8302c', plan='#d6a05c'),
+ 'bingsu':   dict(t='BINGSU', lam='#e3f1fa', sol='carreau', s=('#f2f8fc', '#9acce4'), c='#5fa8d6', plan='#eed9b6'),
+ 'tokbokki': dict(t='TOKBOKKI', lam='#7a2a1c', sol='plancher', s=('#b5733f', '#b5733f'), c='#c23a22', plan='#dba968'),
+ 'canhga':   dict(t='CÁNH GÀ', lam='#6b3f1e', sol='carreau', s=('#e2a552', '#c97f33'), c='#d1822b', plan='#e0b678'),
  'che':      dict(t='QUÁN CHÈ', lam='#e7d8f2', sol='carreau', s=('#f4ecf8', '#b99ad6'), c='#9a77c4', plan='#ecd3ae'),
 }
 OR = lambda: mat('#e0aa48', .28, 1)
@@ -119,7 +122,7 @@ def salle(j):
                 for k in range(13): bloc(i * t, 2.9 + k * t, -.02, t - .014, t - .014, .04, mat(base[(i + k) % 2], .3, coat=.2), .008, seg=2)
     SOLO = groupe(sol)
     def boiserie():
-        lam = J['lam']; clair = lam in ('#f0e6d2', '#fdf1f3', '#e7d8f2', '#e9d3a6'); b = None if clair else 'z'; h = Z(378, W)
+        lam = J['lam']; clair = lam in ('#e3f1fa', '#f0e6d2', '#fdf1f3', '#e7d8f2', '#e9d3a6'); b = None if clair else 'z'; h = Z(378, W)
         for (a, z) in ((-6.4, X(30, W)), (X(200, W), 6.4)):
             n = int((z - a) / .3); p = (z - a) / n; [bloc(a + (i + .5) * p, W - .02, h / 2, p - .01, .05, h, mat(lam, .45, bois=b, coat=.1), .018) for i in range(n)]
             bloc((a + z) / 2, W - .05, h, z - a, .12, .07, mat(lam, .4, bois='x' if b else None, coat=.2), .02); bloc((a + z) / 2, W - .05, .06, z - a, .09, .13, mat(lam, .4, bois='x' if b else None), .02)
@@ -131,7 +134,7 @@ def salle(j):
         bloc((x0 + x1) / 2, W - .045, z1 + .012, x1 - x0 + .2, .23, .15, f, .025); bloc((x0 + x1) / 2, W - .09, z0 - .02, x1 - x0 + .34, .34, .08, f, .025)
         bloc((x0 + x1) / 2, W + .02, (z0 + z1) / 2, .06, .07, z1 - z0, fz, .015); bloc((x0 + x1) / 2, W + .02, (z0 + z1) / 2 + .1, x1 - x0, .07, .06, f, .015)
         # rideau roulé en tissu et petites plantes sur l'appui
-        toile = mat({'gateau': '#f7c3d0', 'che': '#cdb2e4', 'sinhto': '#8fd6b8'}.get(j, '#f0dcb8'), .9, bump=.1)
+        toile = mat({'gateau': '#f7c3d0', 'che': '#cdb2e4', 'sinhto': '#8fd6b8', 'bingsu': '#a9d6f0', 'tokbokki': '#f2a48a', 'canhga': '#ffd27a'}.get(j, '#f0dcb8'), .9, bump=.1)
         for i in range(9): cyl(x0 + .1 + (i + .5) * (x1 - x0 - .2) / 9, W - .16, z1 - .2, .125, .42, toile, .14, .03)
         for px, c in ((985, '#4f9d4c'), (1010, '#6cb35c')):
             x = X(px, W) - .0; cyl(x, W - .17, z0 + .09, .06, .13, mat('#d8784a', .7), .08, .012)
@@ -148,7 +151,7 @@ def salle(j):
             for s in (-1, 1): bille(cx - w / 2 + .11 + i * (w - .22) / 12, W - .15, cz + s * (h / 2 - .035), .026, mat('#ffe2a0', .3, 0, 7))
     ENS = groupe(enseigne)
     def buffet():   # meuble bas sous l'enseigne, garni selon le restaurant
-        d = W - .33; x0, x1 = X(268, d), X(560, d); h = .78; m = mat({'gateau': '#fbe3e8', 'che': '#d9c5ec', 'sinhto': '#a8dcc4', 'banhmi': '#7fb4c6'}.get(j, '#8a5530'), .42, bois=None if j in ('gateau', 'che', 'sinhto', 'banhmi') else 'x', coat=.2)
+        d = W - .33; x0, x1 = X(268, d), X(560, d); h = .78; m = mat({'gateau': '#fbe3e8', 'che': '#d9c5ec', 'sinhto': '#a8dcc4', 'banhmi': '#7fb4c6', 'bingsu': '#a5d0ea'}.get(j, '#8a5530'), .42, bois=None if j in ('bingsu', 'gateau', 'che', 'sinhto', 'banhmi') else 'x', coat=.2)
         bloc((x0 + x1) / 2, d, h / 2 + .05, x1 - x0, .5, h - .06, m, .03); bloc((x0 + x1) / 2, d - .01, h, x1 - x0 + .1, .58, .06, mat('#d6a468', .35, bois='x', coat=.3), .025)
         for i in range(3):
             c = x0 + (i + .5) * (x1 - x0) / 3; bloc(c, d - .255, h / 2 + .04, (x1 - x0) / 3 - .07, .03, h - .2, m, .02); bille(c + .22, d - .29, h / 2 + .12, .03, OR())
@@ -186,6 +189,22 @@ def salle(j):
                 for k in range(7):
                     a = (k - 3) * .24; bx, bz = px(f) + math.sin(a) * .2, z + .1; cyl(bx + math.sin(a) * .22, y + (k % 2) * .06, bz + .2 * math.cos(a), .008, .46, mat('#e8c890', .6), rot=(0, a, 0), v=10)
                     [bille(bx + math.sin(a) * (.14 + q * .1), y + (k % 2) * .06, bz + math.cos(a) * (.14 + q * .1), .05, mat(['#d8202e', '#e8602e', '#d8202e', '#8a2a7a'][(k + q) % 4] if k % 3 == 0 else '#d8202e', .1, coat=1)) for q in range(4)]
+        if j == 'bingsu':   # machine à glace pilée et trois bols
+            bloc(px(.17), y, z + .06, .42, .36, .12, mat('#f4f8fb', .25, coat=.6), .04); bloc(px(.17), y + .12, z + .26, .3, .12, .4, mat('#6fb4de', .3, coat=.6), .04); bloc(px(.17), y, z + .47, .42, .36, .12, mat('#6fb4de', .3, coat=.6), .05); cyl(px(.17), y - .03, z + .38, .1, .09, VERRE(), .13); tore(px(.17), y, z + .54, .08, .018, mat('#c9ced4', .25, 1)); tour(px(.17), y - .03, z + .12, [(.05, 0), (.13, .08), (.14, .1), (0, .09)], blanc); bille(px(.17), y - .03, z + .21, .1, mat('#ffffff', .8, sub=.3, bump=.6), (1, 1, .7))
+            for f, c1, c2 in ((.47, '#ffffff', '#8e2c30'), (.7, '#ffd68a', '#ff9f1e'), (.92, '#bfdc92', '#e8c890')):
+                tour(px(f), y, z, [(0, 0), (.09, 0), (.1, .02), (.2, .13), (.21, .15), (0, .14)], mat('#8cc4e8', .2, coat=.6)); bille(px(f), y, z + .15, .19, mat(c1, .85, sub=.25, bump=.8), (1, 1, .95)); [bille(px(f) + .1 * math.cos(k * 1.26), y - .03 + .1 * math.sin(k * 1.26), z + .3, .042, mat(c2, .35, coat=.4)) for k in range(5)]; bille(px(f), y, z + .36, .06, mat('#fff3cf', .5, sub=.2))
+        if j == 'tokbokki':   # grande poêle de rue, brochettes et pots de piment
+            tour(px(.27), y, z, [(0, 0), (.3, 0), (.36, .1), (.37, .13), (.34, .12), (0, .06)], mat('#3a3c42', .35, .8)); cyl(px(.27), y, z + .1, .335, .02, mat('#d4361c', .15, coat=1, sub=.1)); r = random.Random(8)
+            for k in range(17): a = k * 2.4; q = .27 * math.sqrt((k + .5) / 17); cyl(px(.27) + q * math.cos(a), y + q * math.sin(a), z + .135, .034, .17, mat('#ffb089', .22, coat=.8, sub=.15), bev=.03, rot=(math.pi / 2, 0, r.uniform(0, 3.1)))
+            cyl(px(.62), y, z + .09, .12, .18, mat('#c9ced4', .3, .8), .12, .02)
+            for k in range(6): a = (k - 2.5) * .16; cyl(px(.62) + math.sin(a) * .3, y + (k % 2) * .05, z + .27, .007, .36, mat('#e8c890', .6), rot=(0, a, 0), v=10); [bloc(px(.62) + math.sin(a) * (.26 + q * .08), y + (k % 2) * .05, z + .06 + math.cos(a) * (.24 + q * .08), .1, .035, .075, mat('#edbd70', .5, sub=.1), .02) for q in range(3)]
+            for f, c in ((.8, '#c8281a'), (.94, '#e85a28')): cyl(px(f), y, z + .13, .1, .24, VERRE(), .1, .02); cyl(px(f), y, z + .11, .09, .18, mat(c, .4, bump=.5), bev=.02); cyl(px(f), y, z + .27, .105, .05, mat('#f0c040', .35), bev=.012)
+        if j == 'canhga':   # seau de poulet, assiette de pilons, sauces
+            def pilon(x, yy, zz, a, b=.6): bille(x, yy, zz, .11, mat('#c9792c', .5, bump=.9, coat=.3), (1.15, .85, .85), (0, a, b)); cyl(x + .15 * math.cos(a) * math.cos(b), yy + .15 * math.sin(b), zz - .15 * math.sin(a), .02, .16, mat('#f8eedc', .4), rot=(0, math.pi / 2 + a, b)); bille(x + .23 * math.cos(a) * math.cos(b), yy + .23 * math.sin(b), zz - .23 * math.sin(a), .034, mat('#f8eedc', .4))
+            tour(px(.2), y, z, [(0, 0), (.17, 0), (.215, .25), (.23, .26), (.21, .24), (0, .2)], mat('#e23a28', .4, coat=.4)); [tour(px(.2), y, z + zz, [(r0, 0), (r0 + .008, .02), (r0 + .012, .07), (r0 + .006, .08)], mat('#fff4e0', .4)) for zz, r0 in ((.05, .18), (.14, .196))]
+            [pilon(px(.2) + q[0], y + q[1], z + .27 + q[2], q[3], q[4]) for q in ((-.08, -.05, 0, -.9, 2.6), (.08, -.06, .02, -.8, .5), (0, .08, .03, -1.1, 1.4), (0, -.02, .1, -.6, .2))]
+            tour(px(.6), y, z, [(0, 0), (.2, 0), (.32, .04), (.33, .05), (0, .03)], blanc); [pilon(px(.6) + (k - 2) * .11, y + (k % 2) * .1 - .05, z + .12 + (k == 2) * .07, .1, k * .9) for k in range(5)]
+            for f, c in ((.84, '#d8301a'), (.95, '#f0b428')): tour(px(f), y, z, [(0, 0), (.055, 0), (.06, .02), (.06, .2), (.02, .28), (.012, .34), (0, .34)], mat(c, .3, coat=.5))
         if j == 'che':
             for k in range(6):
                 f = .09 + k * .165; cyl(px(f), y, z + .17, .13, .32, VERRE(), .13, .03); cyl(px(f), y, z + .13, .118, .22, mat(['#7cc05a', '#8a2a3a', '#f6e6c8', '#f2b63a', '#6a4a9a', '#e87aa0'][k], .4, sub=.15, bump=.5), bev=.03); cyl(px(f), y, z + .35, .125, .05, mat('#c99a5a', .5, bois='x'), bev=.015); bille(px(f), y, z + .39, .025, mat('#c99a5a', .5))
@@ -212,7 +231,7 @@ def porte(k):   # battant qui s'ouvre vers l'intérieur, charnière à gauche
     return g
 
 def comptoir(j):
-    J = JEUX[j]; clair = j in ('gateau', 'che', 'sinhto', 'banhmi'); d0, d1 = 5.0, 5.66; h = .56; x0, x1 = X(250, d0), X(912, d0); cx = (x0 + x1) / 2; m = mat(J['c'], .42, bois=None if clair else 'z', coat=.25)
+    J = JEUX[j]; clair = j in ('bingsu', 'gateau', 'che', 'sinhto', 'banhmi'); d0, d1 = 5.0, 5.66; h = .56; x0, x1 = X(250, d0), X(912, d0); cx = (x0 + x1) / 2; m = mat(J['c'], .42, bois=None if clair else 'z', coat=.25)
     bloc(cx, (d0 + d1) / 2 + .06, h / 2 - .02, x1 - x0, d1 - d0 - .1, h, m, .03); bloc(cx, (d0 + d1) / 2, h, x1 - x0 + .12, d1 - d0 + .06, .075, mat(J['plan'], .3, bois='x' if j != 'gateau' else None, coat=.4), .035, seg=5)
     n = 7
     for i in range(n): c = x0 + (i + .5) * (x1 - x0) / n; bloc(c, d0 + .095, h / 2 - .03, (x1 - x0) / n - .05, .05, h - .13, m, .022)

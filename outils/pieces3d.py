@@ -136,14 +136,32 @@ def p_mainbua(): MAIN(poing=True)
 def p_mainbao(): MAIN()
 def p_mainkeo(): MAIN('#f6c39c', 2)
 def p_tir(): CIBLE(1)
+# ---- échecs, ponts, gemmes
+def EP(L, c='#f0f0f0'): tour(0, 0, -1, L, ar(c, r=.3))
+SOCLE = [(0, 0), (.62, 0), (.64, .1), (.56, .2), (.5, .24), (.5, .32), (.4, .4)]
+def p_epion(): EP(SOCLE + [(.22, .62), (.18, 1.0), (.34, 1.06), (.34, 1.14), (0, 1.16)]); bille(0, 0, .42, .36, ar('#f0f0f0', r=.3))
+def p_etour():
+    EP(SOCLE + [(.32, .6), (.3, 1.2), (.46, 1.32), (.48, 1.62), (0, 1.62)]); [bloc(.37 * cos(a), .37 * sin(a), .72, .2, .24, .24, ar('#f0f0f0', r=.3), .05).__setattr__('rotation_euler', (0, 0, a)) for a in [i * math.tau / 6 + .26 for i in range(6)]]
+def p_ecav(): EP(SOCLE + [(.44, .46), (0, .5)]); INC(lambda: CHEVAL(0, 0, '#f0f0f0'), -.04, 0, .28, 0, 1.02)
+def p_efou(): EP(SOCLE + [(.24, .62), (.18, 1.15), (.36, 1.22), (.36, 1.3), (.22, 1.34), (.36, 1.62), (.3, 1.9), (.08, 2.14), (0, 2.15)]); bille(0, 0, 1.2, .1, ar('#f0f0f0', r=.3)); BA((.02, .72), (.24, 1.0), .035, '#8a8a8a', -.3)
+def p_edame(): EP(SOCLE + [(.26, .66), (.2, 1.3), (.38, 1.38), (.38, 1.46), (.26, 1.5), (.48, 2.0), (.36, 2.02), (0, 1.98)]); [bille(.42 * cos(a), .42 * sin(a), 1.06, .1, ar('#f0f0f0', r=.3)) for a in [i * math.tau / 8 for i in range(8)]]; bille(0, 0, 1.12, .17, ar('#f0f0f0', r=.3))
+def p_eroi(): EP(SOCLE + [(.28, .66), (.22, 1.35), (.4, 1.43), (.4, 1.51), (.28, 1.55), (.44, 2.0), (.3, 2.14), (0, 2.18)]); PL(0, 1.42, .13, .5, ar('#f0f0f0', r=.3), 0, .13, .03); PL(0, 1.45, .38, .13, ar('#f0f0f0', r=.3), 0, .13, .03)
+def p_ile(): DI(0, 0, 1, mat('#f2dca0', .9, bump=.25), .1, .3, .12); DI(0, .01, .84, ar('#6cc45a', r=.7), -.05, .24, .1); [bille(.7 * cos(a), -.2, .7 * sin(a), r, ar(c, r=.7)) for a, r, c in ((.7, .2, '#3f9a4a'), (1.1, .15, '#58b45a'), (2.5, .17, '#3f9a4a'), (3.9, .2, '#4aa850'), (5.5, .16, '#3f9a4a'))]; [bille(.9 * cos(a), -.1, .9 * sin(a), .08, ar('#b8a898', r=.8)) for a in (1.8, 3.1, 4.7, 6.0)]
+def p_pont(): [PL(-.86 + i * .344, 0, .3, .66, bs('#d8a060' if i % 2 else '#c88a4a', 'z'), 0, .1, .03) for i in range(6)]; [BA((-1.03, z), (1.03, z), .045, bs(BOISF), -.1) for z in (-.29, .29)]
+def GEMME(n, a0, r):                                        # pierre taillée de face, blanche, teintée dans le jeu
+    m = mat('#f0f0f0', .1, coat=1); b = bmesh.new(); C = lambda q, y: [b.verts.new((q * cos(a0 + i * math.tau / n), y, q * sin(a0 + i * math.tau / n))) for i in range(n)]; A, B, D = C(r, .1), C(r * .97, -.1), C(r * .62, -.42)
+    b.faces.new(A[::-1]); b.faces.new(D); [b.faces.new((P[i], P[(i + 1) % n], Q[(i + 1) % n], Q[i])) for P, Q in ((A, B), (B, D)) for i in range(n)]; bmesh.ops.recalc_face_normals(b, faces=b.faces); me = bpy.data.meshes.new('g'); b.to_mesh(me); b.free(); o = bpy.data.objects.new('g', me); COL.objects.link(o); q = o.modifiers.new('b', 'BEVEL'); q.width = .05; q.segments = 3; pose(o, m)
+def p_gemrond(): GEMME(8, pi / 8, 1)
+def p_gemcarre(): GEMME(4, 0, 1)
+def p_gemtri(): GEMME(3, pi / 2, 1.1)
 # nom : (fonction, largeur du cadre ou None, taille relative, options)
 CAR = {'tuile': lambda: dalle(ARG(), bev=.11), 'creux': lambda: dalle(ARG(.6), creux=True), 'plateau': lambda: plateau(ARG(.6)), 'plateau-bois': lambda: plateau(bs('#c88a50')), 'bois-clair': lambda: dalle(bs('#f0cc94'), bev=.05), 'bois-fonce': lambda: dalle(bs('#9a5a30'), bev=.05), 'case': lambda: dalle(ARG(.55), bev=.04), 'caisse': p_caisse, 'caisse-ok': lambda: p_caisse('#78d088'), 'mur': p_mur}
 P = {n[2:]: f for n, f in list(globals().items()) if n[:2] in ('e_', 'p_') and callable(f) and n not in ('e_erreur', 'p_de', 'p_ampoule', 'p_colline', 'p_bouchon', 'p_caisse', 'p_mur') and n[2:] not in ('bras', 'avant', 'ouverte', 'manche', 'cuisse', 'jambe', 'short', 'pied', 'patin', 'torse', 'torsef', 'bassin', 'jupe', 'masque')}
 P.update({n[2:]: f for n, f in list(globals().items()) if n[:2] == 'f_' and callable(f)}); P.pop("agrume"); P['disque'] = lambda: disque(ARG(.3)); P['jeton'] = lambda: disque(ARG(.3), False)
 for _n in range(1, 7): P['de' + str(_n)] = lambda n=_n: p_de(n)
 P['lampe1'] = lambda: p_ampoule(1); P['lampe0'] = lambda: p_ampoule(0)
-PENCHE = {'cadeau', 'maison', 'hutte', 'panier', 'jarre', 'canon', 'arbre', 'marche', 'pilier', 'bulles', 'bol', 'scooter', 'champignon', 'pion', 'cheval', 'voilier', 'cloche'}
-LARGE = {'tronc': 3.0, 'marche': 2.1, 'plaque': 3.05, 'voiture': 1.6}
+PENCHE = {'cadeau', 'maison', 'hutte', 'panier', 'jarre', 'canon', 'arbre', 'marche', 'pilier', 'bulles', 'bol', 'scooter', 'champignon', 'pion', 'cheval', 'voilier', 'cloche', 'epion', 'ecav', 'efou', 'etour', 'edame', 'eroi'}
+LARGE = {'pont': 3.0, 'tronc': 3.0, 'marche': 2.1, 'plaque': 3.05, 'voiture': 1.6}
 HAUT = {'tube': 3.6, 'pilier': 2.2, 'immeuble': 2, 'couteau': 2.2, 'dos': 1.42}
 
 # ---- décors d'ambiance derrière les jeux (16/9, profondeur de champ)
