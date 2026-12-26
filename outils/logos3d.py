@@ -48,7 +48,7 @@ def f_cerise():
     m = mat('#d8182e', .12, coat=1); [bille(x, 0, z, .58, m) for x, z in ((-.5, -.4), (.52, -.48))]; [fil([(x, 0, z), (x * .6, 0, .5), (.12, 0, 1.05)], .05, mat('#5a8a2a', .6)) for x, z in ((-.5, .1), (.52, .02))]; feu(.5, 1.0, .1, .45)
 def f_fraise():
     tour(0, 0, -1.0, [(0, 0), (.3, .1), (.68, .7), (.86, 1.25), (.74, 1.62), (.35, 1.75), (0, 1.72)], mat('#ee2a3c', .25, coat=1)); g = mat('#ffe27a', .4)
-    for j, (z, r) in enumerate(((-.6, .42), (-.25, .68), (.1, .85), (.42, .86))): [bille(r * cos(a + j * .4), r * sin(a + j * .4), z, 1, g, (.045, .045, .07)) for a in [i * math.tau / (7 + j) for i in range(7 + j)]]
+    for j, (z, r) in enumerate(((-.6, .47), (-.25, .665), (.1, .765), (.42, .755))): [bille(r * cos(a + j * .4), r * sin(a + j * .4), z, 1, g, (.045, .045, .07)) for a in [i * math.tau / (7 + j) for i in range(7 + j)]]
     [bille(.32 * cos(a), .32 * sin(a), .76, 1, mat('#4ab03a', .45), (.36, .15, .07), (0, .3, a)) for a in [i * math.tau / 6 for i in range(6)]]; queue(.75, .28, '#4a9a2a')
 def f_raisin():
     m = mat('#7a3ac8', .18, coat=1); [bille(x, y, z, .36, m) for z, L in ((.45, ((-.6, 0), (0, -.2), (.6, 0), (0, .4))), (0, ((-.38, -.2), (.38, -.2), (-.35, .3), (.35, .3))), (-.45, ((0, -.2), (-.32, .15), (.32, .15))), (-.88, ((0, 0),))) for x, y in L]; queue(.7, .4); feu(.42, .95, .2, .45)
@@ -59,10 +59,20 @@ def f_citron(): INC(lambda: f_agrume('#ffd92a', 1), a=.9)
 def f_mandarine(): f_agrume('#ff8c1a')
 def f_poire(): tour(0, 0, -1.05, [(0, 0), (.35, .02), (.82, .4), (.86, .8), (.55, 1.3), (.38, 1.7), (.2, 1.95), (0, 1.97)], mat('#b8d43a', .3, coat=.8)); queue(.88, .32); feu(.34, 1.08)
 def f_peche(): bille(0, 0, -.05, .98, mat('#ff9a72', .55, sub=.2), (1, 1, .95)); bille(.32, -.35, .1, .68, mat('#ff6a5a', .6, alpha=.55)); fil([(0, -.05, .9), (-.12, -.75, .62), (-.12, -1.0, 0), (0, -.72, -.66)], .025, mat('#d8503a', .6)); feu(.35, .95, .3, .5); feu(-.3, .95, 2.7, .4)
-def f_ananas():
-    tour(0, 0, -1.1, [(0, 0), (.5, .05), (.72, .5), (.72, 1.0), (.5, 1.45), (0, 1.5)], mat('#f0a82a', .45, coat=.4)); m = mat('#c87a1a', .5)
-    for z in range(6): r = [.62, .72, .75, .74, .68, .55][z]; [bille(r * cos(a + z * .39), r * sin(a + z * .39), -.95 + z * .25, .11, m, (1, 1, .8)) for a in [i * math.tau / 8 for i in range(8)]]
-    v = mat('#3aa04a', .45, coat=.3); [meche([(0, 0, .3), (.28 * cos(a) * k, .28 * sin(a) * k, .7 + .12 * j), (.62 * cos(a) * k, .62 * sin(a) * k, .85 + .28 * j)], .15, v) for j, k in ((0, 1), (1, .6), (2, .15)) for a in [i * math.tau / 6 + j * .5 for i in range(6)]]
+def f_ananas():                                             # corps dodu aux écailles en losange, couronne courte
+    n, NT, NZ = 9, 216, 120; b = bmesh.new(); an = []
+    def rayon(t, h): e = max(0, 1 - abs(h) ** 2.5) ** .45; q = abs(sin(pi * (n * t + h * 3.0)) * sin(pi * (n * t - h * 3.0))); return .9 * e * (1 - .06 * h), q
+    for j in range(NZ + 1):
+        h = -cos(pi * j / NZ); L = []
+        for i in range(NT): r, q = rayon(i / NT, h); a = i * math.tau / NT; k = r * (.93 + .1 * q ** .4); L.append(b.verts.new((k * cos(a), k * sin(a), -.2 + .88 * h)))
+        an.append(L)
+    for j in range(NZ):
+        for i in range(NT):
+            q = rayon((i + .5) / NT, -cos(pi * (j + .5) / NZ))[1]; g = b.faces.new((an[j][i], an[j][(i + 1) % NT], an[j + 1][(i + 1) % NT], an[j + 1][i])); g.material_index = 1 if q < .16 else 0; g.smooth = True
+    bmesh.ops.remove_doubles(b, verts=b.verts, dist=.0005); bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    me = bpy.data.meshes.new('ananas'); b.to_mesh(me); b.free(); o = bpy.data.objects.new('ananas', me); COL.objects.link(o); pose(o, mat('#ffc02e', .35, coat=.6, sub=.1)); me.materials.append(mat('#d8801a', .5)); [setattr(p, 'use_smooth', True) for p in me.polygons]
+    for k, m, r0, z0, L, w in ((9, '#2f9a48', .24, .56, .62, .1), (8, '#44b456', .16, .6, .74, .1), (5, '#6acb62', .06, .64, .84, .09)):
+        ec = {9: 1.0, 8: .62, 5: .22}[k]; v = mat(m, .42, coat=.4); [meche([(r0 * cos(a), r0 * sin(a), z0), ((r0 + .2 * ec) * cos(a), (r0 + .2 * ec) * sin(a), z0 + L * .6), ((r0 + .52 * ec) * cos(a), (r0 + .52 * ec) * sin(a), z0 + L * (.72 if k == 9 else 1))], w, v) for a in [i * math.tau / k + k * .3 for i in range(k)]]
 def f_melon(): bille(0, 0, 0, 1, mat('#a8d86a', .5, bump=.5), (1, 1, .95)); [tore(0, 0, 0, .985, .022, mat('#e8f4c0', .6), (pi / 2, 0, i * pi / 5)) for i in range(5)]; queue(.9, .25, '#5a8a2a')
 def f_pasteque():
     bille(0, 0, 0, 1, mat('#3aa84a', .3, coat=.8), (1, 1, .95))

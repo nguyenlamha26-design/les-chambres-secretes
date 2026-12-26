@@ -71,8 +71,9 @@
         parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.t -= dt; }); parts = parts.filter(p => p.t > 0);
         const high = balls.some(b => b.age > 1.5 && b.y - R(b.l) < TOP); danger = high ? danger + dt : Math.max(0, danger - dt * 2);
         if (danger > 2.2) { over = true; k.high(score); k.later(() => k.end(false, `${L('overflow')} · ${u('score')} ${score}`), 400); } };
-      const fruit = (px, py, l, sc = 1) => { if (P3.poseEmo(x, FR[l][0], px, py, R(l) * sc * 2.1)) return; const r = R(l) * sc, g = x.createRadialGradient(px - r * .3, py - r * .35, r * .1, px, py, r); g.addColorStop(0, '#ffffffcc'); g.addColorStop(.35, FR[l][1]); g.addColorStop(1, FR[l][1]);
+      const fruit = (px, py, l, sc = 1) => { const r = R(l) * sc, g = x.createRadialGradient(px - r * .3, py - r * .35, r * .1, px, py, r); g.addColorStop(0, '#ffffffcc'); g.addColorStop(.35, FR[l][1]); g.addColorStop(1, FR[l][1]);
         x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, TAU); x.fill(); x.strokeStyle = '#0002'; x.lineWidth = 1.5; x.stroke();
+        if (P3.poseEmo(x, FR[l][0], px, py, r * 1.58)) { x.strokeStyle = '#ffffffb0'; x.lineCap = 'round'; x.lineWidth = Math.max(1.5, r * .08); x.beginPath(); x.arc(px, py, r * .86, Math.PI * 1.08, Math.PI * 1.42); x.stroke(); x.lineCap = 'butt'; return; }
         x.font = `${Math.round(r * 1.25)}px serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(FR[l][0], px, py + r * .06); };
       const draw = () => { if (!Fonds.pose(x, 'caisse', 0, 0, W, H)) { const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fff6e0'); bg.addColorStop(1, '#f0d8a8'); x.fillStyle = bg; x.fillRect(0, 0, W, H); P3.bois(x, 0, 0, W, H, .35);
         x.strokeStyle = '#d8b88044'; x.lineWidth = 2; for (let i = 1; i < 8; i++) { x.beginPath(); x.moveTo(i * W / 8, TOP); x.lineTo(i * W / 8, H); x.stroke(); } }
