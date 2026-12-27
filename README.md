@@ -1,10 +1,10 @@
 # Les Chambres Secrètes · The Secret Chambers · Mật Thất
 
-Trois modes dans le navigateur : **jeu d'évasion** (explore, fouille, déduis), **jeu d'enquête** (dossiers d'affaires criminelles à résoudre pièce par pièce) et **jeux hors ligne** (56 classiques jouables sans connexion). Mode évasion : 23 scénarios (dont 2 corsés, 2 axés sur le récit, 2 très culturels et 2 enquêtes à preuves), classés par catégories, 3 niveaux de difficulté, 161 énigmes de 122 types différents, une section de commentaires. Mode enquête : 4 dossiers d’aujourd’hui et 2 légendes du Vietnam d’autrefois. En français, anglais et vietnamien.
+Trois modes dans le navigateur : **jeu d'évasion** (explore, fouille, déduis), **jeu d'enquête** (dossiers d'affaires criminelles à résoudre pièce par pièce) et **jeux hors ligne** (56 classiques jouables sans connexion). Mode évasion : 26 scénarios (dont 4 corsés, 2 axés sur le récit, 2 très culturels et 2 enquêtes à preuves), classés par catégories, 3 niveaux de difficulté, 179 énigmes de 130 types différents, une section de commentaires. Mode enquête : 6 dossiers d’aujourd’hui et 2 légendes du Vietnam d’autrefois. En français, anglais et vietnamien.
 
-Three modes in the browser: **escape game** (explore, search, deduce), **investigation game** (criminal case files solved document by document) and **offline games** (56 classics playable without a connection). Escape mode: 23 scenarios (2 of them tough, 2 story-driven, 2 deeply cultural, 2 evidence-based investigations), sorted into categories, 3 difficulty levels, 161 puzzles of 122 different kinds, a comments section. Investigation mode: 4 present-day case files and 2 legends of old Vietnam. In French, English and Vietnamese.
+Three modes in the browser: **escape game** (explore, search, deduce), **investigation game** (criminal case files solved document by document) and **offline games** (56 classics playable without a connection). Escape mode: 26 scenarios (4 of them tough, 2 story-driven, 2 deeply cultural, 2 evidence-based investigations), sorted into categories, 3 difficulty levels, 179 puzzles of 130 different kinds, a comments section. Investigation mode: 6 present-day case files and 2 legends of old Vietnam. In French, English and Vietnamese.
 
-Ba chế độ trên trình duyệt: **thoát phòng** (khám phá, lục tìm, suy luận), **phá án** (hồ sơ vụ án giải từng tài liệu một) và **trò chơi ngoại tuyến** (58 trò kinh điển và 18 trò thể thao chơi được khi không có mạng). Chế độ thoát phòng: 23 kịch bản (2 kịch bản khó, 2 kịch bản thiên về cốt truyện, 2 kịch bản đậm chất văn hóa, 2 vụ điều tra dựa trên bằng chứng), xếp theo thể loại, 3 cấp độ, 161 câu đố thuộc 122 loại khác nhau, có mục bình luận. Chế độ phá án: 4 hồ sơ thời nay và 2 truyền thuyết Việt Nam ngày xưa. Bằng tiếng Pháp, tiếng Anh và tiếng Việt.
+Ba chế độ trên trình duyệt: **thoát phòng** (khám phá, lục tìm, suy luận), **phá án** (hồ sơ vụ án giải từng tài liệu một) và **trò chơi ngoại tuyến** (58 trò kinh điển và 18 trò thể thao chơi được khi không có mạng). Chế độ thoát phòng: 26 kịch bản (4 kịch bản khó, 2 kịch bản thiên về cốt truyện, 2 kịch bản đậm chất văn hóa, 2 vụ điều tra dựa trên bằng chứng), xếp theo thể loại, 3 cấp độ, 179 câu đố thuộc 130 loại khác nhau, có mục bình luận. Chế độ phá án: 6 hồ sơ thời nay và 2 truyền thuyết Việt Nam ngày xưa. Bằng tiếng Pháp, tiếng Anh và tiếng Việt.
 
 ## Scénarios
 
@@ -31,6 +31,9 @@ Ba chế độ trên trình duyệt: **thoát phòng** (khám phá, lục tìm, 
 - 🐙 **Les abysses** — une station à 1 200 mètres sous la mer, un câble rompu et une pieuvre farceuse
 - 🎪 **Le cirque de minuit** — un chapiteau qui n’apparaît qu’une nuit par an, un clown et une éléphante
 - 🛶 **Le marché flottant** — Cái Răng, Cần Thơ, à l’aube : gagner la barque de Bà Sáu
+- 🐇 **L’autre côté du terrier** 💀 — le hall aux portes, le thé de six heures et le jardin de la Reine de Cœur, d’après Lewis Carroll (1865, domaine public ; scénario corsé)
+- 🦸 **L’Alliance des mondes** — quatre univers de super-héros inventés pour le jeu, un portail et un dessinateur qui efface tout
+- 🎄 **Noël piégé** 💀 — une enfant de neuf ans, un chien, une tempête et deux cambrioleurs dans une maison pleine de pièges (histoire et personnages originaux ; scénario corsé)
 
 Les enquêtes reposent sur les preuves : on compare des empreintes, on conçoit une analyse avec peu de réactifs, on confronte chaque mensonge à la bonne pièce à conviction, on repère la phrase qui trahit le coupable, puis on formule une accusation justifiée point par point.
 
@@ -44,6 +47,10 @@ Chaque dossier commence par l'appel de ton supérieur. Tu brises les scellés de
 - 💍 **Dossier 02 · Le Collier de la mariée** — Montréal, un mariage vietnamien, des bijoux en or remplacés par des copies
 - 🚂 **Dossier 03 · Le passager de la couchette 4** — le train de nuit Hà Nội → Lào Cai, une couchette vide au petit matin
 - 🍲 **Dossier 04 · Le goût du poison** — Đà Lạt, un grand chef s’effondre en plein tournage après avoir goûté sa propre sauce
+- 🎻 **Dossier 05 · La nuit du 25 décembre** — un manoir sous la neige, une violoniste disparue et une rançon écrite sur le papier de la maison
+- ✉️ **Dossier 06 · L’Ombre des Saules** — une famille, une maison et des lettres anonymes qui savent presque tout
+
+Les affaires, les lieux et les personnes des dossiers sont entièrement inventés.
 
 ## Contes et légendes (dans le mode enquête)
 
@@ -140,7 +147,7 @@ La commande recompile le moteur (`atelier/moteur/`) puis écrit `app.js` à la r
 | `photos.js`, `decors/` | Décors réalistes (images créées par IA) et leurs animations |
 | `fx.js` | Rendu commun : caméra, lumière, particules |
 | `enquete.js` | Moteur du mode enquête : archives, scellés, documents, rapports, score |
-| `dossiers1.js` … `dossiers4.js` | Affaires du mode enquête |
+| `dossiers1.js` … `dossiers5.js` | Affaires du mode enquête |
 | `legende1.js`, `legende2.js` | Légendes du mode enquête |
 | `arcade.js` | Jeux hors ligne : grille, écran de jeu, records, salles en ligne (code à 5 caractères) et les 14 premiers jeux |
 | `arcade2.js` | Les 18 jeux hors ligne de la deuxième série |
@@ -158,7 +165,7 @@ La commande recompile le moteur (`atelier/moteur/`) puis écrit `app.js` à la r
 | `sw.js` | Copie du site pour jouer sans connexion |
 | `leaderboard.js` | Classement en ligne |
 | `account.js` | Compte joueur : pseudo + code, sauvegarde en ligne |
-| `widgets2.js` … `widgets12.js` | Types d'énigmes ajoutés |
+| `widgets2.js` … `widgets13.js` | Types d'énigmes ajoutés |
 | `logic.js` | Générateurs d'énigmes (aléatoires à chaque partie) |
 | `content*.js` | Histoires, objets, documents et énigmes des scénarios |
 | `scenes*.js` | Décors animés dessinés sur canvas |

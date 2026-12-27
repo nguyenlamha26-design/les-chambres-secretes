@@ -30,7 +30,10 @@
     musee: { tint: '#c8d8ff', ta: .1, lift: .08, bloom: .45, p: 'dust', pc: '#ffffff', bokeh: '#a8c8ff' },
     abysse: { tint: '#7adcf0', ta: .1, lift: .07, bloom: .55, p: 'dust', pc: '#c8f8ff', bokeh: '#6ae0d0' },
     cirque: { tint: '#ffc0a0', ta: .08, lift: .06, bloom: .55, p: 'dust', pc: '#fff0c0', bokeh: '#ffb04a' },
-    marche: { tint: '#ffd8a0', ta: .1, lift: .06, bloom: .5, p: 'firefly', pc: '#fff0c0', bokeh: '#ffb870' }
+    marche: { tint: '#ffd8a0', ta: .1, lift: .06, bloom: .5, p: 'firefly', pc: '#fff0c0', bokeh: '#ffb870' },
+    terrier: { tint: '#ffb8d8', ta: .1, lift: .06, bloom: .5, p: 'firefly', pc: '#ffe0f0', bokeh: '#c88aff' },
+    heros: { tint: '#a8c8ff', ta: .1, lift: .06, bloom: .55, p: 'dust', pc: '#e0f0ff', bokeh: '#c88aff' },
+    piege: { tint: '#ffc8a0', ta: .1, lift: .06, bloom: .5, p: 'dust', pc: '#ffffff', bokeh: '#ff8a5a' }
   };
   const theme = id => THEME[id] || THEME.class;
 
