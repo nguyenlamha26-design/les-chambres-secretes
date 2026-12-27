@@ -155,13 +155,47 @@ def p_gemrond(): GEMME(8, pi / 8, 1)
 def p_gemcarre(): GEMME(4, 0, 1)
 def p_gemtri(): GEMME(3, pi / 2, 1.1)
 # nom : (fonction, largeur du cadre ou None, taille relative, options)
+# ---- douzième série (arcade12.js) : voitures vues du ciel, bobine, pince, potager
+def _auto(L, c=None, taxi=False):                           # vue de dessus, capot à droite
+    m = c or ARG(.3); v = mat('#20304a', .08, coat=1); h = L / 2; [cyl(x, .05, z, .13, .14, NOIR(), bev=.03, rot=(0, 0, 0)) for x in (-h + .42, h - .42) for z in (-.44, .44)]
+    PL(0, 0, L - .1, .86, m, 0, .34, .15); PL(-.08, 0, L * .56, .7, m, -.24, .26, .12); PL(L * .2, 0, .2, .62, v, -.3, .12, .05); PL(-L * .36, 0, .14, .58, v, -.3, .1, .04); [PL(-.08, s * .345, L * .36, .05, v, -.29, .14, .02) for s in (-1, 1)]
+    [bille(h - .09, -.12, s * .29, 1, mat('#fff6d0', .2, emi=.7, coat=1), (.06, .07, .1)) for s in (-1, 1)]; [bille(-h + .08, -.12, s * .3, 1, mat('#ff3a30', .3, emi=.4), (.04, .06, .09)) for s in (-1, 1)]; [bille(L * .24, -.2, s * .46, 1, m, (.07, .06, .06)) for s in (-1, 1)]
+def e_autoh(): _auto(1.9)
+def e_taxih(): _auto(1.9, ar('#f0443c', r=.25, coat=1)); ETO(-.1, 0, .22, J_, -.42, .06)
+def e_camionh():
+    m = ARG(.35); v = mat('#20304a', .08, coat=1); [cyl(x, .05, z, .14, .14, NOIR(), bev=.03) for x in (-1.0, -.55, .95) for z in (-.45, .45)]; PL(-.36, 0, 2.05, .9, m, -.08, .5, .06); [PL(-1.2 + i * .28, 0, .05, .78, m, -.35, .06, .02) for i in range(7)]; PL(1.05, 0, .72, .84, m, -.02, .42, .14); PL(1.2, 0, .16, .64, v, -.24, .08, .04); [bille(1.4, -.1, s * .3, 1, mat('#fff6d0', .2, emi=.7, coat=1), (.05, .07, .1)) for s in (-1, 1)]
+def e_bobine(): b = mat('#e8c08a', .5, coat=.3); DI(0, 0, .95, ARG(.4), -.0, .3, .06); [AN(0, 0, r, .035, ARG(.5), -.16) for r in (.88, .76, .64)]; DI(0, 0, .52, b, -.14, .22, .06); DI(0, 0, .2, mat('#5a3420', .8), -.24, .06, .02)
+def _pince(o):
+    M = mat('#d8dee8', .18, .95); R = ar(R_, r=.2, coat=1); cyl(0, 0, .95, .1, .7, M); tour(0, 0, .15, [(0, 0), (.4, 0), (.5, .12), (.5, .36), (.34, .52), (0, .55)], R); tore(0, 0, .34, .5, .05, mat('#f2b83a', .2, .8))
+    for t in (0, pi, -pi / 2):
+        D = lambda r, z: (r * cos(t), r * sin(t), z); fil([D(.14, .1), D(.5 + o, -.18), D(.62 + o * 1.2, -.62), D(.3 + o, -1.02)], .075, M); bille(*D(.3 + o, -1.02), .1, R); bille(*D(.5 + o, -.18), .1, R)
+def e_pinceo(): _pince(.34)
+def e_pincef(): _pince(-.12)
+def _pattes(L, m, r=.035): [fil([(x, -.3, -.2), (x + dx * .5, -.5, -.42), (x + dx, -.5, -.78)], r, m) for x, dx in L]
+def e_fourmi():
+    m = mat('#a8402a', .25, coat=1); bille(.72, 0, -.02, 1, m, (.52, .42, .42)); bille(.05, 0, -.12, .3, m); bille(-.62, -.05, .08, .46, m); _pattes(((.3, .3), (.05, .02), (-.2, -.28)), m); [fil([(-.7 + s * .12, -.2, .45), (-.85 + s * .14, -.25, .8), (-1.05 + s * .16, -.25, .9)], .03, m) for s in (-1, 1)]; [oeil(-.72 + s * .16, .14, .13, '', -.46, gx=0) for s in (-1, 1)]; fil([(-.86, -.42, -.1), (-.74, -.5, -.18), (-.6, -.46, -.12)], .025, NOIR())
+def e_escargot():
+    c = mat('#f0c890', .4, coat=.8, sub=.1); fil([(-.95, -.05, -.45), (-.3, 0, -.72), (.5, 0, -.74), (1.15, 0, -.78)], .2, c); bille(-.92, -.05, -.2, 1, c, (.27, .27, .38)); [(fil([(-.95 + s * .1, -.1, .05), (-1.0 + s * .2, -.15, .45)], .05, c), oeil(-1.0 + s * .2, .52, .13, '', -.2, gx=0)) for s in (-1, 1)]
+    q = mat('#c8603a', .3, coat=.9); bille(.28, .1, .05, 1, q, (.78, .5, .76)); fil([(.28 + (.68 - i * .0165) * cos(i * .42), -.36 - i * .007, .05 + (.68 - i * .0165) * sin(i * .42)) for i in range(40)], .075, mat('#ffd8a0', .4, coat=.6)); fil([(-1.08, -.3, -.3), (-.98, -.34, -.36), (-.86, -.3, -.3)], .025, NOIR())
+def e_scarabee():
+    m = mat('#2f7ad8', .15, .35, coat=1); k = mat('#1c2444', .3, coat=1); bille(.2, .05, -.02, 1, m, (.85, .6, .66)); fil([(-.42, -.42, .42), (.2, -.6, .28), (.95, -.36, .1)], .03, k); [bille(x, -.52, z, .11, mat('#ffd24a', .3, coat=.6), (1, .3, 1)) for x, z in ((.0, .02), (.5, -.1), (.12, -.34))]; bille(-.72, -.02, -.1, .4, k); fil([(-.9, -.1, .2), (-1.15, -.12, .5), (-1.0, -.12, .85)], .07, k); _pattes(((.6, .25), (.15, .02), (-.3, -.22)), k, .05); [oeil(-.82 + s * .15, .02, .13, '', -.38, gx=0) for s in (-1, 1)]
+def e_chenille():
+    for i in range(5): x = .95 - i * .42; bille(x, 0, -.3 + .1 * (i % 2), .38, mat(('#7ad04a', '#a8e05a')[i % 2], .35, coat=.7, sub=.1)); bille(x, -.12, -.7, .1, mat('#e88a3a', .5))
+    m = mat('#8ae05a', .35, coat=.7, sub=.1); bille(-.88, -.05, .12, .52, m); [(fil([(-.88 + s * .2, -.1, .55), (-.9 + s * .32, -.12, .88)], .035, mat('#e85a4a', .5)), bille(-.9 + s * .32, -.12, .92, .08, mat('#e85a4a', .4, coat=.6))) for s in (-1, 1)]; [oeil(-.92 + s * .19, .2, .15, '', -.53, gx=0) for s in (-1, 1)]; fil([(-1.1, -.52, -.06), (-.94, -.58, -.16), (-.76, -.53, -.06)], .03, NOIR()); [bille(-.92 + s * .34, -.46, .0, 1, mat('#ff9a8a', .7), (.09, .04, .06)) for s in (-1, 1)]; PO([(-1.16, .52), (-1.16, .92), (-1.02, .74), (-.88, .98), (-.74, .74), (-.6, .92), (-.6, .52)], mat('#f2b83a', .2, .8), .0, .16, .03)
+def e_arrosoir():
+    m = ar('#3aa8d8', r=.25, coat=1); tour(0, 0, -.8, [(0, 0), (.58, 0), (.6, .08), (.5, .95), (.52, 1.02), (.44, 1.02), (.42, .9), (0, .85)], m); fil([(.44, 0, -.45), (.85, 0, -.1), (1.12, 0, .5)], .1, m); INC(lambda: tour(0, 0, 0, [(.08, 0), (.26, .2), (.27, .26), (0, .3)], ar(J_)), 1.12, 0, .46, .55); fil([(-.44, 0, .1), (-1.0, 0, .15), (-1.0, 0, -.45), (-.52, 0, -.55)], .07, ar(J_)); [bille(1.3 + a, -.05, .55 - b, .06, mat('#bfeaff', .05, coat=1)) for a, b in ((.12, .0), (.24, .2), (.06, .24))]; COE(0, -.35, .24, BL, -.54, .06)
+def e_fronde():
+    b = bs('#a8643a', 'z'); fil([(0, 0, -1.0), (0, 0, -.2), (-.42, 0, .3), (-.5, 0, .85)], .15, b); fil([(0, 0, -.2), (.42, 0, .3), (.5, 0, .85)], .15, b); [tore(s * .49, 0, .66, .16, .05, ar(R_)) for s in (-1, 1)]; fil([(-.5, -.15, .66), (-.2, -.5, .42), (.2, -.5, .42), (.5, -.15, .66)], .05, ar('#5a3a2a')); INC(f_pasteque, 0, -.55, .55, 0, .34); tour(0, 0, -1.15, [(0, 0), (.62, 0), (.55, .22), (.2, .3), (0, .3)], mat('#7ac04e', .9, bump=.4))
+def e_ruche():
+    m = mat('#f2b83a', .5, coat=.4, sub=.1); [tore(0, 0, z, r, .19, m) for z, r in ((-.55, .55), (-.28, .62), (.0, .58), (.26, .46), (.5, .28))]; bille(0, 0, -.1, 1, m, (.62, .62, .75)); bille(0, 0, .72, .16, m); DI(0, -.3, .2, mat('#4a2a14', .9), -.78, .08, .03); tour(0, 0, -1.05, [(0, 0), (.8, 0), (.78, .16), (.6, .3), (0, .3)], bs('#a8643a')); [INC(e_abeille, x, y, z, a, .24) for x, y, z, a in ((-.85, -.4, .35, .1), (.82, -.5, .1, -.2), (.42, -.6, .82, .1))]
+
 CAR = {'tuile': lambda: dalle(ARG(), bev=.11), 'creux': lambda: dalle(ARG(.6), creux=True), 'plateau': lambda: plateau(ARG(.6)), 'plateau-bois': lambda: plateau(bs('#c88a50')), 'bois-clair': lambda: dalle(bs('#f0cc94'), bev=.05), 'bois-fonce': lambda: dalle(bs('#9a5a30'), bev=.05), 'case': lambda: dalle(ARG(.55), bev=.04), 'caisse': p_caisse, 'caisse-ok': lambda: p_caisse('#78d088'), 'mur': p_mur}
 P = {n[2:]: f for n, f in list(globals().items()) if n[:2] in ('e_', 'p_') and callable(f) and n not in ('e_erreur', 'p_de', 'p_ampoule', 'p_colline', 'p_bouchon', 'p_caisse', 'p_mur') and n[2:] not in ('bras', 'avant', 'ouverte', 'manche', 'cuisse', 'jambe', 'short', 'pied', 'patin', 'torse', 'torsef', 'bassin', 'jupe', 'masque')}
 P.update({n[2:]: f for n, f in list(globals().items()) if n[:2] == 'f_' and callable(f)}); P.pop("agrume"); P['disque'] = lambda: disque(ARG(.3)); P['jeton'] = lambda: disque(ARG(.3), False)
 for _n in range(1, 7): P['de' + str(_n)] = lambda n=_n: p_de(n)
 P['lampe1'] = lambda: p_ampoule(1); P['lampe0'] = lambda: p_ampoule(0)
-PENCHE = {'cadeau', 'maison', 'hutte', 'panier', 'jarre', 'canon', 'arbre', 'marche', 'pilier', 'bulles', 'bol', 'scooter', 'champignon', 'pion', 'cheval', 'voilier', 'cloche', 'epion', 'ecav', 'efou', 'etour', 'edame', 'eroi'}
-LARGE = {'pont': 3.0, 'tronc': 3.0, 'marche': 2.1, 'plaque': 3.05, 'voiture': 1.6}
+PENCHE = {'arrosoir', 'fronde', 'ruche', 'escargot', 'cadeau', 'maison', 'hutte', 'panier', 'jarre', 'canon', 'arbre', 'marche', 'pilier', 'bulles', 'bol', 'scooter', 'champignon', 'pion', 'cheval', 'voilier', 'cloche', 'epion', 'ecav', 'efou', 'etour', 'edame', 'eroi'}
+LARGE = {'autoh': 2, 'taxih': 2, 'camionh': 3, 'pont': 3.0, 'tronc': 3.0, 'marche': 2.1, 'plaque': 3.05, 'voiture': 1.6}
 HAUT = {'tube': 3.6, 'pilier': 2.2, 'immeuble': 2, 'couteau': 2.2, 'dos': 1.42}
 
 # ---- décors d'ambiance derrière les jeux (16/9, profondeur de champ)

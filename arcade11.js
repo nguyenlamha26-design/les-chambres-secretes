@@ -344,6 +344,7 @@
       const ou = k.add('div', 'arcrow'), bt = document.createElement('button'); bt.className = 'abtn gold'; bt.textContent = '🚀 ' + L('lance'); ou.appendChild(bt); bt.onclick = lance;
       k.key(e => { if (e.key === 'ArrowLeft' || e.key === 'a') { app[0] = true; e.preventDefault(); } else if (e.key === 'ArrowRight' || e.key === 'd') { app[1] = true; e.preventDefault(); } else if (e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); lance(); } }); k.keyup(e => { if (e.key === 'ArrowLeft' || e.key === 'a') app[0] = false; if (e.key === 'ArrowRight' || e.key === 'd') app[1] = false; });
       const doigts = new Map(), maj = () => { const l = [...doigts.values()]; app[0] = l.includes(0); app[1] = l.includes(1); }; k.on(tb.cv, 'pointerdown', e => { e.preventDefault(); if (b && b.pret) return lance(); doigts.set(e.pointerId, tb.pt(e)[0] < tb.W * .46 ? 0 : 1); maj(); }); ['pointerup', 'pointercancel'].forEach(n => k.on(window, n, e => { if (doigts.delete(e.pointerId)) maj(); })); neuve(); } });
+  A.outils = { table, circ, fitT, cadre, ease };   // partagés avec arcade12.js
   // accès aux règles pour les essais automatiques
   window.__regles11 = { EC, CT, choisit, bgSuites, bgPremiers, bgJoue, bgVal, etCoups, etVal, etGagne, TROUS };
 })();

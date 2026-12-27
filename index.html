@@ -1061,6 +1061,7 @@ canvas.xcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 .xnon button.knvb{box-shadow:inset 0 0 0 .5px #8a9a8a,inset -2px 0 0 #2a3a2a}.xnon button.knhb{box-shadow:inset 0 0 0 .5px #8a9a8a,inset 0 -2px 0 #2a3a2a}.xnon button.knvb.knhb{box-shadow:inset 0 0 0 .5px #8a9a8a,inset -2px -2px 0 #2a3a2a}
 .xnon button.knf{background:#2a5a4a}.xnon button.knx::after{content:"✕"}
 .xdpad{display:grid;grid-template-columns:repeat(4,52px);gap:8px}.xdpad button{height:46px;border:0;border-radius:12px;background:#ffffff1c;color:#fff;font-size:18px;cursor:pointer;touch-action:manipulation}
+.potbar{width:min(100%,520px);display:flex;flex-direction:column;gap:8px;align-items:center}.potl{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;width:100%}.pott{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:5px 3px 6px;border:2px solid #fff3;border-radius:14px;background:#ffffff14;color:#fff;font:inherit;cursor:pointer;touch-action:manipulation}.pott img{width:42px;height:42px;object-fit:contain}.pott b{font-size:12.5px;line-height:1.15;text-align:center;overflow-wrap:anywhere}.pott i{font-style:normal;font-size:12.5px;color:#ffe27a}.pott.on{border-color:#ffe27a;background:#ffe27a2e}.pott.cher{opacity:.55}.potd{margin:0;font-size:13.5px;opacity:.85;text-align:center}.potl:has(.poti){display:flex;flex-wrap:wrap;align-items:center;justify-content:center}.poti img{width:42px;height:42px;object-fit:contain;display:block}
 .xhan{display:flex;gap:8px;width:min(100%,460px)}
 .xhan .hpeg{position:relative;flex:1;height:200px;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;gap:3px;padding:0 0 12px;border:0;border-radius:12px;background:#ffffff10;cursor:pointer}
 .xhan .hpeg.hup{background:#ffd27a22}.xhan .hrod{position:absolute;left:50%;bottom:8px;width:8px;height:170px;margin-left:-4px;border-radius:4px;background:#a8784a}
@@ -1600,7 +1601,7 @@ canvas.kcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 .langs .giftb{position:relative;border:1px dashed rgba(255,140,170,.6);color:#ffb0c8}.langs .giftb.on{border-style:solid;animation:giftwig 1.6s ease-in-out infinite}.gdot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#ff3a5a;box-shadow:0 0 0 2px #120e24}
 @keyframes giftwig{0%,80%,100%{transform:none}85%{transform:rotate(-6deg)}90%{transform:rotate(6deg)}95%{transform:rotate(-3deg)}}
 .giftpanel{max-width:640px}.giftpanel h3{margin:16px 0 8px;text-align:center}.giftpanel h4{text-align:center;margin:10px 0 4px}.giftpanel h5{margin:10px 0 6px;text-align:center;color:var(--gold)}
-.gtrack{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0}.gday{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;background:#1d2130;border:1px solid #3a3f55;opacity:.75}.gday small{font-size:11px;white-space:nowrap}.gday b{font-size:20px;line-height:1.2}.gday i{font-style:normal;font-size:11px;color:#ffb0c8}
+.gtrack{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0}.gday{min-width:0;font-size:min(1em,3.1vw);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;background:#1d2130;border:1px solid #3a3f55;opacity:.75}.gday small{font-size:11px;white-space:nowrap}.gday b{font-size:20px;line-height:1.2}.gday i{font-style:normal;font-size:11px;color:#ffb0c8}
 .gday.gift{border-color:rgba(255,140,170,.5)}.gday.past{opacity:.5}.gday.now{opacity:1;border:2px solid var(--gold);box-shadow:0 0 14px rgba(232,196,104,.35)}
 .gopen{animation:giftwig 1.6s ease-in-out infinite}.gmsg{text-align:center;font-weight:600;color:#ff9a9a;margin:8px 0}.gmsg.ok{color:#8ae0a0}
 .gtabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}.gtab{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:5px 8px;border-radius:12px;background:#1d2130;border:1px solid #3a3f55;font-size:20px}.gtab small{font-size:11px}.gtab.on{border:2px solid var(--gold)}.gtab.ok{background:#1e3a2a}.gtab:disabled{opacity:.4}
@@ -1713,6 +1714,7 @@ canvas.kcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 <script src="dossiers3.js"></script>
 <script src="dossiers4.js"></script>
 <script src="dossiers5.js"></script>
+<script src="dossiers6.js"></script>
 <script src="legende1.js"></script>
 <script src="legende2.js"></script>
 <script src="ames.js"></script>
@@ -1734,6 +1736,7 @@ canvas.kcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 <script src="salle3d.js"></script>
 <script src="arcade10.js"></script>
 <script src="arcade11.js"></script>
+<script src="arcade12.js"></script>
 <script src="enfance.js"></script>
 <script src="typhu.js"></script>
 <script src="bancoi.js"></script>

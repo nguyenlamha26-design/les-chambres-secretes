@@ -286,6 +286,20 @@ def g_canhga():
 def g_glouton(): PANDA_(); [BO(.72 + i * .42, -.25, .13, ar(O_, r=.1, coat=1), -.2) for i in range(2)]; ETO(.85, .6, .34, J_, -.2, .16)
 def PANDA_():
     INC(lambda: (bille(0, 0, 0, 1, ar(BL, r=.6), (1.08, .95, .95)), [bille(s * .78, .05, .8, .34, ar(N_, r=.6)) for s in (-1, 1)], [bille(s * .4, -.82, .1, 1, ar(N_, r=.6), (.25, .14, .3)) for s in (-1, 1)], [bille(s * .38, -.95, .12, .1, ar(BL)) for s in (-1, 1)], bille(0, -.98, -.18, 1, ar(N_), (.13, .08, .09)), bille(0, -.86, -.5, 1, mat('#a8323a', .4), (.24, .1, .17)), [bille(s * .7, -.68, -.25, 1, ar('#ffb0b8'), (.17, .06, .11)) for s in (-1, 1)]), -.3, 0, .05, 0, .85)
+# ---- douzième série (arcade12.js)
+def _pcs(noms):                                              # emprunte des pièces à pieces3d.py
+    t = open(os.path.join(_ici, 'pieces3d.py'), encoding='utf8').read(); a = t.index('ARG = lambda'); g = globals(); exec(t[a:t.index('\n', a)], g); d = t[t.index('# ---- douzième série'):t.index('\nCAR = {')]; exec(d, g); i = t.index('def e_abeille'); exec(t[i:t.index('\n', i)], g)
+def g_poseblocs():
+    PL(0, 0, 2.3, 2.3, mat('#2b3a6e', .5, coat=.4), .25, .2, .12); C = lambda x, z, c, y=-.05: PL(-.81 + x * .54, .81 - z * .54, .5, .5, ar(c, r=.2, coat=1), y, .42, .11); [PL(-.81 + x * .54, .81 - z * .54, .48, .48, mat('#3f5296', .6), .12, .06, .06) for x in range(4) for z in range(4)]
+    [C(x, 3, c) for x, c in ((0, O_), (1, O_), (2, V_), (3, V_))]; C(0, 2, O_); C(3, 2, F_); C(0, 1, B_); INC(lambda: [C(x, z, J_) for x, z in ((1, 0), (2, 0), (2, 1))], .12, -.7, .16, .1, 1.06)
+def g_parking():
+    _pcs(0); PL(0, 0, 2.4, 2.4, mat('#565c70', .9, bump=.2), .3, .2, .14); [PL(x, z, .05, .7, BL, .18, .02, .01) for x in (-.4, .4) for z in (-.75, .75)]; q = lambda f, x, z, a, e: INC(f, x, -.05, z, a, e); q(lambda: _auto(1.9, ar('#f0443c', r=.25, coat=1)), .1, 0, 0, .82); q(lambda: _auto(1.9, ar(B_, r=.25, coat=1)), -.76, .72, pi / 2, .6); q(lambda: _auto(1.9, ar(V_, r=.25, coat=1)), .76, -.76, pi / 2, .6); q(lambda: _auto(1.9, ar(J_, r=.25, coat=1)), .4, .82, 0, .6); q(lambda: _auto(1.9, ar(P_, r=.25, coat=1)), -.3, -.84, 0, .6)
+def g_fils():
+    _pcs(0); global ARG
+    def b(x, z, c): m = ar(c, r=.3); DI(x, z, .4, m, -.1, .28, .06); [AN(x, z, r, .03, m, -.26) for r in (.36, .28)]; DI(x, z, .19, bs('#e8c08a'), -.22, .24, .04)
+    F = lambda P, c: fil([(x, -.08, z) for x, z in P], .11, ar(c, r=.4)); F([(-.85, .85), (.1, .8), (.2, .1), (.85, .0)], R_); F([(-.85, .0), (-.4, -.1), (-.3, -.75), (.3, -.85)], B_); F([(.85, .85), (1.15, .3), (1.1, -.5), (.9, -.85)], J_); [b(x, z, c) for x, z, c in ((-.85, .85, R_), (.85, 0, R_), (-.85, 0, B_), (.25, -.85, B_), (.85, .85, J_), (.9, -.88, J_))]
+def g_pince(): _pcs(0); INC(lambda: _pince(.12), 0, 0, .75, 0, .85); INC(PANDA_, .25, -.1, -.62, .1, .8); [bille(x, -.1, -1.2, .3, ar(c, r=.2)) for x, c in ((-1.0, F_), (1.0, J_))]; ETO(-1.0, .6, .28, J_, -.2, .14, .2)
+def g_potager(): _pcs(0); INC(e_ruche, -.55, .1, .15, 0, .95); INC(e_escargot, .42, -.75, -.72, 0, .62); INC(f_fraise, .95, .2, -.55, .2, .42); tour(0, 0, -1.25, [(0, 0), (1.35, 0), (1.3, .2), (0, .26)], mat('#7ac04e', .9, bump=.4))
 LOGOS = {n[2:]: f for n, f in list(globals().items()) if n.startswith('g_') and callable(f)}
 if __name__ == '__main__' and not globals().get('_IMPORT'):
     os.makedirs(OUT, exist_ok=True); bpy.context.preferences.edit.use_global_undo = False
