@@ -28,10 +28,12 @@
   const vague = (J, n) => {   // composition d'une vague : [type, nombre, écart, départ]
     const l = [['fourmi', 5 + Math.min(n, 14), .62, 0]]; J.b.forEach(([t, d, q], i) => { const m = n >= d ? Math.max(1, Math.floor((n - d + 1.4) * q)) : 0; if (m) l.push([t, m, { escargot: 1.3, papillon: .85, scarabee: 1.05, taupe: 1.6, souris: .9, criquet: 1 }[t], 1.5 + i * 1.2]); });
     const c = J.chefs[n] || (J.n === Infinity && n % 5 === 0 ? [n % 10 ? 'chenille' : 'corbeau', Math.ceil(n / 10)] : null); if (c) l.push([c[0], c[1], 4, 5]); return l; };
+  // Jardin couché (11 × 9) pour les écrans larges : mêmes distances, donc même difficulté
+  const tourne = J => ({ ...J, large: 1, ch: J.ch.map(P => P.map(([a, b]) => [b, a])), eau: J.eau && J.eau.map(([a, b]) => [b, a]) });
   const DUR = [.72, 1, 1.38], POUV = { pluie: 40, engrais: 50, geante: 38 };
   // o : { g: jardin, lv: difficulté 0-2, am: améliorations achetées, tous: tous les défenseurs, ev(nom, données) }
   const cree = o => {
-    const J = JARDINS[o.g], am = o.am || {}, ev = o.ev || (() => {}), lv = o.lv, nMax = J.n, dispo = o.tous ? ORDRE : ORDRE.slice(0, J.t), eau = new Set((J.eau || []).map(String)), route = new Set();
+    const J = o.large ? tourne(JARDINS[o.g]) : JARDINS[o.g], [nc, nr] = o.large ? [NR, NC] : [NC, NR], am = o.am || {}, ev = o.ev || (() => {}), lv = o.lv, nMax = J.n, dispo = o.tous ? ORDRE : ORDRE.slice(0, J.t), eau = new Set((J.eau || []).map(String)), route = new Set();
     const M = { J, or: J.or + [30, 0, 0][lv] + (am.graines || 0) * 20, coeurs: 10 + (am.coeurs || 0), vague: 0, score: 0, B: [], D: [], T: [], file: [], tps: 0, entre: 0, fin: 0, dispo, route, eau, pv: { pluie: 0, engrais: 0, geante: 0 }, boost: 0, chasses: 0, pluie: false }; M.coeursMax = M.coeurs;
     const CH = J.ch.map(P => { const seg = P.slice(1).map((b, i) => { const a = P[i], n = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]); return { a, dx: Math.sign(b[0] - a[0]), dy: Math.sign(b[1] - a[1]), n }; }); seg.forEach(q => { for (let i = 0; i <= q.n; i++) route.add((q.a[0] + q.dx * i) + ',' + (q.a[1] + q.dy * i)); }); return { seg, long: seg.reduce((s, q) => s + q.n, 0) }; });
     const ou = (d, c = 0) => { const s = CH[c].seg; d = Math.max(0, d); for (const q of s) { if (d <= q.n) return [q.a[0] + q.dx * d + .5, q.a[1] + q.dy * d + .5, q.dx]; d -= q.n; } const q = s[s.length - 1]; return [q.a[0] + q.dx * q.n + .5, q.a[1] + q.dy * q.n + .5, q.dx]; };
@@ -46,7 +48,7 @@
     M.lance = () => { if (M.fin || M.vague >= nMax) return false; if (M.vague) { if (M.file.length || M.B.length) M.score += 40; else if (M.entre > 0) { M.or += Math.ceil(M.entre); M.score += Math.ceil(M.entre) * 5; } } M.vague++; M.entre = 0; M.actif = true; M.pluie = J.regle === 'pluie' && M.vague % 3 === 0; const l = [];
       vague(J, M.vague).forEach(([t, q, pas, d]) => { for (let i = 0; i < q; i++) l.push({ t, c: (i + (BETES[t].chef ? M.vague : 0)) % CH.length, a: M.tps + d + i * pas / (CH.length > 1 ? 1.25 : 1) }); if (BETES[t].chef) ev('chef', t); });
       M.file = M.file.concat(l).sort((a, b) => a.a - b.a); if (neige && M.vague > 2) { const c = M.D.filter(d => !d.neige && d.t !== 'tournesol'); for (let i = 0; i < Math.min(2 + (M.vague > 9), c.length); i++) c.splice(Math.floor(hasard() * c.length), 1)[0].neige = 1; if (c.length) ev('neige'); } ev('vague', M.vague); return true; };
-    M.libre = (t, c, r) => c >= 0 && r >= 0 && c < NC && r < NR && !route.has(c + ',' + r) && (!eau.has(c + ',' + r) || !!TOURS[t].eau) && !M.D.some(d => d.c === c && d.r === r);
+    M.libre = (t, c, r) => c >= 0 && r >= 0 && c < nc && r < nr && !route.has(c + ',' + r) && (!eau.has(c + ',' + r) || !!TOURS[t].eau) && !M.D.some(d => d.c === c && d.r === r);
     M.plante = (t, c, r) => { if (!M.libre(t, c, r)) return eau.has(c + ',' + r) ? 'eau' : 'pris'; const q = TOURS[t]; if (q.max && M.D.filter(d => d.t === t).length >= q.max) return 'max'; if (M.or < q.prix) return 'cher'; M.or -= q.prix; const d = { t, c, r, n: 1, w: 0, nais: 0, mise: q.prix, vise: 0, tue: 0 }; M.D.push(d); return d; };
     M.monte = (d, sp) => { if (d.n > 3 || M.or < prixUp(d) || (d.n === 3 && !sp)) return false; const c = prixUp(d); M.or -= c; d.mise += c; d.n++; if (d.n === 4) d.sp = sp; d.nais = 0; return true; };
     M.vend = d => { M.or += vente(d); M.D.splice(M.D.indexOf(d), 1); };
@@ -79,5 +81,5 @@
       M.T = M.T.filter(t => !t.mort); M.B = M.B.filter(b => b.pv > 0); };
     M.etoiles = () => M.fin !== 1 ? 0 : M.coeurs >= M.coeursMax - 1 ? 3 : M.coeurs >= M.coeursMax / 2 ? 2 : 1;
     M.ou = ou; M.CH = CH; M.portee = portee; M.force = force; M.prixUp = prixUp; M.vente = vente; M.eclaire = eclaire; M.prochaine = n => n > nMax ? [] : vague(J, n); return M; };
-  const R = { NC, NR, ORDRE, TOURS, BETES, JARDINS, POUV, cree }; if (typeof window !== 'undefined') window.PotagerRegles = R; if (typeof module !== 'undefined') module.exports = R;
+  const R = { NC, NR, ORDRE, TOURS, BETES, JARDINS, POUV, tourne, cree }; if (typeof window !== 'undefined') window.PotagerRegles = R; if (typeof module !== 'undefined') module.exports = R;
 })();

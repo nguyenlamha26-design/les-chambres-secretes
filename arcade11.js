@@ -22,8 +22,8 @@
   const ease = f => f < .5 ? 2 * f * f : 1 - (2 - 2 * f) ** 2 / 2;
 
   // Canevas de plateau : redessiné seulement quand il change ; anime un déplacement le long d'un chemin de points
-  const table = (k, ratio, max, dess) => {
-    const cv = k.add('canvas', 'xcv'); let W = Math.max(260, Math.min(max, k.width() - 24)); const room = Math.max(320, (window.innerHeight || 800) - 170); if (W * ratio > room) W = Math.max(240, Math.round(room / ratio));
+  const table = (k, ratio, max, dess, marge = 170) => {
+    const cv = k.add('canvas', 'xcv'); let W = Math.max(260, Math.min(max, k.width() - 24)); const room = Math.max(320, (window.innerHeight || 800) - marge); if (W * ratio > room) W = Math.max(240, Math.round(room / ratio));
     const H = Math.round(W * ratio), dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
     const o = { cv, x, W, H, mv: null, sale: true, paint() { o.sale = true; }, pt: e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; },
       // d : ce qui se déplace ; pts : étapes ; saut : hauteur du bond
