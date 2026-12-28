@@ -162,7 +162,8 @@ La commande recompile le moteur (`atelier/moteur/`) puis écrit `app.js` à la r
 | `arcade9.js` | 4 autres jeux de sport : Curling (6 pierres, viser, force, balayer), Haltérophilie (soulever puis garder la barre droite), Badminton / cầu lông contre l’ordinateur (3 niveaux) et 110 m haies contre trois coureurs (3 niveaux) |
 | `arcade8.js` | Les 4 jeux de beauté et de maison (section Beauté et maison) |
 | `arcade11.js` | Dix grands classiques de plus (échecs, cờ tướng, Panda gourmand…) |
-| `arcade12.js` | Blocs à poser, Parking bloqué, Fils de couleur, Pince à peluches, Défense du potager |
+| `arcade12.js` | Blocs à poser, Parking bloqué, Fils de couleur, Pince à peluches |
+| `potager-regles.js`, `potager.js` | Défense du potager : règles seules (simulables avec Node), puis affichage, jardins, remise et carnet |
 | `enfance.js` | 14 jeux d’enfance (dont les briques, la poterie, les statuettes, le sable et la peinture par numéros) |
 | `typhu.js` | Plateaux, cartes Surprise et charms de Cờ tỷ phú (à charger avant `bancoi.js`) ; pour ajouter un plateau : 22 noms de villes, 4 transports, des cartes locales |
 | `bancoi.js` | Les jeux de plateau d’enfance : Cờ tỷ phú, Cá ngựa, Cờ rắn leo thang, Bầu cua cá cọp et Lô tô (2 à 4 joueurs) |
