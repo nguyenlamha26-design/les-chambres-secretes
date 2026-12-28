@@ -11,7 +11,7 @@
   window.Dossiers.push({
     id: 'noel', no: '05', icon: '🎻', color: '#3a6a8a',
     place: T('Manoir Valcourt · Saint-Aubert-des-Neiges', 'Valcourt Manor · Saint-Aubert-des-Neiges', 'Dinh thự Valcourt · Saint-Aubert-des-Neiges'),
-    title: T('La nuit du 25 décembre', 'The Night of December 25', 'Đêm 25 tháng Chạp'),
+    title: T('La nuit du 25 décembre', 'The Night of December 25', 'Đêm 25 tháng 12'),
     pitch: T('Au matin du 26 décembre, une violoniste a disparu d’un manoir fermé à clé. Sur l’escalier, une demande de rançon… écrite sur le papier de la maison.',
       'On the morning of December 26, a violinist has vanished from a locked manor. On the stairs, a ransom demand… written on the house’s own paper.',
       'Sáng 26 tháng 12, một nghệ sĩ vĩ cầm biến mất khỏi dinh thự khóa kín. Trên cầu thang có một lá thư đòi tiền chuộc… viết bằng chính giấy của ngôi nhà.'),
