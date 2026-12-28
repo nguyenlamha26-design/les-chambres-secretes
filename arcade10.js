@@ -400,7 +400,7 @@
     // --- état de la journée
     let phase = vs ? 'play' : 'intro', t = 0, spawned = 0, nextIn = 1.5, queue = [], taking = null, tickets = [], sel = null, cur = 'order', num = 0, pan = null, leaving = [], doorO = 0;
     let slots = Array(slotsN).fill(null), hold = false, held = null, bench = [null, null], ptrs = new Map(), mouse = null, streak = 0, rush = 0, vu = {}, pops = [], rating = null, served = 0, sumPct = 0, coinsDay = 0, crit = null, steam = [];
-    const gap = Math.max(21, 36 - day);
+    const gap = Math.max(38, 54 - day);   // secondes entre deux clients
     let pr = 7, parts = [], tkSl = { tk: null, f: 1 };
     const rnd = () => (pr = pr * 16807 % 2147483647) / 2147483647;
     const burst = (px, py, n, cols, sp = 260, up = 1, r = 7, kind = 'dot') => { for (let i = 0; i < n; i++) { const a = up ? -Math.PI / 2 + (rnd() - .5) * 2.4 : rnd() * TAU, v = sp * (.35 + rnd() * .65);
@@ -418,20 +418,20 @@
     const started = (tk, s) => { const i = STN.indexOf(s); return STN.slice(i + 1).some(z => z === 'cook' ? (tk.ck || cooking(tk)) : z === 'pour' ? tk.pl > 0 : z === 'build' ? tk.placed.length > 0 : false); };
     const ready = tk => STN.every(s => done(tk, s));
     const stName = s => X(C.st[s][1]);
-    const grace = c => (c.crit ? 48 : c.vip ? 44 : 66) + (c.rush ? 25 : 0) + car.up[2] * 15 + bon.gr;
-    const waitPct = c => Math.max(0, Math.min(100, 100 - Math.max(0, t - c.arrive - grace(c)) * (c.crit ? 1.6 : 1)));
+    const grace = c => (c.crit ? 105 : c.vip ? 100 : 135) + (c.rush ? 45 : 0) + car.up[2] * 15 + bon.gr;
+    const waitPct = c => Math.max(0, Math.min(100, 100 - Math.max(0, t - c.arrive - grace(c)) * (c.crit ? .6 : .4)));
     const mood = c => { const p = waitPct(c); return p > 85 ? 'happy' : p > 60 ? 'neutral' : p > 30 ? 'annoyed' : 'angry'; };
     const newTicket = c => { const n = Math.min(7, 3 + Math.floor(day / 3) + (Math.random() < .4 ? 1 : 0) + (c.crit ? 1 : 0)), ci = cookPool[Math.floor(Math.random() * cookPool.length)];
       const co = K.commande(id, n, rank, pool, fest); return { n: 0, c, cook: { it: ci, lvl: Math.floor(Math.random() * 3) }, pour: Math.floor(Math.random() * 3), opt: co.opt, sig: co.sig, optv: null, build: co.build, ck: null, pl: 0, placed: [], pli: 0 }; };
     const DOOR = [115, 478, .62];
     const plan = Array.from({ length: nCust }, (_, i) => { const c = Object.assign(newLook(i, i === critIdx), { arrive: 0, x: DOOR[0], y: DOOR[1], s: DOOR[2] }), hp = rushDay && i >= 2 && i < 2 + Math.min(4, Math.ceil(nCust / 2)); c.vip = !vs && !c.crit && day >= 2 && Math.random() < .16; c.rush = hp;
-      return { c, tk: newTicket(c), gap: i === 0 ? 2.2 : hp ? (i % 2 ? 8 + Math.random() * 2 : gap * 1.15) : Math.random() < .2 ? 9 : gap * (.8 + Math.random() * .45) }; });
+      return { c, tk: newTicket(c), gap: i === 0 ? 2.2 : hp ? (i % 2 ? 16 + Math.random() * 4 : gap * 1.15) : Math.random() < .12 ? 22 : gap * (.8 + Math.random() * .45) }; });
     // objectifs du jour : deux au hasard, avec une prime
     const goals = vs ? [] : pick([['gA', Math.max(2, Math.round(nCust * .55))], ['gB', Math.round(nCust * (5 + day * .3))], ['gC', Math.min(5, 2 + Math.floor(day / 4))], ['gD', Math.max(2, Math.round(nCust * .6))]], 2).map(([g, n]) => ({ g, n, v: 0, ok: false, c: 12 + day * 2 }));
     const goalUp = (g, v, max) => { const o = goals.find(z => z.g === g); if (!o || o.ok) return; o.v = max ? Math.max(o.v, v) : o.v + v; if (o.v >= o.n) { o.ok = true; coinsDay += o.c; k.later(() => { say(L('goalOk', { c: o.c }), '#ffe08a'); beep(1320, .2, 'triangle', .05); }, 600); } };
     // --- notes
-    const cookPct = tk => tk.ck ? Math.round(tk.ck.reduce((s, p) => s + Math.max(0, 100 - Math.abs(p - LV[tk.cook.lvl]) * 350), 0) / tk.ck.length) : 0;
-    const pourPct = tk => Math.round(Math.max(0, 100 - Math.abs(tk.pl - PL[tk.pour]) * 400));
+    const cookPct = tk => tk.ck ? Math.round(tk.ck.reduce((s, p) => s + Math.max(0, 100 - Math.max(0, Math.abs(p - LV[tk.cook.lvl]) - .03) * 300), 0) / tk.ck.length) : 0;
+    const pourPct = tk => Math.round(Math.max(0, 100 - Math.max(0, Math.abs(tk.pl - PL[tk.pour]) - .02) * 350));
     const buildPct = tk => { const exp = tk.build, pl = tk.placed, n = Math.max(exp.length, pl.length); if (!n) return 0; let s = 0;
       if (C.build.ordered) pl.forEach((p, i) => { if (exp[i] === p.id) s += p.q; });
       else { const left = exp.slice(); pl.forEach(p => { const j = left.indexOf(p.id); if (j >= 0) { left.splice(j, 1); s += p.q; } }); }
@@ -752,11 +752,11 @@
       if (phase === 'play' && !k.busy()) {
         if (rating) { rating.t += dt; if (rating.t > 5.5 && rating.out == null) rating.out = 0; }
         else { t += dt;
-          if (spawned < nCust) { nextIn -= dt; if (nextIn <= 0) { const p2 = plan[spawned]; p2.c.arrive = t; p2.c.tk = p2.tk; queue.push(p2.c); spawned++; nextIn = plan[spawned] ? plan[spawned].gap : 1; if (p2.c.rush && !vu.rush) { vu.rush = 1; rush = 6; say(L('rush'), '#ffe08a'); beep(1180, .2, 'square', .04); } beep(990, .06, 'sine', .03); paint(); } }
+          if (spawned < nCust) { nextIn -= dt; if (spawned && !queue.length && !taking && !tickets.length) nextIn = Math.min(nextIn, 3); /* salle vide : pas de temps mort */ if (nextIn <= 0) { const p2 = plan[spawned]; p2.c.arrive = t; p2.c.tk = p2.tk; queue.push(p2.c); spawned++; nextIn = plan[spawned] ? plan[spawned].gap : 1; if (p2.c.rush && !vu.rush) { vu.rush = 1; rush = 6; say(L('rush'), '#ffe08a'); beep(1180, .2, 'square', .04); } beep(990, .06, 'sine', .03); paint(); } }
           if (taking) { taking.p += dt / .45; if (taking.p >= orderItems(taking.tk).length + 1.2) { tickets.push(taking.tk); garnir(); taking = null; beep(880, .06, 'triangle', .04); paint(); } }
-          slots.forEach(s => { if (!s) return; s.fx = Math.max(0, s.fx - dt); s.p = Math.min(1.3, s.p + dt / C.cook.time);
+          slots.forEach(s => { if (!s) return; s.fx = Math.max(0, s.fx - dt); s.p = Math.min(1.3, s.p + dt / C.cook.time * (s.p > LV[s.tk.cook.lvl] ? .4 : 1)); /* passé le bon point, la cuisson ralentit */
             if (car.up[1] && !s.rang && Math.abs(s.p - LV[s.tk.cook.lvl]) < .03) { s.rang = true; beep(1320, .08, 'square', .04); k.later(() => beep(1320, .08, 'square', .04), 140); } });
-          rush = Math.max(0, rush - dt); [0, 1].forEach(b => { if (verseB(b)) { const tk = bench[b]; tk.pl = Math.min(1.12, tk.pl + dt * .3); if ((t * 20 | 0) % 2) beep(180 + tk.pl * 300, .02, 'sine', .01); } });
+          rush = Math.max(0, rush - dt); [0, 1].forEach(b => { if (verseB(b)) { const tk = bench[b]; tk.pl = Math.min(1.12, tk.pl + dt * .22); if ((t * 20 | 0) % 2) beep(180 + tk.pl * 300, .02, 'sine', .01); } });
           if (cur === 'build' && held && !pan) ptrs.forEach(p => { if (p.pour || p.stop) return; const q = loc(p); if (agir(p.b, q[0], q[1], 'hold', dt) === 'stop') p.stop = true; });
           if (spawned >= nCust && !queue.length && !taking && !tickets.length && !leaving.length) { if (endIn < 0) endIn = 1; endIn -= dt; if (endIn <= 0) finish(); } }
         if (Math.floor(t * 4) !== Math.floor((t - dt) * 4)) paint(); }
