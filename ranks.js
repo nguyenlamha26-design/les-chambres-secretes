@@ -7,19 +7,19 @@
   const $ = s => document.querySelector(s);
   const lang = () => (window.GameKit ? window.GameKit.lang : 'fr');
   const S = {
-    fr: { title: 'Classements', arc: 'Jeux hors ligne', kid: 'Jeux d’enfance', sport: 'Sport', care: 'Beauté et maison', dos: 'Enquêtes', pick: 'Jeu', rank: 'Rang', player: 'Joueur', res: 'Résultat', date: 'Date',
+    fr: { title: 'Classements', arc: 'Jeux hors ligne', kid: 'Jeux d’enfance', sport: 'Sport', care: 'Beauté et maison', cook: 'Cuisine', chefs: 'Meilleurs chefs (tous les restaurants)', chefT: 'Somme de la meilleure journée dans chaque restaurant.', top: 'Classement du restaurant', none: 'Personne encore : à toi la première place !', dos: 'Enquêtes', pick: 'Jeu', rank: 'Rang', player: 'Joueur', res: 'Résultat', date: 'Date',
       wins: '{n} victoires', win1: '1 victoire', winsT: 'Classé au nombre de victoires contre l’ordinateur.', lowT: 'Plus c’est bas, mieux c’est.', highT: 'Plus c’est haut, mieux c’est.', dosT: 'Classé au score, puis au temps.',
       empty: 'Personne n’est encore classé ici. Sois le premier !', you: 'Toi', yours: 'Ton record : {v} · rang {r} sur {t}', noRec: 'Tu n’as pas encore de record dans ce jeu.',
       name: 'Ton nom pour les classements', save: 'Enregistrer', change: 'Changer de nom', as: 'Tu apparais sous le nom {n}.', loading: 'Chargement…',
       local: 'Classement en ligne indisponible pour l’instant : seul ton record sur cet appareil est affiché.', world: 'Classement mondial', lvAll: '',
       placed: 'Tu es classé(e) {r}e sur {t} joueurs !', first: 'Tu es 1er/1re sur {t} joueur(s) ! 🥇', placeAsk: 'Donne ton nom pour apparaître au classement :', seeAll: 'Voir le classement' },
-    en: { title: 'Leaderboards', arc: 'Offline games', kid: 'Childhood games', sport: 'Sports', care: 'Beauty and home', dos: 'Investigations', pick: 'Game', rank: 'Rank', player: 'Player', res: 'Result', date: 'Date',
+    en: { title: 'Leaderboards', arc: 'Offline games', kid: 'Childhood games', sport: 'Sports', care: 'Beauty and home', cook: 'Cooking', chefs: 'Best chefs (all restaurants)', chefT: 'Sum of the best day in every restaurant.', top: 'Restaurant leaderboard', none: 'Nobody yet: first place is yours!', dos: 'Investigations', pick: 'Game', rank: 'Rank', player: 'Player', res: 'Result', date: 'Date',
       wins: '{n} wins', win1: '1 win', winsT: 'Ranked by number of wins against the computer.', lowT: 'Lower is better.', highT: 'Higher is better.', dosT: 'Ranked by score, then by time.',
       empty: 'Nobody is ranked here yet. Be the first!', you: 'You', yours: 'Your best: {v} · rank {r} of {t}', noRec: 'You don’t have a record in this game yet.',
       name: 'Your name for the leaderboards', save: 'Save', change: 'Change name', as: 'You appear as {n}.', loading: 'Loading…',
       local: 'Online leaderboard unavailable for now: only your record on this device is shown.', world: 'World leaderboard', lvAll: '',
       placed: 'You are ranked #{r} out of {t} players!', first: 'You are #1 out of {t} player(s)! 🥇', placeAsk: 'Enter your name to appear on the leaderboard:', seeAll: 'See the leaderboard' },
-    vi: { title: 'Bảng xếp hạng', arc: 'Trò chơi ngoại tuyến', kid: 'Trò chơi tuổi thơ', sport: 'Thể thao', care: 'Làm đẹp và việc nhà', dos: 'Phá án', pick: 'Trò chơi', rank: 'Hạng', player: 'Người chơi', res: 'Thành tích', date: 'Ngày',
+    vi: { title: 'Bảng xếp hạng', arc: 'Trò chơi ngoại tuyến', kid: 'Trò chơi tuổi thơ', sport: 'Thể thao', care: 'Làm đẹp và việc nhà', cook: 'Nấu ăn', chefs: 'Đầu bếp giỏi nhất (tất cả quán)', chefT: 'Tổng điểm ngày bán tốt nhất ở mỗi quán.', top: 'Bảng xếp hạng của quán', none: 'Chưa có ai: vị trí số một đang chờ bạn!', dos: 'Phá án', pick: 'Trò chơi', rank: 'Hạng', player: 'Người chơi', res: 'Thành tích', date: 'Ngày',
       wins: '{n} trận thắng', win1: '1 trận thắng', winsT: 'Xếp theo số trận thắng máy.', lowT: 'Càng thấp càng giỏi.', highT: 'Càng cao càng giỏi.', dosT: 'Xếp theo điểm, rồi theo thời gian.',
       empty: 'Chưa có ai trên bảng này. Hãy là người đầu tiên!', you: 'Bạn', yours: 'Kỷ lục của bạn: {v} · hạng {r} trên {t}', noRec: 'Bạn chưa có kỷ lục ở trò này.',
       name: 'Tên của bạn trên bảng xếp hạng', save: 'Lưu', change: 'Đổi tên', as: 'Bạn xuất hiện với tên {n}.', loading: 'Đang tải…',
@@ -42,7 +42,10 @@
   // ---------- Clés : a:<jeu>[-niveau] (record), w:<jeu>[-niveau] (victoires), d:<dossier> ----------
   const keyOf = (g, sub) => (g.best ? 'a:' : 'w:') + g.id + (sub || '');
   const parse = key => { const [kind, rest] = [key[0], key.slice(2)], [id, lv] = rest.split('-'); return { kind, id, lv: lv == null ? null : +lv }; };
+  const CHEFS = 'c:chefs', cook = () => games().filter(g => g.grp === 'cook');
+  const mineOf = key => { const l = local(); if (key !== CHEFS) return l[key]; const v = cook().reduce((a, g) => a + ((l[keyOf(g)] || {}).s || 0), 0); return v ? { s: v, t: null } : undefined; };
   const info = key => {
+    if (key === CHEFS) return { kind: 'c', id: 'chefs', lv: null, low: false, fmt: v => v + ' pts' };
     const p = parse(key);
     if (p.kind === 'd') { const c = cases().find(x => x.id === p.id); return c ? { ...p, c, low: false, fmt: (v, s) => `${v} pts${s != null ? ' · ' + fmtT(s) : ''}` } : null; }
     const g = games().find(x => x.id === p.id); if (!g) return null;
@@ -102,6 +105,11 @@
 
   async function fetchRows(key, low) {
     if (!online) return null;
+    if (key === CHEFS) try {   // total par joueur, tous restaurants confondus
+      const r = await fetch(`${cfg.url}/rest/v1/game_ranks?select=name,score,updated_at&game=in.(${encodeURIComponent(cook().map(g => `"${keyOf(g)}"`).join(','))})&order=score.desc&limit=1000`, { headers: headers() });
+      if (!r.ok) return null; const m = new Map(); (await r.json()).forEach(x => { const o = m.get(x.name) || { name: x.name, score: 0, secs: null, updated_at: x.updated_at }; o.score += x.score; if (x.updated_at > o.updated_at) o.updated_at = x.updated_at; m.set(x.name, o); });
+      return [...m.values()].sort((a, b) => b.score - a.score);
+    } catch { return null; }
     try {
       const r = await fetch(`${cfg.url}/rest/v1/game_ranks?select=name,score,secs,updated_at&game=eq.${encodeURIComponent(key)}&order=score.${low ? 'asc' : 'desc'},secs.asc.nullslast,updated_at.asc&limit=300`, { headers: headers() });
       if (r.ok) return await r.json();
@@ -116,6 +124,7 @@
     const arc = games().filter(g => !g.grp), kid = games().filter(g => g.grp === 'kid'), spo = games().filter(g => g.grp === 'sport'), car = games().filter(g => g.grp === 'care');
     return `<optgroup label="🔍 ${esc(t('dos'))}">${cases().map(c => opt('d:' + c.id, X(c.title), c.icon)).join('')}</optgroup>`
       + `<optgroup label="🎮 ${esc(t('arc'))}">${arc.map(g => opt(keyOf(g), X(g.name))).join('')}</optgroup>`
+      + `<optgroup label="🍳 ${esc(t('cook'))}">${opt(CHEFS, t('chefs'), '👨‍🍳')}${cook().map(g => opt(keyOf(g), X(g.name))).join('')}</optgroup>`
       + `<optgroup label="🏅 ${esc(t('sport'))}">${spo.map(g => opt(keyOf(g), X(g.name))).join('')}</optgroup>`
       + `<optgroup label="💅 ${esc(t('care'))}">${car.map(g => opt(keyOf(g), X(g.name))).join('')}</optgroup>`
       + `<optgroup label="🪁 ${esc(t('kid'))}">${kid.map(g => opt(keyOf(g), X(g.name))).join('')}</optgroup>`;
@@ -141,7 +150,7 @@
       : `<p class="cnt">${t('as', { n: '<b>' + esc(name) + '</b>' })} <button class="lnk" id="rkEdit">${esc(t('change'))}</button></p>`;
     box.innerHTML = `<div class="panel rkpanel${still ? ' still' : ''}"><div class="ph"><h2>🏆 ${esc(t('title'))}</h2><button class="btn" id="rkClose">✕</button></div>
       <label class="rkpick">${esc(t('pick'))} <select id="rkSel">${options()}</select></label>${lvBtns}
-      <p class="cnt">${esc(I.kind === 'd' ? t('dosT') : I.kind === 'w' ? t('winsT') : I.low ? t('lowT') : t('highT'))}</p>
+      <p class="cnt">${esc(I.kind === 'c' ? t('chefT') : I.kind === 'd' ? t('dosT') : I.kind === 'w' ? t('winsT') : I.low ? t('lowT') : t('highT'))}</p>
       ${nameBox}<div id="rkBody"><p class="cnt">${esc(t('loading'))}</p></div></div>`;
     still = true;
     $('#rkClose').onclick = close;
@@ -153,7 +162,7 @@
       const go = () => { const n = clean(inp.value); if (!n) { inp.focus(); return; } store.set('mt-name', n); editName = false; render(); sync(true); setTimeout(render, 1600); };
       $('#rkSave').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
     }
-    const want = cur, mine = local()[cur];
+    const want = cur, mine = mineOf(cur);
     if (name && mine) await new Promise(r => { const w = () => (syncing ? setTimeout(w, 150) : r()); setTimeout(w, 50); });
     const rows = await fetchRows(cur, I.low);
     if (want !== cur || !isOpen()) return;
@@ -171,5 +180,5 @@
   document.addEventListener('click', e => { if (e.target.closest('.lg[data-l]') && isOpen()) setTimeout(render, 0); });
   setTimeout(() => sync(true), 4000);
 
-  window.Ranks = { open, close, isOpen, sync, keyOf, t, local, place };
+  window.Ranks = { open, close, isOpen, sync, keyOf, t, local, place, top: key => fetchRows(key, false), nameOf, CHEFS };
 })();
