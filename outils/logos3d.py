@@ -317,6 +317,24 @@ def g_thapxoay():
     for z, a, c in ((.62, .3, B_), (-.18, 2.2, P_), (-.98, 4.1, O_)): [(lambda t: fil([(.62 * cos(t + d), .2 + .62 * sin(t + d), z) for d in (0, .15, .3)], .2, ar(R_ if i == 3 else c, r=.25)))(a + i * .32) for i in range(15)]
     bille(.35, -.75, 1.05, .3, ar(J_, r=.1, coat=1))
 def g_daocat(): PL(0, .1, 2.3, 2.1, mat('#e8b862', .95, bump=.5), .3, .3, .14); BA((-.5, 1.0), (-.35, .3), .24, mat('#6a4420', .9), .12); BA((-.35, .3), (.35, -.25), .24, mat('#6a4420', .9), .12); BA((.35, -.25), (.3, -.7), .24, mat('#6a4420', .9), .12); [bille(x, -.15, z, .17, ar(c, r=.12, coat=1)) for x, z, c in ((-.5, .95, R_), (-.42, .6, B_), (-.3, .25, J_), (.02, 0, V_), (.33, -.28, F_), (.25, -.6, R_), (.42, -.7, B_))]; tour(.3, -.3, -1.35, [(0, 0), (.42, 0), (.55, .55), (.5, .55), (.38, .06)], ar(B_, r=.25, coat=1))
+# ---- quatorzième série (arcade14.js) : partager et viser juste
+def g_catdeu():
+    for x, a in ((-.68, .07), (.68, -.07)): INC(lambda: (PL(0, 0, 1.12, 1.9, bs('#e0a050'), .2, .5, .16), PL(0, 0, 1.12, 1.9, ar('#ff9ac0', r=.2, coat=1), -.12, .2, .12), [INC(f_fraise, 0, -.42, z, 0, .3) for z in (.5, -.45)]), x, 0, 0, a)
+    BA((0, 1.3), (0, -.1), .1, mat('#e8eef6', .15, .9), -.5); BA((0, 1.75), (0, 1.25), .15, bs('#7a3c1c'), -.5)
+def g_rotdeu():
+    v = mat('#d8f0fa', .06, coat=1, alpha=.16)
+    for x, c, q in ((-.68, O_, [(0, 0), (.34, 0), (.62, 1.5)]), (.68, O_, [(0, 0), (.5, 0), (.44, 1.5)])): tour(x, 0, -1.0, q + [(q[-1][0] + .05, 1.62), (q[-1][0] - .05, 1.62), (q[-1][0] - .06, 1.5), (q[1][0] - .06, .08), (0, .08)], v); tour(x, 0, -.92, [(0, 0), (q[1][0] - .07, 0), (q[1][0] - .07 + (q[2][0] - q[1][0]) * .72, 1.08), (0, 1.08)], ar(c, r=.12, coat=1, sub=0))
+    _pcs(0); INC(globals()['e_pichet'], .1, .5, 1.15, -.5, .62)
+def g_canbang():
+    _pcs(0); g = globals(); PO([(-.45, -1.1), (.45, -1.1), (0, .35)], bs('#a8683a'), 0, .5, .08); PL(0, .5, 2.8, .2, bs('#e0a050'), -.1, .3, .08); bille(0, -.3, .5, .17, ar(J_))
+    for x, c, e in ((-1.0, R_, .5), (.55, B_, .36), (1.12, V_, .36)): g['ARG'] = lambda r=.3, c=c: ar(c, r=.25, coat=1); INC(e_poids, x, -.1, -.38 if e > .4 else -.2, 0, e); BA((x, .45), (x, .18 if e > .4 else .1), .035, mat('#5a4a5a', .5), -.1)
+def g_mattinh():
+    for r, c, y in ((1.05, R_, 0), (.76, BL, -.08), (.48, R_, -.16), (.2, BL, -.24)): DI(0, .2, r, c, y)
+    INC(lambda: (PL(0, 0, 2.7, .5, ar(J_, r=.25, coat=1), -.4, .16, .06), [PL(-1.15 + i * .23, .12 if i % 5 else .07, .05, .2 if i % 5 else .32, ar(N_), -.5, .04, .01) for i in range(11)]), 0, 0, -.75, .16)
+def g_chiadat():
+    for i in range(3):
+        for j in range(3): c = (V_, V_, J_, V_, F_, J_, F_, F_, J_)[i * 3 + j]; PL(-.8 + j * .8, .8 - i * .8, .77, .77, ar(c, r=.3), 0, .34, .1)
+    _pcs(0); t = open(os.path.join(_ici, 'pieces3d.py'), encoding='utf8').read(); exec(t[min(t.index('def ' + n) for n in ('face', 'truffe', 'tetean')):t.index('# ---- pièces de jeu')], globals()); [INC(globals()['e_' + n], x, -.4, z, 0, .36) for n, x, z in (('grenouille', -.8, .8), ('chat', .8, 0), ('chien', -.0, -.8))]
 LOGOS = {n[2:]: f for n, f in list(globals().items()) if n.startswith('g_') and callable(f)}
 if __name__ == '__main__' and not globals().get('_IMPORT'):
     os.makedirs(OUT, exist_ok=True); bpy.context.preferences.edit.use_global_undo = False

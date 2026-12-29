@@ -2,7 +2,7 @@
 window.T = {
   fr: {
     title: 'Les Chambres Secrètes',
-    tag: "Évasion ou enquête — explore, fouille, déduis. 26 scénarios, 8 dossiers, 2 légendes, 82 jeux hors ligne, 18 jeux de sport, 4 jeux de beauté et de maison, 11 jeux de cuisine et 21 jeux d’enfance.",
+    tag: "Évasion ou enquête — explore, fouille, déduis. 26 scénarios, 8 dossiers, 2 légendes, 87 jeux hors ligne, 18 jeux de sport, 4 jeux de beauté et de maison, 11 jeux de cuisine et 21 jeux d’enfance.",
     pickSc: 'Choisis ton scénario', pickLv: 'Difficulté',
     lv: ['Facile', 'Normal', 'Expert'],
     hard: 'Corsé', hardd: '{t} min · {h} indice(s) · erreur = −{p} s · énigmes plus difficiles',
@@ -67,7 +67,7 @@ window.T = {
 
   en: {
     title: 'The Secret Chambers',
-    tag: 'Escape or investigate — explore, search, deduce. 26 scenarios, 8 case files, 2 legends, 82 offline games, 18 sports games, 4 beauty and home games, 11 cooking games and 21 childhood games.',
+    tag: 'Escape or investigate — explore, search, deduce. 26 scenarios, 8 case files, 2 legends, 87 offline games, 18 sports games, 4 beauty and home games, 11 cooking games and 21 childhood games.',
     pickSc: 'Choose your scenario', pickLv: 'Difficulty',
     lv: ['Easy', 'Normal', 'Expert'],
     hard: 'Tough', hardd: '{t} min · {h} hint(s) · mistake = −{p} s · harder puzzles',
@@ -132,7 +132,7 @@ window.T = {
 
   vi: {
     title: 'Mật Thất',
-    tag: 'Thoát phòng hay phá án — khám phá, lục tìm, suy luận. 26 kịch bản, 8 hồ sơ, 2 truyền thuyết, 82 trò chơi ngoại tuyến, 18 trò chơi thể thao, 4 trò làm đẹp và việc nhà, 11 trò nấu ăn và 21 trò chơi tuổi thơ.',
+    tag: 'Thoát phòng hay phá án — khám phá, lục tìm, suy luận. 26 kịch bản, 8 hồ sơ, 2 truyền thuyết, 87 trò chơi ngoại tuyến, 18 trò chơi thể thao, 4 trò làm đẹp và việc nhà, 11 trò nấu ăn và 21 trò chơi tuổi thơ.',
     pickSc: 'Chọn kịch bản', pickLv: 'Độ khó',
     lv: ['Dễ', 'Vừa', 'Khó'],
     hard: 'Khó nhằn', hardd: '{t} phút · {h} gợi ý · sai = −{p} giây · câu đố khó hơn',
