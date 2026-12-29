@@ -1,14 +1,10 @@
-// Jeux hors ligne, huitième série : beauté et maison. Ranger la chambre, percer les boutons,
-// salon de beauté et vernis à ongles. Dessins, règles et code écrits de zéro.
+// Jeux hors ligne, huitième série : beauté. Percer les boutons,
+// salon de beauté et vernis à ongles. Dessins, règles et code écrits de zéro (le jeu de rangement est dans menage.js).
 (() => {
   'use strict';
   const A = window.Arcade; if (!A || !A.kit) return;
   const { add, T, X, u, esc, beep, rnd, shuffle } = A.kit;
   const S = {
-    b0: T('Armoire', 'Wardrobe', 'Tủ đồ'), b1: T('Étagère', 'Bookshelf', 'Kệ sách'), b2: T('Jouets', 'Toy box', 'Đồ chơi'), b3: T('Poubelle', 'Bin', 'Thùng rác'), b4: T('Évier', 'Sink', 'Bồn rửa'),
-    notHere: T('Pas ici ! +3 s', 'Not there! +3 s', 'Không phải chỗ này! +3 giây'), rub: T('Frotte les taches pour les nettoyer', 'Rub the stains to clean them', 'Chà các vết bẩn cho sạch'),
-    startRoom: T('Fais glisser chaque objet à sa place', 'Drag each item to where it belongs', 'Kéo từng món đồ về đúng chỗ'), left: T('à ranger', 'left', 'còn lại'), stains: T('taches', 'stains', 'vết bẩn'),
-    roomDone: T('Chambre impeccable en {t} !', 'Spotless room in {t}!', 'Phòng sạch bong trong {t}!'),
     tapGo: T('Touche un bouton blanc pour commencer', 'Tap a white pimple to start', 'Chạm vào một nốt mụn đầu trắng để bắt đầu'),
     notRipe: T('Pas encore mûr : n’y touche pas ! −5', 'Not ready yet: leave it! −5', 'Mụn chưa chín, đừng nặn! −5'), soft: T('Trop doux, réessaie', 'Too gentle, try again', 'Nhẹ tay quá, thử lại'),
     hard: T('Trop fort : ça laisse une marque ! −5', 'Too hard: it leaves a mark! −5', 'Mạnh tay quá: để lại vết thâm! −5'), pop: T('Pop !', 'Pop!', 'Bụp!'), timeLeft: T('Temps', 'Time', 'Thời gian'),
@@ -22,7 +18,6 @@
   };
   const L = (key, p) => { let s = X(S[key]); if (p) for (const n in p) s = s.split('{' + n + '}').join(p[n]); return s; };
   const TAU = Math.PI * 2, EF = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
-  const tenth = v => (v / 10).toFixed(1).replace('.', A.kit.lang() === 'en' ? '.' : ',') + ' s';
   const canvas = (k, ratio, max = 520, extra = 250) => {
     const cv = k.add('canvas', 'xcv mkcv');
     let W = Math.max(260, Math.min(max, k.width() - 24)); const room = Math.max(300, (window.innerHeight || 800) - extra);
@@ -185,130 +180,6 @@
     x.closePath(); x.fill(); x.save(); x.clip(); strands(x, cx, fy, fw, fh, hair); x.save(); x.translate(cx - fw * .3, fy - fh * .86); x.rotate(-.25); x.scale(1, .22); ell(x, 0, 0, fw * .55, fw * .55, radial(x, 0, 0, fw * .55, [[0, rgba(mixc(hair, '#ffffff', .7), .4)], [1, rgba(hair, 0)]])); x.restore(); x.restore();
     if (hs === 3) { rr(x, cx + fw * .92, fy - fh * .6, fw * .2, fh * .14, fw * .05); x.fillStyle = '#ff5aa0'; x.fill(); }
   };
-
-  // ================= Ranger la chambre =================
-  const ROOM = [['👕', '👖', '🧦', '👗', '🧥', '🧢', '👟'], ['📕', '📘', '📗', '📙', '📓'], ['🧸', '🪀', '🧩', '🚗', '⚽', '🪁', '🎲', '🤖'], ['🍌', '🥤', '📄', '🍬', '🧃', '🥡'], ['🍽️', '🥣', '☕', '🥄', '🍴', '🥛']];
-  const BIN = [['🚪', '#c89a6a'], ['📚', '#8ab0d8'], ['🧸', '#f0b8d0'], ['🗑️', '#9ac89a'], ['🚰', '#b8d8e8']];
-  add({ id: 'donphong', grp: 'care', c: ['#ffe2b8', '#e88a3a'], levels: true, best: 'low', fmt: tenth, name: T('Ranger la chambre', 'Tidy the room', 'Dọn phòng'), sub: T('chaque chose à sa place', 'everything in its place', 'đồ nào chỗ nấy'),
-    help: T('La chambre est en désordre ! Fais glisser chaque objet vers le bon meuble : vêtements dans l’armoire, livres sur l’étagère, jouets dans le coffre, déchets à la poubelle, vaisselle dans l’évier. Une erreur coûte 3 secondes. Aux niveaux 2 et 3, il faut aussi frotter les taches du sol avec le doigt. Le chrono démarre au premier geste : range tout le plus vite possible.',
-      'The room is a mess! Drag each item to the right place: clothes in the wardrobe, books on the shelf, toys in the toy box, rubbish in the bin, dishes in the sink. A mistake costs 3 seconds. On levels 2 and 3 you must also rub the stains off the floor with your finger. The clock starts with your first move: tidy up as fast as you can.',
-      'Căn phòng bừa bộn quá! Kéo từng món đồ về đúng chỗ: quần áo vào tủ, sách lên kệ, đồ chơi vào thùng, rác vào thùng rác, chén bát vào bồn rửa. Đặt sai bị cộng 3 giây. Ở cấp 2 và 3, còn phải lấy ngón tay chà sạch vết bẩn trên sàn. Đồng hồ chạy từ thao tác đầu tiên: dọn càng nhanh càng tốt.'),
-    icon: '<rect x="6" y="8" width="88" height="56" rx="6" fill="#ffe8c8"/><rect x="6" y="56" width="88" height="36" rx="6" fill="#d8a06a"/><path d="M6 66h88M6 78h88" stroke="#b8804a" stroke-width="2"/><rect x="14" y="16" width="26" height="22" rx="3" fill="#bfe4ff" stroke="#fff" stroke-width="3"/><text x="30" y="80" font-size="22" text-anchor="middle">🧦</text><text x="62" y="74" font-size="20" text-anchor="middle">🧸</text><text x="78" y="44" font-size="26" text-anchor="middle">🧹</text><text x="50" y="40" font-size="18" text-anchor="middle">✨</text>',
-    init(k) {
-      const lv = k.level(), { cv, x, W, H, pt } = canvas(k, 1.1, 560);
-      const BT = H * .75, BW = W / 5, SZ = W * [.088, .078, .07][lv], N = [9, 14, 20][lv], NS = [0, 3, 6][lv], FT = H * .2;
-      const pool = shuffle(ROOM.flatMap((l, b) => l.map(e => [e, b]))), pick = [];
-      for (let b = 0; b < 5; b++) pick.push(pool.find(p => p[1] === b));
-      pool.forEach(p => { if (pick.length < N && !pick.includes(p)) pick.push(p); });
-      const items = [], spot = () => { let best = null;
-        for (let t = 0; t < 40; t++) { const c = [SZ * .7 + rnd(Math.round(W - SZ * 1.4)), FT + SZ * .6 + rnd(Math.round(BT - FT - SZ * 1.3))]; const d = Math.min(99999, ...items.map(o => Math.hypot(o.x - c[0], o.y - c[1])));
-          if (!best || d > best[2]) best = [c[0], c[1], d]; if (d > SZ * 1.15) break; }
-        return best; };
-      pick.forEach(([e, b]) => { const [px, py] = spot(); items.push({ e, b, x: px, y: py, hx: px, hy: py, r: (rnd(70) - 35) * Math.PI / 180, gone: 0, out: false }); });
-      const stains = []; for (let i = 0; i < NS; i++) { const [px, py] = spot(); stains.push({ x: px, y: py, r: SZ * (.75 + rnd(5) / 10), d: 1, s: rnd(1000) }); }
-      let drag = null, rubbing = false, t0 = 0, pen = 0, over = false, shake = [-1, 0], hover = -1;
-      const sparks = [], spark = (px, py, col) => { for (let i = 0; i < 18; i++) { const a = rnd(628) / 100, v = 40 + rnd(110); sparks.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: .6 + rnd(40) / 100, col: i % 3 ? col : ["#ffb8ec", "#ffffff", "#ffd86a"][i % 3 + rnd(2)], st: i % 4 === 0 }); } };
-      const elapsed = () => t0 ? (performance.now() - t0) / 1000 + pen : 0;
-      const binAt = (px, py) => py >= BT ? Math.min(4, Math.max(0, Math.floor(px / BW))) : -1;
-      const start = () => { if (!t0) t0 = performance.now(); };
-      const check = () => { if (over || items.some(o => !o.out) || stains.length) return; over = true; const v = Math.round(elapsed() * 10);
-        [523, 659, 784, 1047].forEach((f, i) => k.later(() => beep(f, .12, 'triangle', .05), i * 110)); k.later(() => k.end(true, L('roomDone', { t: tenth(v) }), false, v), 700); };
-      k.on(cv, 'pointerdown', e => { e.preventDefault(); if (over || k.busy()) return; const [px, py] = pt(e);
-        let hit = null; for (let i = items.length - 1; i >= 0; i--) { const o = items[i]; if (!o.out && Math.hypot(o.x - px, o.y - py) < SZ * .62) { hit = o; break; } }
-        start(); if (hit) { drag = { o: hit, dx: hit.x - px, dy: hit.y - py }; items.splice(items.indexOf(hit), 1); items.push(hit); beep(520, .03, 'triangle', .03); try { cv.setPointerCapture(e.pointerId); } catch (er) { /* rien */ } }
-        else if (py < BT) rubbing = true; });
-      k.on(cv, 'pointermove', e => { if (over) return; const [px, py] = pt(e);
-        if (drag) { drag.o.x = Math.max(SZ * .4, Math.min(W - SZ * .4, px + drag.dx)); drag.o.y = Math.max(SZ * .4, Math.min(H - SZ * .3, py + drag.dy)); hover = binAt(px, py); return; }
-        if (rubbing) for (let i = stains.length - 1; i >= 0; i--) { const s = stains[i], d = Math.hypot(s.x - px, s.y - py); if (d < s.r * 1.1) { s.d -= .045 * (1.15 - d / s.r / 1.1); if (s.d <= 0) { stains.splice(i, 1); spark(s.x, s.y, '#fff6c0'); beep(1200, .08, 'sine', .04); check(); } } } });
-      const up = e => { rubbing = false; if (!drag) return; const o = drag.o, [px, py] = pt(e), b = binAt(px, py); drag = null; hover = -1;
-        if (b < 0) { o.hx = o.x; o.hy = o.y; return; }
-        if (b === o.b) { o.out = true; o.gone = 1; o.x = BW * (b + .5); o.y = BT + (H - BT) * .42; spark(o.x, o.y, '#ffe27a'); beep(880, .06, 'triangle', .05); k.later(() => beep(1320, .07, 'triangle', .04), 60); check(); }
-        else { pen += 3; shake = [b, .4]; o.x = o.hx; o.y = o.hy; beep(150, .15, 'sawtooth', .04); k.toast(L('notHere')); } };
-      k.on(cv, 'pointerup', up); k.on(cv, 'pointercancel', up);
-      // Décor dessiné une seule fois : mur, fenêtre, lit, parquet, tapis, lumière ; puis chaque meuble à part
-      const dpr2 = Math.min(2, window.devicePixelRatio || 1), off = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * dpr2); c.height = Math.ceil(h * dpr2); const g = c.getContext('2d'); g.setTransform(dpr2, 0, 0, dpr2, 0, 0); return [c, g]; };
-      const [bgc, b] = off(W, H);
-      { const wg = b.createLinearGradient(0, 0, 0, FT); wg.addColorStop(0, '#e6cdf4'); wg.addColorStop(1, '#cfa8e6'); b.fillStyle = wg; b.fillRect(0, 0, W, FT);
-        b.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < W; i += W / 16) b.fillRect(i, 0, W / 48, FT);
-        // Fenêtre : ciel, nuage, rideaux
-        const wx = W * .06, wy = FT * .1, ww = W * .26, wh = FT * .7; const sk = b.createLinearGradient(0, wy, 0, wy + wh); sk.addColorStop(0, '#8ccaf4'); sk.addColorStop(1, '#d8f0ff'); b.fillStyle = sk; b.fillRect(wx, wy, ww, wh);
-        ell(b, wx + ww * .3, wy + wh * .35, ww * .14, wh * .1, 'rgba(255,255,255,.9)'); ell(b, wx + ww * .42, wy + wh * .3, ww * .12, wh * .13, 'rgba(255,255,255,.9)');
-        b.lineWidth = 4; b.strokeStyle = '#fff'; b.strokeRect(wx, wy, ww, wh); b.beginPath(); b.moveTo(wx + ww / 2, wy); b.lineTo(wx + ww / 2, wy + wh); b.moveTo(wx, wy + wh / 2); b.lineTo(wx + ww, wy + wh / 2); b.stroke();
-        b.fillStyle = '#e8e0d8'; b.fillRect(wx - 6, wy + wh, ww + 12, 5);
-        [[wx - ww * .12, 1], [wx + ww * .88, -1]].forEach(([px, d]) => { const cg = b.createLinearGradient(px, 0, px + ww * .24, 0); cg.addColorStop(0, 'rgba(255,140,200,.75)'); cg.addColorStop(.5, 'rgba(255,200,235,.55)'); cg.addColorStop(1, 'rgba(240,120,190,.75)');
-          b.beginPath(); b.moveTo(px, wy - 4); b.lineTo(px + ww * .24, wy - 4); b.quadraticCurveTo(px + ww * (d > 0 ? .1 : .18), wy + wh * .55, px + ww * (d > 0 ? .18 : .04), wy + wh + 6); b.lineTo(px + ww * (d > 0 ? 0 : .24), wy + wh + 6); b.closePath(); b.fillStyle = cg; b.fill(); });
-        b.fillStyle = '#a87a5a'; b.fillRect(wx - ww * .15, wy - 7, ww * 1.3, 4);
-        // Cadre au mur, lampe
-        b.fillStyle = '#c8a070'; b.fillRect(W * .72, FT * .16, W * .16, FT * .5); const pg = b.createLinearGradient(0, FT * .2, 0, FT * .62); pg.addColorStop(0, '#ffd0a0'); pg.addColorStop(1, '#ff8ab0'); b.fillStyle = pg; b.fillRect(W * .735, FT * .2, W * .13, FT * .42);
-        b.fillStyle = '#ffe27a'; b.beginPath(); b.arc(W * .8, FT * .4, FT * .08, 0, TAU); b.fill(); b.fillStyle = '#6a9a5a'; b.beginPath(); b.moveTo(W * .735, FT * .62); b.lineTo(W * .78, FT * .44); b.lineTo(W * .83, FT * .62); b.fill();
-        // Lit
-        const bx = W * .4, bw = W * .26, by = FT * .38; b.fillStyle = '#8a5a3a'; rr(b, bx, by, bw, FT * .5, 8); b.fill(); b.fillStyle = '#fff'; rr(b, bx + bw * .08, by + FT * .18, bw * .84, FT * .26, 6); b.fill();
-        const qg = b.createLinearGradient(0, by + FT * .3, 0, FT); qg.addColorStop(0, '#9ac8f0'); qg.addColorStop(1, '#6a9ad0'); b.fillStyle = qg; rr(b, bx - bw * .04, by + FT * .34, bw * 1.08, FT * .3, 6); b.fill();
-        b.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 5; i++) b.fillRect(bx + bw * (.05 + i * .2), by + FT * .36, bw * .08, FT * .26);
-        // Plinthe
-        b.fillStyle = '#fff6ec'; b.fillRect(0, FT - 6, W, 6); b.fillStyle = 'rgba(0,0,0,.12)'; b.fillRect(0, FT, W, 3);
-        // Parquet : lames décalées, veinage
-        const rows = 8, ph = (BT - FT) / rows, tones = ['#efd8bc', '#e6ccae', '#f4e2c8', '#dec2a0'];
-        for (let r = 0; r < rows; r++) { const y = FT + r * ph, sh = (r % 2) * W * .17; let px = -sh, k2 = r;
-          while (px < W) { const len = W * (.28 + ((k2 * 37) % 5) * .04); const g2 = b.createLinearGradient(0, y, 0, y + ph); const t2 = tones[k2 % 4]; g2.addColorStop(0, mixc(t2, '#ffffff', .08)); g2.addColorStop(1, mixc(t2, '#000000', .08)); b.fillStyle = g2; b.fillRect(px, y, len, ph);
-            b.strokeStyle = 'rgba(120,70,30,.18)'; b.lineWidth = 1; for (let v = 0; v < 2; v++) { b.beginPath(); const vy = y + ph * (.3 + v * .35); b.moveTo(px + 4, vy); b.bezierCurveTo(px + len * .3, vy - 2, px + len * .6, vy + 3, px + len - 4, vy); b.stroke(); }
-            b.fillStyle = 'rgba(90,50,20,.35)'; b.fillRect(px, y, 1.5, ph); px += len; k2 += 3; }
-          b.fillStyle = 'rgba(90,50,20,.3)'; b.fillRect(0, y, W, 1.5); }
-        // Rayon de soleil depuis la fenêtre
-        b.fillStyle = 'rgba(255,245,210,.22)'; b.beginPath(); b.moveTo(wx, FT); b.lineTo(wx + ww, FT); b.lineTo(wx + ww * 2.1, BT); b.lineTo(wx + ww * .4, BT); b.closePath(); b.fill();
-        // Tapis rond à bordure
-        const rx0 = W / 2, ry0 = (FT + BT) / 2 + 6, ra = W * .3, rb = (BT - FT) * .28; ell(b, rx0, ry0 + 4, ra, rb, 'rgba(0,0,0,.15)'); for (let i = 0; i < 260; i++) { const an = Math.random() * TAU, rr3 = .92 + Math.random() * .14; b.strokeStyle = ['#f6a8d0', '#ffc8e4', '#e88ac0'][i % 3]; b.lineWidth = 2.2; b.beginPath(); b.moveTo(rx0 + Math.cos(an) * ra * .9, ry0 + Math.sin(an) * rb * .9); b.lineTo(rx0 + Math.cos(an) * ra * rr3, ry0 + Math.sin(an) * rb * rr3); b.stroke(); }
-        ell(b, rx0, ry0, ra * .95, rb * .93, radial(b, rx0, ry0 - rb * .3, ra, [[0, '#ffd6ec'], [1, '#f08ac0']])); ell(b, rx0, ry0, ra * .9, rb * .86, radial(b, rx0, ry0 - rb * .3, ra, [[0, '#ffe8f4'], [1, '#f8b8dc']]));
-        for (let i = 0; i < 90; i++) { const an = Math.random() * TAU, d = Math.sqrt(Math.random()) * .85; b.fillStyle = i % 2 ? 'rgba(255,255,255,.5)' : 'rgba(230,120,180,.35)'; b.fillRect(rx0 + Math.cos(an) * ra * d, ry0 + Math.sin(an) * rb * d, 1.5, 3); }
-        b.setLineDash([5, 5]); b.lineWidth = 2; b.strokeStyle = '#fff'; b.beginPath(); b.ellipse(rx0, ry0, ra * .8, rb * .74, 0, 0, TAU); b.stroke(); b.setLineDash([]); ell(b, rx0, ry0, ra * .45, rb * .4, 'rgba(240,150,200,.6)');
-        // Plancher du bas et ombre au fond
-        const sg = b.createLinearGradient(0, FT, 0, FT + (BT - FT) * .25); sg.addColorStop(0, 'rgba(60,30,10,.25)'); sg.addColorStop(1, 'rgba(60,30,10,0)'); b.fillStyle = sg; b.fillRect(0, FT, W, BT - FT);
-        b.fillStyle = '#7a5032'; b.fillRect(0, BT, W, H - BT); const vg = b.createRadialGradient(W / 2, H * .45, W * .35, W / 2, H * .5, W * .85); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,20,0,.25)'); b.fillStyle = vg; b.fillRect(0, 0, W, BT); }
-      // Meubles
-      const FH = H - BT, furn = [0, 1, 2, 3, 4].map(i => { const [c, g] = off(BW, FH), w = BW, h = FH, m = 5;
-        const wood = (a2, b2, cw, ch) => { const q = g.createLinearGradient(a2, 0, a2 + cw, 0); q.addColorStop(0, '#b07a4a'); q.addColorStop(.5, '#cc9460'); q.addColorStop(1, '#9a6a3e'); g.fillStyle = q; rr(g, a2, b2, cw, ch, 5); g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(70,40,20,.5)'; g.stroke(); };
-        if (i === 0) { wood(m, m, w - m * 2, h * .74); g.strokeStyle = 'rgba(70,40,20,.6)'; g.beginPath(); g.moveTo(w / 2, m + 4); g.lineTo(w / 2, h * .74); g.stroke();
-          [[m + 6, w / 2 - m - 8], [w / 2 + 2, w / 2 - m - 8]].forEach(([dx, dw]) => { g.strokeStyle = 'rgba(255,230,200,.35)'; g.strokeRect(dx, m + 8, dw, h * .74 - 18); });
-          ell(g, w / 2 - 6, h * .42, 3, 3, '#e8c060'); ell(g, w / 2 + 6, h * .42, 3, 3, '#e8c060'); }
-        if (i === 1) { wood(m, m, w - m * 2, h * .74); g.fillStyle = '#5a3a20'; g.fillRect(m + 5, m + 5, w - m * 2 - 10, h * .74 - 10); g.fillStyle = '#b07a4a'; g.fillRect(m + 5, h * .38, w - m * 2 - 10, 4);
-          const bc = ['#e84a5a', '#4a8ae8', '#4ab06a', '#f0a030', '#9a5ad0', '#e8e0d0']; [[m + 7, h * .38], [m + 7, h * .74 - 5]].forEach(([sx, base], row) => { let px = sx; for (let j = 0; px < w - m - 12; j++) { const bw = 5 + ((j * 7 + row * 3) % 4) * 2, bh = h * (.22 + ((j * 5 + row) % 3) * .03); g.fillStyle = bc[(j + row * 2) % 6]; g.fillRect(px, base - bh, bw, bh); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(px + 1, base - bh + 3, bw - 2, 2); px += bw + 1; } }); }
-        if (i === 2) { const q = g.createLinearGradient(0, h * .25, 0, h * .74); q.addColorStop(0, '#ff9ac0'); q.addColorStop(1, '#e05a90'); g.fillStyle = q; rr(g, m, h * .26, w - m * 2, h * .48, 8); g.fill();
-          g.fillStyle = '#ffd6e6'; for (let j = 0; j < 4; j++) emo(g, '★', m + (w - m * 2) * (j + .5) / 4, h * .52, h * .12);
-          g.fillStyle = '#c84a7a'; rr(g, m - 3, h * .14, w - m * 2 + 6, h * .14, 6); g.fill(); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(m + 2, h * .16, w - m * 2 - 4, 3);
-          emo(g, '🧸', w * .74, h * .2, h * .2, .25); }
-        if (i === 3) { const q = g.createLinearGradient(w * .2, 0, w * .8, 0); q.addColorStop(0, '#7a8a8a'); q.addColorStop(.45, '#d8e2e2'); q.addColorStop(1, '#6a7878'); g.fillStyle = q; g.beginPath(); g.moveTo(w * .22, h * .2); g.lineTo(w * .78, h * .2); g.lineTo(w * .72, h * .74); g.lineTo(w * .28, h * .74); g.closePath(); g.fill();
-          g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1.5; for (let j = 1; j < 5; j++) { g.beginPath(); g.moveTo(w * (.22 + j * .112), h * .24); g.lineTo(w * (.28 + j * .088), h * .72); g.stroke(); }
-          g.fillStyle = q; rr(g, w * .17, h * .12, w * .66, h * .09, 4); g.fill(); g.fillStyle = '#5a6868'; rr(g, w * .42, h * .06, w * .16, h * .07, 3); g.fill(); }
-        if (i === 4) { wood(m, h * .4, w - m * 2, h * .34); const q = g.createLinearGradient(0, h * .18, 0, h * .42); q.addColorStop(0, '#ffffff'); q.addColorStop(1, '#c8d8e0'); g.fillStyle = q; rr(g, m - 2, h * .24, w - m * 2 + 4, h * .18, 8); g.fill();
-          g.fillStyle = '#8ab0c0'; ell(g, w / 2, h * .28, w * .3, h * .04, '#9ab8c8'); g.lineWidth = 4; g.strokeStyle = '#b8c4cc'; g.lineCap = 'round'; g.beginPath(); g.moveTo(w / 2, h * .26); g.lineTo(w / 2, h * .1); g.quadraticCurveTo(w / 2, h * .05, w * .62, h * .07); g.lineTo(w * .62, h * .12); g.stroke();
-          ell(g, w * .62, h * .17, 2, 4, 'rgba(120,190,240,.8)'); }
-        return c; });
-      const fairy = Array.from({ length: 13 }, (_, i) => ({ u: (i + .5) / 13, c: ['#fff0a0', '#ffb0e0', '#b0e8ff', '#ffd080'][i % 4], ph: Math.random() * TAU })), roomGl = glitter(W, H, 14, 0, .75);
-      loop(k, (dt, tt) => {
-        x.drawImage(bgc, 0, 0, W, H);
-        { const y0 = FT * .06, sag = FT * .2;
-          x.beginPath(); for (let i = 0; i <= 40; i++) { const u2 = i / 40, hx2 = u2 * W, hy = y0 + Math.abs(Math.sin(u2 * Math.PI * 3)) * sag; i ? x.lineTo(hx2, hy) : x.moveTo(hx2, hy); } x.lineWidth = 1.5; x.strokeStyle = 'rgba(90,60,90,.7)'; x.stroke();
-          fairy.forEach(f => { const hx2 = f.u * W, hy = y0 + Math.abs(Math.sin(f.u * Math.PI * 3)) * sag + 5, tw = .55 + .45 * Math.sin(tt * 2.4 + f.ph);
-            ell(x, hx2, hy, W * .035, W * .035, radial(x, hx2, hy, W * .035, [[0, rgba(f.c, .55 * tw)], [1, rgba(f.c, 0)]])); ell(x, hx2, hy, W * .009, W * .012, radial(x, hx2 - 1, hy - 1, W * .012, [[0, '#ffffff'], [1, f.c]])); }); }
-        drawGlitter(x, roomGl, tt, 0, H);
-        stains.forEach(s2 => { x.save(); x.globalAlpha = Math.max(0, s2.d); const P = []; for (let j = 0; j < 10; j++) { const an = j / 10 * TAU, rr2 = s2.r * (.8 + .2 * Math.sin(s2.s + j * 2.3)); P.push([s2.x + Math.cos(an) * rr2, s2.y + Math.sin(an) * rr2 * .62]); }
-          x.beginPath(); P.forEach((p, j) => { const q = P[(j + 1) % 10], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2; j ? x.quadraticCurveTo(p[0], p[1], mx, my) : x.moveTo(mx, my); }); x.quadraticCurveTo(P[0][0], P[0][1], (P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2); x.closePath();
-          x.fillStyle = radial(x, s2.x, s2.y, s2.r, [[0, 'rgba(110,70,35,.55)'], [.75, 'rgba(95,55,25,.7)'], [1, 'rgba(70,40,15,.85)']]); x.fill(); ell(x, s2.x - s2.r * .25, s2.y - s2.r * .15, s2.r * .2, s2.r * .08, 'rgba(255,255,255,.18)'); x.restore(); });
-        // Meubles de rangement
-        for (let b2 = 0; b2 < 5; b2++) { const bx = b2 * BW, sh = shake[0] === b2 ? Math.sin(shake[1] * 60) * 4 * shake[1] / .4 : 0, hl = hover === b2, guide = lv === 0 && drag && drag.o.b === b2;
-          if (hl || guide) { x.save(); x.shadowColor = guide ? '#3ad06a' : '#fff6a0'; x.shadowBlur = 18; x.drawImage(furn[b2], bx + sh, BT - (hl ? 4 : 0), BW, FH); x.restore(); } else x.drawImage(furn[b2], bx + sh, BT, BW, FH);
-          if (guide) { x.setLineDash([7, 5]); x.lineWidth = 3; x.strokeStyle = '#3ad06a'; rr(x, bx + 3, BT + 3, BW - 6, FH - 6, 10); x.stroke(); x.setLineDash([]); }
-          const fs2 = Math.round(Math.min(BW * .15, 13)); x.font = `800 ${fs2}px sans-serif`; const tw = x.measureText(L('b' + b2)).width + 12; rr(x, bx + BW / 2 - tw / 2, BT + FH * .8, tw, fs2 + 8, (fs2 + 8) / 2); x.fillStyle = 'rgba(255,255,255,.9)'; x.fill();
-          x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#3a2418'; x.fillText(L('b' + b2), bx + BW / 2, BT + FH * .8 + (fs2 + 8) / 2 + 1); }
-        if (shake[1] > 0) shake[1] = Math.max(0, shake[1] - dt);
-        items.forEach(o => { if (o.out) { if (o.gone > 0) { o.gone -= dt * 3; x.save(); x.globalAlpha = Math.max(0, o.gone); emo(x, o.e, o.x, o.y, SZ * o.gone); x.restore(); } return; }
-          const big = drag && drag.o === o; x.save(); x.shadowColor = '#0005'; x.shadowBlur = big ? 14 : 5; x.shadowOffsetY = big ? 8 : 3; emo(x, o.e, o.x, o.y, SZ * (big ? 1.25 : 1), big ? 0 : o.r); x.restore(); });
-        for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.t -= dt; if (p.t <= 0) { sparks.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; x.globalAlpha = Math.min(1, p.t / .6); if (p.st) star4(x, p.x, p.y, 7 * p.t + 2, p.col); else ell(x, p.x, p.y, 2.6, 2.6, p.col); x.globalAlpha = 1; p.vy += 60 * dt; }
-        if (!t0) { x.fillStyle = '#0006'; rr(x, W * .1, FT + 8, W * .8, 34, 17); x.fill(); txt(x, L('startRoom'), W / 2, FT + 25, Math.min(16, W * .036)); }
-        else if (!items.some(o => !o.out) && stains.length) { x.fillStyle = '#0006'; rr(x, W * .1, FT + 8, W * .8, 34, 17); x.fill(); txt(x, L('rub'), W / 2, FT + 25, Math.min(16, W * .036)); }
-        k.stat(`⏱ <b>${tenth(Math.round(elapsed() * 10))}</b> · ${items.filter(o => !o.out).length} ${esc(L('left'))}${NS ? ` · ${stains.length} ${esc(L('stains'))}` : ''}`);
-      });
-    } });
 
   // ================= Percer les boutons =================
   const SKIN = ['#ffe0c8', '#f6cfa8', '#e0ac82', '#b87a52'];
