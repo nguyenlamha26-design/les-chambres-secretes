@@ -1021,8 +1021,11 @@ canvas.snake{border-radius:12px;box-shadow:0 0 0 3px #3a5a2a;touch-action:none}
 .btray{--pc:18px}.bp{display:grid;gap:2px;padding:10px;border:2px solid transparent;border-radius:12px;background:#ffffff0d;cursor:grab;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.bp.lift{opacity:.25}.bfloat{position:fixed;left:0;top:0;z-index:60;display:grid;pointer-events:none;filter:drop-shadow(0 8px 10px #0008)}.bfloat i{border-radius:4px;box-shadow:inset 0 -4px 0 #0003,inset 0 2px 0 #fff5}.bp.on{border-color:#ffd27a;background:#ffffff1f}.bp.no{opacity:.3}.bp.empty{width:60px;background:none}
 .bp i{border-radius:3px;box-shadow:inset 0 -3px 0 #0003}
 /* Mots mêlés */
-.words{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;width:min(100%,440px);aspect-ratio:1;background:#fff;padding:6px;border-radius:10px;user-select:none}
-.words button{min-width:0;border:0;background:transparent;color:#1a3a5a;font:inherit;font-weight:800;font-size:clamp(13px,4.4vw,21px);border-radius:50%;cursor:pointer;padding:0}.words button.st{background:#ffd27a}
+.words{display:grid;grid-template-columns:repeat(var(--n,10),minmax(0,1fr));gap:2px;width:min(100%,460px,calc(66vh));box-sizing:border-box;background:#fff;padding:6px;border-radius:10px;user-select:none}
+.words button{min-width:0;border:0;background:transparent;color:#1a3a5a;font:inherit;font-weight:800;font-size:clamp(12px,calc(min(100vw,460px)/var(--n,10)*.5),26px);line-height:1;border-radius:50%;cursor:pointer;padding:0}.words button.st{background:#ffd27a}.words button.vide{visibility:hidden}.words button.aide{box-shadow:0 0 0 3px #ff5a8a;animation:waide 1s infinite}.words button.sec{background:#2a1a50!important;color:#ffe27a}.words.m5 button,.words.m6 button{border-radius:28%}.words.m6 button{background:#e8f0ff}.words button.tombe{animation:wtombe .28s ease-in}
+@keyframes waide{50%{box-shadow:0 0 0 7px #ff5a8a55}}@keyframes wtombe{from{transform:translateY(-90%)}}@media (prefers-reduced-motion:reduce){.words button{animation:none!important}}
+.wbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}.wbar select{background:#201840;color:#fff;border:1px solid #fff5;border-radius:999px;padding:8px 14px;font:inherit;font-size:15px;max-width:100%}.winfo{margin:0;text-align:center;font-size:14px;max-width:460px}.wbas{flex-wrap:wrap;justify-content:center}.wq{width:100%;margin:0;text-align:center;font-weight:800;color:#ffd27a}.wlist span.img{letter-spacing:.1em;white-space:nowrap}.wlist .img i{font-style:normal;font-size:24px;vertical-align:middle;margin-right:4px}
+.arclv.many{flex-wrap:wrap;justify-content:center;border-radius:18px}@media (max-width:600px),(max-height:600px){.arctop:has(.many){position:static}}
 .wlist{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;max-width:440px}.wlist span{font-weight:700;letter-spacing:.05em}.wlist span.ok{text-decoration:line-through;color:#8a84a8}
 @media (max-width:600px){.arcgrid{grid-template-columns:repeat(3,1fr);gap:10px}.arct{padding:10px 4px;border-radius:18px}.arct b{font-size:13px}.arcname{font-size:15px}.arctop{gap:6px 8px;padding:8px 10px}.abtn{padding:6px 10px;font-size:13px}.ctube{width:38px;height:150px}.ctube i{height:34px}}
 /* ---------- Jeux hors ligne, deuxième série ---------- */
@@ -1724,6 +1727,7 @@ canvas.kcv{border-radius:14px;box-shadow:0 6px 20px #0006;touch-action:none;user
 <script src="ames.js"></script>
 <script src="pieces.js"></script>
 <script src="fonds3d.js"></script>
+<script src="motsmeles.js"></script>
 <script src="arcade.js"></script>
 <script src="arcade2.js"></script>
 <script src="arcade3.js"></script>

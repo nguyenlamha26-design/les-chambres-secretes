@@ -547,55 +547,17 @@
     } });
 
   // ================= Mots mêlés =================
-  const WS = {
-    fr: ['ÉRABLE', 'CASTOR', 'NEIGE', 'FLEUVE', 'CARIBOU', 'HIBOU', 'LOTUS', 'BAMBOU', 'MOUSSON', 'RIZIÈRE', 'LANTERNE', 'DRAGON', 'TORTUE', 'PHÉNIX', 'ORAGE', 'FORÊT', 'BALEINE', 'AURORE'],
-    en: ['MAPLE', 'BEAVER', 'SNOW', 'RIVER', 'MOOSE', 'OWL', 'LOTUS', 'BAMBOO', 'MONSOON', 'LANTERN', 'DRAGON', 'TURTLE', 'PHOENIX', 'STORM', 'ISLAND', 'FOREST', 'WHALE', 'AURORA'],
-    vi: ['PHỞ', 'ÁO DÀI', 'NÓN LÁ', 'HOA SEN', 'TRE', 'RỒNG', 'RÙA', 'PHƯỢNG', 'ĐÈN LỒNG', 'MƯA', 'BIỂN', 'SÔNG', 'NÚI', 'LÚA', 'TRĂNG', 'CÁ VOI', 'CON ĐÒ', 'BÁNH CHƯNG']
-  };
-  add({ id: 'words', c: ['#4ad0c0', '#1a7a9a'], name: T('Mots mêlés', 'Word Search', 'Tìm chữ'), best: 'low', fmt: fmtT,
-    help: T('Retrouve les mots de la liste dans la grille, dans tous les sens. Glisse le doigt de la première lettre à la dernière, ou touche la première lettre puis la dernière.', 'Find the words from the list in the grid, in any direction. Slide your finger from the first letter to the last, or tap the first letter, then the last.', 'Tìm các từ trong danh sách trên bảng chữ, theo mọi hướng (không dấu, không cách). Vuốt từ chữ đầu đến chữ cuối, hoặc chạm chữ đầu rồi chữ cuối.'),
+  // Grilles, thèmes et façons de jouer : voir motsmeles.js (chargé juste avant ce fichier).
+  add({ id: 'words', c: ['#4ad0c0', '#1a7a9a'], name: T('Mots mêlés', 'Word Search', 'Tìm chữ'), best: 'low', fmt: fmtT, levels: true, lvs: window.MotsMeles.noms,
+    help: T('Glisse le doigt de la première lettre à la dernière, ou touche la première puis la dernière. Change de façon de jouer en haut et de thème au-dessus de la grille. Un indice coûte 10 secondes.', 'Slide your finger from the first letter to the last, or tap the first, then the last. Change how you play at the top and the theme above the grid. A hint costs 10 seconds.', 'Vuốt từ chữ đầu đến chữ cuối, hoặc chạm chữ đầu rồi chữ cuối. Chữ trong bảng không có dấu. Đổi cách chơi ở phía trên, đổi chủ đề ngay trên bảng chữ. Mỗi gợi ý tính thêm 10 giây.'),
     icon: '<rect x="8" y="8" width="84" height="84" rx="8" fill="#fff"/><g font-size="16" font-weight="800" text-anchor="middle" fill="#1a5a7a">' + ['MAPL', 'ORXE', 'TWIN', 'SOLD'].map((w, r) => [...w].map((ch, c) => `<text x="${22 + c * 19}" y="${28 + r * 19}">${ch}</text>`).join('')).join('') + '</g><rect x="11" y="13" width="78" height="20" rx="10" fill="#4ad0c0" opacity=".45"/><rect x="12" y="13" width="20" height="76" rx="10" fill="#f6c82a" opacity=".45"/>',
-    init(k) {
-      const N = 10, src = shuffle((WS[lang()] || WS.fr).slice()), words = [], grid = Array(N * N).fill('');
-      const D8 = [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]];
-      for (const w of src) { if (words.length >= 8) break; const s = norm(w).replace(/[^A-Z]/g, ''); if (s.length > N) continue; let ok = false;
-        for (let t = 0; t < 200 && !ok; t++) { const [dr, dc] = D8[rnd(words.length < 3 ? 4 : 8)], r = rnd(N), c = rnd(N), cells = [...s].map((_, n) => [r + dr * n, c + dc * n]);
-          if (cells.every(([rr, cc], n) => rr >= 0 && rr < N && cc >= 0 && cc < N && (!grid[rr * N + cc] || grid[rr * N + cc] === s[n]))) { cells.forEach(([rr, cc], n) => { grid[rr * N + cc] = s[n]; }); words.push({ w, s, cells: cells.map(([rr, cc]) => rr * N + cc), found: 0 }); ok = true; } } }
-      const AL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'; for (let i = 0; i < N * N; i++) if (!grid[i]) grid[i] = AL[rnd(26)];
-      let start = -1, found = new Map(), done = false; const t0 = Date.now(), HUE = ['#4ad0c0', '#f6c82a', '#ff8ab0', '#8ad860', '#c8a0ff', '#ffb070', '#7ab8ff', '#ff7a7a'];
-      const box = k.add('div', 'words'), lst = k.add('div', 'wlist'); let path = [];
-      box.innerHTML = grid.map((ch, i) => `<button data-i="${i}">${ch}</button>`).join(''); const cellEls = [...box.children]; box.style.touchAction = 'none';
-      const render = () => { const ps = new Set(path); cellEls.forEach((el, i) => { el.className = ps.has(i) || i === start ? 'st' : ''; el.style.background = ps.has(i) || i === start ? '' : found.get(i) || ''; });
-        lst.innerHTML = words.map(w => `<span class="${w.found ? 'ok' : ''}">${esc(w.w)}</span>`).join(''); k.stat(`<b>${words.filter(w => w.found).length}/${words.length}</b>`); };
-      // Cases alignées entre a et b (ligne, colonne ou diagonale), sinon null.
-      const lineOf = (a, b) => { const r0 = a / N | 0, c0 = a % N, r1 = b / N | 0, c1 = b % N;
-        if ((r1 - r0) && (c1 - c0) && Math.abs(r1 - r0) !== Math.abs(c1 - c0)) return null;
-        const dr = Math.sign(r1 - r0), dc = Math.sign(c1 - c0), len = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0)) + 1;
-        return [...Array(len).keys()].map(n => (r0 + dr * n) * N + c0 + dc * n); };
-      const tryWord = (a, b) => {
-        const cells = lineOf(a, b); start = -1; path = [];
-        const str = cells ? cells.map(x => grid[x]).join('') : '', w = cells && words.find(x => !x.found && (x.s === str || x.s === [...str].reverse().join('')));
-        if (w) { w.found = 1; const col = HUE[words.indexOf(w) % HUE.length]; cells.forEach(x => found.set(x, col)); beep(760, .1, 'triangle', .04); render();
-          if (words.every(x => x.found)) { done = true; const s = Math.round((Date.now() - t0) / 1000); k.end(true, `${u('time')} : ${fmtT(s)}`, false, s); } }
-        else { beep(160, .08, 'square', .02); render(); } };
-      // Glisser le doigt de la première à la dernière lettre, ou toucher la première puis la dernière.
-      const cellAt = e => { const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest && el.closest('.words [data-i]'); return b ? +b.dataset.i : -1; };
-      let from = -1, again = false;
-      box.addEventListener('pointerdown', e => { const i = cellAt(e); if (i < 0 || done) return; e.preventDefault();
-        if (start >= 0 && start !== i) { tryWord(start, i); return; }
-        again = start === i; start = i; from = i; path = [i]; beep(500, .03, 'sine', .02); render(); });
-      box.addEventListener('pointermove', e => { if (from < 0) return; const i = cellAt(e); if (i < 0) return; path = lineOf(from, i) || [from]; render(); });
-      const up = e => { if (from < 0) return; const a = from, i = cellAt(e); from = -1;
-        if (i < 0 || i === a) { path = []; if (again) start = -1; render(); return; }
-        tryWord(a, i); };
-      box.addEventListener('pointerup', up); box.addEventListener('pointercancel', () => { from = -1; path = []; render(); });
-      k.every(() => { if (!done) k.side(`⏱ ${fmtT(Math.round((Date.now() - t0) / 1000))}`); }, 1000);
-      render();
-    } });
+    init: k => window.MotsMeles.init(k) });
 
   // ================= Écran =================
   let cur = null, kit = null, overlayOn = false;
   const recs = () => store.get('mt-arc', {});
+  // Les anciens records de Tìm chữ (grille unique) deviennent ceux du mode classique.
+  { const r = recs(); if (r.words != null) { r['words-1'] = Math.min(r.words, r['words-1'] ?? Infinity); delete r.words; store.set('mt-arc', r); } }
   const ensureEl = () => { let el = $('#arcade'); if (!el) { el = document.createElement('section'); el.id = 'arcade'; el.className = 'screen'; el.hidden = true; document.body.appendChild(el); } return el; };
   const icon = g => `<svg viewBox="0 0 100 100" aria-hidden="true">${g.icon}</svg>`;
 
@@ -827,7 +789,7 @@
     const g = cur, lv = store.get('mt-arc-lv', {})[g.id] ?? 1, md = g.net || g.duo ? modeOf(g) : 0, duo = !!g.duo && md >= 1, modes = g.vs ? [['0', '🙂 ' + u('solo')], ['3', '⚔️ ' + vt('name')], ['2', nt('online')]] : [...(g.duo ? [['0', '🤖 ' + u('solo')], ['1', '👥 ' + u('duo')]] : g.net ? [['0', nt('local')]] : []), ...(g.net ? [['2', nt('online')]] : [])];
     return `<header class="arctop"><button class="abtn" id="arcBack">← ${u('back')}</button><b class="arcname"><span class="ai sm" style="--a:${g.c[0]};--b:${g.c[1]}">${icon(g)}</span>${esc(X(g.name))}</b>
       <span class="arcstat" id="arcStat"></span><span class="arcstat dim" id="arcSide"></span><span class="arcstat gold" id="arcBest"></span>
-      <span class="arcsp"></span>${modes.length ? `<span class="arclv arcduo">${modes.map(([v, n]) => `<button class="${+v === md || (!g.net && +v === +duo) ? 'on' : ''}" data-duo="${v}">${esc(n)}</button>`).join('')}</span>` : ''}<span class="arcstat netchip" id="arcNet"></span>${g.levels && !duo ? `<span class="arclv">${u('lv').map((n, i) => `<button class="${i === lv ? 'on' : ''}" data-lv="${i}">${n}</button>`).join('')}</span>` : ''}
+      <span class="arcsp"></span>${modes.length ? `<span class="arclv arcduo">${modes.map(([v, n]) => `<button class="${+v === md || (!g.net && +v === +duo) ? 'on' : ''}" data-duo="${v}">${esc(n)}</button>`).join('')}</span>` : ''}<span class="arcstat netchip" id="arcNet"></span>${g.levels && !duo ? `<span class="arclv${g.lvs ? ' many' : ''}">${(g.lvs ? g.lvs.map(n => esc(X(n))) : u('lv')).map((n, i) => `<button class="${i === lv ? 'on' : ''}" data-lv="${i}">${n}</button>`).join('')}</span>` : ''}
       ${window.Ranks ? `<button class="abtn" id="arcRank" title="${esc(window.Ranks.t('title'))}">🏆</button>` : ''}<button class="abtn" id="arcNew">↺ ${u('newG')}</button><div class="dlangs">${window.GameKit ? window.GameKit.btnSon() : ''}${[['fr', 'FR'], ['en', 'EN'], ['vi', 'VI']].map(([c, n]) => `<button class="lg${c === lang() ? ' on' : ''}" data-l="${c}">${n}</button>`).join('')}</div></header>`;
   }
 

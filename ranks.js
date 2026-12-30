@@ -143,7 +143,7 @@
   async function render() {
     const box = $('#rkModal'); if (!box || box.hidden) return;
     const I = info(cur); if (!I) { cur = 'd:' + cases()[0].id; return render(); }
-    const lvBtns = I.g && I.g.levels ? `<div class="tabs">${window.Arcade.u('lv').map((n, i) => `<button class="tab${i === I.lv ? ' on' : ''}" data-lv="${i}">${'★'.repeat(i + 1)} ${esc(n)}</button>`).join('')}</div>` : '';
+    const lvBtns = I.g && I.g.levels ? `<div class="tabs">${(I.g.lvs ? I.g.lvs.map(X) : window.Arcade.u('lv')).map((n, i) => `<button class="tab${i === I.lv ? ' on' : ''}" data-lv="${i}">${I.g.lvs ? '' : '★'.repeat(i + 1) + ' '}${esc(n)}</button>`).join('')}</div>` : '';
     const name = nameOf();
     const nameBox = !name || editName
       ? `<div class="lbform"><label for="rkName">🏆 ${esc(t('name'))}</label><div class="row"><input id="rkName" class="ans" maxlength="20" autocomplete="nickname" value="${esc(name)}"><button class="btn gold" id="rkSave">${esc(t('save'))}</button></div></div>`
