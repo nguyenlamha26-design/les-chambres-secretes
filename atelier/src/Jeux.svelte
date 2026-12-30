@@ -1,5 +1,5 @@
 <script>
-  import { pont, X, mot, plat, garder } from './pont.svelte.js';
+  import { pont, X, mot, plat, garder, coeur } from './pont.svelte.js';
   const Ar = window.Arcade, u = k => (pont.lang, Ar.u(k)), nt = k => (pont.lang, Ar.nt(k));
   let q = $state(''), code = $state('');
   let recents = $state(garder.lire('mt-recents', []));
@@ -17,7 +17,7 @@
 {#snippet tuile(g)}
   {const rec = $derived((pont.tour, Ar.record(g)))}
   <button class="jeu" data-g={g.id} data-envol="60" style="--a:{g.c[0]};--b:{g.c[1]}" onclick={() => ouvrir(g)}>
-    <span class="icone"><svg viewBox="0 0 100 100" aria-hidden="true">{@html g.icon}</svg></span>
+    <span class="icone"><svg viewBox="0 0 100 100" aria-hidden="true">{@html g.icon}</svg></span>{@html coeur('a:' + g.id)}
     <b>{X(g.name)}</b>
     {#if X(g.sub)}<small>{X(g.sub)}</small>{/if}
     {#if rec}<em>{rec}</em>{/if}

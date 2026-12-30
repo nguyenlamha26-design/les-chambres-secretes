@@ -147,6 +147,7 @@ La commande recompile le moteur (`atelier/moteur/`) puis écrit `app.js` à la r
 | `index.html` | Page, styles |
 | `game.js` | Moteur : exploration, inventaire, carnet, chrono, verrou final |
 | `app.js` | Accueil compilé (Svelte + moteur Rust) : à régénérer depuis `atelier/` |
+| `aimes.js` | Cœurs des jeux les plus aimés, calculés d’après le nombre de joueurs au classement en ligne |
 | `gl.js` | Rendu WebGL : halo, rayons, chaleur des feux ; retour au dessin 2D si l’appareil est trop lent |
 | `photos.js`, `decors/` | Décors réalistes (images créées par IA) et leurs animations |
 | `fx.js` | Rendu commun : caméra, lumière, particules |

@@ -3,7 +3,7 @@
   let el = $state();
   const u = k => (pont.lang, window.Dossier.u(k));
   // Les dossiers gèrent eux-mêmes leurs états (en cours, résolu, recommencer)
-  $effect(() => { pont.lang; pont.tour; if (el) window.Dossier.list(el); });
+  $effect(() => { pont.lang; pont.tour; pont.aimes; if (el) window.Dossier.list(el); });
 </script>
 
 <section class="bureau">

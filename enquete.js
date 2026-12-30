@@ -211,7 +211,7 @@
         const s = store.get(KEY(c.id), null), n = c.folders.reduce((a, f) => a + f.docs.length, 0);
         const status = s && s.done ? `<span class="dst ok">✔ ${u('solved')} · ${s.score} ${u('pts')}</span>` : s && (s.open.length || s.intro) ? `<span class="dst">${u('inProg', { n: s.ch + 1 })}</span>` : '';
         return `<article class="dfile" style="--acc:${c.color || '#c8302a'}"><div class="dfhead"><span>${H(c.place)}</span><span>DOSSIER ${esc(c.no)}</span></div>
-          <div class="dfic">${c.icon}</div><h4>${H(c.title)}</h4><p>${H(c.pitch)}</p>
+          <div class="dfic">${c.icon}</div><h4>${H(c.title)}${window.Aimes ? window.Aimes.html('d:' + c.id, window.GameKit.lang) : ''}</h4><p>${H(c.pitch)}</p>
           <div class="dfstats"><span>📄 ${n} ${u('docs')}</span><span>👤 ${c.people.length} ${u('people')}</span><span>📚 ${c.chapters.length} ${u('chaps')}</span></div>
           ${status}${best[c.id] != null ? `<span class="dst best">🏆 ${u('best')} : ${best[c.id]} ${u('pts')}</span>` : ''}
           <div class="dfbtns"><button class="dbtn red" data-open="${c.id}">${s && !s.done && (s.open.length || s.intro) ? u('resume') : u('open')} →</button>${s ? `<button class="dbtn ghost" data-restart="${c.id}">↺ ${u('restart')}</button>` : ''}</div></article>`;

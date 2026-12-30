@@ -1,5 +1,5 @@
 <script>
-  import { pont, A, L, X, mot, kit } from './pont.svelte.js';
+  import { pont, A, L, X, mot, kit, coeur } from './pont.svelte.js';
   const S = $derived(A.scenarios[pont.sc]);
   const visibles = $derived(A.scenarios.map((s, i) => ({ s, i })).filter(({ s }) => pont.cat === 'all' || A.tagsOf(s).includes(pont.cat)));
   const record = $derived((pont.tour, A.record(pont.sc)));
@@ -44,7 +44,7 @@
   <div class="facade">
     {#each visibles as { s, i } (s.id)}
       <button class="fenetre" class:on={i === pont.sc} data-sc={i} data-envol="70" aria-pressed={i === pont.sc} onclick={() => choisir(i)}>
-        <span class="arche"><canvas use:vignette={i}></canvas></span>
+        <span class="arche"><canvas use:vignette={i}></canvas>{@html coeur('s:' + s.id)}</span>
         <b>{X(s.name)}</b>
         <small>{X(s.desc)}</small>
       </button>

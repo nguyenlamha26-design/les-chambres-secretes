@@ -2,7 +2,10 @@
 export const kit = window.GameKit;
 export const A = kit.accueil;
 
-export const pont = $state({ lang: 'fr', mode: 'esc', sc: 0, lv: 1, cat: 'all', visible: true, tour: 0 });
+export const pont = $state({ lang: 'fr', mode: 'esc', sc: 0, lv: 1, cat: 'all', visible: true, tour: 0, aimes: {} });
+if (window.Aimes) window.Aimes.quand(t => { pont.aimes = t; });
+/** Cœur d'un jeu parmi les plus joués (voir aimes.js), vide pour les autres. */
+export const coeur = k => (pont.aimes[k] && window.Aimes ? window.Aimes.html(k, pont.lang) : '');
 export function lire() { Object.assign(pont, A.etat); pont.tour++; }
 
 const MOTS = {
