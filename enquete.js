@@ -245,7 +245,7 @@
   const stopRing = () => { if (ring) { clearInterval(ring); ring = null; } };
 
   // ---------------- Rendu général ----------------
-  const langs = () => `<div class="dlangs">${[['fr', 'FR'], ['en', 'EN'], ['vi', 'VI']].map(([c, n]) => `<button class="lg${c === lang() ? ' on' : ''}" data-l="${c}">${n}</button>`).join('')}</div>`;
+  const langs = () => `<div class="dlangs">${window.GameKit ? window.GameKit.btnSon() : ''}${[['fr', 'FR'], ['en', 'EN'], ['vi', 'VI']].map(([c, n]) => `<button class="lg${c === lang() ? ' on' : ''}" data-l="${c}">${n}</button>`).join('')}</div>`;
   function render() {
     if (!C) return; const el = ensureEl();
     if (view === 'intro') return renderIntro(el);

@@ -828,7 +828,7 @@
     return `<header class="arctop"><button class="abtn" id="arcBack">← ${u('back')}</button><b class="arcname"><span class="ai sm" style="--a:${g.c[0]};--b:${g.c[1]}">${icon(g)}</span>${esc(X(g.name))}</b>
       <span class="arcstat" id="arcStat"></span><span class="arcstat dim" id="arcSide"></span><span class="arcstat gold" id="arcBest"></span>
       <span class="arcsp"></span>${modes.length ? `<span class="arclv arcduo">${modes.map(([v, n]) => `<button class="${+v === md || (!g.net && +v === +duo) ? 'on' : ''}" data-duo="${v}">${esc(n)}</button>`).join('')}</span>` : ''}<span class="arcstat netchip" id="arcNet"></span>${g.levels && !duo ? `<span class="arclv">${u('lv').map((n, i) => `<button class="${i === lv ? 'on' : ''}" data-lv="${i}">${n}</button>`).join('')}</span>` : ''}
-      ${window.Ranks ? `<button class="abtn" id="arcRank" title="${esc(window.Ranks.t('title'))}">🏆</button>` : ''}<button class="abtn" id="arcNew">↺ ${u('newG')}</button><div class="dlangs">${[['fr', 'FR'], ['en', 'EN'], ['vi', 'VI']].map(([c, n]) => `<button class="lg${c === lang() ? ' on' : ''}" data-l="${c}">${n}</button>`).join('')}</div></header>`;
+      ${window.Ranks ? `<button class="abtn" id="arcRank" title="${esc(window.Ranks.t('title'))}">🏆</button>` : ''}<button class="abtn" id="arcNew">↺ ${u('newG')}</button><div class="dlangs">${window.GameKit ? window.GameKit.btnSon() : ''}${[['fr', 'FR'], ['en', 'EN'], ['vi', 'VI']].map(([c, n]) => `<button class="lg${c === lang() ? ' on' : ''}" data-l="${c}">${n}</button>`).join('')}</div></header>`;
   }
 
   function restart(opt) {

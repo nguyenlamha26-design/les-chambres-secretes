@@ -105,6 +105,15 @@
     amb = { src, lfo };
   }
 
+  // Un seul réglage du son pour tout le site : évasion, enquêtes et jeux hors ligne
+  const btnSon = () => `<button class="lgson" data-son aria-pressed="${muted}" title="${L().sound}" aria-label="${L().sound}">${muted ? '🔇' : '🔊'}</button>`;
+  function couper(v) {
+    muted = !!v; store.set('mt-mute', muted);
+    if (muted) { stopAmb(); stopMorse(); if (AC) AC.suspend(); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch { /* pas de voix */ } } else { startAmb(); beep(700, .06, 'triangle', .06); }
+    document.querySelectorAll('[data-son]').forEach(b => { b.textContent = muted ? '🔇' : '🔊'; b.setAttribute('aria-pressed', muted); }); updateHUD();
+  }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-son]'); if (b) { couper(!muted); b.blur(); } }); // sans blur, la barre d'espace du jeu rallumerait le son
+
   // ---------------- Messages ----------------
   function toast(msg) {
     const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; $('#toasts').appendChild(el);
@@ -730,7 +739,7 @@
     return cv.toDataURL('image/jpeg', .85);
   }
 
-  window.GameKit = { accueil, menu: () => { if (!$('#menu').hidden) renderMenu(); }, fmt, get lang() { return lang; }, get G() { return G; }, W, tr, L, X, solve, fail, beep, sfx, esc, norm, inputRow, bindInput, slideImage, api, ps, renderPz, $ };
+  window.GameKit = { accueil, menu: () => { if (!$('#menu').hidden) renderMenu(); }, fmt, btnSon, couper, get muet() { return muted; }, get lang() { return lang; }, get G() { return G; }, W, tr, L, X, solve, fail, beep, sfx, esc, norm, inputRow, bindInput, slideImage, api, ps, renderPz, $ };
 
   // Signal Morse joué dans la fenêtre (lampe + son)
   let M = null, mOsc = [];
@@ -818,7 +827,7 @@
     if (Date.now() - quitArm < 3000) { toMenu(); return; }
     quitArm = Date.now(); $('#quit').textContent = L().quitQ; setTimeout(() => { if (G) $('#quit').textContent = '← ' + L().quit; }, 3000);
   };
-  $('#mute').onclick = () => { muted = !muted; store.set('mt-mute', muted); if (muted) { stopAmb(); stopMorse(); } else startAmb(); updateHUD(); };
+  $('#mute').onclick = () => couper(!muted);
 
   // ---------------- Boucle d'animation ----------------
   const cv = $('#cv'), ctx = cv.getContext('2d');

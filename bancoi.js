@@ -398,7 +398,7 @@
         return mine.find(v => /natural|online/i.test(v.name) && lc(v) === VL[l].toLowerCase()) || mine.find(v => /natural|online/i.test(v.name)) || mine.find(v => lc(v) === VL[l].toLowerCase()) || mine[0] || null; };
       // Liste des voix vide : le navigateur ne l'a pas encore chargée, on se contente d'indiquer la langue
       const noVoice = () => !!sy && sy.getVoices().length > 0 && !pickVoice();
-      const speak = n => { if (!voice || !sy) return; try { const v = pickVoice(); if (!v && sy.getVoices().length) return; sy.cancel(); const ut = new SpeechSynthesisUtterance(String(n)); ut.lang = v ? v.lang : VL[A.kit.lang()] || 'vi-VN'; if (v) ut.voice = v; sy.speak(ut); } catch (e) { /* pas de voix */ } };
+      const speak = n => { if (!voice || !sy || (window.GameKit && window.GameKit.muet)) return; try { const v = pickVoice(); if (!v && sy.getVoices().length) return; sy.cancel(); const ut = new SpeechSynthesisUtterance(String(n)); ut.lang = v ? v.lang : VL[A.kit.lang()] || 'vi-VN'; if (v) ut.voice = v; sy.speak(ut); } catch (e) { /* pas de voix */ } };
       const renderHead = () => { const n = hist[hist.length - 1];
         head.innerHTML = `<div class="klball">${n || '?'}</div><div class="kltinfo"><small>${esc(L2('last'))}</small><div>${hist.slice(-7, -1).reverse().map(v => `<i>${v}</i>`).join('') || '…'}</div>
           <div class="kltbots">${bots.map(i => `<span style="--k:${SEAT[i][0]}">${SEAT[i][1]}🤖 ${best(i)}/5</span>`).join('')}</div>${voice && noVoice() ? `<p class="kltnv">🔇 ${esc(L2('noVoice'))}</p>` : ''}</div>
