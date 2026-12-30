@@ -1,8 +1,9 @@
-// Tìm chữ (mots mêlés) : 18 thèmes en trois langues et 7 façons de jouer.
+// Tìm chữ (mots mêlés) : thèmes en trois langues (suite dans motsthemes.js) et 7 façons de jouer.
 // La construction des grilles (MotsMeles.build) ne touche pas à la page : elle se teste avec Node.
 (() => {
   'use strict';
   // Une ligne par thème : clé, emoji, nom fr/en/vi ; puis « emoji|français|anglais|vietnamien ».
+  const PLUS = typeof window !== 'undefined' ? window.MotsThemes : require('./motsthemes.js');
   const THEMES = [
     ['animaux', '🐾', 'Animaux', 'Animals', 'Động vật', `🐘|éléphant|elephant|con voi
 🦁|lion|lion|sư tử
@@ -310,7 +311,8 @@
 🧛|vampire|vampire|ma cà rồng
 🐺|loup|wolf|chó sói
 💎|diamant|diamond|kim cương
-🏴‍☠️|pirate|pirate|cướp biển`]
+🏴‍☠️|pirate|pirate|cướp biển`],
+    ...PLUS.themes
   ].map(([id, e, fr, en, vi, t]) => ({ id, e, fr, en, vi, mots: t.split('\n').map(l => { const [em, f, a, v] = l.split('|'); return { e: em, fr: f.toUpperCase(), en: a.toUpperCase(), vi: v.toUpperCase() }; }) }));
 
   const plat = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'D').toUpperCase().replace(/Œ/g, 'OE').replace(/[^A-Z]/g, '');
@@ -429,11 +431,11 @@
     const { X, u, esc, store, beep, click, fmtT, lang } = window.Arcade.kit, lg = lang(), mode = MODES[k.level()] ? k.level() : CLASSIQUE, defi = k.vs();
     // En défi, tout le monde doit avoir la même partie : le thème vient du tirage commun
     let voulu = defi ? '' : store.get('mt-mots-theme', ''), theme = THEMES.find(t => t.id === voulu);
-    if (!theme) { const av = defi ? '' : store.get('mt-mots-vu', ''), l = THEMES.filter(t => t.id !== av); theme = l[rnd(l.length)]; if (!defi) store.set('mt-mots-vu', theme.id); }
+    if (!theme) { const vus = defi ? [] : [].concat(store.get('mt-mots-vu', [])), l = THEMES.filter(t => !vus.includes(t.id)); theme = l[rnd(l.length)]; if (!defi) store.set('mt-mots-vu', [theme.id, ...vus].slice(0, 25)); }
     const B = build(theme, lg, mode), { W, H, words } = B; let grid = B.grid;
     const HUE = ['#4ad0c0', '#f6c82a', '#ff8ab0', '#8ad860', '#c8a0ff', '#ffb070', '#7ab8ff', '#ff7a7a', '#b8d84a', '#e0a0e8', '#70d8a0'];
     const barre = k.add('div', 'wbar'), info = k.add('p', 'winfo'), box = k.add('div', 'words m' + mode), lst = k.add('div', 'wlist'), bas = k.add('div', 'arcrow wbas');
-    barre.innerHTML = defi ? `<b>${theme.e} ${esc(theme[lg] || theme.fr)}</b>` : `<select aria-label="${esc(X(TX.theme))}"><option value="">${esc(X(TX.hasard))}</option>${THEMES.map(t => `<option value="${t.id}"${t.id === voulu ? ' selected' : ''}>${t.e} ${esc(t[lg] || t.fr)}</option>`).join('')}</select>${voulu ? '' : `<b>${theme.e} ${esc(theme[lg] || theme.fr)}</b>`}`;
+    barre.innerHTML = defi ? `<b>${theme.e} ${esc(theme[lg] || theme.fr)}</b>` : `<select aria-label="${esc(X(TX.theme))}"><option value="">${esc(X(TX.hasard))}</option>${PLUS.familles.map(f => `<optgroup label="${f.e} ${esc(f[lg] || f.fr)}">${f.ids.map(id => THEMES.find(t => t.id === id)).map(t => `<option value="${t.id}"${t.id === voulu ? ' selected' : ''}>${t.e} ${esc(t[lg] || t.fr)}</option>`).join('')}</optgroup>`).join('')}</select>${voulu ? '' : `<b>${theme.e} ${esc(theme[lg] || theme.fr)}</b>`}`;
     const sel = barre.querySelector('select'); if (sel) sel.onchange = () => { store.set('mt-mots-theme', sel.value); document.getElementById('arcNew').click(); };
     info.textContent = X(MODES[mode][1]);
     box.style.setProperty('--n', W); box.style.aspectRatio = `${W}/${H}`; box.style.touchAction = 'none';
