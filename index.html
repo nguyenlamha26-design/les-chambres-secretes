@@ -153,6 +153,8 @@ input.ans:focus{border-color:var(--gold)}
 
 .paper{background:linear-gradient(#f4ead2,#e6d8b6);color:#2a2118;padding:18px 22px;border-radius:6px;font:19px/1.9 "Noto Serif",Georgia,serif;box-shadow:0 8px 24px #0008,inset 0 0 40px rgba(120,90,40,.2)}
 .paper.class{background:linear-gradient(135deg,#17392f,#0e241f);color:#eef3ea;font-family:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;font-size:18px;border:8px solid #5a3b22}
+/* Yeseva One dessine le « ă » comme un « ä » : titres en Noto Serif en vietnamien */
+:root:lang(vi){--titre:"Noto Serif",Cambria,Georgia,serif}:root:lang(vi) :is(h1,h2,h3,.ph h2,.story h2,#hud .name,.arcname,.fenetre b){font-weight:700}
 :lang(vi) .paper.class{font-family:"Segoe UI",system-ui,sans-serif}
 .paper.ship{background:radial-gradient(ellipse at 30% 20%,#efe0b8,#cdb47e);color:#3a2410}
 .paper.station{background:#03140d;color:#62ffa6;font:17px/1.9 "IBM Plex Mono",Consolas,"Courier New",monospace;border:2px solid #1c4a32;text-shadow:0 0 8px rgba(80,255,150,.5)}

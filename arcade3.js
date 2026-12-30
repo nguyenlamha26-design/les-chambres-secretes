@@ -150,7 +150,7 @@
         x.strokeStyle = '#e84a6a88'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, H / 2); x.lineTo(W, H / 2); x.stroke(); x.beginPath(); x.arc(W / 2, H / 2, W * .16, 0, 7); x.stroke();
         x.strokeStyle = '#3a8ae855'; x.beginPath(); x.arc(W / 2, 0, GW * .6, 0, Math.PI); x.stroke(); x.beginPath(); x.arc(W / 2, H, GW * .6, Math.PI, 0); x.stroke();
         x.strokeStyle = '#3a8ae8'; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6); x.fillStyle = '#1a2a4a'; x.fillRect(W / 2 - GW / 2, 0, GW, 8); x.fillRect(W / 2 - GW / 2, H - 8, GW, 8); }
-        x.font = `800 ${Math.round(H * .08)}px sans-serif`; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = '#3a8ae833'; x.fillText(G ? sc[0] : sc[1], 16, H * .4); x.fillText(G ? sc[1] : sc[0], 16, H * .6);
+        x.font = `800 ${Math.round(H * .08)}px Be Vietnam Pro, Segoe UI, system-ui, sans-serif`; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = '#3a8ae833'; x.fillText(G ? sc[0] : sc[1], 16, H * .4); x.fillText(G ? sc[1] : sc[0], 16, H * .6);
         x.save(); if (G) { x.translate(W, H); x.rotate(Math.PI); }
         x.fillStyle = '#0002'; x.beginPath(); x.arc(pk.x + 3, pk.y + 4, r, 0, 7); x.fill(); if (!P3.pose(x, 'palet', pk.x, pk.y, r * 2.04)) { x.fillStyle = '#222a3a'; x.beginPath(); x.arc(pk.x, pk.y, r, 0, 7); x.fill(); x.strokeStyle = '#5a6a8a'; x.lineWidth = 2; x.beginPath(); x.arc(pk.x, pk.y, r * .6, 0, 7); x.stroke(); }
         mallet(me, '#ffc83a'); mallet(op, '#ff5a6a'); x.restore(); };
@@ -214,7 +214,7 @@
         for (let i = 0; i < grid.length; i++) if (grid[i]) { if (P3.dalle(x, 'tuile', (i % C) * cs, (i / C | 0) * cs, cs, cs, { col: COL[grid[i]] })) continue; x.fillStyle = COL[grid[i]] + 'aa'; x.fillRect((i % C) * cs + 1, (i / C | 0) * cs + 1, cs - 2, cs - 2); }
         bikes.forEach((b, i) => { x.shadowColor = COL[i + 1]; x.shadowBlur = 14; x.fillStyle = '#fff'; if (!P3.bille(x, (b.x + .5) * cs, (b.y + .5) * cs, cs * .85, '#ffffff')) x.fillRect(b.x * cs, b.y * cs, cs, cs); x.shadowBlur = 0; });
         x.strokeStyle = '#3a8ae8'; x.lineWidth = 2; x.strokeRect(1, 1, W - 2, H - 2); x.restore();
-        if (pause > 0 && pause < 9) { x.fillStyle = '#ffffffcc'; x.font = `800 ${Math.round(H * .1)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(Math.ceil(pause * 2.7), W / 2, H / 2); } };
+        if (pause > 0 && pause < 9) { x.fillStyle = '#ffffffcc'; x.font = `800 ${Math.round(H * .1)}px Be Vietnam Pro, Segoe UI, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(Math.ceil(pause * 2.7), W / 2, H / 2); } };
       const gotTick = v => { if (v.r !== ro) { ro = v.r - 1; round(); pause = 0; } v.t.forEach((t, i) => { const bk = bikes[i]; bk.x = t[0]; bk.y = t[1]; bk.d = t[2]; grid[bk.y * C + bk.x] = i + 1; }); };
       lk = k.live({ hz: 6, snap: () => ({ sc, p: pause, o: over ? endMsg : '' }), input: () => null,
         load: v => { sc = v.sc; if (!over) pause = v.p; if (v.o && !over) { over = true; k.end(true, v.o); } },
@@ -328,7 +328,7 @@
         if (!Fonds.bande(x, 'b-sol', GY - (H - GY) * .15, (H - GY) * 1.2, dist, W)) { x.fillStyle = '#d8b070'; x.fillRect(0, GY, W, H - GY); x.fillStyle = '#c89a5a'; for (let i = 0; i < 9; i++) { const px = ((i * W / 6 - dist) % (W * 1.5) + W * 1.5) % (W * 1.5) - W * .2; x.fillRect(px, GY + (H - GY) * .45, W * .06, 3); }
         x.fillStyle = '#6ab84a'; x.fillRect(0, GY - 2, W, 4); }
         obs.forEach(drawObs); x.fillStyle = '#f6c82a'; stars.forEach(s => P3.pose(x, 'etoile', s.x, s.y, H * .085) || star(s.x, s.y, H * .035)); drawCat(cat.y);
-        if (!started) { x.fillStyle = '#00000055'; x.fillRect(0, H * .4, W, H * .14); x.fillStyle = '#fff'; x.font = `700 ${Math.round(H * .05)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('👆 ' + L('tapJump'), W / 2, H * .47, W - 20); } };
+        if (!started) { x.fillStyle = '#00000055'; x.fillRect(0, H * .4, W, H * .14); x.fillStyle = '#fff'; x.font = `700 ${Math.round(H * .05)}px Be Vietnam Pro, Segoe UI, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('👆 ' + L('tapJump'), W / 2, H * .47, W - 20); } };
       k.frame(t => { const dt = Math.min(.033, last ? (t - last) / 1000 : 0); last = t; if (started && !over && !k.busy()) step(dt); draw(); k.stat(`${u('score')} <b>${score()}</b> · ⭐ ${nstar}`); });
       draw();
     } });

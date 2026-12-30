@@ -364,8 +364,8 @@
         for (let i = 1; i < C; i++) { x.beginPath(); x.moveTo(i * CW, 0); x.lineTo(i * CW, H); x.stroke(); } }
         rows.forEach(r => { if (P3.dalle(x, 'tuile', r.c * CW + 2, r.y + 2, CW - 4, RH - 4, { col: r.hit ? '#d8d2c6' : bad && bad.r === r && bad.col < 0 ? '#ff5a4a' : '#3a3a52', b: CW * .13, alpha: r.hit ? .55 : 1 })) return; x.fillStyle = r.hit ? '#dcd8d0' : bad && bad.r === r && bad.col < 0 ? '#e8403a' : '#1a1a24'; rr(x, r.c * CW + 3, r.y + 3, CW - 6, RH - 6, 8); x.fill(); });
         if (bad && bad.col >= 0) { x.fillStyle = '#e8403a99'; x.fillRect(bad.col * CW, bad.r.y, CW, RH); }
-        if (!started) { const r = rows[0]; x.fillStyle = '#fff'; x.font = `700 ${Math.round(W * .045)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('▶ ' + u('start'), r.c * CW + CW / 2, r.y + RH / 2); }
-        x.fillStyle = '#e8403a'; x.font = `800 ${Math.round(W * .1)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'top'; x.fillText(score, W / 2, H * .03);
+        if (!started) { const r = rows[0]; x.fillStyle = '#fff'; x.font = `700 ${Math.round(W * .045)}px Be Vietnam Pro, Segoe UI, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('▶ ' + u('start'), r.c * CW + CW / 2, r.y + RH / 2); }
+        x.fillStyle = '#e8403a'; x.font = `800 ${Math.round(W * .1)}px Be Vietnam Pro, Segoe UI, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'top'; x.fillText(score, W / 2, H * .03);
         k.stat(`${u('score')} <b>${score}</b>`); });
     } });
 
@@ -446,8 +446,8 @@
         sw.forEach(s => { if (s.used) return; const y = s.y - cam; for (let i = 0; i < 4; i++) { x.fillStyle = CO[i]; x.beginPath(); x.moveTo(W / 2, y); x.arc(W / 2, y, W * .035, i * TAU / 4, (i + 1) * TAU / 4); x.fill(); } });
         if (!over && !P3.bille(x, W / 2, by - cam, BR * 1.05, CO[col])) { x.fillStyle = CO[col]; x.beginPath(); x.arc(W / 2, by - cam, BR, 0, TAU); x.fill(); }
         parts.forEach(p => { x.globalAlpha = Math.max(0, p.t / .8); x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y - cam, 3, 0, TAU); x.fill(); }); x.globalAlpha = 1;
-        x.fillStyle = '#fff'; x.font = `800 ${Math.round(W * .09)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'top'; x.fillText(score, W / 2, H * .03);
-        if (!started) { x.font = `600 ${Math.round(W * .045)}px sans-serif`; x.fillStyle = '#fffc'; x.fillText(X(S.tapJump), W / 2, H * .9); }
+        x.fillStyle = '#fff'; x.font = `800 ${Math.round(W * .09)}px Be Vietnam Pro, Segoe UI, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'top'; x.fillText(score, W / 2, H * .03);
+        if (!started) { x.font = `600 ${Math.round(W * .045)}px Be Vietnam Pro, Segoe UI, system-ui, sans-serif`; x.fillStyle = '#fffc'; x.fillText(X(S.tapJump), W / 2, H * .9); }
         k.stat(`${u('score')} <b>${score}</b>`); });
     } });
 
@@ -480,11 +480,11 @@
         hits.forEach(([hx, hy]) => { x.fillStyle = '#4a2a1a'; x.beginPath(); x.arc(hx, hy, 3.5, 0, TAU); x.fill(); x.strokeStyle = '#e8403a'; x.lineWidth = 2; x.beginPath(); x.moveTo(hx, hy); x.lineTo(hx + 7, hy + 7); x.stroke(); });
         if (fly) { const p = fly.t, sx = CX + (fly.x1 - CX) * p, sy = H * 1.02 + (fly.y1 - H * 1.02) * p, len = W * .12 * (1 - p * .7); x.strokeStyle = '#6a4a2a'; x.lineWidth = 3; x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + (CX - fly.x1) * .05, sy + len); x.stroke(); }
         if (hold) { const [sx, sy] = sway(), cx = ax + sx, cy = ay + sy, r = W * .045; x.strokeStyle = '#1a1a24'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.moveTo(cx - r * 1.5, cy); x.lineTo(cx + r * 1.5, cy); x.moveTo(cx, cy - r * 1.5); x.lineTo(cx, cy + r * 1.5); x.stroke(); }
-        x.fillStyle = '#1a1a24'; x.font = `700 ${Math.round(W * .045)}px sans-serif`; x.textAlign = 'left'; x.textBaseline = 'top';
+        x.fillStyle = '#1a1a24'; x.font = `700 ${Math.round(W * .045)}px Be Vietnam Pro, Segoe UI, system-ui, sans-serif`; x.textAlign = 'left'; x.textBaseline = 'top';
         x.fillText(`${X(S.wind)} ${wind < 0 ? '←' : '→'} ${Math.abs(wind * 10).toFixed(1)}`, W * .04, H * .03);
         x.textAlign = 'right'; x.fillText(`🏹 ${arrows}`, W * .96, H * .03);
-        if (!hold && !fly && !over) { x.textAlign = 'center'; x.fillStyle = '#1a1a24cc'; x.font = `600 ${Math.round(W * .04)}px sans-serif`; x.fillText(X(S.aimHelp), W / 2, H * .9); }
-        if (pop) { x.globalAlpha = Math.min(1, pop.t * 2); x.fillStyle = '#fff'; x.strokeStyle = '#1a1a24'; x.lineWidth = 4; x.textAlign = 'center'; x.font = `800 ${Math.round(W * .08)}px sans-serif`; x.strokeText(pop.s, pop.x, pop.y - W * .1); x.fillText(pop.s, pop.x, pop.y - W * .1); x.globalAlpha = 1; }
+        if (!hold && !fly && !over) { x.textAlign = 'center'; x.fillStyle = '#1a1a24cc'; x.font = `600 ${Math.round(W * .04)}px Be Vietnam Pro, Segoe UI, system-ui, sans-serif`; x.fillText(X(S.aimHelp), W / 2, H * .9); }
+        if (pop) { x.globalAlpha = Math.min(1, pop.t * 2); x.fillStyle = '#fff'; x.strokeStyle = '#1a1a24'; x.lineWidth = 4; x.textAlign = 'center'; x.font = `800 ${Math.round(W * .08)}px Be Vietnam Pro, Segoe UI, system-ui, sans-serif`; x.strokeText(pop.s, pop.x, pop.y - W * .1); x.fillText(pop.s, pop.x, pop.y - W * .1); x.globalAlpha = 1; }
         k.stat(`${u('score')} <b>${score}</b> · ${X(S.arrows)} <b>${arrows}</b>`); });
     } });
 })();

@@ -173,7 +173,7 @@
           const h0 = sn[0]; Ames.bete(x, 'serpent', !alive ? 4 : dir[0] < 0 ? 0 : dir[1] < 0 ? 1 : dir[0] > 0 ? 2 : 3, (h0[0] + .5) * s, (h0[1] + .42) * s, s * .66); }
         else sn.forEach((p, i) => { x.fillStyle = i ? (i % 2 ? '#6ac84a' : '#5ab83a') : '#8ae860'; const m = i ? s * .08 : s * .02; x.beginPath(); x.roundRect(p[0] * s + m, p[1] * s + m, s - 2 * m, s - 2 * m, s * .3); x.fill(); });
         const h = sn[0]; x.fillStyle = '#fff'; if (!vif) x.beginPath(); if (!vif) x.arc(h[0] * s + s * (.5 + dir[0] * .2 - dir[1] * .2), h[1] * s + s * (.5 + dir[1] * .2 - dir[0] * .2), s * .1, 0, 7); if (!vif) { x.arc(h[0] * s + s * (.5 + dir[0] * .2 + dir[1] * .2), h[1] * s + s * (.5 + dir[1] * .2 + dir[0] * .2), s * .1, 0, 7); x.fill(); }
-        if (!started) { x.fillStyle = '#000a'; x.fillRect(0, cv.height / 2 - s * 1.5, cv.width, s * 3); x.fillStyle = '#fff'; x.font = `700 ${s * .9}px sans-serif`; x.textAlign = 'center'; x.fillText('▲ ▼ ◀ ▶', cv.width / 2, cv.height / 2 + s * .3); }
+        if (!started) { x.fillStyle = '#000a'; x.fillRect(0, cv.height / 2 - s * 1.5, cv.width, s * 3); x.fillStyle = '#fff'; x.font = `700 ${s * .9}px Be Vietnam Pro, Segoe UI, system-ui, sans-serif`; x.textAlign = 'center'; x.fillText('▲ ▼ ◀ ▶', cv.width / 2, cv.height / 2 + s * .3); }
       };
       const step = () => {
         if (q.length) dir = q.shift();

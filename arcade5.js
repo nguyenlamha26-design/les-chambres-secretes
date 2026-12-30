@@ -81,7 +81,7 @@
         if (!over && cool <= 0) { const r = R(cur), ax = clamp(aim, r + 2, W - r - 2); x.strokeStyle = '#8a6a3a55'; x.setLineDash([3, 5]); x.beginPath(); x.moveTo(ax, TOP * .5 + r); x.lineTo(ax, H); x.stroke(); x.setLineDash([]); fruit(ax, TOP * .5, cur); }
         balls.forEach(b => fruit(b.x, b.y, b.l, b.pop > 0 ? 1 + b.pop : 1));
         parts.forEach(p => { x.globalAlpha = p.t * 2; x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, 3, 0, TAU); x.fill(); }); x.globalAlpha = 1;
-        x.fillStyle = '#8a6a3a'; x.font = `600 ${Math.round(W * .032)}px sans-serif`; x.textAlign = 'right'; x.textBaseline = 'middle'; x.fillText(X(S.next), W - W * .1, TOP * .28);
+        x.fillStyle = '#8a6a3a'; x.font = `600 ${Math.round(W * .032)}px Be Vietnam Pro, Segoe UI, system-ui, sans-serif`; x.textAlign = 'right'; x.textBaseline = 'middle'; x.fillText(X(S.next), W - W * .1, TOP * .28);
         x.font = `${Math.round(W * .06)}px serif`; x.textAlign = 'center'; if (!P3.poseEmo(x, FR[nxt][0], W - W * .05, TOP * .3, W * .075)) x.fillText(FR[nxt][0], W - W * .05, TOP * .3); };
       loop(k, dt => { if (!over && !k.busy()) step(dt); draw(); k.stat(`${u('score')} <b>${score}</b>`); });
     } });
@@ -169,7 +169,7 @@
         if (fly) { x.save(); x.translate(cx, fly.y); knife(KL); x.restore(); } else if (!over && left > 0 && clear <= 0) { x.save(); x.translate(cx, KY); knife(KL); x.restore(); }
         if (fall) { x.save(); x.translate(fall.x, fall.y); x.rotate(fall.a); knife(KL); x.restore(); }
         for (let i = 0; i < left; i++) { x.save(); x.translate(W * .06, H * .95 - i * H * .035); x.rotate(Math.PI / 4); x.fillStyle = '#e4e8f0'; x.fillRect(-2, -8, 4, 10); x.fillStyle = '#8a5a2a'; x.fillRect(-2.5, 2, 5, 6); x.restore(); }
-        x.fillStyle = '#fff'; x.font = `700 ${Math.round(W * .045)}px sans-serif`; x.textAlign = 'center'; x.fillText(`${X(S.stage)} ${stage}`, cx, H * .07); };
+        x.fillStyle = '#fff'; x.font = `700 ${Math.round(W * .045)}px Be Vietnam Pro, Segoe UI, system-ui, sans-serif`; x.textAlign = 'center'; x.fillText(`${X(S.stage)} ${stage}`, cx, H * .07); };
       setup(); loop(k, dt => { if (!k.busy()) step(dt); draw(); k.stat(`${u('score')} <b>${score}</b> · 🔪 ${left}`); }); k.toast(L('tapThrow'));
     } });
 
@@ -354,7 +354,7 @@
           if (score !== draw.s) { draw.s = score; draw.j = score ? t + .9 : 0; } return Ames.corps(x, j, { qui: 'minh-ninja', r: s * .5, haut: '#2b2b4c', pantalon: '#2b2b4c', manches: true, chaussure: '#e8403a', humeur: tb || st === 'walkfail' && hero > target - W * .06 ? 'surprise' : st === 'grow' || st === 'fall' ? 'concentre' : m || t < draw.j ? 'joie' : 'neutre' }); };
         if (!ninja()) { x.fillStyle = '#1a1a2a'; rr(x, hero, hy - H * .07 - bob, HW, H * .07, 4); x.fill(); x.fillStyle = '#e8403a'; x.fillRect(hero - 2, hy - H * .058 - bob, HW + 2, H * .012); x.fillRect(hero - 8, hy - H * .055 - bob, 7, 3);
         x.fillStyle = '#fff'; x.fillRect(hero + HW * .6, hy - H * .052 - bob, 3, 3); x.fillStyle = '#1a1a2a'; x.fillRect(hero + HW * .2, hy - bob - 2, 4, 2 + bob); x.fillRect(hero + HW * .6, hy - bob - 2, 4, 2 + bob); }
-        x.restore(); x.fillStyle = '#2a2040'; x.font = `800 ${Math.round(W * .1)}px sans-serif`; x.textAlign = 'center'; x.fillText(score, W / 2, H * .18); };
+        x.restore(); x.fillStyle = '#2a2040'; x.font = `800 ${Math.round(W * .1)}px Be Vietnam Pro, Segoe UI, system-ui, sans-serif`; x.textAlign = 'center'; x.fillText(score, W / 2, H * .18); };
       loop(k, dt => { if (!over && !k.busy()) step(dt); draw(); k.stat(`${u('score')} <b>${score}</b>`); }); k.toast(L('holdGrow'));
     } });
 
@@ -389,7 +389,7 @@
         x.strokeStyle = '#7a3a10'; x.lineWidth = 1.5; x.save(); x.translate(ball.x, ball.y); x.rotate(ball.t * 6); x.beginPath(); x.moveTo(-BR, 0); x.lineTo(BR, 0); x.moveTo(0, -BR); x.lineTo(0, BR); x.stroke(); x.beginPath(); x.arc(-BR * 1.2, 0, BR * .8, -.9, .9); x.stroke(); x.beginPath(); x.arc(BR * 1.2, 0, BR * .8, Math.PI - .9, Math.PI + .9); x.stroke(); x.restore(); }
         x.strokeStyle = '#ff6a2a'; x.lineWidth = RIM * 2; x.beginPath(); x.moveTo(hx - RW / 2, hy); x.lineTo(hx + RW / 2, hy); x.stroke();
         if (!ball.live && !over) { x.fillStyle = '#ffffff55'; x.beginPath(); x.moveTo(ball.x, ball.y - BR * 1.6); x.lineTo(ball.x - 8, ball.y - BR * 1.2); x.lineTo(ball.x + 8, ball.y - BR * 1.2); x.fill(); }
-        const left = Math.max(0, T0 - (performance.now() - t0) / 1000); x.fillStyle = '#fff'; x.font = `700 ${Math.round(W * .05)}px sans-serif`; x.textAlign = 'left'; x.fillText(`⏱ ${Math.ceil(left)}`, W * .04, H * .07); };
+        const left = Math.max(0, T0 - (performance.now() - t0) / 1000); x.fillStyle = '#fff'; x.font = `700 ${Math.round(W * .05)}px Be Vietnam Pro, Segoe UI, system-ui, sans-serif`; x.textAlign = 'left'; x.fillText(`⏱ ${Math.ceil(left)}`, W * .04, H * .07); };
       loop(k, dt => { if (k.busy()) { t0 += dt * 1000; } else if (!over) step(dt); draw(); k.stat(`${u('score')} <b>${score}</b>${streak > 1 ? ` · 🔥${streak}` : ''}`); }); k.toast(L('swipeShoot'));
     } });
 })();

@@ -62,7 +62,7 @@
   const sauceR = v => Math.min(1.1, .3 + v * .8);
   const doneCol = (it, p) => `rgb(${p < LV[2] ? mix(it.raw, it.mid, p / LV[2]) : mix(it.mid, it.burnt, (p - LV[2]) / .35)})`;
   const txt = (x, s, px, py, size, col = '#fff', align = 'center', weight = 800, stroke = true) => { x.font = `${weight} ${Math.round(size)}px system-ui, 'Segoe UI', sans-serif`; x.textAlign = align; x.textBaseline = 'middle'; if (stroke) { x.lineWidth = Math.max(3, size / 6); x.strokeStyle = '#000a'; x.strokeText(s, px, py); } x.fillStyle = col; x.fillText(s, px, py); };
-  const emo = (x, e, px, py, size) => { x.font = `${Math.round(size)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, px, py); };
+  const emo = (x, e, px, py, size) => { x.font = `${Math.round(size)}px Be Vietnam Pro, Segoe UI, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, px, py); };
   const fit = (x, s, px, py, size, maxW, col, align = 'left', weight = 700) => { x.font = `${weight} ${Math.round(size)}px system-ui, 'Segoe UI', sans-serif`; const w = x.measureText(s).width; txt(x, s, px, py, w > maxW ? size * maxW / w : size, col, align, weight, false); };
   const rr = (x, a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
 

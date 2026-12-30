@@ -31,7 +31,7 @@
   const loop = (k, fn) => { let last = 0; k.frame(t => { const dt = Math.min(.05, last ? (t - last) / 1000 : 0); last = t; fn(dt, t / 1000); }); };
   const rr = (x, a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
   const emo = (x, e, px, py, size, rot = 0) => { x.save(); x.translate(px, py); x.rotate(rot); x.font = `${Math.round(size)}px ${EF}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 0, size * .04); x.restore(); };
-  const txt = (x, s, px, py, size, col = '#fff', weight = 800) => { x.font = `${weight} ${Math.round(size)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = Math.max(3, size / 5); x.strokeStyle = '#0009'; x.strokeText(s, px, py); x.fillStyle = col; x.fillText(s, px, py); };
+  const txt = (x, s, px, py, size, col = '#fff', weight = 800) => { x.font = `${weight} ${Math.round(size)}px Be Vietnam Pro, Segoe UI, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = Math.max(3, size / 5); x.strokeStyle = '#0009'; x.strokeText(s, px, py); x.fillStyle = col; x.fillText(s, px, py); };
   const ell = (x, a, b, rx, ry, col, rot = 0) => { x.beginPath(); x.ellipse(a, b, rx, ry, rot, 0, TAU); if (col) { x.fillStyle = col; x.fill(); } };
   const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
   // Petite rangée de boutons HTML sous le dessin
