@@ -335,6 +335,19 @@ def g_chiadat():
     for i in range(3):
         for j in range(3): c = (V_, V_, J_, V_, F_, J_, F_, F_, J_)[i * 3 + j]; PL(-.8 + j * .8, .8 - i * .8, .77, .77, ar(c, r=.3), 0, .34, .1)
     _pcs(0); t = open(os.path.join(_ici, 'pieces3d.py'), encoding='utf8').read(); exec(t[min(t.index('def ' + n) for n in ('face', 'truffe', 'tetean')):t.index('# ---- pièces de jeu')], globals()); [INC(globals()['e_' + n], x, -.4, z, 0, .36) for n, x, z in (('grenouille', -.8, .8), ('chat', .8, 0), ('chien', -.0, -.8))]
+# ---- quinzième série (arcade15.js) : les couleurs
+def g_phamau():
+    tour(0, 0, -1.1, [(0, 0), (.6, 0), (1.25, .95), (1.15, .95), (.55, .12), (0, .12)], ar(BL, r=.2, coat=1)); cyl(0, 0, -.32, 1.02, .08, ar(V_, r=.1, coat=1))
+    for x, z, c, a in ((-.85, .85, J_, .5), (.85, .85, B_, -.5)): INC(lambda: tour(0, 0, 0, [(0, .75), (.12, .5), (.34, .1), (.36, -.12), (.24, -.34), (0, -.42)][::-1], ar(c, r=.1, coat=1)), x, -.2, z, a)
+def g_xepmau():
+    K = ((1, .62, .75), (1, .82, .42), (.42, .3, .8), (.2, .7, .75))
+    for i in range(4):
+        for j in range(4):
+            a, b = j / 3, i / 3; q = [(K[0][n] * (1 - a) + K[1][n] * a) * (1 - b) + (K[2][n] * (1 - a) + K[3][n] * a) * b for n in range(3)]; PL(-.9 + j * .6, .9 - i * .6, .57, .57, ar('#%02x%02x%02x' % tuple(round(v * 255) for v in q), r=.25, coat=1), -.45 if (i, j) == (1, 2) else 0, .3, .1)
+def g_lechmau():
+    for i in range(3):
+        for j in range(3):
+            x, z, d = -.85 + j * .85, .85 - i * .85, (i, j) == (1, 1); bille(x, 0, z, .4, ar('#ff6aa8' if d else '#4ac8b0', r=.2, coat=1)); [bille(x + s * .14, -.38, z + .05, .055, ar(N_)) for s in (-1, 1)]; fil([(x - .09, -.4, z - .09), (x, -.41, z - .14), (x + .09, -.4, z - .09)], .022, ar(N_))
 LOGOS = {n[2:]: f for n, f in list(globals().items()) if n.startswith('g_') and callable(f)}
 if __name__ == '__main__' and not globals().get('_IMPORT'):
     os.makedirs(OUT, exist_ok=True); bpy.context.preferences.edit.use_global_undo = False
