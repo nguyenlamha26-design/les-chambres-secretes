@@ -187,6 +187,7 @@ P.update({f'{n}{k}{v}': (lambda n=n, k=k, v=v: poulet(n, k, v)) for n in ('canh'
 P.update({'bac-' + n: (lambda n=n: bac(n)) for n in VAR})
 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mets3d.py'), encoding='utf8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mets3d_2.py'), encoding='utf8').read())
 os.makedirs(OUT, exist_ok=True); bpy.context.preferences.edit.use_global_undo = False
 if JOBS == ['liste']: print('LISTE', ' '.join(P), flush=True); JOBS = []
 for job in JOBS:

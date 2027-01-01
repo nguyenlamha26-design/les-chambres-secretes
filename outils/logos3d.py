@@ -348,6 +348,49 @@ def g_lechmau():
     for i in range(3):
         for j in range(3):
             x, z, d = -.85 + j * .85, .85 - i * .85, (i, j) == (1, 1); bille(x, 0, z, .4, ar('#ff6aa8' if d else '#4ac8b0', r=.2, coat=1)); [bille(x + s * .14, -.38, z + .05, .055, ar(N_)) for s in (-1, 1)]; fil([(x - .09, -.4, z - .09), (x, -.41, z - .14), (x + .09, -.4, z - .09)], .022, ar(N_))
+# ---- seizième série (arcade16.js) et deux restaurants
+def _pc16():
+    t = open(os.path.join(_ici, 'pieces3d.py'), encoding='utf8').read(); exec(t[t.index('def e_miroir'):t.index("CAR = {'tuile'")], globals())
+def _tetes(): _pcs(0); t = open(os.path.join(_ici, 'pieces3d.py'), encoding='utf8').read(); exec(t[min(t.index('def ' + n) for n in ('face', 'truffe', 'tetean')):t.index('# ---- pièces de jeu')], globals())
+def g_vaymeo():
+    _tetes(); H = lambda x, z, c, y=0: INC(lambda: cyl(0, 0, 0, .5, .26, ar(c), bev=.06, rot=(pi / 2, 0, 0), v=6), x, y, z, pi / 6)
+    [H(.88 * cos(a), .88 * sin(a), c) for a, c in zip([i * pi / 3 for i in range(6)], ('#8fd06a', '#7ac058') * 3)]; H(0, 0, '#a8de7c'); INC(globals()['e_chat'], 0, -.55, .08, 0, .58); [(bille(.95 * cos(a), -.35, .95 * sin(a), 1, mat('#a8a094', .8, bump=.3), (.32, .24, .27)), bille(.95 * cos(a) + .12, -.5, .95 * sin(a) - .12, .15, mat('#8a8478', .8))) for a in (pi / 3, pi, 4 * pi / 3, 2 * pi / 3)]
+def g_guong():
+    _pc16(); PL(0, 0, 2.3, 2.3, '#2c2c66', .25, .24, .2); m = mat('#ffd23a', .3, emi=2.2); [fil(l, .06, m) for l in ([(-1.0, -.1, .55), (.55, -.1, .55)], [(.55, -.1, .55), (.55, -.1, -.6)], [(.55, -.1, -.6), (-.45, -.1, -.6)])]; INC(e_miroir, .58, -.12, .58, pi / 4, .42); INC(e_miroir, .58, -.12, -.62, -pi / 4, .42); INC(e_projo, -.95, -.12, .55, 0, .42); GEM_(-.62, -.62, 6, 0, .36, '#4ab8ff', -.1)
+def g_quediem():
+    _pc16(); PL(0, 0, 2.3, 2.0, mat('#3f6fc0', .5), .25, .24, .2); [INC(e_allumette, x, -.05, z, a, .24) for x, z, a in ((-.95, .42, 0), (-.25, .42, 0), (-.6, .82, pi / 2), (-.6, 0, pi / 2), (-.25, -.42, 0), (-.6, -.82, pi / 2), (.95, .42, 0), (.95, -.42, 0), (.58, 0, pi / 2))]; INC(e_allumette, .5, -.35, .45, .5, .27)
+def g_ghephinh():
+    def piece(x, z, c, a, tenons, y=0):
+        pts = []
+        for (ux, uz), s in zip(((1, 0), (0, 1), (-1, 0), (0, -1)), tenons):
+            ax, az = -ux * .5 + uz * .5, -uz * .5 - ux * .5
+            pts += [(ax + ux * p + uz * q * s, az + uz * p - ux * q * s) for p, q in ([(0, 0), (.38, 0), (.34, .1), (.36, .2), (.43, .27), (.5, .29), (.57, .27), (.64, .2), (.66, .1), (.62, 0)] if s else [(0, 0)])]
+        INC(lambda: PO(pts, ar(c, r=.25, coat=1), 0, .3, .05), x, y, z, a)
+    piece(-.53, .53, '#ff6a7a', 0, (-1, 1, 0, 0)); piece(-.53, -.53, '#4ab8ff', 0, (0, -1, 1, 0)); piece(.53, -.53, '#ffc62e', 0, (0, 0, -1, 1)); piece(.78, .78, '#6cd07a', -.35, (1, 0, 0, -1), -.35)
+def g_betau():
+    _pc16(); [fil([(x, .2, -1.3), (x * .8, .2, 0), (x * .6, .2, 1.2)], .05, mat('#8a90a0', .3, .6)) for x in (-.5, .5)]; [PL(0, -1.1 + i * .42, 1.6 - i * .13, .15, bs(BOISF), .3, .1, .03) for i in range(6)]; INC(e_loco, -.1, -.4, .1, .0, .95, .35); bille(1.0, -.6, -.75, .42, ar('#3a4a68'), (1, .4, 1)); PO([(.74, -.84), (1.02, -.84), (1.02, -.98), (1.28, -.75), (1.02, -.52), (1.02, -.66), (.74, -.66)], ar(J_), -.78, .1, .03)
+    [o.data.materials.__setitem__(0, ar(R_, r=.25, coat=.9)) for o in S.objects if o.type == 'MESH' and o.data.materials and o.data.materials[0] == mat('#e6e6e6', .25, coat=.9)]
+def g_comtam(): INC(_comtam, 0, 0, 0, 0, 1.12, 0, .42)
+def _comtam():
+    tour(0, 0, -.55, [(0, 0), (.8, 0), (1.3, .2), (1.34, .26), (1.28, .28), (.8, .14), (0, .12)], ar(BL)); tore(0, 0, -.31, 1.24, .03, ar(V_)); r = random.Random(3); bille(0, .1, -.42, 1, mat('#fff8ea', .6, sub=.3), (.82, .8, .6)); m = mat('#fffdf6', .5, sub=.3)
+    [bille(.82 * sin(b) * cos(a), .1 + .8 * sin(b) * sin(a), -.42 + .6 * cos(b), 1, m, (.075, .04, .035), (0, r.random(), r.random() * 6)) for a, b in [(i * 2.4, math.acos(1 - (i + .5) / 260)) for i in range(260)]]
+    def cote(): bille(0, 0, 0, 1, mat('#b0602c', .3, coat=.9, bump=.35), (.62, .16, .42)); fil([(-.58, -.05, .2), (-.1, -.15, .32), (.3, -.13, .26)], .06, ar(BL)); BOUTS((.5, .12), (.86, .28), .07, BL, -.05); [fil([(x - .07, -.15, -.25), (x, -.19, 0), (x + .07, -.15, .2)], .028, mat('#4a2010', .7)) for x in (-.28, -.02, .24)]
+    INC(cote, .25, -.62, .12, -.12, .95, 0, -.5); INC(lambda: (bille(0, 0, 0, 1, mat('#ffffff', .3, coat=.6), (.46, .1, .4)), bille(.02, -.08, .02, 1, mat('#ffa41a', .1, coat=1), (.19, .12, .18))), -.62, -.55, .2, 0, 1, 0, -.5); [INC(lambda: (cyl(0, 0, 0, .2, .06, ar('#3f9a3c'), rot=(pi / 2, 0, 0)), cyl(0, -.02, 0, .17, .06, ar('#d8f2b0'), rot=(pi / 2, 0, 0))), x, -.95, -.28 + .03 * i, 0, 1, 0, -.4) for i, x in enumerate((-.5, -.3, -.1))]; [tore(.1 + .5 * cos(a), -.35 + .2 * sin(a), .3 + .05 * sin(a * 3), .05, .02, ar('#5ac04a')) for a in (.5, 1.6, 2.8, 4)]
+def g_donut():
+    N, M = 120, 40
+    def anneau_(f0, f1, e, m, w=0):
+        V = []
+        for i in range(N):
+            a = i * math.tau / N; d = w * (.5 * sin(a * 7) + .4 * sin(a * 11 + 1))
+            for j in range(M + 1): p = f0 - d + (f1 - f0 + 2 * d) * j / M; q = .72 + (.42 + e * min(1, 4 * min(j, M - j) / M + .2)) * cos(p); V.append((q * cos(a), -(.4 + e) * sin(p), q * sin(a)))
+        me = bpy.data.meshes.new('d'); k = M + 1; me.from_pydata(V, [], [(i * k + j, i * k + j + 1, ((i + 1) % N) * k + j + 1, ((i + 1) % N) * k + j) for i in range(N) for j in range(M)]); me.update(); o = bpy.data.objects.new('d', me); COL.objects.link(o); pose(o, m)
+    anneau_(0, math.tau, 0, mat('#dc9a4e', .5, coat=.3, bump=.15)); anneau_(.3, pi - .3, .06, mat('#ff8fb8', .12, coat=1, sub=.1), .22)
+    r = random.Random(4); C = ('#ffffff', '#ffd23a', '#4ab8ff', '#7ade6a', '#a070ff')
+    for i in range(34):
+        a = i * 2.4; p = r.uniform(.9, 2.25); q = .72 + .46 * cos(p)
+        if abs(q * cos(a)) < .62 and q * sin(a) > -.3 and q * sin(a) < .3: continue
+        INC(lambda: cyl(0, 0, 0, .035, .17, ar(C[i % 5], r=.2, coat=1), bev=.03, rot=(0, pi / 2, 0)), q * cos(a), -.46 * sin(p) - .02, q * sin(a), r.uniform(0, 3))
+    [INC(lambda: (PO([(-.3, -.25), (0, .4), (.3, -.25)], ar('#c8813c'), 0, .2, .08), PO([(-.16, -.2), (0, .2), (.16, -.2)], ar('#ffa6bf'), -.12, .08, .03)), s * .72, 0, 1.12, s * .45) for s in (-1, 1)]; [(bille(s * .3, -.52, .68, 1, ar(BL, r=.1, coat=1), (.17, .1, .19)), bille(s * .3, -.6, .66, .1, ar(N_, r=.1, coat=1)), bille(s * .3 + .04, -.69, .71, .035, mat('#ffffff', .1, emi=1))) for s in (-1, 1)]
 LOGOS = {n[2:]: f for n, f in list(globals().items()) if n.startswith('g_') and callable(f)}
 if __name__ == '__main__' and not globals().get('_IMPORT'):
     os.makedirs(OUT, exist_ok=True); bpy.context.preferences.edit.use_global_undo = False
