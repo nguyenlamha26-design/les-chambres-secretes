@@ -789,7 +789,7 @@
     const g = cur, lv = store.get('mt-arc-lv', {})[g.id] ?? 1, md = g.net || g.duo ? modeOf(g) : 0, duo = !!g.duo && md >= 1, modes = g.vs ? [['0', '🙂 ' + u('solo')], ['3', '⚔️ ' + vt('name')], ['2', nt('online')]] : [...(g.duo ? [['0', '🤖 ' + u('solo')], ['1', '👥 ' + u('duo')]] : g.net ? [['0', nt('local')]] : []), ...(g.net ? [['2', nt('online')]] : [])];
     return `<header class="arctop"><button class="abtn" id="arcBack">← ${u('back')}</button><b class="arcname"><span class="ai sm" style="--a:${g.c[0]};--b:${g.c[1]}">${icon(g)}</span>${esc(X(g.name))}</b>
       <span class="arcstat" id="arcStat"></span><span class="arcstat dim" id="arcSide"></span><span class="arcstat gold" id="arcBest"></span>
-      <span class="arcsp"></span>${modes.length ? `<span class="arclv arcduo">${modes.map(([v, n]) => `<button class="${+v === md || (!g.net && +v === +duo) ? 'on' : ''}" data-duo="${v}">${esc(n)}</button>`).join('')}</span>` : ''}<span class="arcstat netchip" id="arcNet"></span>${g.levels && !duo ? `<span class="arclv${g.lvs ? ' many' : ''}">${(g.lvs ? g.lvs.map(n => esc(X(n))) : u('lv')).map((n, i) => `<button class="${i === lv ? 'on' : ''}" data-lv="${i}">${n}</button>`).join('')}</span>` : ''}
+      <span class="arcsp"></span>${modes.length ? `<span class="arclv arcduo">${modes.map(([v, n]) => `<button class="${+v === md || (!g.net && +v === +duo) ? 'on' : ''}" data-duo="${v}">${esc(n)}</button>`).join('')}</span>` : ''}<span class="arcstat netchip" id="arcNet"></span>${g.levels && !duo && g.sel ? `<label class="arcsel">${g.sel} <select id="arcSel" aria-label="${u('level')}">${g.lvs.map((n, i) => `<option value="${i}"${i === lv ? ' selected' : ''}>${esc(X(n))}</option>`).join('')}</select></label>` : g.levels && !duo ? `<span class="arclv${g.lvs ? ' many' : ''}">${(g.lvs ? g.lvs.map(n => esc(X(n))) : u('lv')).map((n, i) => `<button class="${i === lv ? 'on' : ''}" data-lv="${i}">${n}</button>`).join('')}</span>` : ''}
       ${window.Ranks ? `<button class="abtn" id="arcRank" title="${esc(window.Ranks.t('title'))}">🏆</button>` : ''}<button class="abtn" id="arcNew">↺ ${u('newG')}</button><div class="dlangs">${window.GameKit ? window.GameKit.btnSon() : ''}${[['fr', 'FR'], ['en', 'EN'], ['vi', 'VI']].map(([c, n]) => `<button class="lg${c === lang() ? ' on' : ''}" data-l="${c}">${n}</button>`).join('')}</div></header>`;
   }
 
@@ -805,6 +805,7 @@
     $('#arcBack').onclick = () => { click(); close(); };
     $('#arcNew').onclick = () => { click(); restart(); };
     if ($('#arcRank')) $('#arcRank').onclick = () => { click(); window.Ranks.open(window.Ranks.keyOf(g, g.levels ? '-' + (store.get('mt-arc-lv', {})[g.id] ?? 1) : '')); };
+    if ($('#arcSel')) $('#arcSel').onchange = e => { const m = store.get('mt-arc-lv', {}); m[g.id] = +e.target.value; store.set('mt-arc-lv', m); restart(); };
     el.querySelectorAll('[data-lv]').forEach(b => { b.onclick = () => { click(); const m = store.get('mt-arc-lv', {}); m[g.id] = +b.dataset.lv; store.set('mt-arc-lv', m); restart(); }; });
     el.querySelectorAll('[data-duo]').forEach(b => { b.onclick = () => { click(); const m = store.get('mt-arc-duo', {}); m[g.id] = +b.dataset.duo; store.set('mt-arc-duo', m); if (+b.dataset.duo !== 2 && NET.code) netClose(true); restart({ net: true }); }; });
     const vsl = vsMode(g), vso = g.vs && onl && NET.live;

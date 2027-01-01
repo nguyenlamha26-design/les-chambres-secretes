@@ -166,7 +166,7 @@ La commande recompile le moteur (`atelier/moteur/`) puis écrit `app.js` à la r
 | `arcade8.js` | Les 4 jeux de beauté et de maison (section Beauté et maison) |
 | `arcade11.js` | Dix grands classiques de plus (échecs, cờ tướng, Panda gourmand…) |
 | `arcade12.js` | Blocs à poser, Parking bloqué, Fils de couleur, Pince à peluches |
-| `arcade13.js` | Dévisse tout, Démêle la laine, Tout le monde à bord, Les rayons du marché, Flèches en fuite, Piles d’hexagones, La bille qui peint, Trois pareils, La tour qui tourne, Creuse le sable |
+| `arcade13.js` | Dévisse tout, Démêle la laine, Tout le monde à bord, Les rayons du marché, Flèches en fuite, Piles d’hexagones, La bille qui peint (un seul passage par case), Trois pareils, La tour qui tourne, Creuse le sable |
 | `arcade14.js` | Parts égales, Verse juste, La balance, L’œil juste, Le jardin partagé |
 | `arcade15.js` | Le caméléon peintre, Le dégradé, La teinte intruse |
 | `arcade16.js` | Encercle le chat, Rayons et miroirs, Allumettes, Puzzle, Aiguillages |
